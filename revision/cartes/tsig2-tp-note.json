@@ -1,0 +1,252 @@
+{
+  "deck": "TSIG2 — TP noté (provisoire)",
+  "color": "#E3F0DC",
+  "items": [
+    {
+      "key": "tsig2p-tfd-def",
+      "chap": "TFD et fenêtrage",
+      "front": "Expression de la TFD sur $M$ points d'un signal de $N$ échantillons, et fréquence associée à l'indice $k$ ?",
+      "back": "$$X[k] = \\sum_{n=0}^{N-1} x[n]\\, e^{-j2\\pi kn/M}, \\quad k = 0, \\dots, M-1$$\nFréquence $f_k = k f_e / M$ (fréquence réduite $k/M$)."
+    },
+    {
+      "key": "tsig2p-fft-fftshift",
+      "chap": "TFD et fenêtrage",
+      "front": "Rôle de `fft` et de `fftshift` ?",
+      "back": "`fft(x, M)` : TFD sur $M$ points, fréquences de $0$ à $f_e$ (exclu).\n`fftshift` : échange les deux moitiés du vecteur pour placer $f = 0$ au centre : $[-f_e/2, f_e/2[$."
+    },
+    {
+      "key": "tsig2p-axe-centre",
+      "chap": "TFD et fenêtrage",
+      "front": "Code de l'axe des fréquences en Hz pour `fftshift(fft(x, M))`, $M$ pair ?",
+      "back": "`f = (-M/2 : M/2-1) * fe / M;`"
+    },
+    {
+      "key": "tsig2p-indice-matlab",
+      "chap": "TFD et fenêtrage",
+      "front": "En Matlab, dans quel élément de `X = fft(x, M)` se trouve la fréquence $f_0$ ?",
+      "back": "$k_0 = f_0 M / f_e$, élément `X(k0+1)` (indices à partir de 1) ; sa fréquence négative est en `X(M-k0+1)`."
+    },
+    {
+      "key": "tsig2p-m-inf-n",
+      "chap": "TFD et fenêtrage",
+      "front": "Que fait `fft(x, M)` si $M < N$ ? et si $M > N$ ?",
+      "back": "$M < N$ : **tronque** le signal à ses $M$ premiers échantillons.\n$M > N$ : complète par des zéros (*zero padding*)."
+    },
+    {
+      "key": "tsig2p-tfcd-cos",
+      "chap": "TFD et fenêtrage",
+      "front": "TFCD théorique d'un cosinus d'amplitude $A$ et de fréquence $f_0$, signal non limité, échantillonné à $f_e$ ?",
+      "back": "Deux Dirac de poids $A/2$ en $\\pm f_0$, périodisés de période $f_e$ :\n$$X(f) = \\frac{A}{2}\\sum_m \\left[\\delta(f - f_0 - m f_e) + \\delta(f + f_0 - m f_e)\\right]$$"
+    },
+    {
+      "key": "tsig2p-fenetre-relation",
+      "chap": "TFD et fenêtrage",
+      "front": "Relation entre $X(f)$, $W(f)$ et $X_w(f)$ pour $x_w[n] = x[n]\\,w[n]$ ?",
+      "back": "Convolution (périodique) en fréquence : $X_w = X \\circledast W$. Chaque raie de $X$ est remplacée par une copie de $W$."
+    },
+    {
+      "key": "tsig2p-dirichlet",
+      "chap": "TFD et fenêtrage",
+      "front": "Module de la TFCD d'une fenêtre rectangulaire de $N$ points ($f_e = 1$) ; largeur du lobe principal ?",
+      "back": "$$|W(f)| = \\left|\\frac{\\sin(\\pi f N)}{\\sin(\\pi f)}\\right|$$\nmaximum $N$ en $0$, zéros tous les $1/N$, lobe principal de largeur $2/N$ (soit $2f_e/N$ en Hz)."
+    },
+    {
+      "key": "tsig2p-resolution",
+      "chap": "TFD et fenêtrage",
+      "front": "De quoi dépend la résolution fréquentielle (séparation de deux raies) ?",
+      "back": "De la **durée observée** : il faut $|f_1 - f_2| \\gtrsim f_e/N$. Elle ne dépend **pas** du nombre $M$ de points de la TFD."
+    },
+    {
+      "key": "tsig2p-zero-padding",
+      "chap": "TFD et fenêtrage",
+      "front": "Que fait le *zero padding* ($M \\gg N$), et que ne fait-il pas ?",
+      "back": "Il échantillonne plus finement la même TFCD (spectre interpolé, pic mieux localisé). Il **n'améliore pas** la résolution."
+    },
+    {
+      "key": "tsig2p-periodes-entieres",
+      "chap": "TFD et fenêtrage",
+      "front": "Sinusoïde avec un nombre **entier** de périodes dans la fenêtre, TFD sur $M = N$ : que voit-on ?",
+      "back": "Deux raies pures de hauteur $AN/2$ (ex. 128 pour $N = 256$) : la TFD échantillonne le lobe exactement en son sommet et en ses zéros."
+    },
+    {
+      "key": "tsig2p-fuite",
+      "chap": "TFD et fenêtrage",
+      "front": "Même chose avec un nombre **non entier** de périodes ($f_x = 8{,}5/256$) ?",
+      "back": "**Fuite spectrale** : tous les $X[k]$ sont non nuls (on échantillonne entre les zéros du lobe), maximum réduit (~84 au lieu de 128)."
+    },
+    {
+      "key": "tsig2p-hann",
+      "chap": "TFD et fenêtrage",
+      "front": "Intérêt et défaut de la fenêtre de Hann par rapport à la rectangulaire ?",
+      "back": "Lobes secondaires beaucoup plus bas ($-31$ dB contre $-13$ dB) : voit une petite raie près d'une grande. Défaut : lobe principal **deux fois plus large**. Code : `x .* hanning(N).'`"
+    },
+    {
+      "key": "tsig2p-shannon",
+      "chap": "TFD et fenêtrage",
+      "front": "Condition de Shannon sur $f_e$ ; conséquence sinon ?",
+      "back": "$f_e \\geq 2 f_{max}$. Sinon les copies du spectre se recouvrent : **repliement**."
+    },
+    {
+      "key": "tsig2p-note-freq",
+      "chap": "Signaux sonores",
+      "front": "Fréquence de la note n° $p$ (convention du poly) et réciproque ?",
+      "back": "$$f_0 = 440 \\times 2^{(p-69)/12}, \\qquad p = 69 + 12\\log_2(f_0/440)$$\nla4 = 69 = 440 Hz ; une octave = 12 numéros = fréquence × 2."
+    },
+    {
+      "key": "tsig2p-note-wav",
+      "chap": "Signaux sonores",
+      "front": "Fréquence et note de `note.wav` ($f_e$ = 8 kHz, 3 s) ?",
+      "back": "Pic à 622,3 Hz, $p = 75$ : ré♯5 / mi♭5 (un demi-ton sous mi5 = 76 = 659,3 Hz)."
+    },
+    {
+      "key": "tsig2p-ligne-colonne",
+      "chap": "Signaux sonores",
+      "front": "Piège quand on additionne `audioread(...)` et une note créée avec `0:N-1` ?",
+      "back": "`audioread` rend une **colonne**, `create_note` une **ligne** : la somme fait une matrice $N \\times N$ (ou une erreur). Transposer : `x + mi.'`"
+    },
+    {
+      "key": "tsig2p-octave-vitesse",
+      "chap": "Signaux sonores",
+      "front": "Jouer une mélodie une octave plus bas ; 50 % plus vite ?",
+      "back": "Octave : `note_vect - 12` (en laissant les silences `-1` inchangés). Plus vite : `d_vect / 1.5`."
+    },
+    {
+      "key": "tsig2p-spectrogram",
+      "chap": "Signaux sonores",
+      "front": "Syntaxe de `spectrogram` et compromis sur la taille des trames ?",
+      "back": "`spectrogram(x, fenetre, recouvrement, M, fe, 'yaxis')`. Trame longue : bonne résolution en fréquence, mauvaise en temps ; trame courte : l'inverse."
+    },
+    {
+      "key": "tsig2p-parole",
+      "chap": "Signaux sonores",
+      "front": "Sur le spectrogramme d'un signal de parole, à quoi reconnaît-on les voyelles, les /z/, une sinusoïde parasite ?",
+      "back": "Voyelles : formants (bandes horizontales sous ~5 kHz). /z/ : énergie diffuse en hautes fréquences. Parasite : trait horizontal sur toute la durée, même dans les silences."
+    },
+    {
+      "key": "tsig2p-filter-signe",
+      "chap": "Filtrage linéaire",
+      "front": "Coefficients `b` et `a` de `filter` pour $y[n] = \\frac13 y[n-1] + \\frac13 x[n] + \\frac13 x[n-1]$ ?",
+      "back": "`b = [1/3 1/3]; a = [1 -1/3];` : les termes en $y$ passent à gauche, **le signe change**."
+    },
+    {
+      "key": "tsig2p-hz",
+      "chap": "Filtrage linéaire",
+      "front": "Fonction de transfert de $\\sum_i a_i y[n-i] = \\sum_j b_j x[n-j]$ ; lien avec $H(f)$ ?",
+      "back": "$$H(z) = \\frac{\\sum_j b_j z^{-j}}{\\sum_i a_i z^{-i}}, \\qquad H(f) = H(z)\\big|_{z = e^{j2\\pi f/f_e}}$$"
+    },
+    {
+      "key": "tsig2p-poles-zeros-lecture",
+      "chap": "Filtrage linéaire",
+      "front": "Comment lire $|H(f)|$ sur le diagramme pôles-zéros ?",
+      "back": "$|H|$ petit près d'un zéro (nul si le zéro est sur le cercle unité), grand près d'un pôle. Point $e^{j\\theta}$ ↔ $f = \\theta f_e/(2\\pi)$ : $z = 1$ ↔ $0$, $z = -1$ ↔ $f_e/2$."
+    },
+    {
+      "key": "tsig2p-stabilite",
+      "chap": "Filtrage linéaire",
+      "front": "Condition de stabilité d'un filtre RII ? d'un RIF ?",
+      "back": "RII : tous les pôles **strictement dans** le cercle unité (`all(abs(roots(a)) < 1)`). RIF : toujours stable."
+    },
+    {
+      "key": "tsig2p-t1-type",
+      "chap": "Filtrage linéaire",
+      "front": "Type du filtre $T_1$ : $y[n] = \\frac13 y[n-1] + \\frac13 x[n] + \\frac13 x[n-1]$ ?",
+      "back": "Zéro en $-1$, pôle en $1/3$ : $H(1) = 1$, $H(-1) = 0$ : **passe-bas** (il lisse le signal)."
+    },
+    {
+      "key": "tsig2p-t2-type",
+      "chap": "Filtrage linéaire",
+      "front": "Type du filtre $T_2$ : $y[n] = \\frac13 y[n-1] + \\frac23 x[n] - \\frac23 x[n-1]$ ?",
+      "back": "Zéro en $+1$, pôle en $1/3$ : $H(1) = 0$, $H(-1) = 1$ : **passe-haut** (effet de dérivée)."
+    },
+    {
+      "key": "tsig2p-freqz",
+      "chap": "Filtrage linéaire",
+      "front": "Obtenir $H[k]$ sur $M$ points répartis sur $[0, 2\\pi[$ ; en Hz ?",
+      "back": "`[H, w] = freqz(b, a, M, 'whole');` ; en Hz : `[H, f] = freqz(b, a, M, 'whole', fe);`"
+    },
+    {
+      "key": "tsig2p-y-xh",
+      "chap": "Filtrage linéaire",
+      "front": "Pourquoi `fft(filter(b,a,x))` ≠ exactement `fft(x).*H` ?",
+      "back": "`filter` part de conditions initiales nulles (**transitoire**), alors que $X[k]H[k]$ correspond à une convolution **circulaire**. L'écart est faible si le transitoire est court devant $N$."
+    },
+    {
+      "key": "tsig2p-impz",
+      "chap": "Filtrage linéaire",
+      "front": "Deux façons d'obtenir la réponse impulsionnelle d'un filtre `(b, a)` ?",
+      "back": "`impz(b, a, L)` ou `filter(b, a, [1 zeros(1, L-1)])`."
+    },
+    {
+      "key": "tsig2p-resonateur",
+      "chap": "Filtrage linéaire",
+      "front": "Pôles $r\\,e^{\\pm j\\theta}$ avec $r$ proche de 1 : effet sur $|H|$ et sur $h[n]$ ?",
+      "back": "Résonance (pic) vers $f = \\theta f_e/(2\\pi)$, d'autant plus étroite que $r \\to 1$. $h[n]$ : sinusoïde amortie, enveloppe en $r^n$."
+    },
+    {
+      "key": "tsig2p-rsb",
+      "chap": "Débruitage",
+      "front": "Définition du RSB (poly) et amplitude $G$ d'un bruit $G\\,b$ pour un RSB donné ?",
+      "back": "$$\\mathrm{RSB_{dB}} = 10\\log_{10}\\frac{\\sum s^2}{\\sum e^2}, \\qquad G = \\sqrt{\\frac{\\sum s^2}{\\sum b^2 \\cdot 10^{\\mathrm{RSB}/10}}}$$"
+    },
+    {
+      "key": "tsig2p-h1-type",
+      "chap": "Débruitage",
+      "front": "Type et zéros de $H_1(z) = 1 - 2r\\cos(2\\pi f_0/f_e)\\, z^{-1} + r^2 z^{-2}$ ?",
+      "back": "RIF d'ordre 2, **réjecteur** (coupe-bande) en $f_0$. Zéros $r\\,e^{\\pm j2\\pi f_0/f_e}$ ; $r = 1$ : réjection totale en $f_0$."
+    },
+    {
+      "key": "tsig2p-h1-defaut",
+      "chap": "Débruitage",
+      "front": "Défaut du réjecteur RIF $H_1$ avec $r = 1$ ?",
+      "back": "Il n'est pas plat ailleurs (ex. $f_0 = 0{,}2 f_e$ : $|H_1(0)| = 1{,}38$, $|H_1(f_e/2)| = 2{,}62$) : il **déforme** le signal utile."
+    },
+    {
+      "key": "tsig2p-h2",
+      "chap": "Débruitage",
+      "front": "Construction du réjecteur à pôles $H_2 = B/A$ et intérêt ?",
+      "back": "`B = real(poly([z0 conj(z0)]))`, `A = real(poly([r*z0 r*conj(z0)]))`, $z_0 = e^{j2\\pi f_0/f_e}$, $0 < r < 1$. Pôle et zéro se compensent loin de $f_0$ : $|H| \\approx 1$, encoche étroite."
+    },
+    {
+      "key": "tsig2p-plusieurs",
+      "chap": "Débruitage",
+      "front": "Supprimer deux sinusoïdes parasites avec des filtres ?",
+      "back": "Un réjecteur par fréquence, mis en cascade : `b = conv(b1, b2); a = conv(a1, a2);`"
+    },
+    {
+      "key": "tsig2p-debruitage-tfd",
+      "chap": "Débruitage",
+      "front": "Méthode de débruitage directement sur la TFD ?",
+      "back": "`X = fft(x)` ($M = N$), mettre à zéro `X(k0+1)` **et** `X(M-k0+1)` (plus quelques voisins si $k_0$ non entier), puis `y = real(ifft(X))`."
+    },
+    {
+      "key": "tsig2p-condition-m",
+      "chap": "Débruitage",
+      "front": "Condition sur $M$ pour reconstruire le signal par `ifft` ?",
+      "back": "$M \\geq N$ (en pratique $M = N$ : on retrouve exactement les $N$ échantillons)."
+    },
+    {
+      "key": "tsig2p-rsb-sortie",
+      "chap": "Débruitage",
+      "front": "Comment mesurer la qualité d'un débruitage, et quel piège ?",
+      "back": "$10\\log_{10}(\\sum s^2 / \\sum (y-s)^2)$. Ce critère pénalise aussi la **déformation** de $s$ par le filtre : un réjecteur RIF large peut donner un RSB pire qu'à l'entrée."
+    },
+    {
+      "key": "tsig2p-transpose",
+      "chap": "Pièges Matlab",
+      "front": "Différence entre `x'` et `x.'` ?",
+      "back": "`x'` transpose **et conjugue** ; `x.'` transpose seulement (à utiliser sur une TFD ou un $H$ complexe)."
+    },
+    {
+      "key": "tsig2p-audiowrite",
+      "chap": "Pièges Matlab",
+      "front": "`soundsc` plante : comment écouter un signal ?",
+      "back": "`audiowrite('sortie.wav', x/max(abs(x)), fe)` puis lecteur (normaliser : `audiowrite` écrête hors de $[-1, 1]$)."
+    },
+    {
+      "key": "tsig2p-load-struct",
+      "chap": "Pièges Matlab",
+      "front": "Différence entre `load('biomed.mat')` et `S = load('biomed.mat')` ?",
+      "back": "Le premier met les variables dans le *workspace* ; le second les range dans une structure (`S.fe`, `S.signal`…)."
+    }
+  ]
+}

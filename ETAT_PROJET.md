@@ -3,7 +3,7 @@
 > Où en est le projet. Mis à jour **à la fin de chaque session de travail**.
 > Vision et méthode : `CONTEXTE_PROJET.md`. Règles : `conventions.md`. Technique : `architecture.md`. Tâches : `TODO.md`.
 >
-> Dernière mise à jour : 5 novembre 2026 (EAEP1 : TD SEPIC corrigé).
+> Dernière mise à jour : 12 novembre 2026 (TSIG2 : préparation du TP noté du 16 novembre).
 
 ---
 
@@ -151,7 +151,7 @@ Aucun chapitre rédigé : statut `brouillon` pour tous les chapitres proposés. 
 | NUMR1 — Réseaux et Internet | à établir | 368 p. de diapositives ; paquet hérité `reseaux.json` |
 | PROJ1 — Projet analogique | projet | 7 sujets, ressources du groupe D |
 | TSIG1 — Traitement numérique du signal | **5 chapitres `verifie`** (20 octobre 2026) | plan des notes d'Armand ; 30 AV ouverts (1/4/9/11/5) ; détail dans la fiche matière |
-| TSIG2 — TP signal | TP | poly 2026-2027 |
+| TSIG2 — TP signal | TP | poly 2026-2027 ; **préparation du TP noté du 16 novembre** (12 novembre 2026) : fiche Matlab, sujet blanc corrigé, codes de référence, paquet provisoire `tsig2p-` (41 cartes) |
 
 ### Sources disponibles (TS227)
 
@@ -324,3 +324,4 @@ Toutes ces décisions ont été **validées par Armand** le 6 octobre 2026 et re
 | 2026-11-04 | Bristol — EANA4 — TP 5/4, vraies mesures 4.1-4.2 | Relevés précédents (446,4 et 410 kHz) faits avec un autre composant, remplacés : $C_4 = 3{,}3$ nF : 400 kHz, gain 3,65, bande 361-421 kHz ; $C_4 = 1$ nF : 497 kHz, gain 10,7. Modèle ajusté ($L_1 \approx 206$ µH, $r \approx 15{,}4$ Ω) qui prédit la mesure à 1 nF ; `av-tp54-frequence-attendue` : proposition de levée (pas d'erreur de l'énoncé), à confirmer par Armand ; PDF régénéré |
 | 2026-11-04 | Bristol — EANA4 — TP 5/4, fin des mesures | 4.3 : $V_R = V_{in}$ à 2,7 Vcàc (90 % de la borne du modèle ajusté) ; 5° : 395 kHz, $A_2$ −40 dB, $A_3$ −20 dB (sinus écrêté, cohérent avec 4.3) ; 6° : résonateur à 446 kHz (prévu 446,0-446,05 kHz) ; page et PDF à jour. Reste : FFT de 4.3 (non relevées), bloc `av-tp54-frequence-attendue` à lever si Armand est d'accord |
 | 2026-11-05 | Bristol — EAEP1 — TD SEPIC | Sujet de l'EI-TD du 6 novembre (`S_24_EA207_TD_SEPIC_JMV.pdf`, trouvé dans `Documents/Enseirb/2A`) copié dans `sources/eaep1/td/td-sepic-2024-vinassa.pdf` (MD5 contrôlé) ; page `td/td01-sepic.qmd` au format des TD d'EARF1 (16 images, `td/sujets/decoupe-td.py`), solutions de Claude en *Complément* (15 questions, valeurs recalculées) ; figure `figures/td01-sepic-chronogrammes.py` + SVG ($L_2$ = 680 µH choisi, non donné) ; **2 AV ouverts** : `av-td-sepic-unite-l1` (« 330 µF » pour $L_1$), `av-td-sepic-notation-ondulation` ($U_{C\max}$ pour $u_s$) ; `_quarto.yml` (section « TD corrigés » d'EAEP1), fiche matière, inventaire. Rendu Quarto non contrôlé. Fichier temporaire `Claude outputs/contact-td-sepic.png` supprimable |
+| 2026-11-12 | Bristol — TSIG2 — Préparation du TP noté | TP noté sur machine le **lundi 16 novembre 2026**, codes des TP autorisés (Armand) ; parties 1 à 3 du poly faites en séance. `fiches/fiche-matlab-tp.qmd` (antisèche Matlab) et `fiches/sujet-blanc-tp-note.qmd` (sujet inédit de 2 h + corrigé, 3 exercices), entièrement en *Complément* ; codes de référence `fiches/code/*.m` + `tsig2-codes-tp.zip` (un script par section 2.1.1 à 3.3, réjecteur à pôles 4.1, fonctions utilitaires, générateur et corrigé du sujet blanc ; publiés via `resources:`, signaux non inclus), tous exécutés sous GNU Octave 8.4 avec `signaux.zip` ; **paquet provisoire** `revision/cartes/tsig2-tp-note.json` (41 cartes, préfixe `tsig2p-`, même dérogation que `tsig1p-` : demande d'Armand avant l'épreuve) ajouté à `index.json` ; `_quarto.yml` (sections « Fiches de révision » et « Annales corrigées » de TSIG2, les annales n'y figuraient pas), fiche matière. Contrôles : 367 formules MathJax 3.2.2 sans erreur ; rendu des deux pages avec Quarto 1.6 (projet minimal) sans avertissement. **Choix par défaut à valider** : sujet blanc rangé dans `fiches/` ; codes publiés sur le site. À faire par Armand : push, relire les codes |
