@@ -1,0 +1,36 @@
+---
+title: "TD 2 — Abaque de Nichols (corrigé)"
+subtitle: "AUTO1, P. Melchior · lieux de Black d'une boucle ouverte avec et sans retard pur, lecture des marges"
+matiere: auto1
+date-modified: 2026-11-22
+sources:
+  - id: td2
+    fichier: td/td02-abaque-nichols.pdf
+    nature: officielle
+    version: "TD 2 — abaque de Black, scan annoté à la main"
+    pages: "1"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.complement}
+Le TD 2 est une feuille d'**abaque de Black** (Nichols) scannée, sur laquelle sont tracés à la main deux lieux ; **aucune question n'est écrite** [td2]. La feuille est reproduite telle quelle ; la figure recalculée et la lecture des marges sont de Claude. Aucun corrigé d'élève.
+
+Cours associé : [marges de stabilité](../cours/02-analyse-boucle-fermee.qmd#def-marges) et [lien entre marge de phase et dépassement](../cours/02-analyse-boucle-fermee.qmd#prp-depassement-marge) (chapitre 2).
+:::
+
+## La feuille du TD {#sec-td2-black}
+
+![Feuille du TD 2 : abaque de Black annoté à la main [td2, p. 1].](sujets/td02-abaque.png){fig-alt="Abaque de Black (gain en dB en fonction de la phase en degrés) avec courbes iso-module et iso-phase de la boucle fermée ; deux lieux tracés à la main, gradués en rad/s, pour KG(jω) = 16/(jω(1 + 0,4jω)) et T(jω) = KG(jω) e^(−0,03 jω)."}
+
+Les lieux tracés sont ceux de
+$$
+KG(j\omega) = \frac{16}{j\omega(1 + 0{,}4j\omega)} \qquad\text{et}\qquad T(j\omega) = KG(j\omega)\,e^{-0{,}03j\omega},
+$$
+gradués en pulsation (rad/s) [td2, p. 1].
+
+![Lieux de Black de $KG(j\omega)$ (rouge) et de $T(j\omega)$, même gain avec un retard pur (vert), points gradués en rad/s. D'après le TD [td2, p. 1], recalculés ; valeur du retard (0,03 s) lue sur le manuscrit.](../figures/02-td2-black.svg){#fig-td2-black}
+
+::: {.complement}
+**Lecture des marges** (Claude). Pour $KG$ : $|KG(j\omega_u)| = 1$ donne $\omega_u \approx 6{,}1$ rad/s, $\operatorname{Arg} = -90° - \arctan(0{,}4\,\omega_u) = -157{,}7°$, d'où $M_\varphi \approx 22°$ ; l'argument n'atteint jamais $-180°$ : marge de gain infinie. Le retard pur ne change pas le gain mais retranche $0{,}03\,\omega$ rad à l'argument : à $\omega_u$, $-10{,}5°$, d'où $M_\varphi \approx 12°$, et le lieu coupe désormais l'axe $-180°$ vers 9 rad/s, avec une marge de gain d'environ 6,5 dB. Un retard **dégrade la stabilité**. Avec $M_\varphi \approx 22°$, le premier dépassement serait de l'ordre de 50 % ([chapitre 2](../cours/02-analyse-boucle-fermee.qmd#fig-depassement-marge)). Le retard est écrit à la main au bas de la feuille ; la valeur 0,03 s est la lecture la plus probable et reste à confirmer sur l'original.
+:::

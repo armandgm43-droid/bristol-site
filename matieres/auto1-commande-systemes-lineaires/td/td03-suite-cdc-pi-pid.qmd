@@ -1,0 +1,184 @@
+---
+title: "TD 3 — Suite cahier des charges, PI et PID (corrigé)"
+subtitle: "AUTO1, P. Melchior · exercice 3 : commande en position d'un moteur à courant continu (retour haptique)"
+matiere: auto1
+date-modified: 2026-11-22
+sources:
+  - id: td3
+    fichier: td/td03-suite-cdc-pi-pid.pdf
+    nature: officielle
+    version: "TD 3 — suite cahier des charges, PI, PID (exercice 3, avec éléments de correction)"
+    pages: "1-4"
+  - id: corrige-2023-pidf-moteur
+    fichier: corriges/2023-td-commande-pidf-moteur.pdf
+    nature: externe
+    version: "corrigé manuscrit d'un ancien élève, « Commande d'un PIDF d'un moteur »"
+    pages: "1-5"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.complement}
+Énoncé découpé question par question [td3]. Le document distribué contient des **éléments de correction** de l'enseignant pour les questions 1.4, 2.1 et 2.2 (p. 2-4), repris en texte normal ; le corrigé d'un ancien élève est en *Notes externes* [corrige-2023-pidf-moteur] ; les solutions des autres questions et les vérifications sont de Claude (*Complément*, recalculées en Python).
+
+Le même exercice est l'« Exercice 3 » du recueil de TD d'une année antérieure (`td/recueil-td-melchior-ancienne-version.pdf`).
+
+Cours associé : [précision et rejet des perturbations](../cours/02-analyse-boucle-fermee.qmd#prp-rejet-perturbation) (questions 1.1 à 1.3, chapitre 2) ; [synthèse PI](../cours/03-synthese-pidf-temps-continu.qmd#prp-synthese-pi), [PD](../cours/03-synthese-pidf-temps-continu.qmd#prp-synthese-pd) et [méthodologie PIDF](../cours/03-synthese-pidf-temps-continu.qmd#sec-methodologie-pidf) (questions 1.4 à 2.3, chapitre 3).
+:::
+
+## Énoncé {#sec-td3-enonce}
+
+::: {#exr-td3-moteur}
+## Commande en position d'un moteur à courant continu
+
+![](sujets/td03-ex3.png){fig-alt="Commande en position d'un moteur à courant continu d'un système à retour haptique. G(p) modèle du procédé (hacheur + moteur + charge + capteur), C(p) correcteur cascade, G(p) = 4/[p(1 + p/10)(1 + 10^-2 p)]. 1re partie : schéma Ve, ε, C(p), U, perturbation de commande Pu ajoutée avant G(p), perturbation de sortie Ps ajoutée après, sortie Vs, retour unitaire. Cahier des charges : en régulation, rejet des perturbations avec un temps de réponse à ±5 % de 0,4 s, rejet de ps(t) et de pu(t) ; en asservissement, premier dépassement de l'ordre de 20 % et précision statique parfaite."}
+:::
+
+$$
+G(p) = \frac{4}{p\left(1 + \dfrac{p}{10}\right)\left(1 + 10^{-2}p\right)}.
+$$ {#eq-g-td3}
+
+::: {.notes-externes}
+Lecture du cahier des charges par un ancien élève [corrige-2023-pidf-moteur, p. 1] : $t_r = 0{,}4$ s $\approx 3/\omega_u$, d'où $\omega_u = 7{,}5$ rad/s ; rejet de $p_s$ ; rejet de $p_u$ : « nécessité d'une action (I) dans $C(p)$ » ; $D_1 \approx 20\ \%$, d'où $M_\varphi \approx 45°/50°$ ; $\varepsilon_s = 0$ « déjà assurée par l'intégration dans $G(p)$ ».
+:::
+
+## Première partie : étude sans calcul {#sec-td3-analyse}
+
+::: {#exr-td3-rejet-precision}
+## Rejet et précision sans calcul
+
+![](sujets/td03-q1-1.png){fig-alt="1.1 Étude du rejet des perturbations de sortie (Ve(p) = 0). Décrire, sans calcul, l'évolution de la sortie lorsqu'une perturbation de sortie de type échelon se produit (ps(t) = échelon d'amplitude ps0) : donner Vs(p)/Ps(p), déterminer le régime permanent de vs(t), conclure sur le rejet des perturbations de sortie."}
+:::
+
+::: {.complement}
+**Solution** (Claude ; pas de corrigé officiel). $V_s/P_s = 1/(1 + C(p)G(p))$. Le procédé contient **une intégration** : $i \geq 1$ quel que soit $C$, donc $v_s(\infty) = 0$ ([chapitre 2](../cours/02-analyse-boucle-fermee.qmd#sec-rejet-sortie)) : la perturbation de sortie est rejetée, la sortie revient à zéro après un transitoire, sous réserve que la boucle soit stable.
+:::
+
+::: {.notes-externes}
+[corrige-2023-pidf-moteur, p. 1] : $V_s/P_s = 1/(1 + C(p)G(p))$ ; « régime permanent : 0 (intégrale dans $G(p)$) » ; perturbations $P_s$ rejetées.
+:::
+
+![](sujets/td03-q1-2.png){fig-alt="1.2 Étude du rejet des perturbations de commande (Ve(p) = 0) : donner Vs(p)/Pu(p), déterminer le régime permanent de vs(t), conclure sur le rejet des perturbations de commande."}
+
+::: {.complement}
+**Solution** (Claude). $V_s/P_u = G(p)/(1 + C(p)G(p))$. Si $C$ n'a pas d'intégration ($k = 0$) : $v_s(\infty) = p_{u0}\,G_0/\beta_0 = p_{u0}/C_0$, la perturbation n'est pas rejetée. Il faut **une intégration dans $C(p)$** ([chapitre 2](../cours/02-analyse-boucle-fermee.qmd#eq-rejet-commande)) ; alors $v_s(\infty) = 0$.
+:::
+
+::: {.notes-externes}
+[corrige-2023-pidf-moteur, p. 1] : $V_s/P_u = G(p)/(1 + C(p)G(p))$, $P_u(p) = p_{u0}/p$ ; « rejet si au moins une action intégrale dans $C(p)$ ».
+:::
+
+![](sujets/td03-q1-3.png){fig-alt="1.3 Étude de la précision : déterminer sans calcul, en fonction de C0, gain statique de C(p), la valeur de l'erreur statique (ve(t) = échelon d'amplitude ve0) et les expressions de l'écart de traînage et du retard (ve(t) = rampe de pente ve0)."}
+
+::: {.complement}
+**Solution** (Claude). Si $C$ n'a pas d'intégration : $i = 1$, $\beta_0 = 4C_0$, donc $\varepsilon_s = 0$, $\varepsilon_t = v_{e0}/(4C_0)$ et retard $T = 1/(4C_0)$ ([chapitre 2](../cours/02-analyse-boucle-fermee.qmd#prp-erreurs-permanentes)). Avec l'intégration exigée par la question 1.2, $i = 2$ : $\varepsilon_s = \varepsilon_t = 0$.
+:::
+
+::: {.notes-externes}
+[corrige-2023-pidf-moteur, p. 1] : « $\varepsilon_s = 0$ (intégration dans $G(p)$) ; $\varepsilon_T$ = écart de traînage $= v_{e0}/\beta_0 = v_{e0}/(4C_0)$ ; $T$ = retard $= 1/\beta_0 = 1/(4C_0)$ ».
+:::
+
+## Première partie : synthèse du correcteur {#sec-td3-synthese}
+
+::: {#exr-td3-synthese}
+## Synthèse d'un PI
+
+![](sujets/td03-q1-4.png){fig-alt="1.4 Étude de la correction : déterminer ωu ; tracer les diagrammes asymptotiques de Bode de G(jω) ; tracer le diagramme asymptotique du lieu de Nichols de G(jω) ; déterminer |G(jωu)|dB et Arg[G(jωu)]° ; compte tenu des réponses aux questions 1.1, 1.2 et 1.3, donner la structure du correcteur minimal nécessaire ; déterminer le régulateur C(p)."}
+:::
+
+Éléments de correction [td3, p. 2-4] :
+$$
+G(j\omega) = \frac{4}{j\omega\left(1 + j\frac{\omega}{10}\right)\left(1 + j\frac{\omega}{100}\right)},
+$$
+$$
+|G(j\omega)|_\mathrm{dB} = 20\log 4 - 20\log\omega - 10\log\left[1 + \left(\frac{\omega}{10}\right)^2\right] - 10\log\left[1 + \left(\frac{\omega}{100}\right)^2\right],
+\qquad
+\operatorname{Arg}[G(j\omega)] = -90° - \arctan\frac{\omega}{10} - \arctan\frac{\omega}{100}.
+$$
+À $\omega_u = 7{,}5$ rad/s : $|G(j\omega_u)|_\mathrm{dB} = -7{,}42$ dB, soit $|G(j\omega_u)| = 0{,}43$, et $\operatorname{Arg}[G(j\omega_u)] = -131°$.
+
+On veut $\omega_u = 7{,}5$ rad/s et une marge de phase de 45°, donc un argument de la boucle ouverte à $\omega_u$ de $-135°$ : $\operatorname{Arg}[C(j\omega_u)G(j\omega_u)] = -180° + M_\varphi = -135°$. Correcteur minimal : PI, et marge de phase de 45° : le PI suffit.
+$$
+C(j\omega) = C_0\,\frac{1 + \frac{j\omega}{\omega_i}}{\frac{j\omega}{\omega_i}}, \qquad |C(j\omega)| = C_0\,\frac{\sqrt{1 + \left(\frac{\omega}{\omega_i}\right)^2}}{\frac{\omega}{\omega_i}}, \qquad \operatorname{Arg}[C(j\omega)] = -90° + \arctan\frac{\omega}{\omega_i}.
+$$
+On a $\operatorname{Arg}[G(j\omega_u)] = -131°$, d'où $\operatorname{Arg}[C(j\omega_u)] = -135° - (-131°) = -4°$ ; on en déduit $\omega_i$ tel que $-90° + \arctan(\omega_u/\omega_i) = -4°$ : $\omega_i = 0{,}52$ rad/s. Et $C_0$ tel que $|C(j\omega_u)G(j\omega_u)| = 1$ : $C_0 = 2{,}33$. D'où
+$$
+C(j\omega) = 2{,}33\,\frac{1 + \frac{j\omega}{0{,}52}}{\frac{j\omega}{0{,}52}}.
+$$
+
+::: {.notes-externes}
+[corrige-2023-pidf-moteur, p. 1-4] : mêmes expressions du module et de l'argument ; diagrammes asymptotiques de Bode tracés à la main (gain de 12 dB à 1 rad/s, cassures à 10 et 100 rad/s ; argument en paliers $-90°$, $-180°$, $-270°$) et lieu de Nichols asymptotique en escalier ; $|G(j\omega_u)| = -7{,}42$ dB, $\operatorname{Arg} = -131°$ ; « un régulateur PI suffit » ; $\operatorname{Arg}[C(j\omega_u)] = -4°$, $\arctan(\omega_u/\omega_i) = 86°$, $\omega_i = 0{,}52$ rad/s ; $0{,}42\,C_0\sqrt{1 + (\omega_u/\omega_i)^2}/(\omega_u/\omega_i) = 1$, $C_0 = 2{,}33$.
+:::
+
+::: {.complement}
+Vérification (Claude). $\omega_u = 3/t_r = 3/0{,}4 = 7{,}5$ rad/s ([chapitre 2](../cours/02-analyse-boucle-fermee.qmd#eq-temps-reponse)) ; $M_\varphi = 45°$ correspond à $D_1 \approx 25\ \%$, choix cohérent avec « de l'ordre de 20 % ». Recalcul : $|G(j7{,}5)| = 0{,}426$ ($-7{,}42$ dB), $\operatorname{Arg} = -131{,}2°$ ; $\omega_i = 7{,}5/\tan 86° = 0{,}524$ rad/s ; $C_0 = 1/(1{,}002 \times 0{,}426) = 2{,}34$ : confirmés.
+
+Asymptotes de Bode : gain $20\log 4 = 12$ dB à 1 rad/s, pente $-20$ dB/déc jusqu'à 10 rad/s, $-40$ jusqu'à 100 rad/s, puis $-60$ ; argument asymptotique $-90°$, $-180°$ puis $-270°$. Le lieu de Nichols asymptotique est l'escalier correspondant (segments verticaux à $-90°$, $-180°$, $-270°$).
+:::
+
+![](sujets/td03-q1-5.png){fig-alt="1.5 Étude de la sensibilité de l'entrée : l'entrée du procédé est limitée à ±10 V. Établir U(p)/Ve(p) ; vérifier si la commande sature pour un échelon de consigne de 0,1 V (petits déplacements) puis de 1 V (grands déplacements)."}
+
+::: {.complement}
+**Solution** (Claude ; pas de corrigé officiel). $U/V_e = C/(1 + CG)$ ([chapitre 2](../cours/02-analyse-boucle-fermee.qmd#eq-sensibilites)) ; le gain HF du PI vaut $C_0$, donc $u(0^+) = v_{e0}\lim_{p\to\infty}C(p) = 2{,}33\,v_{e0}$ : 0,23 V pour 0,1 V et 2,33 V pour 1 V, **pas de saturation**.
+:::
+
+::: {.notes-externes}
+[corrige-2023-pidf-moteur, p. 4] : $U/V_e = C(p)/(1 + C(p)G(p))$ ; pic de commande $u(0^+) = v_{e0}\lim_{p\to\infty} C(p) = 2{,}33\,v_{e0}$, soit 0,233 V pour $v_{e0} = 0{,}1$ V et 2,33 V pour 1 V.
+:::
+
+![](sujets/td03-q1-6.png){fig-alt="1.6 Conclusion : conclure sur la loi de commande précédente ; proposer d'éventuelles modifications ou améliorations de la loi de commande et de C(p)."}
+
+::: {.complement}
+**Solution** (Claude). La commande est loin de la limite de 10 V : le régulateur est sous-exploité ; on peut demander plus de rapidité (2e partie). Le PI rejette les deux perturbations et assure la précision (deux intégrations dans la boucle).
+:::
+
+::: {.notes-externes}
+[corrige-2023-pidf-moteur, p. 4] : « ne sature pas, ≪ 10 V, donc on n'utilise pas beaucoup notre régulateur ; on pourrait gagner en performance, par exemple en diminuant le temps de réponse ».
+:::
+
+## Deuxième partie : temps de réponse divisé par deux {#sec-td3-partie2}
+
+![](sujets/td03-partie2.png){fig-alt="2e partie : on souhaite maintenant obtenir un temps de réponse à ±5 %, tr2, deux fois plus petit, de 0,2 s."}
+
+![](sujets/td03-q2-1.png){fig-alt="2.1 Étude de la correction : déterminer ωu2 ; déterminer |G(jωu2)|dB et Arg[G(jωu2)]° ; donner la structure du correcteur le plus optimal nécessaire ; déterminer le régulateur C2(p)."}
+
+Éléments de correction [td3, p. 4]. À $\omega_u = 15$ rad/s : $|G(j\omega_u)|_\mathrm{dB} = -16{,}7$ dB, soit $|G(j\omega_u)| = 0{,}14$, et $\operatorname{Arg}[G(j\omega_u)] = -155°$. Il faut une action intégrale ; on veut $|C(j\omega_u)G(j\omega_u)| = 1$ à $\omega_u = 15$ rad/s et $\operatorname{Arg}[C(j\omega_u)G(j\omega_u)] = -180° + 45° = -135°$. Il faut bien un correcteur PD en plus du PI : PID,
+$$
+C(j\omega) = C_0\,\frac{1 + \frac{j\omega}{\omega_i}}{\frac{j\omega}{\omega_i}}\cdot\frac{1 + \frac{j\omega}{\omega_b}}{1 + \frac{j\omega}{\omega_h}}.
+$$
+$\omega_i = \omega_u/5 = 3$ rad/s, d'où un argument de l'intégrateur $-90° + \arctan(\omega_u/\omega_i) = -11{,}3°$ ; $\phi_m = \operatorname{Arg}[C(j\omega_u)] = -135° - (-155° - 11{,}3°) = +31{,}3°$, $a = 3{,}16$,
+$$
+\omega_b = \frac{\omega_u}{\sqrt a} = 8{,}43\ \text{rad/s}, \qquad \omega_h = \omega_u\sqrt a = 26{,}7\ \text{rad/s}, \qquad C_0 = \frac{1}{\sqrt a \cdot 1 \cdot |G(j\omega_u)|} = 4{,}01.
+$$
+D'où
+$$
+C_2(j\omega) = 4{,}01\,\frac{1 + \frac{j\omega}{3}}{\frac{j\omega}{3}}\cdot\frac{1 + \frac{j\omega}{8{,}43}}{1 + \frac{j\omega}{26{,}7}}.
+$$
+
+::: {.notes-externes}
+[corrige-2023-pidf-moteur, p. 4-5] : $\omega_u = 3/t_r = 15$ rad/s ; $|G(j\omega_u)| = -16{,}7$ dB, $\operatorname{Arg} = -155°$ ; « il faut un régulateur PID » ; $\omega_i = \omega_u/5 = 3$ rad/s, module de l'intégrateur pris égal à 1 et argument $-11{,}3°$ ; $\phi_m = -180° + 45° - (-155° - 11{,}3°) = +31{,}3°$, $a = 3{,}16$, $\omega_b = 8{,}43$ rad/s, $\omega_h = 26{,}7$ rad/s, $C_0 = 1/(1 \cdot \sqrt{3{,}16} \cdot 0{,}14) = 4{,}01$.
+:::
+
+::: {.complement}
+Vérification (Claude). Recalcul : $|G(j15)| = 0{,}146$ ($-16{,}7$ dB), $\operatorname{Arg} = -154{,}8°$ ; $a = 3{,}162$, $\omega_b = 8{,}43$ rad/s, $\omega_h = 26{,}7$ rad/s : confirmés. Le TD prend le module de l'intégrateur égal à 1 et $|G| = 0{,}14$ ; avec $|C_I(j\omega_u)| = \sqrt{1 + 5^2}/5 = 1{,}02$ et $|G| = 0{,}146$, on trouverait $C_0 = 3{,}77$. « Le plus optimal » : la rapidité demandée place $\omega_u$ là où $\operatorname{Arg}[G] = -155°$ ; avec l'intégration, il manque plus de 30° de phase pour tenir $M_\varphi = 45°$ : l'avance de phase (action D) devient indispensable.
+:::
+
+![](sujets/td03-q2-2.png){fig-alt="2.2 Étude de la sensibilité de l'entrée : vérifier si la commande sature pour un échelon de consigne de 0,1 V (petits déplacements) puis de 1 V (grands déplacements)."}
+
+Éléments de correction [td3, p. 4] : $u_0 = e_0\lim_{p\to\infty} C(p)$, d'où $U_0 = C_0\,a\,e_0 = 12{,}75\,e_0$.
+
+::: {.complement}
+Suite (Claude ; [chapitre 3](../cours/03-synthese-pidf-temps-continu.qmd#eq-pic-pd)). $C_0\,a = 4{,}01 \times 3{,}162 = 12{,}7$ (12,75 dans le TD, arrondi). Pour 0,1 V : $u(0^+) = 1{,}27$ V, pas de saturation ; pour 1 V : 12,7 V > 10 V, **la commande sature**.
+:::
+
+![](sujets/td03-q2-3.png){fig-alt="2.3 Conclusion : conclure sur la loi de commande précédente."}
+
+::: {.complement}
+**Solution** (Claude). Rapidité doublée au prix d'un pic de commande multiplié par 5,5 ; pour les grands déplacements, il faut réduire le pic : répartir l'avance de phase sur $n = 2$ cellules, réduire la marge de phase ou $\omega_u$ ([chapitre 3](../cours/03-synthese-pidf-temps-continu.qmd#sec-exemple-pidf-optimisation)), et ajouter une action F contre le bruit ([chapitre 2](../cours/02-analyse-boucle-fermee.qmd#sec-filtrage)).
+:::
+
+![Réponses indicielles simulées (échelon de 1 V, sans saturation) avec le PI de la 1re partie et le PID de la 2e partie : premier dépassement d'environ 27 % et 32 %, entrée dans la bande ±5 % vers 0,62 s et 0,54 s (lente convergence due aux intégrateurs), pic de commande 2,33 V et 12,7 V. Régulateurs du TD [td3, p. 3-4] ; simulation de Claude (complément).](../figures/03-td3-reponses.svg){#fig-td3-reponses}
+
+::: {.complement}
+Lecture de la simulation (Claude) : les temps de réponse obtenus sont plus longs que $3/\omega_u$ (0,4 s et 0,2 s visés) : la relation $t_r = 3/\omega_u$ vaut pour un second ordre, et l'action intégrale ajoute un pôle lent (près de $\omega_i$) qui allonge la convergence finale. Les dépassements restent de l'ordre de grandeur attendu pour $M_\varphi = 45°$ ; dans la 2e partie, le $C_0$ arrondi par excès (4,01 au lieu de 3,77) augmente un peu $\omega_u$ et réduit la marge, d'où 32 %.
+:::

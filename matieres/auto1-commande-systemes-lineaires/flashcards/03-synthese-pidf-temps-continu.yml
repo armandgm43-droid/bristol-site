@@ -341,7 +341,7 @@ cartes:
       TD 1 : $\operatorname{Arg}[G(j\omega)] = -120°$ à 25,3 rad/s, où $|G| = +32{,}7$ dB. Régulateur P pour $M_\varphi = 60°$ ?
     reponse: |
       $\omega_u = 25{,}3$ rad/s ; $C_0 = 10^{-32{,}7/20} = 1/43{,}15 = 0{,}023$.
-    ref: sec-td1-pi
+    ref: ../td/td01-1-synthese-pi.qmd#sec-td1-1-q2
     source: officiel
 
   - id: auto1-td1-pi-marge60
@@ -350,7 +350,7 @@ cartes:
       TD 1 : à $\omega_u = 18{,}4$ rad/s, $\operatorname{Arg}[G] = -100°$, $|G| = 62{,}37$. PI pour $M_\varphi = 60°$ ?
     reponse: |
       $\operatorname{Arg}[C(j\omega_u)] = -20°$, donc $\arctan(\omega_u/\omega_i) = 70°$ : $\omega_i = 18{,}4/\tan 70° = 6{,}7$ rad/s ; $C_0 = 1/(1{,}06 \times 62{,}37) = 0{,}015$.
-    ref: sec-td1-pi
+    ref: ../td/td01-1-synthese-pi.qmd#sec-td1-1-q7
     source: officiel
 
   - id: auto1-td1-pd
@@ -359,7 +359,7 @@ cartes:
       TD 1-2 : à $\omega_u = 70$ rad/s, on donne $|G| = +10$ dB et $\operatorname{Arg}[G] = -160°$. PD pour $M_\varphi = 45°$ ?
     reponse: |
       $\phi_m = 25°$, $a = 2{,}46$, $\omega_b = 44{,}6$ rad/s, $\omega_h = 109{,}8$ rad/s, $C_0 = 1/(\sqrt{a} \times 3{,}16) = 0{,}20$. (Ces données ne correspondent pas au $G(p)$ du TD : méthode seulement.)
-    ref: exr-td1-pd
+    ref: ../td/td01-2-synthese-pd.qmd#exr-td1-pd
     source: officiel
 
   - id: auto1-td3-pi
@@ -368,7 +368,7 @@ cartes:
       TD 3 : $G = \dfrac{4}{p(1 + p/10)(1 + 0{,}01p)}$, $t_r = 0{,}4$ s, $M_\varphi = 45°$. Structure minimale, $\omega_u$ et régulateur ?
     reponse: |
       PI (intégration exigée par le rejet de $p_u$). $\omega_u = 7{,}5$ rad/s, $|G| = 0{,}43$, $\operatorname{Arg} G = -131°$ ; $\operatorname{Arg} C = -4°$ : $\omega_i = 0{,}52$ rad/s, $C_0 = 2{,}33$ ; pic $2{,}33\,e_0$, pas de saturation à 1 V.
-    ref: sec-td3-synthese
+    ref: ../td/td03-suite-cdc-pi-pid.qmd#sec-td3-synthese
     source: officiel
 
   - id: auto1-td3-pid-saturation
@@ -377,5 +377,5 @@ cartes:
       TD 3, 2e partie : PID avec $C_0 = 4{,}01$ et $a = 3{,}16$, entrée limitée à ±10 V. La commande sature-t-elle pour un échelon de 0,1 V ? de 1 V ?
     reponse: |
       $u(0^+) = C_0\,a\,e_0 \approx 12{,}7\,e_0$ : 1,27 V pour 0,1 V (pas de saturation) ; 12,7 V pour 1 V : **saturation**.
-    ref: sec-td3-synthese
+    ref: ../td/td03-suite-cdc-pi-pid.qmd#sec-td3-synthese
     source: complement

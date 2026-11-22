@@ -137,57 +137,9 @@ $$
 **Vérification** (Claude). Avec $aT = 0{,}4$ et $e^{-0{,}4} = 0{,}6703$ : $\mathcal{Z}[B_0G] = \frac{K}{16}\,\frac{(4T - 1 + e^{-4T})z + (1 - e^{-4T} - 4Te^{-4T})}{(z-1)(z - e^{-4T})} = \frac{K}{16}\,\frac{0{,}0703z + 0{,}0616}{z^2 - 1{,}6703z + 0{,}6703}$ : les coefficients $0{,}07$, $0{,}06$, $1{,}67$, $0{,}67$, $26{,}72 = 16 \times 1{,}67$ et $10{,}72 = 16 \times 0{,}67$ sont confirmés. Avec les coefficients non arrondis, ceux de l'équation récurrente valent $4{,}40\cdot10^{-3}K$ et $3{,}85\cdot10^{-3}K$ (les notes divisent les valeurs arrondies 0,07 et 0,06 par 16). Cette équation relie la sortie à l'erreur (boucle ouverte, $C = 1$) ; avec un régulateur, $H(z) = \frac{C(z)\,\mathcal{Z}[B_0G]}{1 + C(z)\,\mathcal{Z}[B_0G]}$ lorsque $F = 1$, $C(z)$ se trouvant entre deux échantillonneurs.
 :::
 
-### TD 4 : boucle de commande {#sec-td4-boucle}
+### Exercice du TD {#sec-exercices-td-boucle}
 
-L'énoncé du TD 4 n'a pas été fourni ; l'exercice est reconstitué à partir du corrigé manuscrit d'un ancien élève.
-
-::: {#exr-td4-boucle}
-## TD 4, boucle de commande [corrige-2023-td4, p. 1]
-
-Boucle à retour unitaire : $e(t)$ → comparateur → $\varepsilon(t)$ → échantillonneur → $\varepsilon^*(t)$ → $G(p)$ → $s(t)$, avec $G(p) = \dfrac{2}{p(1 + 0{,}1p)}$ et $T = 0{,}1$ s.
-
-1. Déterminer la fonction de transfert discrète $H(z) = S(z)/E(z)$.
-2. Déterminer la réponse indicielle. Conclure sur le choix de la période d'échantillonnage.
-:::
-
-::: {.notes-externes}
-Corrigé de l'ancien élève [corrige-2023-td4, p. 1-3] :
-
-1. $S(p) = G(p)\,\varepsilon^*(p)$ et $\varepsilon(p) = E(p) - G(p)\,\varepsilon^*(p)$, d'où $S^*(p) = G^*(p)\,\varepsilon^*(p)$, $\varepsilon^*(p) = E^*(p) - G^*(p)\,\varepsilon^*(p)$ et $\frac{S^*(p)}{E^*(p)} = \frac{G^*(p)}{1 + G^*(p)}$, soit $H(z) = \frac{G(z)}{1 + G(z)}$. Avec $G(p) = \frac{20}{p(p+10)} = 2 \times \frac{10}{p(p+10)}$ : $G(z) = 2\,\frac{z(1 - e^{-1})}{(z-1)(z - e^{-1})}$, d'où (voir `av-h-td4-numerateur`) $H(z) = \frac{2(1 - e^{-1})}{z^2 + (1 - 3e^{-1})z + e^{-1}} = \frac{1{,}26}{z^2 - 0{,}1z + 0{,}37}$, « fonction de transfert discrète de l'asservissement, calculée pour $T = 0{,}1$ s ».
-2. $e(t) = u(t)$, $E(z) = \frac{z}{z-1}$ ; $S(z) = H(z)E(z) = \frac{2(1 - e^{-1})z}{z^2 + (1 - 3e^{-1})z + e^{-1}}\,\frac{z}{z-1} = \frac{1}{z-1} + \frac{(1 - 2e^{-1})z + e^{-1}}{z^2 + (1 - 3e^{-1})z + e^{-1}} = S_1(z) + S_2(z)$, d'où $s[mT] = s_1[mT] + s_2[mT]$ ; $s_1[mT] = u[(m-1)T]$ ; pour $s_2$, identification de $z\,S_2(z)$ au sinus amorti ([chapitre 4](04-signaux-echantillonnes-transformee-z.qmd#eq-z-sinus-amorti)) : $A = 0{,}658$, $\varphi = 0{,}41$ rad, $e^{-aT} = 0{,}6$, $\omega_0T = 1{,}48$ rad, d'où $s_2[(m+1)T] = 0{,}658 \times (0{,}6)^m\sin(1{,}48m + 0{,}41)\,u[mT]$, $s_2[mT] = \frac{0{,}658}{0{,}6}(0{,}6)^m\sin(1{,}48m - 1{,}07)\,u[(m-1)T]$ et
-$$
-s[mT] = \left[1 + 1{,}1\,(0{,}6)^m\sin(1{,}48m - 1{,}07)\right]u[(m-1)T],
-$$
-« réponse indicielle calculée pour $T = 0{,}1$ s, régime oscillatoire amorti ». Valeurs : $s = 0$ ; $1{,}26$ ; $1{,}37$ ; $0{,}95$ ; $0{,}86$ pour $m = 0$ à $4$, puis $\approx 1$.
-
-Conclusion : « la période d'échantillonnage est mal choisie. En effet on a $\tau = 0{,}1$ s, d'où $f_c = \frac{1}{2\pi\tau} = 1{,}6$ Hz, et $f_e = \frac{1}{T} = 10$ Hz » : $f_e$ n'est pas $\gg f_c$.
-:::
-
-::: {.a-verifier .tranche #av-h-td4-numerateur}
-**Source** [corrige-2023-td4, p. 1] : « $H(z) = \dfrac{2(1 - e^{-1})}{z^2 + (1 - 3e^{-1})z + e^{-1}} = \dfrac{1{,}26}{z^2 - 0{,}1z + 0{,}37}$ ».
-
-**Problème** : $G(z)$ a un facteur $z$ au numérateur, qui se retrouve dans $H(z) = G(z)/(1 + G(z))$ ; le corrigé l'utilise d'ailleurs à la question 2 ($S(z) = \frac{2(1 - e^{-1})z}{\dots}\,\frac{z}{z-1}$).
-
-**Proposition** : $H(z) = \dfrac{2(1 - e^{-1})\,z}{z^2 + (1 - 3e^{-1})z + e^{-1}} = \dfrac{1{,}26\,z}{z^2 - 0{,}1z + 0{,}37}$.
-
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
-:::
-
-::: {.a-verifier .tranche #av-amplitude-td4}
-**Source** [corrige-2023-td4, p. 2] : « $A = 0{,}658$, $\varphi = 0{,}41$ rad », puis « $s[mT] = [1 + 1{,}1\,(0{,}6)^m\sin(1{,}48m - 1{,}07)]\,u[(m-1)T]$ ».
-
-**Problème** : l'identification $A\sin\varphi = 1 - 2e^{-1} = 0{,}2642$ et $A\,e^{-aT}\sin(\omega_0T - \varphi) = e^{-1}$, avec $e^{-aT} = \sqrt{e^{-1}} = 0{,}6065$ et $\cos\omega_0T = \frac{3e^{-1} - 1}{2\times0{,}6065} = 0{,}0854$ ($\omega_0T = 1{,}485$ rad), donne $A\cos\varphi = 0{,}631$, soit $A = 0{,}684$ et $\varphi = 0{,}397$ rad. L'écart sur $A$ (4 %) se reporte sur le coefficient 1,1 (1,13) ; la conclusion est inchangée.
-
-**Proposition** : $s[mT] = \left[1 + 1{,}13\,(0{,}607)^m\sin(1{,}485m - 1{,}088)\right]u[(m-1)T]$ ; premiers échantillons exacts $0$ ; $1{,}264$ ; $1{,}395$ ; $0{,}944$ ; $0{,}849$ ; $1{,}005$ ; $1{,}056$.
-
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
-:::
-
-::: {.complement}
-**Vérification** (Claude). $1 - 3e^{-1} = -0{,}1036$, $e^{-1} = 0{,}3679$, $2(1 - e^{-1}) = 1{,}264$ ; $H(1) = \frac{1{,}264}{1 - 0{,}1036 + 0{,}3679} = 1{,}000$ : erreur statique nulle, conforme à l'intégration de $G(p)$. Pôles de $H(z)$ : module $\sqrt{0{,}3679} = 0{,}607$, argument $\pm1{,}485$ rad ; ils sont dans le cercle unité (boucle stable) mais à **presque un quart de tour** : il n'y a qu'environ 4 échantillons par pseudo-période ($2\pi/1{,}485$), d'où les oscillations visibles sur la @fig-td4-reponse (premier dépassement de 40 %). Le schéma du corrigé ne comporte pas de bloqueur (impulsions appliquées directement à $G(p)$), d'où $\mathcal{Z}[G(p)]$ et non @eq-g0z. Avec la règle du [chapitre 4](04-signaux-echantillonnes-transformee-z.qmd#eq-choix-fe), il faudrait $160\ \mathrm{Hz} \leq f_e \leq 1600$ Hz.
-:::
-
-![Réponse indicielle de la boucle du TD 4 ($T = 0{,}1$ s) : échantillons calculés par l'équation récurrente associée à $H(z)$ et valeurs du tableau du corrigé de l'ancien élève [corrige-2023-td4, p. 3]. Calcul de Claude (complément).](../figures/05-td4-reponse.svg){#fig-td4-reponse}
+[TD 4 (2023) : boucle de commande](../td/td04-2023-boucle-de-commande.qmd#sec-td4-boucle) : fonction de transfert discrète et réponse indicielle d'une boucle échantillonnée avec $G(p) = \frac{2}{p(1 + 0{,}1p)}$ et $T = 0{,}1$ s ; la période d'échantillonnage est trop longue. L'énoncé n'a pas été fourni : l'exercice est reconstitué à partir du corrigé d'un ancien élève.
 
 ## Synthèse à l'aide de l'approximation en Delta {#sec-synthese-delta}
 
@@ -435,12 +387,12 @@ $$
 
 ## Exemples et partiels {#sec-exemples-partiels-discret}
 
-Le § 13 du plan, « Exemples / TD » [cours-v03, p. 12], correspond aux exemples ci-dessus, au [TD 4](#sec-td4-boucle) et aux partiels de l'ancien module AU205 « Commande à temps discret », corrigés dans Bristol : le même problème (commande numérique de position d'un moteur, $G(p) = \frac{22}{p(1 + 0{,}16p)}$, avance de phase par transformation en $\Delta$ puis en W) en [2015-2016](../annales/2015-2016-partiel-temps-discret.qmd), [2016-2017](../annales/2016-2017-partiel-temps-discret.qmd) et [2017-2018](../annales/2017-2018-partiel-temps-discret.qmd).
+Le § 13 du plan, « Exemples / TD » [cours-v03, p. 12], correspond aux exemples ci-dessus, au [TD 4 (2023)](../td/td04-2023-boucle-de-commande.qmd#sec-td4-boucle) et aux partiels de l'ancien module AU205 « Commande à temps discret », corrigés dans Bristol : le même problème (commande numérique de position d'un moteur, $G(p) = \frac{22}{p(1 + 0{,}16p)}$, avance de phase par transformation en $\Delta$ puis en W) en [2015-2016](../annales/2015-2016-partiel-temps-discret.qmd), [2016-2017](../annales/2016-2017-partiel-temps-discret.qmd) et [2017-2018](../annales/2017-2018-partiel-temps-discret.qmd).
 
 ## À retenir {#sec-retenir-commande-discrete}
 
 - Schéma d'étude : CAN = échantillonneur, CNA = échantillonneur + bloqueur d'ordre zéro $B_0(p) = \frac{1 - e^{-Tp}}{p}$ (@eq-bloqueur-ordre-zero) ; procédé vu du calculateur $G_0(p) = B_0(p)G(p)$, $G_0(z) = \frac{z-1}{z}\,\mathcal{Z}\left[\frac{G(p)}{p}\right]$ (@eq-g0z).
-- Boucle à retour unitaire : $H(z) = \frac{\mathcal{Z}[B_0G]}{1 + \mathcal{Z}[B_0G]}$ (@eq-h-discrete), avec $C(z)$ en facteur si un régulateur est présent ; une période trop longue donne des oscillations (TD 4, @sec-td4-boucle).
+- Boucle à retour unitaire : $H(z) = \frac{\mathcal{Z}[B_0G]}{1 + \mathcal{Z}[B_0G]}$ (@eq-h-discrete), avec $C(z)$ en facteur si un régulateur est présent ; une période trop longue donne des oscillations ([TD 4 (2023)](../td/td04-2023-boucle-de-commande.qmd#sec-td4-boucle)).
 - Approximation en $\Delta$ : $p \to \Delta(z) = \frac{1 - z^{-1}}{T}$ (@def-transformation-delta), synthèse sur $G(p)$ ; valable si $T$ est petite ($G_0 \approx G$, $C_\Delta \approx C$).
 - Transformation en W : $z = \frac{1+w}{1-w}$, $w = \frac{1 - z^{-1}}{1 + z^{-1}}$, $\nu = \tan(\omega T/2)$ sans unité (@eq-transformation-w, @eq-pseudo-pulsation) ; repère $\nu = 1$ ↔ $\omega = \omega_e/4$ ; synthèse exacte sur $G_0(w)$ avec les outils continus.
 - Tustin : $w' = \frac{2}{T}\frac{1 - z^{-1}}{1 + z^{-1}}$, $\nu' = \frac{2}{T}\tan(\omega T/2)$ en rad/s, $\nu' \approx \omega$ sous $\omega_e/\pi$ (@eq-transformation-tustin, @eq-pulsation-tustin) ; $w = w'T/2$.

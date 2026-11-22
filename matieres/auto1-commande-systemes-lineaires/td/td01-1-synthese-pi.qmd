@@ -1,0 +1,183 @@
+---
+title: "TD 1-1 — Synthèse P et PI (corrigé)"
+subtitle: "AUTO1, P. Melchior · exemple 1 : réglage d'un régulateur P puis PI dans le plan de Bode"
+matiere: auto1
+date-modified: 2026-11-22
+sources:
+  - id: td1-1
+    fichier: td/td01-1-synthese-pi.pdf
+    nature: officielle
+    version: "TD 1-1 — synthèse PI (énoncé avec éléments de correction et figures Matlab)"
+    pages: "1-7"
+  - id: corrige-2023-td01
+    fichier: corriges/2023-td01.pdf
+    nature: externe
+    version: "corrigé manuscrit d'un ancien élève, « Exercice 2, T54 » (questions 6 et 8)"
+    pages: "1-3"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.complement}
+Énoncé découpé question par question [td1-1]. Le document distribué contient déjà des **éléments de correction** de l'enseignant (texte et figures Matlab) : ils sont repris sous chaque question en texte normal, les figures en images. Viennent ensuite le corrigé d'un ancien élève (*Notes externes*, [corrige-2023-td01], qui ne traite que les questions 6 et 8), puis les vérifications et compléments de Claude (*Complément*), recalculés en Python.
+
+Le même exemple est l'« Exercice 2, T54 » du recueil de TD d'une année antérieure (`td/recueil-td-melchior-ancienne-version.pdf`). Sa question 9 (régulateur PD) est l'objet du [TD 1-2](td01-2-synthese-pd.qmd).
+
+Cours associé : [synthèse d'un régulateur P](../cours/03-synthese-pidf-temps-continu.qmd#prp-synthese-p) (questions 2 à 5) et [synthèse d'un régulateur PI](../cours/03-synthese-pidf-temps-continu.qmd#prp-synthese-pi) (questions 6 à 8) ; lecture des marges : [chapitre 2](../cours/02-analyse-boucle-fermee.qmd#def-marges).
+:::
+
+## Énoncé {#sec-td1-1-enonce}
+
+::: {#exr-td1-pi}
+## Exemple 1 : synthèse P et PI
+
+![](sujets/td01-1-enonce.png){fig-alt="Boucle à retour unitaire : consigne yc, erreur ε, régulateur C(p), commande u, procédé G(p), sortie y. G(p) = 150(1 + p/400) / [(1 + p/10)(1 + p/40)(1 + p/60)]."}
+:::
+
+$$
+G(p) = \frac{150\left(1 + \frac{p}{400}\right)}{\left(1 + \frac{p}{10}\right)\left(1 + \frac{p}{40}\right)\left(1 + \frac{p}{60}\right)}.
+$$ {#eq-g-td1}
+
+## Question 1 : diagrammes de Bode et de Nichols {#sec-td1-1-q1}
+
+![](sujets/td01-1-q1.png){fig-alt="1- Tracer les diagrammes de Bode et de Nichols de G(jω)."}
+
+![Diagrammes de Bode de $G(j\omega)$ ; le curseur marque 25,3 rad/s (+32,7 dB, −120°). Éléments de correction du TD [td1-1, p. 1].](sujets/td01-1-fig-bode.png){fig-alt="Bode de G : gain de +43 dB en basse fréquence décroissant ; phase de 0° vers un minimum d'environ −213° puis remontant vers −180°. Curseurs à 25,3 rad/s : 32,7 dB et −120°."}
+
+![Lieu de Nichols (Black) de $G(j\omega)$ sur l'abaque. Éléments de correction du TD [td1-1, p. 2].](sujets/td01-1-fig-nichols.png){fig-alt="Lieu de Black de G sur l'abaque de Nichols : part de 43 dB à 0° et descend vers −160 dB en passant autour de −180° à −215°."}
+
+::: {.complement}
+Repères pour le tracé (Claude) : gain statique $G_0 = 150$, soit $+43{,}5$ dB ; trois pôles (10, 40, 60 rad/s) et un zéro (400 rad/s), d'où une pente finale de $-40$ dB/décade et un argument qui tend vers $-3 \times 90° + 90° = -180°$ en haute fréquence. L'argument passe par un minimum d'environ $-213°$ vers 240 rad/s, avant que le zéro ne le fasse remonter.
+:::
+
+## Question 2 : régulateur P pour $M_\varphi = 60°$ {#sec-td1-1-q2}
+
+![](sujets/td01-1-q2.png){fig-alt="2- Déterminer le gain C0 pour avoir une marge de phase de 60°."}
+
+Éléments de correction [td1-1, p. 2]. On cherche $\omega_u$ tel que $\operatorname{Arg}[\beta(j\omega_u)] = -180° + M_\varphi$. Avec $C(p) = C_0$ :
+$$
+\operatorname{Arg}[C_0 G(j\omega_u)] = \operatorname{Arg}[G(j\omega_u)] = -180° + M_\varphi = -120°,
+$$
+d'où graphiquement $\omega_u = 25{,}3$ rad/s (ou analytiquement avec $\operatorname{Arg}[G(j\omega_u)]$). On veut $|C_0 G(j\omega_u)| = 1$ ; on mesure graphiquement $|G(j\omega_u)|_\mathrm{dB} = +32{,}7$ dB (ou on le calcule analytiquement), d'où $|G(j\omega_u)| = 10^{32{,}7/20} = 43{,}15$ et
+$$
+C_0 = \frac{1}{|G(j\omega_u)|} = \frac{1}{43{,}15} = 0{,}023.
+$$
+
+::: {.complement}
+Vérification analytique (Claude), avec $\operatorname{Arg}[G(j\omega)] = \arctan\frac{\omega}{400} - \arctan\frac{\omega}{10} - \arctan\frac{\omega}{40} - \arctan\frac{\omega}{60}$ : à 25,3 rad/s, $-120{,}0°$ et $+32{,}7$ dB, confirmés. C'est la 2e possibilité de la synthèse d'un régulateur P ([chapitre 3](../cours/03-synthese-pidf-temps-continu.qmd#prp-synthese-p)) : la marge de phase est imposée, la rapidité en découle.
+:::
+
+## Question 3 : vérification en boucle ouverte et en boucle fermée {#sec-td1-1-q3}
+
+![](sujets/td01-1-q3.png){fig-alt="3- Vérification boucle ouverte et boucle fermée."}
+
+![Bode de la boucle ouverte $B(j\omega) = C_0 G(j\omega)$ (curseurs : −0,08 dB à 25,3 rad/s, −120° à 25,4 rad/s) et de la boucle fermée $H(j\omega)$. Éléments de correction du TD [td1-1, p. 3].](sujets/td01-1-fig-bo-bf.png){fig-alt="En haut, Bode de B(jω) : gain d'environ 10 dB en basse fréquence, 0 dB à 25,3 rad/s ; phase −120° à 25,4 rad/s. En bas, Bode de H(jω) : gain d'environ −2 dB plat avec une légère résonance vers 30 rad/s puis décroissance ; phase de 0 à −200°."}
+
+::: {.complement}
+Lecture (Claude). La boucle ouverte passe bien à 0 dB pour $-120°$ : $M_\varphi = 60°$. Son argument atteint $-180°$ vers 67,9 rad/s, où le gain vaut $-15{,}3$ dB : marge de gain 15,3 dB (voir aussi la [figure des marges du chapitre 2](../cours/02-analyse-boucle-fermee.qmd#fig-marges-bode), tracée sur cet exemple). En boucle fermée, le gain statique vaut $\beta_0/(1 + \beta_0)$ avec $\beta_0 = 0{,}023 \times 150 = 3{,}45$, soit $0{,}775$ ($-2{,}2$ dB) : sans intégration dans la boucle, la précision statique n'est pas parfaite (erreur de 22 %).
+:::
+
+## Question 4 : étude temporelle {#sec-td1-1-q4}
+
+![](sujets/td01-1-q4.png){fig-alt="4- Étude temporelle."}
+
+![Réponses à un échelon unité de consigne : sortie $y(t)$ (curseurs : 0,957 à 0,106 s, 0,737 à 0,22 s, 0,775 en régime permanent) et commande $u(t)$ (0,023 à $t = 0$). Éléments de correction du TD [td1-1, p. 4].](sujets/td01-1-fig-temporel.png){fig-alt="y(t) monte à 0,957 à 0,106 s, redescend à 0,737 à 0,22 s, se stabilise à 0,775. u(t) vaut 0,023 à t = 0, oscille puis se stabilise vers 0,005."}
+
+« Les résultats peuvent être retrouvés théoriquement » [td1-1, p. 4].
+
+::: {.complement}
+Retrouvés théoriquement (Claude) :
+
+- valeur finale $y(\infty) = \dfrac{\beta_0}{1 + \beta_0} = \dfrac{3{,}45}{4{,}45} = 0{,}775$, d'où l'erreur statique $1/(1 + \beta_0) = 0{,}225$ ([chapitre 2](../cours/02-analyse-boucle-fermee.qmd#prp-erreurs-permanentes)) ;
+- pic de commande $u(0^+) = e_0 \lim_{p\to\infty} C(p) = C_0 = 0{,}023$ ([chapitre 2](../cours/02-analyse-boucle-fermee.qmd#prp-pic-commande)) ; commande finale $u(\infty) = y(\infty)/G_0 = 0{,}775/150 = 0{,}0052$ ;
+- premier dépassement $(0{,}957 - 0{,}775)/0{,}775 = 23{,}5\ \%$ : plus que les 10 % du tableau « $M_\varphi = 60° \leftrightarrow D_1 = 10\ \%$ », qui n'est qu'un ordre de grandeur valable pour un second ordre ; ici la boucle ouverte est d'ordre 3.
+:::
+
+## Question 5 : pulsation où l'argument vaut −100° {#sec-td1-1-q5}
+
+![](sujets/td01-1-q5.png){fig-alt="5- Déterminer la pulsation pour laquelle l'argument du procédé est de −100°."}
+
+![Bode de $G(j\omega)$ ; curseurs à 18,4 rad/s : +35,9 dB et −100°. Éléments de correction du TD [td1-1, p. 5].](sujets/td01-1-fig-q5.png){fig-alt="Bode de G avec curseurs à 18,4 rad/s : gain 35,9 dB, phase −100°."}
+
+Éléments de correction [td1-1, p. 5] : on trouve $\omega_0 = 18{,}4$ rad/s, qui peut être retrouvée également avec la formule de l'argument de $G(j\omega)$, et $|G(j\omega_0)|_\mathrm{dB} = +35{,}9$ dB.
+
+::: {.complement}
+Vérification (Claude) : à 18,4 rad/s, $\operatorname{Arg}[G] = -100{,}6°$ et $|G| = +35{,}9$ dB ; l'argument vaut exactement $-100°$ à 18,2 rad/s. Cette pulsation sert aux questions 6 et 7 : un PI y retranche de la phase, il faut donc partir d'un argument nettement supérieur à $-180° + M_\varphi$.
+:::
+
+## Question 6 : régulateur PI, $\omega_u = 18{,}4$ rad/s {#sec-td1-1-q6}
+
+![](sujets/td01-1-q6.png){fig-alt="6- On veut fixer la rapidité ωu = 18,4 rad/s, et on veut assurer la précision statique. Déterminer le régulateur C(p) nécessaire."}
+
+Éléments de correction [td1-1, p. 5-6]. On a $\omega_u = 18{,}4$ rad/s, d'où $\operatorname{Arg}[G(j\omega_u)] = -100°$ et $|G(j\omega_u)|_\mathrm{dB} = +35{,}9$ dB, soit $|G(j\omega_u)| = 10^{35{,}9/20} = 62{,}37$. Il faut un régulateur PI ; on fixe $\omega_i$ :
+
+- $\omega_i = \omega_u/10$ : déphasage apporté par l'intégrateur à $\omega_u$, $\operatorname{Arg}[C(j\omega_u)] = -90° + \arctan(\omega_u/\omega_i) = -5{,}7°$ ; $\operatorname{Arg}[\beta(j\omega_u)] = -90° + \arctan(\omega_u/\omega_i) + \operatorname{Arg}[G(j\omega_u)] = -105{,}7°$ ; marge de phase $M_\varphi = \operatorname{Arg}[\beta(j\omega_u)] - (-180°) = 74{,}3°$ ; $C_0 \times 1 \times 62{,}37 = 1$, d'où $C_0 = 1/62{,}37 = 0{,}016$.
+- $\omega_i = \omega_u/2$ : $\operatorname{Arg}[C(j\omega_u)] = -26{,}6°$, $\operatorname{Arg}[\beta(j\omega_u)] = -126{,}6°$, $M_\varphi = 53{,}4°$ ;
+$$
+C_0\,\frac{\sqrt{1 + \left(\frac{\omega_u}{\omega_i}\right)^2}}{\frac{\omega_u}{\omega_i}}\,|G(j\omega_u)| = 1 \quad\Rightarrow\quad C_0 \times 1{,}12 \times 62{,}37 = 1,
+$$
+d'où $C_0 = 0{,}013$, « plus optimal ».
+
+::: {.notes-externes}
+Corrigé d'un ancien élève [corrige-2023-td01, p. 1-2] : on veut $\omega_u = 18{,}4$ rad/s et $\varepsilon_s = 0$. (1) $|C(j\omega_u)G(j\omega_u)| = 1$ avec $|G(j\omega_u)| = 10^{35{,}9/20} = 62{,}37$ et $\operatorname{Arg}[G(j\omega_u)] = -100°$ : action proportionnelle. (2) « Il faut au moins une intégration dans la boucle car il n'y en a pas dans $G(p)$ : il en faut une dans $C(p)$ », d'où $C(p) = C_0\,\dfrac{1 + p/\omega_i}{p/\omega_i}$. Avec le tableau de la p. 41 du cours, $\omega_i = \omega_u/10 = 1{,}84$ rad/s : $-5{,}7°$, $\operatorname{Arg}[\beta] = -105{,}7°$, $M_\varphi = 74{,}3°$, $C_0 = 1/62{,}37 = 0{,}016$ ; « la marge de phase est très grande, on perd en rapidité ». Avec $\omega_i = \omega_u/2$ : $-26{,}6°$, $M_\varphi = 53{,}4°$, $C_0 \times 1{,}12 \times 62{,}37 = 1$, « soit $C_0 = 0{,}013$, plus optimal ».
+:::
+
+::: {.a-verifier .tranche #av-c0-pi-td1}
+**Source** [td1-1, p. 6] : question 6, $\omega_i = \omega_u/2$ : « $C_0 \cdot 1{,}12 \cdot 62{,}37 = 1$, d'où $C_0 = 0{,}013$ » (même valeur dans [corrige-2023-td01, p. 2]).
+
+**Problème** : $1/(1{,}118 \times 62{,}37) = 0{,}0143$.
+
+**Proposition** : $C_0 = 0{,}014$ (la conclusion « plus optimal », c'est-à-dire intégration plus rapide pour une marge encore correcte, est inchangée).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+::: {.complement}
+Vérification (Claude) : $\arctan 10 = 84{,}3°$ et $\arctan 2 = 63{,}4°$ donnent bien $-5{,}7°$ et $-26{,}6°$ ; pour $\omega_i = \omega_u/10$, le module de l'intégrateur vaut $\sqrt{1 + 100}/10 = 1{,}005 \approx 1$. « Plus optimal » : avec $\omega_i = \omega_u/2$, l'intégration agit sur une plage de fréquences plus large (rejet et retour à la consigne plus rapides), pour une marge de phase de 53°, encore correcte. Les deux régulateurs :
+$$
+C(p) = 0{,}016\,\frac{1 + \frac{p}{1{,}84}}{\frac{p}{1{,}84}} \qquad\text{ou}\qquad C(p) = 0{,}014\,\frac{1 + \frac{p}{9{,}2}}{\frac{p}{9{,}2}}.
+$$
+:::
+
+## Question 7 : régulateur PI, $M_\varphi = 60°$ à $\omega_0$ {#sec-td1-1-q7}
+
+![](sujets/td01-1-q7.png){fig-alt="7- On veut une marge de phase de 60° à cette pulsation ωo, et on veut assurer la précision statique. Déterminer le régulateur C(p) nécessaire."}
+
+Éléments de correction [td1-1, p. 6]. On a $\omega_u = 18{,}4$ rad/s, $\operatorname{Arg}[G(j\omega_u)] = -100°$, $|G(j\omega_u)| = 62{,}37$. Il faut un régulateur PI. On veut $\operatorname{Arg}[C(j\omega_u)G(j\omega_u)] = -180° + M_\varphi = -120°$ ; on en déduit $\operatorname{Arg}[C(j\omega_u)] = -120° - (-100°) = -20°$, puis $\omega_i$ tel que $-90° + \arctan(\omega_u/\omega_i) = -20°$ : $\omega_i = \omega_u/\tan 70° = 6{,}7$ rad/s. Et $C_0$ tel que $|C(j\omega_u)G(j\omega_u)| = 1$ :
+$$
+C_0\,\frac{\sqrt{1 + \left(\frac{\omega_u}{\omega_i}\right)^2}}{\frac{\omega_u}{\omega_i}}\,|G(j\omega_u)| = 1 \quad\Rightarrow\quad C_0 \times 1{,}06 \times 62{,}37 = 1, \quad C_0 = 0{,}015.
+$$
+
+::: {.complement}
+Vérification (Claude) : $\omega_u/\omega_i = \tan 70° = 2{,}747$, $\sqrt{1 + 2{,}747^2}/2{,}747 = 1{,}064$, $C_0 = 1/(1{,}064 \times 62{,}37) = 0{,}0151$ : confirmés. C'est la 3e méthode de synthèse du PI ([chapitre 3](../cours/03-synthese-pidf-temps-continu.qmd#prp-synthese-pi)) : $\omega_i$ est **calculée** pour obtenir exactement la marge voulue, au lieu d'être choisie comme une fraction de $\omega_u$.
+$$
+C(p) = 0{,}015\,\frac{1 + \frac{p}{6{,}7}}{\frac{p}{6{,}7}}.
+$$
+:::
+
+## Question 8 : régulateur PI, $\omega_u = 70$ rad/s {#sec-td1-1-q8}
+
+![](sujets/td01-1-q8.png){fig-alt="8- On veut fixer la rapidité ωu = 70 rad/s, et on veut assurer la précision statique. Déterminer le régulateur C(p) nécessaire."}
+
+Éléments de correction [td1-1, p. 6-7]. On a $\omega_u = 70$ rad/s, d'où $\operatorname{Arg}[G(j\omega_u)] = -160°$ et $|G(j\omega_u)|_\mathrm{dB} = +10$ dB. Il faut un régulateur PI ; on fixe $\omega_i$ :
+
+- $\omega_i = \omega_u/10$ : $\operatorname{Arg}[C(j\omega_u)] = -5{,}7°$, $\operatorname{Arg}[\beta(j\omega_u)] = -165{,}7°$, $M_\varphi = 14{,}3°$ : stabilité assurée, mais marge de phase faible : il faut ajouter un terme d'avance de phase.
+- $\omega_i = \omega_u/2$ : $\operatorname{Arg}[C(j\omega_u)] = -26{,}6°$, $\operatorname{Arg}[\beta(j\omega_u)] = -186{,}6°$ : la marge de phase n'existe pas, la boucle est instable ; il faut ajouter un terme d'avance de phase.
+
+::: {.notes-externes}
+Corrigé d'un ancien élève [corrige-2023-td01, p. 3] : $\omega_u = 70$ rad/s, $\operatorname{Arg}[G(j\omega_u)] = -160°$, $|G(j\omega_u)| = +10$ dB ; « nécessité d'un PI » ; $\omega_i = \omega_u/10$ : $\operatorname{Arg}[\beta(j\omega_u)] = -165{,}7°$, $M_\varphi = 14{,}3°$, « stabilité assurée mais $M_\varphi$ trop faible ».
+:::
+
+::: {.a-verifier .tranche #av-valeurs-td1-70rads}
+**Source** [td1-1, p. 6 ; td1-2, p. 2] : pour le procédé @eq-g-td1, « à $\omega_u = 70$ rad/s : $|G(j\omega_u)|_\mathrm{dB} = +10$ dB, $\operatorname{Arg}[G(j\omega_u)] = -160°$ » (questions 8 et 9).
+
+**Problème** : le calcul direct donne $+16{,}8$ dB et $-181{,}6°$ à 70 rad/s ; l'argument $-160°$ est atteint vers 47,8 rad/s (avec $+23{,}8$ dB). Les valeurs du TD ne correspondent pas à $G(p)$, alors que celles des questions 2 à 7 sont exactes. Avec les vraies valeurs, la question 8 donne $M_\varphi = -7{,}3°$ dès $\omega_i = \omega_u/10$ (boucle instable), et la question 9 demande $\phi_m = 46{,}6°$, $a = 6{,}31$, $\omega_b = 27{,}9$ rad/s, $\omega_h = 175{,}9$ rad/s, $C_0 = 0{,}057$.
+
+**Proposition** : traiter les valeurs à 70 rad/s comme des **données d'énoncé** (mesures supposées) pour appliquer la méthode, comme le fait le TD ; les résultats numériques des questions 8 et 9 ne décrivent pas le procédé @eq-g-td1. La conclusion de la question 8 (il faut une avance de phase) reste vraie.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19). Tranche le bloc `av-fiche-auto1-valeurs-td1` de la fiche de révision.
+:::
+
+::: {.complement}
+Leçon de la question (Claude) : un PI ne fait que **retirer** de la phase à $\omega_u$. Quand $\operatorname{Arg}[G(j\omega_u)]$ est déjà proche de $-180°$, demander plus de rapidité impose d'**ajouter** de la phase : c'est le rôle de l'action dérivée (avance de phase), traitée dans le [TD 1-2](td01-2-synthese-pd.qmd) et au [chapitre 3](../cours/03-synthese-pidf-temps-continu.qmd#sec-action-d).
+:::
