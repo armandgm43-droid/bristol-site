@@ -1,0 +1,145 @@
+# Flashcards — AUTO1, chapitre 4 : Signaux échantillonnés et transformée en Z.
+# Générées le 2026-11-21 à partir du cours validé (validation déléguée par Armand). Format : conventions.md § 10.
+matiere: auto1
+chapitre: 4
+cours: cours/04-signaux-echantillonnes-transformee-z.qmd
+ids-retires: []
+cartes:
+
+  - id: auto1-signal-echantillonne
+    type: definition
+    question: |
+      Expression du signal échantillonné $s^*(t)$ associé à $s(t)$, période $T$ ?
+    reponse: |
+      $$s^*(t) = \sum_m s(mT)\,\delta(t - mT) = s(t)\sum_m \delta(t - mT)$$
+      Impulsions de Dirac de poids $s(mT)$ ; produit de $s(t)$ par le peigne de Dirac.
+    ref: def-signal-echantillonne
+    source: notes-externes
+
+  - id: auto1-representations-echantillonneur
+    type: propriete
+    question: |
+      Deux représentations de l'échantillonneur de période $T$ ?
+    reponse: |
+      En automatique : un interrupteur fermé aux instants $mT$. En signal : un multiplieur par le peigne $\delta_T(t) = \sum_m \delta(t - mT)$.
+    ref: sec-signal-echantillonne
+    source: notes-externes
+
+  - id: auto1-laplace-echantillonne
+    type: formule
+    question: |
+      Transformée de Laplace $S^*(p)$ d'un signal échantillonné ?
+    reponse: |
+      $$S^*(p) = \sum_m s(mT)\,e^{-mTp}$$
+      car $\mathcal{L}[\delta(t - mT)] = e^{-mTp}$.
+    ref: eq-laplace-echantillonne
+    source: notes-externes
+
+  - id: auto1-definition-transformee-z
+    type: definition
+    question: |
+      Définition de la transformée en Z de la séquence $\{s(mT)\}$, et lien avec $S^*(p)$ ?
+    reponse: |
+      $S(z) = \sum_m s(mT)\,z^{-m}$, et $S(z) = S^*(p)$ avec $z = e^{Tp}$ : c'est la transformée de Laplace du signal échantillonné.
+    ref: def-transformee-z
+    source: notes-externes
+
+  - id: auto1-operateur-retard-z
+    type: propriete
+    question: |
+      Que représentent $z$ et $z^{-1}$ ? Que vaut $\mathcal{Z}[s((m-1)T)]$ ?
+    reponse: |
+      $z = e^{Tp}$ : avance d'une période ; $z^{-1} = e^{-Tp}$ : retard d'une période. $\mathcal{Z}[s((m-1)T)] = z^{-1}S(z)$.
+    ref: prp-retard-avance-z
+    source: notes-externes
+
+  - id: auto1-produit-transformees-z
+    type: piege
+    question: |
+      A-t-on $\mathcal{Z}[S_1(p)S_2(p)] = S_1(z)S_2(z)$ ? Que vaut $\mathcal{Z}[F(p)E^*(p)]$ ?
+    reponse: |
+      Non : la transformée en Z d'un produit n'est pas le produit des transformées. En revanche, si l'entrée est échantillonnée, $\mathcal{Z}[F(p)E^*(p)] = F(z)E(z)$.
+    ref: eq-produit-echantillonne
+    source: notes-externes
+
+  - id: auto1-blocs-serie-sans-echantillonneur
+    type: piege
+    question: |
+      Deux blocs $F_1(p)$, $F_2(p)$ en série sans échantillonneur entre eux, entrée échantillonnée : transformée en Z de la sortie ?
+    reponse: |
+      $\mathcal{Z}[F_1(p)F_2(p)]\,E(z)$, et non $F_1(z)F_2(z)E(z)$ : on ne multiplie des transformées en Z qu'entre deux échantillonneurs.
+    ref: eq-blocs-serie-z
+    source: notes-externes
+
+  - id: auto1-table-z-echelon-rampe
+    type: formule
+    question: |
+      Transformées en Z de l'échelon ($1/p$) et de la rampe ($1/p^2$) ?
+    reponse: |
+      $\frac{1}{p} \to \frac{z}{z-1}$ ; $\frac{1}{p^2} \to \frac{Tz}{(z-1)^2}$.
+    ref: tbl-transformees-z
+    source: officiel
+
+  - id: auto1-table-z-exponentielle
+    type: formule
+    question: |
+      Transformées en Z de $\frac{1}{p+a}$ et de $\frac{a}{p(p+a)}$ ?
+    reponse: |
+      $\frac{1}{p+a} \to \frac{z}{z - e^{-aT}}$ ; $\frac{a}{p(p+a)} \to \frac{z(1 - e^{-aT})}{(z-1)(z - e^{-aT})}$.
+    ref: tbl-transformees-z
+    source: officiel
+
+  - id: auto1-z-sinus-amorti
+    type: formule
+    question: |
+      Transformée en Z de $s(mT) = A\,e^{-amT}\sin(m\omega_0T + \varphi)$, $m \geq 0$ ?
+    reponse: |
+      $$S(z) = A\,z\,\frac{\sin(\varphi)\,z + e^{-aT}\sin(\omega_0T - \varphi)}{z^2 - 2\,e^{-aT}\cos(\omega_0T)\,z + e^{-2aT}}$$
+      Sert à identifier un terme du second ordre lors d'une transformée inverse.
+    ref: eq-z-sinus-amorti
+    source: notes-externes
+
+  - id: auto1-methode-z-inverse
+    type: methode
+    question: |
+      Méthode pour calculer une transformée en Z inverse ?
+    reponse: |
+      Décomposition en éléments simples, puis transformée inverse de chaque terme avec la table (décalage d'indice par $z$ si besoin) ; vérifier sur les premiers échantillons par l'équation récurrente.
+    ref: sec-td2-transformee-z
+    source: notes-externes
+
+  - id: auto1-reponse-frequentielle-discrete
+    type: definition
+    question: |
+      Réponse en fréquences d'un filtre numérique $F(z)$ stable ; réponse permanente à $e(mT) = \sin(m\omega T)$ ?
+    reponse: |
+      $F(e^{j\omega T})$ ; en régime permanent $s(mT) = A\sin(m\omega T + \phi)$ avec $A = |F(e^{j\omega T})|$ et $\phi = \operatorname{Arg} F(e^{j\omega T})$.
+    ref: def-reponse-frequentielle-discrete
+    source: notes-externes
+
+  - id: auto1-periodicite-reponse-discrete
+    type: propriete
+    question: |
+      Pourquoi la réponse en fréquences d'un système discret ne s'étudie-t-elle pas comme un Bode continu ?
+    reponse: |
+      $z = e^{j\omega T}$ parcourt le cercle unité : $F(e^{j\omega T})$ est périodique de période $\omega_e = 2\pi/T$ et s'étudie sur $[0, \omega_e/2]$. D'où les transformations en W et de Tustin.
+    ref: sec-reponse-frequentielle-discrete
+    source: complement
+
+  - id: auto1-choix-frequence-echantillonnage
+    type: methode
+    question: |
+      Règle de choix de la fréquence d'échantillonnage du cours, et principe ?
+    reponse: |
+      Échantillonner toutes les fréquences significatives : $10 \times (10 f_c) \leq f_e \leq 100 \times (10 f_c)$, soit 100 à 1000 fois la fréquence de référence. Exemple : $f_c = 1{,}6$ Hz, $f_e = 1000$ Hz.
+    ref: eq-choix-fe
+    source: notes-externes
+
+  - id: auto1-fe-au-dela-shannon
+    type: raisonnement
+    question: |
+      Pourquoi échantillonner bien plus vite que ne l'exige Shannon en commande ?
+    reponse: |
+      Le bloqueur du CNA retarde d'environ $T/2$ : déphasage $\omega T/2$ dans la boucle (1,8° à $\omega_u$ pour $f_e = 100 f_u$) ; l'approximation en $\Delta$ demande aussi $T$ petite.
+    ref: sec-choix-te
+    source: complement

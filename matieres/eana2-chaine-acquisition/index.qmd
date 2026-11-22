@@ -21,17 +21,17 @@ number-sections: false
 
 ## Chapitres
 
-Plan tiré des sommaires des deux supports. Le premier objectif annoncé (« principe du conditionnement analogique d'un signal ») n'a pas de support dans l'archive.
+Plan tiré des sommaires des deux supports (adopté par Armand le 19 novembre 2026). Le premier objectif annoncé (« principe du conditionnement analogique d'un signal ») n'a **pas de support** dans l'archive : il n'est pas traité.
 
-| N° | Chapitre (proposé) | Contenu et sources | Statut |
+| N° | Chapitre | Contenu | Statut |
 |---|---|---|---|
-| 1 | Principe et caractéristiques de la conversion analogique-numérique | `can`, parties 1 et 2 : contexte, discrétisation, grandeurs caractéristiques, repliement | [Brouillon]{.statut .brouillon} |
-| 2 | Limitations de la conversion | `can`, partie 3 : gain, offset, erreurs | [Brouillon]{.statut .brouillon} |
-| 3 | Architectures des convertisseurs | `can`, partie 4 : CNA, Flash, intégration, pipeline, SAR, ΣΔ, entrelacement, état de l'art | [Brouillon]{.statut .brouillon} |
-| 4 | Bruit en électronique : outils et types de bruit | `bruit` : introduction, outils de traitement, types de bruit | [Brouillon]{.statut .brouillon} |
-| 5 | Bruit des composants, rapport signal à bruit et facteur de bruit | `bruit` : modélisation des composants, facteur de bruit ; TD et TP bruit | [Brouillon]{.statut .brouillon} |
+| 1 | [Principe et caractéristiques de la conversion analogique-numérique](cours/01-principe-caracteristiques-can.qmd) | contexte, discrétisation, Shannon-Nyquist, repliement, quantum, $V_{LSB}$, caractéristique idéale, SNR, SNDR, ENOB, SFDR | [Flashcards générées]{.statut .flashcards} |
+| 2 | [Limitations de la conversion](cours/02-limitations-conversion.qmd) | erreur de quantification, échantillonneur-bloqueur, *dithering*, offset, gain, DNL, INL, codes manquants, non-monotonie | [Flashcards générées]{.statut .flashcards} |
+| 3 | [Architectures des convertisseurs](cours/03-architectures-convertisseurs.qmd) | CNA (chaîne, R-2R, capacitif, décodé, ΣΔ) ; CAN Flash, deux niveaux, rampes, pipeline, SAR, ΣΔ, entrelacés ; état de l'art, FoM | [Flashcards générées]{.statut .flashcards} |
+| 4 | [Bruit en électronique : outils et types de bruit](cours/04-bruit-outils-types.qmd) | VQM, DSP, bande équivalente de bruit ; bruits thermique, de grenaille, en $1/f$ | [Flashcards générées]{.statut .flashcards} |
+| 5 | [Bruit des composants, rapport signal à bruit et facteur de bruit](cours/05-bruit-composants-facteur-bruit.qmd) | modèles de bruit (R, diode, bipolaire, MOS, AOP), SNR, facteur de bruit, Friis ; TD bruit | [Flashcards générées]{.statut .flashcards} |
 
-Plan **proposé à l'inventaire** du 19 octobre 2026 : à valider avant l'analyse du chapitre 1.
+Les cinq chapitres ont été rédigés, vérifiés et validés le 19 novembre 2026 (validation déléguée par Armand) : 10 blocs *À vérifier*, tous tranchés (corrections de la source). Aucune note de cours : tout le contenu vient des supports, avec des compléments de Claude (*Complément*). Le TD de bruit, sans corrigé, est résolu par Claude dans le chapitre 5 ; le TP (simulations TINA) n'est pas traité. **116 flashcards** (27, 20, 27, 21 et 21 par chapitre), dans le paquet « EANA2 » de l'application de révision.
 
 ## Annales corrigées
 
@@ -46,16 +46,38 @@ Sujets de l'ancien module EA222 « Initiation aux bruits en électronique », ra
 
 ## Table des notations
 
-À compléter lors de l'analyse du premier chapitre.
+| Grandeur | Notation du cours | Autres notations des sources |
+|---|---|---|
+| Période, fréquence d'échantillonnage | $\Ts$, $f_{sampling} = 1/\Ts$ | $f_{samp}$, $f_s$ (partie 4) |
+| Nombre de bits | $N$ | $n$ (entrelacement) |
+| Dynamique, plage de conversion | $DR = V_+ - V_-$, $V_{FSR}$ | $[V_{r-}, V_{r+}]$ |
+| Quantum, LSB | $q = DR/2^N$, $V_{LSB} = V_{ref}/2^N$ | LSB |
+| Largeur d'une marche | $\Delta V$ | |
+| Mot de sortie | $D_{out} = D_0 D_1 \dots D_{N-1}$, $D_0$ bit de poids fort | $D_3 \dots D_0$ avec $D_3$ MSB (R-2R, p. 78) |
+| Erreur de quantification | $\varepsilon$ | $E_i$ (p. 44-46, 58) |
+| Fréquence maximale du signal utile | $f_{max}$, $f_0$ (suréchantillonnage) | $f_{in}$ |
+| Taux de suréchantillonnage | $OSR = f_s/2f_0$ | |
+| Facteurs de mérite | $FOM_W$, $FOM_S$ | $FoM_W$, $FoM_S$ (graphiques) |
+| Valeur moyenne, valeur efficace | $V_{moy}$, $V_{eff}$ | $\langle v \rangle$, $V_{rms}$, $U_{eff}$ |
+| Valeur quadratique moyenne (puissance du bruit) | $VQM = \overline{V_{eff}^2}$ (V², A²) | $\overline{V_{rms}^2}$, $P_{av}$ |
+| Densité spectrale de puissance | $\overline{V_{eff}^2}(f)$, $\overline{v^2}(f)$, $\overline{i^2}(f)$ (V²/Hz, A²/Hz) | $S_x(f)$, PSD |
+| Racine de DSP | $V_{eff}(f)$, $v(f)$, $e_n$, $i_n$ (V/√Hz, A/√Hz) | |
+| Bande équivalente de bruit | $B_{noise}$ | $BW_{noise}$ (bruit, p. 40), ENBW (annales) |
+| Constantes | $k = 1{,}38 \times 10^{-23}$ J/K, $q = 1{,}6 \times 10^{-19}$ C, $4kT = 1{,}656 \times 10^{-20}$ J à 300 K | |
+| Rapport signal à bruit | $SNR$ (rapport de puissances), $SNR\vert_{dB}$ | |
+| Facteur de bruit | $F = SNR_{in}/SNR_{out}$, $NF = 10\log F$ | |
 
 ## Conventions de la matière
 
 - **Numéros de page** cités : pages du PDF.
-- Autres conventions (signe de la TF, notations…) : à fixer à l'analyse.
+- **Langue** : le support de conversion est en anglais ; les termes anglais usuels sont conservés en italique (*sampling*, *aliasing*, *dithering*…).
+- **Puissances** : SNR, SNDR, SFDR sont des rapports de **puissances** ($10\log$) ; les spectres de bruit sont **unilatéraux** (intégrales de 0 à $\infty$), comme dans le support.
+- **Bruit** : on additionne les DSP et les VQM de sources non corrélées, jamais les valeurs efficaces.
+- **Caractéristique d'un CAN** : par défaut décalée de $V_{LSB}/2$ (erreur bornée par $V_{LSB}/2$).
 
 ## Sources
 
-Inventaire complet : `analyses/inventaire-sources.md` (non publié). Sources brutes dans `sources/eana2/` (hors dépôt).
+Inventaire complet : `analyses/inventaire-sources.md` (non publié). Sources brutes dans `sources/eana2/` (hors dépôt). Rapports d'analyse : `analyses/0N-*.md` ; compte rendu de la session du 19 novembre 2026 : `analyses/session-2026-11-19.md`.
 
 | id | Source | Nature | Remarque |
 |---|---|---|---|

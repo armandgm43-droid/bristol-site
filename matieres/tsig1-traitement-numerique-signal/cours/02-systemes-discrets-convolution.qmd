@@ -4,8 +4,8 @@ matiere: tsig1
 chapitre: 2
 enseignants: ["Yannick Berthoumieu"]
 annee: "2026-2027"
-statut: verifie
-date-modified: 2026-10-31
+statut: flashcards
+date-modified: 2026-11-21
 sources:
   - id: notes
     fichier: notes/date-inconnue.pdf
@@ -51,10 +51,10 @@ Exemples de transformations [notes, f. 4 r°] :
 
 - $y[n] = \max\bigl(x[n], x[n-1]\bigr)$ ;
 - $y[n] = 0{,}5\,x[n] + 0{,}25\,x[n-1] + 0{,}7\,x[n+1]$ ;
-- un **système récursif**, dont la sortie dépend aussi des sorties passées (voir le bloc ci-dessous).
+- un **système récursif**, dont la sortie dépend aussi des sorties passées : $y[n] = 0{,}5\,x[n] - 0{,}2\,y[n-1]$ (indice de la sortie corrigé, voir le bloc ci-dessous).
 :::
 
-::: {.a-verifier #av-exemple-systeme-recursif}
+::: {.a-verifier .tranche #av-exemple-systeme-recursif}
 **Source** [notes, f. 4 r°] : « $y(n) = 0{,}5\,x[n] - 0{,}2\,y[n]$ ← système récursif ».
 
 **Problème** : avec $y[n]$ des deux côtés, l'équation se résout en $y[n] = \frac{0{,}5}{1{,}2}\,x[n]$ : ce n'est pas un système récursif. Un système récursif fait intervenir une sortie **passée**.
@@ -62,6 +62,8 @@ Exemples de transformations [notes, f. 4 r°] :
 **Proposition** : $y[n] = 0{,}5\,x[n] - 0{,}2\,y[n-1]$.
 
 **Autres sources** : l'exemple n'apparaît pas dans les notes 2023 ; leur seul système récursif, « $y(n) = y(n-1) + x(n-1) + x(n-2)$ », fait intervenir une sortie **passée**, comme la proposition [notes-2023-ch02, p. 3].
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
 :::
 
 ::: {.notes-externes}
@@ -86,17 +88,9 @@ $$
 Exemples : $y[n] = 0{,}5\,x[n] + 0{,}25\,x[n-1]$ est linéaire ; $y[n] = 0{,}5\,x[n] + 10$ ne l'est pas [notes, f. 4 r°].
 ::::
 
-::: {.a-verifier #av-exemple-lineaire-indice}
-**Source** [notes, f. 4 r°] : premier exemple de système linéaire, « $y[n] = 0{,}5\,x[n] + 0{,}25\,x[\,?\,]$ » : l'indice du second terme est peu lisible.
-
-**Problème** : lecture incertaine ; l'exemple reste linéaire quel que soit l'indice.
-
-**Proposition** : $x[n-1]$, comme dans l'exemple de transformation qui précède.
-
-**Autres sources** : exemple linéaire des notes 2023, « $y(n) = 0{,}5\,x(n) - 0{,}3\,x(n-1)$ » [notes-2023-ch02, p. 1] : même structure, second terme en $x(n-1)$ (coefficient et signe différents, autre année).
-:::
-
 ::: {.complement}
+Dans les notes, l'indice du second terme du premier exemple est peu lisible ; il est lu $x[n-1]$, comme dans l'exemple de transformation qui précède et comme dans l'exemple linéaire des notes 2023, $y(n) = 0{,}5\,x(n) - 0{,}3\,x(n-1)$ [notes-2023-ch02, p. 1]. L'exemple est linéaire quel que soit cet indice.
+
 Pourquoi $y[n] = 0{,}5\,x[n] + 10$ n'est pas linéaire : une entrée nulle donne une sortie de 10, alors qu'un système linéaire envoie toujours l'entrée nulle sur la sortie nulle ($T[0 \cdot x] = 0 \cdot T[x]$).
 :::
 
@@ -274,14 +268,12 @@ y[n] = \sum_{k=0}^{+\infty} h[k]\, x[n-k].
 $$ {#eq-convolution-causale}
 ::::
 
-::: {.a-verifier #av-latence-temps-reel}
-**Source** [notes, f. 5 r°] : ligne en rouge, très pâle, sous la figure de la causalité, lue « Latence du système : $\tau_\mathrm{lat}$ ; Temps réel : $\tau_\mathrm{lat} < T_e$ ».
+::: {.notes}
+**Latence et temps réel** (ligne écrite en rouge, très pâle, sous la figure de la causalité) : latence du système $\tau_\mathrm{lat}$ ; temps réel : $\tau_\mathrm{lat} < T_e$ [notes, f. 5 r°].
+:::
 
-**Problème** : lecture incertaine (encre rouge presque effacée sur la photo).
-
-**Proposition** : un système fonctionne en temps réel si sa latence (temps de calcul d'un échantillon de sortie) est inférieure à la période d'échantillonnage $T_e$.
-
-**Autres sources** : les notes 2023 portent la même ligne, surlignée et bien lisible : « Système temps réel est causal : $\tau_\text{latence} < T_e$ » [notes-2023-ch02, p. 3].
+::: {.complement}
+Un système fonctionne en temps réel si sa latence (temps de calcul d'un échantillon de sortie) est inférieure à la période d'échantillonnage $T_e$ : chaque échantillon de sortie est produit avant l'arrivée de l'échantillon d'entrée suivant. La ligne des notes, presque effacée sur la photo, est confirmée par les notes 2023, où elle est bien lisible (bloc ci-dessous).
 :::
 
 ::: {.notes-externes}
@@ -296,12 +288,14 @@ Exemples de 2023 [notes-2023-ch02, p. 3] :
 « Système temps réel est causal : $\tau_\text{latence} < T_e$. » Le schéma associé place $y[n]$ sur l'axe des temps après l'arrivée de $x[n]$ et avant celle de $x[n+1]$ [notes-2023-ch02, p. 3].
 :::
 
-::: {.a-verifier #av-convolution-causale-bornes}
+::: {.a-verifier .tranche #av-convolution-causale-bornes}
 **Source** [notes-2023-ch02, p. 3] : « $y(n) = \sum_{k=-\infty}^{+\infty} x(k)\,h(n-k)$ », avec sous la somme « $k = 0$ (causalité) ».
 
 **Problème** : dans cette forme de la convolution, la causalité ($h[n-k] = 0$ pour $k > n$) limite la borne **supérieure** de la somme à $k = n$ ; la borne inférieure $k = 0$ correspond à l'autre forme, $\sum_k h[k]\,x[n-k]$ (@eq-convolution-causale). Écrite telle quelle, $\sum_{k=0}^{+\infty} x[k]\,h[n-k]$ suppose en plus une entrée nulle pour $n < 0$.
 
 **Proposition** : $y[n] = \sum_{k=-\infty}^{n} x[k]\,h[n-k] = \sum_{k=0}^{+\infty} h[k]\,x[n-k]$ ; seule la seconde forme est reprise dans le cours (@eq-convolution-causale), aucune modification de notre texte n'est nécessaire si Armand l'accepte.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21) ; le cours ne reprend que la forme $\sum_{k=0}^{+\infty} h[k]\,x[n-k]$ (@eq-convolution-causale), sans autre modification.
 :::
 
 ## Association de systèmes discrets {#sec-association-systemes}

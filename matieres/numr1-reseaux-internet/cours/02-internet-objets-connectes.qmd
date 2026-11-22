@@ -1,0 +1,139 @@
+---
+title: "Internet : historique et Internet des objets"
+matiere: numr1
+chapitre: 2
+enseignants: ["Patrice Kadionik"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-21
+sources:
+  - id: tcpip-1
+    fichier: support/tcpip-partie-1-v2-3.pdf
+    nature: officielle
+    version: "pk/enseirb-matmeca/2025 v2.3"
+    pages: "61-82"
+---
+
+{{< include /_macros.qmd >}}
+
+Ce chapitre retrace la naissance d'Internet, d'ARPANET au Web grand public, puis présente l'**Internet embarqué** et l'**Internet des objets**, qui motivent le module : développer un objet connecté, c'est y intégrer une pile TCP/UDP/IP et des applications client/serveur.
+
+## Historique d'Internet {#sec-historique-internet}
+
+### Chronologie {#sec-chronologie-internet}
+
+D'après le support [tcpip-1, p. 62-64] :
+
+- **1969** : le DoD (département américain de la Défense) veut relier ses centres critiques par un réseau **non centralisé et adaptatif** : ARPANET. Première connexion le 21 novembre 1969 ; le 5 décembre 1969, ARPANET compte 4 machines.
+- **1972** : présentation d'ARPANET au public.
+- **1973** : mise au point des protocoles TCP/IP.
+- **1980** : adoption de TCP/IP.
+- **1983** : séparation d'ARPANET en deux : MILNET (réseau militaire) et ARPANET (réseau de recherche).
+- **1985-86** : création du réseau NSFNET par les grandes administrations américaines.
+- **1990** : fusion de NSFNET et d'ARPANET : Internet.
+- **1992** : le CERN (Centre européen de recherche nucléaire) propose le projet *World Wide Web*, qui donne un aspect convivial à Internet : il n'est plus nécessaire d'avoir des compétences en informatique pour l'utiliser.
+- **1992** : naissance du réseau de la recherche française RENATER.
+- **1995** : le grand public français découvre Internet.
+- **2006** : Internet a 37 ans ; il compte des millions de machines (dont plus de 6,5 millions de serveurs hébergeant plus d'un milliard de pages Web) et 939 millions d'internautes (14,6 % de taux de pénétration dans le monde).
+- Aujourd'hui, Internet a envahi notre quotidien.
+
+![Frise chronologique d'Internet, avec les dates du texte du support. D'après le support [tcpip-1, p. 62-64, 69], reconstruite sous forme de frise.](../figures/02-frise-internet.svg){#fig-frise-internet}
+
+::: {.a-verifier .tranche #av-dates-frise-historique}
+**Source** [tcpip-1, p. 65] : la frise du support porte « TCP/IP 1985 », « WWW 1989 », « CERN 1er serveur Web » et « 1993 Xmosaïc 1er navigateur Web ».
+
+**Problème** : ces dates ne coïncident pas avec le texte des diapositives voisines : TCP/IP mis au point en 1973 et adopté en 1980 (p. 62), Web proposé par le CERN en 1992 (p. 63) et apparu en 1992 (p. 72).
+
+**Proposition** : retenir les dates du texte dans la chronologie (@fig-frise-internet) et citer les dates de la frise du support comme repères complémentaires : 1989 correspond à la proposition initiale du Web au CERN, et 1985 à une date d'usage généralisé de TCP/IP plutôt qu'à son adoption.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+:::
+
+### Les époques {#sec-epoques-internet}
+
+Le support distingue quatre époques [tcpip-1, p. 66] :
+
+- ARPANET : 1958-1986 ;
+- Internet, le réseau de la recherche : 1981-1992 ;
+- Internet grand public : 1992-2002 ;
+- Internet aujourd'hui, l'Internet des objets (IoT).
+
+### ARPANET {#sec-arpanet}
+
+::: {#def-arpanet}
+## ARPANET
+
+Réseau conçu pour être **extensible** [tcpip-1, p. 67] :
+
+- avec les équipements disponibles ;
+- sans centre de contrôle central ;
+- décentralisé et redondant ;
+- où l'information circule sous forme de **paquets** (*packet switching*) ;
+- où ces paquets sont acheminés par **stockage et retransmission** (*store and forward*).
+:::
+
+Le support illustre ce principe par un schéma [tcpip-1, p. 68] : un processus émetteur (*sending process*) sur un hôte émetteur envoie un paquet à travers un sous-réseau de routeurs A à E ; chaque routeur choisit le suivant (« le routeur C choisit de transmettre les paquets à E et non à D ») jusqu'à l'hôte récepteur.
+
+### Les premiers protocoles {#sec-premiers-protocoles}
+
+::: {#def-rfc}
+## RFC
+
+Les **RFC** (*Request For Comments*) débutent en avril 1969 (Crocker). Une RFC est une présentation ouverte et accessible d'un problème technique, d'une solution ou d'une norme technique. Le nom est resté : les RFC rassemblent toujours les décisions techniques prises au cours du développement d'Internet [tcpip-1, p. 69].
+:::
+
+Les premiers protocoles (1969) sont le transfert de fichiers *File Transfer Protocol* (ftp) et Telnet ; le courrier électronique apparaît en 1972 (Tomlinson) [tcpip-1, p. 69].
+
+### D'ARPANET à Internet {#sec-arpanet-internet}
+
+ARPANET est réservé aux universités et aux centres de recherche impliqués dans des projets militaires. Au milieu des années 1980, la *National Science Foundation* prend la suite d'ARPANET pour la gestion du réseau non militaire et crée pour cela le réseau NSFNET (1986). Vers la fin des années 1980, ARPANET est fermé : dorénavant, c'est Internet et ses protocoles [tcpip-1, p. 70].
+
+### Internet devient grand public (1992-2002) {#sec-internet-grand-public}
+
+Le nombre d'ordinateurs reliés à Internet croît alors de façon exponentielle : d'un nombre presque nul en 1985 à près de 20 millions en 1997, d'après la courbe du support [tcpip-1, p. 71].
+
+**Début de la diffusion d'information** [tcpip-1, p. 72] : protocole Gopher (1991) ; apparition du Web (1992), avec les navigateurs Xmosaïc (1993), Netscape (1994) et IE (1995) ; premiers sites Web.
+
+**Début du commerce électronique** [tcpip-1, p. 73] : Amazon, eBay (1995) ; Google (1997) ; PayPal (1998). Autres développements : le *peer to peer* (P2P), Napster (1999). Netscape propose en 1994 le protocole **SSL** (*Secure Socket Layer*) pour des échanges sécurisés par chiffrement, en vue du paiement électronique.
+
+### Internet aujourd'hui {#sec-internet-aujourdhui}
+
+Usages d'Internet [tcpip-1, p. 74] : consultation de pages Web et recherche d'information ; transfert de fichiers (ftp) ; messagerie électronique ; forums de discussion en différé (*news*) et en direct (*chat*) ; visioconférence, visioenseignement, téléphonie et voix sur IP (VoIP) ; accès à distance à des données sur des serveurs distants, Gopher (accès et navigation dans des bases de données mondiales à l'aide de catalogues) ; informations multimédias et jeux en réseau (télévision, radio, films à la demande, échange de fichiers numériques) ; contrôle à distance, télémédecine ; Internet des objets.
+
+## D'Internet embarqué à l'Internet des objets {#sec-internet-objets}
+
+::: {#def-internet-embarque}
+## Internet embarqué, objet connecté
+
+Connecter à Internet un système électronique embarqué, appelé **objet**, suppose qu'il **embarque Internet** : chaque objet connecté embarque une **pile TCP/UDP/IP** et possède une **adresse IP** (publique ou privée). L'Internet embarqué permet ainsi de connecter à Internet tout type d'objets (chaudière, réfrigérateur, caméra…) ; ces objets forment l'**Internet des objets** [tcpip-1, p. 76].
+:::
+
+Le support cite une définition de l'Internet des objets [tcpip-1, p. 77] : « des objets ayant des identités et des personnalités virtuelles, opérant dans des espaces intelligents et utilisant des interfaces intelligentes pour se connecter et communiquer au sein de contextes d'usages variés ».
+
+**Chiffres.** L'Internet des objets connaît une croissance exponentielle et c'est un domaine pourvoyeur d'emplois : un histogramme du support montre le nombre d'objets connectés de 2010 à 2020 (jusqu'à environ 80 milliards), dominé par les objets connectables (puces, étiquettes intelligentes), devant les machines autonomes M2M et les ordinateurs, smartphones et tablettes [tcpip-1, p. 78]. Le support donne [tcpip-1, p. 79], d'après *La puce à l'oreille* n° 44 (CNFM, juin 2020) :
+
+- 80 milliards d'objets connectés en 2020 (200 milliards en 2030) : 85 % d'objets grand public, 11 % de terminaux mobiles (smartphones), 4 % de M2M (*Machine to Machine*) ; 11,5 milliards d'euros de chiffre d'affaires sur 10 ans ;
+- domaines de développement : santé, sécurité, maison connectée, mobilité.
+
+**Champs d'application et éléments clés** [tcpip-1, p. 80] :
+
+- deux champs d'application : la **domotique** (contrôle, à distance, des équipements électroniques d'une maison) et le **M2M** (contrôle et dialogue entre machines sans intervention humaine) ;
+- deux éléments importants : la **box ADSL** (connexion permanente à Internet) et le **smartphone** (application *user centric* de contrôle à distance).
+
+Le support l'illustre par des objets (réfrigérateur, thermostat, caméra) reliés à une box ADSL, elle-même reliée à Internet, auquel accède un smartphone [tcpip-1, p. 81].
+
+**Conclusion.** Développer un objet connecté demande d'y intégrer une connectivité Internet et de développer des applications Internet client/serveur. Le module s'inscrit dans ce contexte pour [tcpip-1, p. 82] :
+
+- comprendre les protocoles essentiels d'Internet ([chapitres 4](04-protocole-ip-arp-icmp.qmd) et [5](05-transport-udp-tcp.qmd)) ;
+- développer des applications Internet client/serveur avec l'API *sockets* ([chapitres 6](06-architecture-client-serveur.qmd) et [7](07-api-sockets-c.qmd)).
+
+L'API *sockets* est vue en langage C sous \*NIX, mais existe sous Java, Python… : c'est une technologie universelle [tcpip-1, p. 82].
+
+## À retenir {#sec-retenir-internet}
+
+- ARPANET (DoD, 1969) : réseau décentralisé et redondant, à commutation de paquets et *store and forward* (@def-arpanet).
+- TCP/IP mis au point en 1973, adopté en 1980 ; MILNET séparé en 1983 ; NSFNET en 1985-86 ; Internet = NSFNET + ARPANET en 1990 ; Web proposé par le CERN en 1992 (dates du texte du support, voir `av-dates-frise-historique`).
+- RFC : documents ouverts qui rassemblent les décisions techniques d'Internet depuis 1969 (@def-rfc) ; premiers protocoles ftp et Telnet, courrier électronique en 1972.
+- SSL (Netscape, 1994) : échanges sécurisés par chiffrement pour le paiement électronique.
+- Objet connecté : système embarqué qui intègre une pile TCP/UDP/IP et une adresse IP (@def-internet-embarque) ; champs d'application : domotique et M2M ; éléments clés : box ADSL et smartphone.
+- Développer un objet connecté = connectivité Internet + applications client/serveur (API *sockets*).

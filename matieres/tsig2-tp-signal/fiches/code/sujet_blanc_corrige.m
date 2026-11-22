@@ -1,4 +1,5 @@
-%% SUJET BLANC TSIG2 — CORRIGÉ (à n'ouvrir qu'après avoir composé)
+%% SUJET BLANC TSIG2 (Claude, Bristol) — CORRIGÉ (à n'ouvrir qu'après avoir composé)
+% Énoncé : page « Sujet blanc » de Bristol. Lancer d'abord genere_sujet_blanc (crée parole_bruitee.mat).
 clear; close all; clc
 
 %% ===== Exercice 1 : résolution et fenêtrage =====

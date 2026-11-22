@@ -4,8 +4,8 @@ matiere: tsig1
 chapitre: 4
 enseignants: ["Yannick Berthoumieu"]
 annee: "2026-2027"
-statut: verifie
-date-modified: 2026-10-31
+statut: flashcards
+date-modified: 2026-11-21
 sources:
   - id: notes
     fichier: notes/date-inconnue.pdf
@@ -75,12 +75,14 @@ C'est un passe-bas « au profil en cosinus ». Mise en garde notée : « réject
 Un RII n'est **pas implémentable via le produit de convolution** $y[n] = \sum_{k=-\infty}^{+\infty} h[k]\, x[n-k]$ (somme infinie) [notes-2023-ch04, p. 1].
 :::
 
-::: {.a-verifier #av-rif-somme-cosinus-exposant}
+::: {.a-verifier .tranche #av-rif-somme-cosinus-exposant}
 **Source** [notes-2023-ch04, p. 1] : « $H(f) = e^{-j2\pi f}\, 2\cos(\pi f)$ » (encadré).
 
 **Problème** : $1 + e^{-j2\pi f} = e^{-j\pi f}\bigl(e^{j\pi f} + e^{-j\pi f}\bigr) = 2\, e^{-j\pi f} \cos(\pi f)$. Avec $e^{-j2\pi f}$, la phase (et le retard de groupe) seraient doublés.
 
 **Proposition** : $H(f) = e^{-j\pi f}\, 2\cos(\pi f)$, soit deux fois la réponse de la [moyenne de deux échantillons du chapitre 3](03-tfd-interpretation-frequentielle.qmd#eq-h-moyenne-normalisee).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
 :::
 
 ::: {.complement}
@@ -259,7 +261,7 @@ $$ {#eq-phase-poles-zeros}
 [notes, f. 10 r°]
 :::
 
-::: {.a-verifier #av-bornes-factorisation}
+::: {.a-verifier .tranche #av-bornes-factorisation}
 **Source** [notes, f. 10 r°] : « $\dfrac{d_0}{c_0}\, \dfrac{\prod_{l=0}^{L-1}(1 - z_l z^{-1})}{\prod_{k=0}^{K-1}(1 - p_k z^{-1})}$ ».
 
 **Problème** : avec @eq-equation-differences ($l$ de $0$ à $L-1$), $N(z)$ est de degré $L-1$ en $z^{-1}$ : il a $L-1$ zéros, et non $L$. De même $D(z)$ a $K-1$ pôles.
@@ -267,6 +269,8 @@ $$ {#eq-phase-poles-zeros}
 **Proposition** : produits pour $l = 1, \dots, L-1$ et $k = 1, \dots, K-1$ (ou bornes non précisées, comme dans @eq-factorisation-poles-zeros).
 
 **Autres sources** : les notes 2023 écrivent $\dfrac{d_0}{c_0}\dfrac{\prod_l (1 - z_l z^{-1})}{\prod_k (1 - p_k z^{-1})}$, **sans bornes** sur les produits [notes-2023-ch04, p. 5] [notes-2023-ch05, p. 2], comme la forme actuelle de @eq-factorisation-poles-zeros ; elles ne disent rien du nombre de zéros ou de pôles.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
 :::
 
 ::: {.complement}
@@ -285,18 +289,20 @@ $$
 $$ {#eq-module-facteur-elementaire}
 
 $$
-\operatorname{Arg}\bigl(1 - \alpha\, e^{-j\omega}\bigr) = \operatorname{arctg}\left(\frac{-\,b\sin(\omega - \theta)}{1 - b\cos(\omega - \theta)}\right) \quad \text{(tel qu'écrit, voir ci-dessous)}.
+\operatorname{Arg}\bigl(1 - \alpha\, e^{-j\omega}\bigr) = \operatorname{arctg}\left(\frac{b\sin(\omega - \theta)}{1 - b\cos(\omega - \theta)}\right) \quad \text{(signe corrigé, voir ci-dessous)}.
 $$ {#eq-phase-facteur-elementaire}
 
 [notes-2023-ch04, p. 5]
 :::
 
-::: {.a-verifier #av-phase-facteur-elementaire-signe}
+::: {.a-verifier .tranche #av-phase-facteur-elementaire-signe}
 **Source** [notes-2023-ch04, p. 5] : « $\operatorname{Arg}(\,) = \operatorname{arctg}\Bigl(\dfrac{-b\sin(\omega-\theta)}{1 - b\cos(\omega-\theta)}\Bigr)$ », juste après « $= (1 - b\cos(\omega-\theta)) + jb\sin(\omega-\theta)$ ».
 
 **Problème** : la partie imaginaire écrite à la ligne précédente est $+\,b\sin(\omega - \theta)$ ; le signe moins dans l'arctangente contredit ce calcul.
 
 **Proposition** : $\operatorname{Arg}\bigl(1 - \alpha e^{-j\omega}\bigr) = \operatorname{Arctan}\dfrac{b\sin(\omega - \theta)}{1 - b\cos(\omega - \theta)}$, valable sans correction de $\pm\pi$ quand la partie réelle est positive, par exemple pour $b < 1$.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21) ; @eq-phase-facteur-elementaire est écrite avec le signe corrigé.
 :::
 
 ::: {.complement}
@@ -351,12 +357,14 @@ $\displaystyle\sum_n h[n-k]\, z^{-n} = \sum_n h[n]\, z^{-n-k} = z^{-k} \sum_n h[
 Pour la cellule d'ordre 1, la convergence exige $|\alpha z^{-1}| < 1$, soit $r > |\alpha|$ ; condition de stabilité $|\alpha| < 1$. Remarque : $\alpha$ est la **racine du dénominateur** (le pôle) [notes-2023-ch04, p. 4].
 ::::
 
-::: {.a-verifier #av-roc-inclusion-disque}
+::: {.a-verifier .tranche #av-roc-inclusion-disque}
 **Source** [notes-2023-ch04, p. 4] : « $\mathrm{ROC}(H(z)) \subset \mathcal{C}_1$ », où $\mathcal{C}_1$ est défini p. 5 comme le « cercle unité » (et la stabilité écrite $\{p_k\} \subset \mathcal{C}_1$).
 
 **Problème** : la zone de convergence $|z| > |\alpha|$ est l'extérieur d'un disque ; elle ne peut pas être incluse dans le disque unité. L'inclusion est écrite à l'envers par rapport à @thm-stabilite-zone-convergence.
 
 **Proposition** : $\mathcal{C}_1 \subset \mathrm{ROC}(H)$ (le cercle unité est inclus dans la zone de convergence), ce qui équivaut à $|\alpha| < 1$.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
 :::
 
 ### Généralisation : décomposition en éléments simples {#sec-generalisation-elements-simples}

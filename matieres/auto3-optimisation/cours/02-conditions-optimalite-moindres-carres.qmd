@@ -1,0 +1,460 @@
+---
+title: "Optimisation sans contrainte : conditions d'optimalité et moindres carrés"
+matiere: auto3
+chapitre: 2
+enseignants: ["Rachid Malti"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-19
+sources:
+  - id: slides
+    fichier: support/introduction-optimisation-malti.pdf
+    nature: officielle
+    version: "Introduction to Optimization, 2026/2027 (PDF du 2026-10-06), en anglais"
+    pages: "57-84"
+  - id: cours-1-2
+    fichier: support/cours-1-2-ancienne-version.pdf
+    nature: officielle
+    version: "Optimisation, cours 0 à 2, version française antérieure (diapositives imprimées 4 par page)"
+    pages: "17-19, 22"
+  - id: notes-2023-c12
+    fichier: support/cours-1-2-ancienne-version.pdf
+    nature: externe
+    version: "pages manuscrites intercalées par un ancien élève (promotion 2023) dans le même fichier"
+    pages: "15-16, 20-21, 23-24"
+---
+
+{{< include /_macros.qmd >}}
+
+Ce chapitre traite le problème **sans contrainte** : minimiser $J(x)$ pour $x \in \operatorname{dom} J$. Il donne les conditions d'existence et d'unicité d'une solution, les conditions nécessaires et suffisantes d'optimalité aux premier et second ordres, puis les applique au cas le plus important en pratique : les **moindres carrés linéaires**, dont la solution s'obtient sous forme explicite.
+
+## Optima locaux et globaux {#sec-optima-locaux-globaux}
+
+On considère le problème d'optimisation sans contrainte [slides, p. 59] :
+$$
+\text{minimiser } J(x), \qquad x \in \operatorname{dom} J .
+$$ {#eq-probleme-sans-contrainte}
+
+::: {#def-minimum-global-local}
+## Minimum global, minimum local
+
+- $x^* \in \operatorname{dom} J$ est un **minimum global** si $J(x^*) \leq J(x)$ pour tout $x \in \operatorname{dom} J$ ;
+- $x^*$ est un **minimum local** s'il existe $R > 0$ tel que $J(x^*) \leq J(x)$ pour tout $x$ du voisinage $\lVert x - x^* \rVert < R$ ;
+- si les inégalités sont strictes pour $x \neq x^*$, on parle de minimum global (local) **strict** [slides, p. 59].
+:::
+
+## Existence et unicité {#sec-existence-unicite}
+
+::: {#thm-existence-solution}
+## Existence
+
+Si $J : \mathbb{R}^n \to \mathbb{R}$ est continue et coercive, et si $\operatorname{dom} J \neq \emptyset$, le problème @eq-probleme-sans-contrainte admet au moins une solution [slides, p. 60].
+:::
+
+::: {#thm-unicite-stricte-convexite}
+## Unicité
+
+Si $J : \mathbb{R}^n \to \mathbb{R}$ est strictement convexe, le problème @eq-probleme-sans-contrainte admet **au plus une** solution [slides, p. 60].
+:::
+
+::: {.proof}
+Supposons deux minima locaux $x \neq y$ tels que $J(x) \leq J(y)$. Par stricte convexité, pour $0 < \theta < 1$,
+$$
+J(\theta x + (1 - \theta) y) < \theta J(x) + (1 - \theta) J(y) \leq \theta J(y) + (1 - \theta) J(y) = J(y),
+$$
+ce qui contredit le fait que $y$ est un minimum local (les points $\theta x + (1 - \theta) y$ sont aussi proches de $y$ qu'on veut quand $\theta \to 0$) [slides, p. 60].
+:::
+
+Exemples [slides, p. 60] : $J(x) = x^2$ a exactement un minimum ; $J(x) = e^x$, strictement convexe, n'en a **aucun** (la valeur optimale $0$ n'est pas atteinte). « Au plus une » n'est donc pas « exactement une ».
+
+::: {#thm-existence-unicite-forte}
+## Existence et unicité
+
+Si $J : \mathbb{R}^n \to \mathbb{R}$ est de classe $C^1$ et s'il existe $\alpha > 0$ tel que [slides, p. 61]
+$$
+\forall (x, y) \in \mathbb{R}^n \times \mathbb{R}^n, \qquad \langle \nabla J(y) - \nabla J(x) | y - x \rangle \geq \alpha \lVert x - y \rVert^2 ,
+$$
+alors $J$ est strictement convexe et coercive, et le problème @eq-probleme-sans-contrainte admet une **unique** solution.
+:::
+
+Ces hypothèses signifient que $J$ est de classe $C^1$ et $\alpha$-fortement convexe ([chapitre 1](01-introduction-rappels.qmd#def-forte-convexite)). La forte convexité seule ne suffit pas [slides, p. 61] : la fonction $J : [0, 1] \to \mathbb{R}$, $J(x) = x^2$ si $x > 0$ et $J(0) = 1$, vérifie l'inégalité de forte convexité sans atteindre son infimum $0$.
+
+::: {.complement}
+Dans ce contre-exemple, $J$ n'est pas continue en $0$ : c'est l'hypothèse de régularité ($C^1$) qui manque. Pour $x > 0$, $J(x) \to 0$ quand $x \to 0$, mais $J(0) = 1$ ; aucun point ne réalise l'infimum.
+:::
+
+## Conditions d'optimalité du premier ordre {#sec-conditions-ordre-1}
+
+::: {#thm-cn-ordre-1}
+## Condition nécessaire du premier ordre
+
+Soit $J : \mathbb{R}^n \to \mathbb{R}$ différentiable et $x^*$ un minimum local (ou global) de $J$. Alors [slides, p. 62]
+$$
+\nabla J(x^*) = 0 .
+$$ {#eq-cn-ordre-1}
+:::
+
+::: {.proof}
+Soit $g(\alpha) = J(x^* + \alpha d)$, avec $\alpha \in \mathbb{R}$ et $d \in \mathbb{R}^n$. Développement de Taylor au premier ordre en $0$ : $g(\alpha) = g(0) + g'(0)\alpha + o(\alpha)$, avec $\lim_{\alpha \to 0} o(\alpha)/\alpha = 0$ [slides, p. 62].
+
+*Montrons que $g'(0) = 0$.* Si $g'(0) \neq 0$, il existe $\epsilon > 0$ assez petit tel que, pour $0 < |\alpha| < \epsilon$, $|o(\alpha)| < |g'(0)\alpha|$, donc $g(\alpha) - g(0) < g'(0)\alpha + |g'(0)\alpha|$. En choisissant $\alpha$ du signe opposé à $g'(0)$, $g'(0)\alpha = -|g'(0)\alpha|$ et $g(\alpha) - g(0) < 0$ : contradiction avec la minimalité de $x^*$.
+
+Par dérivation composée, $g'(\alpha) = \nabla J(x^* + \alpha d)^T d$, donc $g'(0) = \nabla J(x^*)^T d = 0$. Comme $d$ est arbitraire, $\nabla J(x^*) = 0$.
+:::
+
+::: {.complement}
+Pour conclure à partir de « $\nabla J(x^*)^T d = 0$ pour tout $d$ », il suffit de prendre $d = \nabla J(x^*)$ : $\lVert \nabla J(x^*) \rVert^2 = 0$.
+:::
+
+::: {#def-point-stationnaire}
+## Point stationnaire, point selle
+
+Un point $x^*$ tel que $\nabla J(x^*) = 0$ est un **point stationnaire** (ou **point critique**) de $J$ [slides, p. 63]. Un point stationnaire qui n'est pas un extremum est un **point selle** (*saddle point*).
+:::
+
+La réciproque du @thm-cn-ordre-1 est fausse. Contre-exemple du support : $J(x) = -x^2$ (point stationnaire en $0$, qui est un maximum) [slides, p. 63]. Un point selle est un point du graphe où les dérivées dans toutes les directions orthogonales sont nulles, mais qui n'est pas un extremum local [slides, p. 64] (@fig-points-selle).
+
+![Deux points selles en $(0, 0)$ (point rouge) : $J(x, y) = x^3 + y^2$ et $J(x, y) = x^2 - y^2$. Dans les deux cas $\nabla J(0, 0) = 0$, mais $(0, 0)$ n'est ni un minimum ni un maximum local. D'après le support [slides, p. 64], recalculée.](../figures/02-points-selle.svg){#fig-points-selle}
+
+::: {#thm-cns-convexe}
+## Condition nécessaire et suffisante (cas convexe)
+
+On considère le problème @eq-probleme-sans-contrainte avec $J$ **convexe et différentiable** et $\operatorname{dom} J$ convexe. Alors $x^*$ est un **minimum global** de $J$ si et seulement si $\nabla J(x^*) = 0$ [slides, p. 65].
+:::
+
+::: {.proof}
+La nécessité découle du @thm-cn-ordre-1. Suffisance : soit $x^*$ tel que $\nabla J(x^*) = 0$. D'après la condition de convexité du premier ordre ([chapitre 1](01-introduction-rappels.qmd#thm-convexite-ordre-1)), pour tout $x \in \operatorname{dom} J$, $J(x) \geq J(x^*) + \langle \nabla J(x^*) | x - x^* \rangle = J(x^*)$ : $x^*$ est un minimum global [slides, p. 65].
+:::
+
+Si $J$ est strictement convexe, ce minimum est unique [slides, p. 65].
+
+La version antérieure du support énonce le même résultat en français [cours-1-2, p. 17] : « Soit $f$ convexe et différentiable sur $\mathbb{R}^n$. Une C.N.S. pour que $x^*$ soit un minimum local (donc global) de $f$ est que $x^*$ soit un point critique de $f$, autrement dit que $\nabla f(x^*) = 0$. »
+
+## Conditions d'optimalité du second ordre {#sec-conditions-ordre-2}
+
+::: {#thm-cn-ordre-2}
+## Condition nécessaire du second ordre
+
+Soit $x^*$ un minimum local du problème @eq-probleme-sans-contrainte. Si $J$ est deux fois différentiable en $x^*$, alors [slides, p. 66]
+$$
+\nabla J(x^*) = 0 \qquad \text{et} \qquad \nabla^2 J(x^*) \succeq 0 .
+$$
+:::
+
+::: {.proof}
+Même démarche qu'au @thm-cn-ordre-1, avec un développement au second ordre [slides, p. 67] : $g(\alpha) = g(0) + g'(0)\alpha + \frac{1}{2}g''(0)\alpha^2 + o(\alpha^2)$, avec $\lim_{\alpha \to 0} o(\alpha^2)/\alpha^2 = 0$. On sait que $g'(0) = 0$. *Montrons que $g''(0) \geq 0$.* Si $g''(0) < 0$, il existe $\epsilon > 0$ tel que $0 < |\alpha| < \epsilon \implies o(\alpha^2) < \frac{1}{2}|g''(0)|\alpha^2$ ; pour ces valeurs, $g(\alpha) - g(0) < 0$ : contradiction. En termes de $J$, $g''(0) = d^T \nabla^2 J(x^*) d \geq 0$ ; $d$ étant arbitraire, $\nabla^2 J(x^*) \succeq 0$.
+:::
+
+::: {.a-verifier .tranche #av-transposees-gradient}
+**Source** [slides, p. 67] : « $g''(0) = \nabla^2 J(x^*) d\, d \geq 0$ » ; [slides, p. 69] : « $\nabla J(x^*) d \geq 0$ », « $d^\top \nabla^2 J(x^*) d \geq 0$ for all every feasible direction satisfying $\nabla J(x^*) d = 0$ ».
+
+**Problème** : avec la convention du support (gradient = vecteur **colonne**, p. 31), la forme quadratique s'écrit $d^T\nabla^2 J(x^*)\,d$ (il manque $d^T$ à gauche p. 67) et le produit avec une direction s'écrit $\nabla J(x^*)^T d$ (p. 69).
+
+**Proposition** : $g''(0) = d^T \nabla^2 J(x^*)\, d$ ; $\nabla J(x^*)^T d \geq 0$ ; $d^T\nabla^2 J(x^*)\,d \geq 0$ pour toute direction admissible telle que $\nabla J(x^*)^T d = 0$.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+::: {#thm-cs-ordre-2}
+## Condition suffisante du second ordre
+
+Soit $J$ deux fois différentiable sur $\operatorname{dom} J$, avec $\nabla J(x^*) = 0$ et [slides, p. 68]
+
+- soit $\nabla^2 J(x^*) \succ 0$,
+- soit $\nabla^2 J(x) \succeq 0$ dans un voisinage de $x^*$.
+
+Alors $x^*$ est un minimum local de $J$.
+:::
+
+Remarques [slides, p. 68] :
+
+- la réciproque du @thm-cn-ordre-2 est fausse : contre-exemple $J(x) = x^3$ ($J'(0) = 0$, $J''(0) = 0 \geq 0$, mais $0$ n'est pas un minimum) ;
+- la condition $\nabla^2 J(x^*) \succ 0$ du @thm-cs-ordre-2 n'est pas nécessaire : contre-exemple $J(x) = x^4$ (minimum en $0$, mais $J''(0) = 0$).
+
+::: {.notes-externes}
+Méthode de l'ancien élève pour classer un point critique [notes-2023-c12, p. 15] : si $\nabla f(x^*) = 0$, alors $x^*$ peut être un **minimum** si $\nabla^2 f(x^*) \succ 0$, un **maximum** si $\nabla^2 f(x^*) \prec 0$, un **point selle** si $\nabla^2 f(x^*)$ est indéfinie, ou **aucun des trois** : « cette situation peut arriver lorsqu'au moins une valeur propre s'annule ». « Lorsqu'une valeur propre de $\nabla^2 f(x^*)$ s'annule, une étude plus poussée est nécessaire. »
+:::
+
+### Domaine fermé {#sec-domaine-ferme}
+
+Si $\operatorname{dom} J$ est un ensemble fermé $D$, le minimum global peut se trouver sur la **frontière** $\partial D$ ; les conditions nécessaires sont alors modifiées [slides, p. 69].
+
+::: {#thm-weierstrass}
+## Théorème de Weierstrass
+
+Si $J : D \to \mathbb{R}$ est continue et si $D$ est **compact** (fermé et borné, pour une partie de $\mathbb{R}^n$), $J$ admet un minimum global sur $D$ [slides, p. 69].
+:::
+
+::: {#def-direction-admissible}
+## Direction admissible
+
+Une **direction admissible** (*feasible direction*) en $x^*$ est un vecteur $d$ tel que $x^* + \alpha d \in D$ pour $\alpha > 0$ assez petit [slides, p. 69].
+:::
+
+Conditions d'optimalité en un minimum $x^*$ sur $D$ [slides, p. 69] (écrites avec les transposées, voir le bloc `av-transposees-gradient`) :
+
+- si $J$ est $C^1$ : $\nabla J(x^*)^T d \geq 0$ pour toute direction admissible $d$ ;
+- si $J$ est $C^2$ : $d^T\nabla^2 J(x^*)\, d \geq 0$ pour toute direction admissible $d$ telle que $\nabla J(x^*)^T d = 0$.
+
+::: {.complement}
+En un point intérieur, toutes les directions sont admissibles (ainsi que leurs opposées) : $\nabla J(x^*)^T d \geq 0$ et $\nabla J(x^*)^T(-d) \geq 0$ redonnent $\nabla J(x^*) = 0$. Sur la frontière, le gradient peut être non nul, à condition de « pointer vers l'intérieur » : par exemple $J(x) = x$ sur $D = [0, 1]$ a son minimum en $0$ avec $J'(0) = 1 > 0$, les directions admissibles étant $d > 0$.
+:::
+
+## Moindres carrés linéaires {#sec-moindres-carres-lineaires}
+
+### Droite optimale
+
+::: {#exm-droite-optimale}
+## Chiffre d'affaires : droite optimale
+
+On reprend les données du [chapitre 1](01-introduction-rappels.qmd#exm-chiffre-affaires) [slides, p. 71] :
+
+| Année $Y$ | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 |
+|---|---|---|---|---|---|---|
+| Chiffre d'affaires $R$ (M€) | 18 | 20 | 32 | 26 | 33 | 48 |
+
+Avec la fonction objectif $J(a, b) = \sum_{i=1}^N (R_i - aY_i - b)^2$, calculer la hessienne et conclure sur la nature du point stationnaire ; trouver les coefficients $a^*$ et $b^*$ qui minimisent $J$.
+:::
+
+Le support résout l'exemple sous Matlab, d'abord en calcul symbolique (dérivées partielles, hessienne, résolution de $\partial J/\partial a = \partial J/\partial b = 0$) [slides, p. 72], puis par la formulation matricielle ci-dessous : `PHI = [Y ones(6,1)]`, `x_star = PHI\R`, avec la valeur minimale $J(a^*, b^*) = 117{,}09$ [slides, p. 76].
+
+::: {.complement}
+**Résultats numériques** (recalculés) : $a^* = 5{,}2286$ M€/an et $b^* = -10\,529{,}6$, soit $R \approx 16{,}43 + 5{,}2286\,(Y - 2017)$, et $J(a^*, b^*) = 117{,}086$, ce qui confirme la valeur du support. La hessienne $H = 2\Phi^T\Phi = 2\begin{pmatrix} \sum Y_i^2 & \sum Y_i \\ \sum Y_i & N \end{pmatrix}$ a $\Delta_1 > 0$ et $\det H = 420 > 0$ : elle est définie positive, le point stationnaire est **le** minimum global. En pratique, centrer les années ($t = Y - 2017$) évite les très grands nombres ($\sum Y_i^2 \approx 2{,}4 \times 10^7$) et améliore le conditionnement numérique.
+:::
+
+### Cadre général
+
+La méthode des **moindres carrés** (*least squares*) est une technique de régression qui cherche la meilleure approximation d'un jeu de données, celle qui en représente la tendance générale [slides, p. 73].
+
+- Données : $(u_i, y_i)$, $i = 1, \dots, N$, où $u_i$ est la variable indépendante et $y_i$ la variable dépendante ;
+- modèle : $\hat y(u_i, x)$, où $x \in \mathbb{R}^n$ est le vecteur des paramètres ajustables ;
+- objectif : ajuster $x$ pour minimiser l'écart (le **résidu**) $r_i = y_i - \hat y(u_i, x)$ entre la donnée et la prédiction du modèle ;
+- fonction objectif des moindres carrés : $J(x) = \sum_{i=1}^N r_i^2$.
+
+### Modèle linéaire en les paramètres
+
+Les moindres carrés **linéaires** supposent un modèle linéaire en le vecteur de paramètres $x$ (pas forcément en $u$) [slides, p. 74] :
+$$
+\hat y(u_i, x) = \phi(u_i)^T x = x^T \phi(u_i), \qquad \phi(u_i) \in \mathbb{R}^n .
+$$
+Le point optimal résout
+$$
+x^* = \arg\min_x J(x), \qquad J(x) = \sum_{i=1}^N r_i^2 = \sum_{i=1}^N \big(y_i - x^T\phi(u_i)\big)^2 .
+$$ {#eq-moindres-carres-lineaires}
+
+::: {.a-verifier .tranche #av-argmin}
+**Source** [slides, p. 74] : « $x^* = \min_x J(x)$ » (équation 18).
+
+**Problème** : $\min_x J(x)$ désigne la **valeur** minimale de $J$, pas le point qui la réalise ; $x^*$ est un point.
+
+**Proposition** : $x^* = \arg\min_x J(x)$.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+**Écriture matricielle.** Avec $Y = [y_1, \dots, y_N]^T$ et la **matrice de régression** $\Phi(U) = [\phi(u_1), \dots, \phi(u_N)]^T \in \mathbb{R}^{N \times n}$ [slides, p. 74] :
+$$
+R = [r_1, \dots, r_N]^T = Y - \Phi(U)x, \qquad
+J(x) = R^T R = Y^TY - Y^T\Phi(U)x - x^T\Phi(U)^TY + x^T\Phi(U)^T\Phi(U)x .
+$$
+
+**Conditions d'optimalité** [slides, p. 75] :
+$$
+\nabla J(x) = -2\Phi(U)^TY + 2\Phi(U)^T\Phi(U)x, \qquad \nabla^2 J(x) = 2\Phi(U)^T\Phi(U).
+$$ {#eq-gradient-moindres-carres}
+La hessienne est **définie positive si les colonnes de $\Phi(U)$ sont linéairement indépendantes**. Dans ce cas,
+$$
+x^* = \big(\Phi(U)^T\Phi(U)\big)^{-1}\Phi(U)^TY
+$$ {#eq-moindres-carres-solution}
+est l'**unique** point minimum du problème.
+
+::: {.complement}
+Le support écrit « $x^* = \Phi(U)^T\Phi(U))^{-1}\Phi(U)^TY$ » [slides, p. 75] : il manque une parenthèse ouvrante (correction de forme). L'équation $\Phi^T\Phi\,x = \Phi^T Y$ s'appelle **équations normales**. Comme $J$ est quadratique de hessienne constante $\succeq 0$, $J$ est convexe : par le @thm-cns-convexe, tout point stationnaire est un minimum global ; si $\Phi^T\Phi \succ 0$, $J$ est strictement convexe et le minimum est unique. Sous Matlab, `PHI\R` calcule cette solution sans former explicitement l'inverse.
+:::
+
+::: {.notes-externes}
+Démonstration de l'ancien élève sur l'exemple du chiffre d'affaires (notations de la version antérieure : années $A_i$, chiffre d'affaires $C_i$, erreurs $e_i$) [notes-2023-c12, p. 20] :
+$e_i = C_i - aA_i - b$, d'où
+$$
+E = C - \underbrace{\begin{pmatrix} A_{2017} & 1 \\ \vdots & \vdots \\ A_{2022} & 1 \end{pmatrix}}_{\varphi\ \text{(matrice de régression)}}\begin{pmatrix} a \\ b \end{pmatrix}, \qquad J(a, b) = \sum_{i=2017}^{2022} e_i^2 = E^TE .
+$$
+Condition d'ordre 1 : $\dfrac{\mathrm{d}}{\mathrm{d}x}\big[C^TC - (C^T\varphi + \varphi^TC)x + x^T\varphi^T\varphi x\big] = 0 \Rightarrow -(\varphi^TC + C^T\varphi) + 2\varphi^T\varphi x = 0 \Rightarrow$ **$x = (\varphi^T\varphi)^{-1}\varphi^TC$** (« formule des moindres carrés »). Nature de l'optimum : $\nabla^2 J = 2\varphi^T\varphi \succeq 0$, c'est un minimum.
+:::
+
+::: {.complement}
+Dans la ligne intermédiaire des notes, $\frac{\mathrm{d}}{\mathrm{d}x}(C^T\varphi x)$ vaut $\varphi^T C$ ; le terme écrit $-(\varphi^TC + C^T\varphi)$ est à lire $-2\varphi^T C$ (les deux produits $C^T\varphi x$ et $x^T\varphi^T C$ sont des scalaires égaux). Le résultat final est juste.
+:::
+
+### Moindres carrés pondérés
+
+::: {#exm-droite-ponderee}
+## Droite pondérée
+
+On affecte des poids $w_i = 1, 2, \dots, 6$ aux années 2017 à 2022 et on minimise $(a, b) \mapsto \sum_i w_i(R_i - aY_i - b)^2$ ; calculer la hessienne et conclure [slides, p. 77].
+:::
+
+La version antérieure précise le but : donner une pondération plus importante aux chiffres d'affaires les plus récents, afin d'améliorer les prévisions [cours-1-2, p. 19]. Le support résout l'exemple en multipliant chaque ligne par $\sqrt{w_i}$ : `RW = sqrt(W).*R`, `PHIW = [sqrt(W).*Y sqrt(W)]`, `x_star = PHIW\RW` [slides, p. 78].
+
+::: {.notes-externes}
+Formule générale de l'ancien élève [notes-2023-c12, p. 20] : avec $Q = \operatorname{diag}(q_{2017}, \dots, q_{2022})$, $J(a, b) = \sum_i e_i^2 q_i = E^TQE$ et
+$$
+\nabla J = 0 \Rightarrow -2\varphi^TQC + 2\varphi^TQ\varphi x = 0 \Rightarrow x = (\varphi^TQ\varphi)^{-1}\varphi^TQC .
+$$ {#eq-moindres-carres-ponderes}
+:::
+
+::: {.complement}
+Les deux méthodes sont identiques : avec $\Phi_W = Q^{1/2}\varphi$ et $R_W = Q^{1/2}C$, $(\Phi_W^T\Phi_W)^{-1}\Phi_W^TR_W = (\varphi^TQ\varphi)^{-1}\varphi^TQC$. Hessienne : $2\varphi^TQ\varphi \succ 0$ si les poids sont strictement positifs et les colonnes de $\varphi$ indépendantes. **Résultat** (recalculé) : $R \approx 14{,}29 + 5{,}871\,(Y - 2017)$ ; la pente augmente car les dernières années, plus fortes, pèsent davantage. Critère pondéré minimal : $487{,}8$ ; erreur quadratique non pondérée de cette droite : $126{,}0$ (plus grande que $117{,}09$, ce qui est normal : elle n'est pas optimale pour ce critère-là).
+:::
+
+### Parabole optimale
+
+::: {#exm-parabole-optimale}
+## Parabole optimale
+
+Trouver les coefficients qui minimisent $J(a, b, c) = \sum_{i=1}^N (R_i - aY_i^2 - bY_i - c)^2$ ; calculer la hessienne et conclure [slides, p. 79].
+:::
+
+Le modèle reste **linéaire en les paramètres** $(a, b, c)$ : il suffit de prendre $\phi(Y_i) = (Y_i^2, Y_i, 1)^T$, soit `PHI = [Y.^2 Y ones(6,1)]`. Le support obtient $J(a^*, b^*, c^*) = 92{,}98$ [slides, p. 80].
+
+::: {.complement}
+Résultat (recalculé, variable centrée $t = Y - 2017$) : $R \approx 0{,}8036\,t^2 + 1{,}2107\,t + 19{,}107$, $J = 92{,}979$. Le support écrit « *Find the coefficients a and b* » pour les trois coefficients $a$, $b$ et $c$ (p. 79 et 81) : correction de forme.
+:::
+
+::: {#exm-parabole-contrainte}
+## Parabole optimale passant par $(2017, 30)$
+
+Même problème, en imposant à la parabole de passer par le point $(2017, 30)$ [slides, p. 81].
+:::
+
+::: {.a-verifier .tranche #av-parabole-contrainte}
+**Source** [slides, p. 81] : le titre impose le passage par $(2017, 30)$, mais l'énoncé reprend la fonction objectif non contrainte $J(a, b, c) = \sum_i (R_i - aY_i^2 - bY_i - c)^2$, sans écrire la contrainte ni la manière de la prendre en compte.
+
+**Problème** : tel qu'il est écrit, l'exemple est identique au précédent. La version antérieure indique la démarche : « Commencer par évaluer $c$ en fonction de $a$ et $b$. Résoudre ensuite le problème d'optimisation » [cours-1-2, p. 22].
+
+**Proposition** : contrainte $30 = a \cdot 2017^2 + b \cdot 2017 + c$, d'où $c = 30 - 2017^2 a - 2017\,b$ ; on minimise alors
+$$
+J(a, b) = \sum_i \big((R_i - 30) - a(Y_i^2 - 2017^2) - b(Y_i - 2017)\big)^2,
+$$
+problème de moindres carrés linéaires en $(a, b)$.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+::: {.complement}
+**Résolution** (recalculée). Avec $t = Y - 2017$, le modèle $R = 30 + \alpha t^2 + \beta t$ est équivalent (même famille de paraboles passant par $(2017, 30)$) et donne $\alpha^* = 1{,}9876$, $\beta^* = -6{,}6037$, $J = 237{,}43$. La parabole contrainte a son sommet vers $2018{,}7$ et vaut environ $46{,}7$ en 2022, ce qui correspond à la courbe tracée par le support. Le critère est bien plus grand que $92{,}98$ : la contrainte force la courbe loin de la donnée de 2017 ($18$). Hessienne $2\Phi^T\Phi \succ 0$ (colonnes $t^2$ et $t$ indépendantes) : minimum unique.
+
+Les notes de l'ancien élève [notes-2023-c12, p. 21] suivent la bonne démarche (exprimer $c$, puis appliquer la formule des moindres carrés), mais écrivent la contrainte $2017 = a(30)^2 + b \cdot 30 + c$, en inversant l'abscisse et l'ordonnée du point : ce calcul n'est pas repris.
+:::
+
+![Chiffre d'affaires de 2017 à 2022 et modèles ajustés par moindres carrés. À gauche, modèles linéaires en les paramètres : droite, droite pondérée (poids 1 à 6), parabole, parabole contrainte à passer par $(2017, 30)$. À droite, modèle exponentiel $R = ae^{bY}$ obtenu par moindres carrés sur $\log R$, sans et avec pondération par $R_i$. Les valeurs de $J$ sont les sommes des carrés des écarts sur $R$. D'après le support [slides, p. 71-84], recalculée (parabole contrainte : résolution de Claude, voir le bloc `av-parabole-contrainte`).](../figures/02-moindres-carres-ca.svg){#fig-moindres-carres-ca}
+
+### Modèle exponentiel
+
+::: {#exm-modele-exponentiel}
+## Modèle exponentiel
+
+Trouver $a$ et $b$ du modèle exponentiel qui minimisent $J(a, b) = \sum_{i=1}^N (R_i - ae^{bY_i})^2$. Ce problème peut-il être résolu par moindres carrés linéaires [slides, p. 82] ?
+:::
+
+Le modèle n'est **pas linéaire** en $b$ : la formule @eq-moindres-carres-solution ne s'applique pas directement. **Astuce** : on passe au logarithme [slides, p. 83] :
+$$
+\hat R_i = ae^{bY_i} \iff \log \hat R_i = \log a + bY_i ,
+$$
+qui est linéaire en $(\log a, b)$. On minimise donc
+$$
+(a, b) \mapsto \sum_{i=1}^N \big(\log R_i - \log a - bY_i\big)^2
+$$ {#eq-moindres-carres-log}
+par moindres carrés linéaires (`PHI = [ones(6,1) Y]`, `x_star = PHI\log(R)`, $a^* = e^{x_1^*}$, $b^* = x_2^*$). Ce critère **donne plus de poids aux petites valeurs de $R_i$** ; la valeur obtenue de la fonction objectif d'origine est $J(a^*, b^*) = 95{,}97$ [slides, p. 83].
+
+Autre possibilité : pondérer le critère en log par $R_i$ [slides, p. 84],
+$$
+(a, b) \mapsto \sum_{i=1}^N R_i\big(\log R_i - \log a - bY_i\big)^2 ,
+$$
+ce qui donne $J(a^*, b^*) = 94{,}72$.
+
+::: {.notes-externes}
+L'ancien élève [notes-2023-c12, p. 23] constate qu'avec $e_i = C_i - Ke^{bA_i}$ il est « impossible de formuler le problème sous la forme des moindres carrés », puis applique l'astuce : $C = Ke^{bA} \iff \ln C = \ln K + bA$, $\tilde e_i = \ln C_i - \ln K - bA_i$, matrice de régression de lignes $(1\ \ A_i)$, vecteur de paramètres $(\ln K,\ b)^T$, et la même formule $x = (\varphi^T\varphi)^{-1}\varphi^TC$ avec $C$ le vecteur des $\ln C_i$.
+:::
+
+::: {.complement}
+**Pourquoi plus de poids aux petites valeurs ?** Pour un petit écart, $\log R_i - \log \hat R_i \approx (R_i - \hat R_i)/R_i$ : le critère en log minimise des **erreurs relatives**, ce qui revient à pondérer l'erreur absolue par $1/R_i^2$. La pondération par $R_i$ compense en partie ce déséquilibre, d'où un $J$ un peu plus faible. Résultats recalculés : $R \approx 17{,}94\,e^{0{,}1771(Y - 2017)}$ ($J = 95{,}966$) et $R \approx 18{,}10\,e^{0{,}1802(Y - 2017)}$ ($J = 94{,}722$). Aucun de ces deux modèles ne minimise exactement $\sum(R_i - ae^{bY_i})^2$ : ce problème de moindres carrés **non linéaires** se traite par les méthodes itératives du [chapitre 3](03-methodes-iteratives.qmd#sec-gauss-newton).
+:::
+
+### Pourquoi le carré ?
+
+La version antérieure pose la question « Et si l'on minimisait la norme 4 de l'erreur ? », avec le critère $(a, b) \mapsto \sum_{i=2017}^{2022}(C_i - aA_i - b)^4$ [cours-1-2, p. 22].
+
+::: {.notes-externes}
+Réponse de l'ancien élève [notes-2023-c12, p. 24] : $\dfrac{\partial J}{\partial a} = \sum_i 4A_i(C_i - aA_i - b)^3 = 0$ et $\dfrac{\partial J}{\partial b} = \sum_i 4 \times (-1)(C_i - aA_i - b)^3 = 0$ : « beaucoup plus compliqué que la somme des erreurs au carré » ; « on privilégie la minimisation de la norme 2 de l'erreur ».
+:::
+
+::: {.complement}
+La dérivée par rapport à $a$ vaut en fait $\sum_i -4A_i(C_i - aA_i - b)^3$ (signe moins oublié dans les notes, sans effet sur l'équation $= 0$). Avec le carré, les conditions d'optimalité sont **linéaires** en les paramètres (équations normales) ; avec la puissance 4, elles sont cubiques et demandent une résolution numérique.
+:::
+
+## Exercices {#sec-exercices-ch02}
+
+Exercices de la version antérieure du support [cours-1-2, p. 17-18], sans corrigé. Solutions : notes externes quand elles existent, sinon Claude (vérifiées avec sympy).
+
+::: {#exr-points-critiques-y4}
+## Points critiques de $y^4 - 3xy + x^2$
+
+Soit $f(x, y) = y^4 - 3xy + x^2$. Déterminer les points critiques de $f$, puis la nature de chacun.
+:::
+
+::: {.notes-externes}
+Solution de l'ancien élève [notes-2023-c12, p. 15-16].
+$\nabla f = \begin{pmatrix} 2x - 3y \\ 4y^3 - 3x \end{pmatrix} = 0 \Rightarrow x = \frac{3}{2}y$ et $y\big(4y^2 - \frac{9}{2}\big) = 0$. Trois points critiques : $(0, 0)$, $\left(-\frac{9}{4\sqrt{2}}, -\frac{3}{2\sqrt{2}}\right)$, $\left(\frac{9}{4\sqrt{2}}, \frac{3}{2\sqrt{2}}\right)$.
+$\nabla^2 f = \begin{pmatrix} 2 & -3 \\ -3 & 12y^2 \end{pmatrix}$ ; premier mineur principal $2 > 0$, second $24y^2 - 9$.
+
+- En $(0, 0)$ : second mineur $= -9 < 0$, une valeur propre positive et une négative : **point selle**.
+- En $\left(\pm\frac{9}{4\sqrt{2}}, \pm\frac{3}{2\sqrt{2}}\right)$ : mineurs $2 > 0$ et $18 > 0$, hessienne définie positive : **minima** ; ils ont la même valeur de $f$, ce sont des **minima globaux**.
+:::
+
+::: {.complement}
+Vérification (sympy) : points et hessiennes exacts ; $f\left(\pm\frac{9}{4\sqrt{2}}, \pm\frac{3}{2\sqrt{2}}\right) = -\frac{81}{64}$. Le caractère global se justifie ainsi : $f$ est continue et coercive ($y^4$ l'emporte sur $3xy$ à l'infini), donc admet un minimum global (@thm-existence-solution), qui est un point critique ; parmi les trois, les deux minima donnent la plus petite valeur ($f(0, 0) = 0 > -81/64$).
+:::
+
+::: {#exr-points-critiques-x3}
+## Points critiques de $x^3 + 3xy^2 - 15x - 12y$
+
+Caractériser les points critiques (minimum local, maximum local, point selle) de $f(x, y) = x^3 + 3xy^2 - 15x - 12y$ [cours-1-2, p. 18].
+:::
+
+::: {.complement}
+$\nabla f = \begin{pmatrix} 3x^2 + 3y^2 - 15 \\ 6xy - 12 \end{pmatrix} = 0 \iff x^2 + y^2 = 5$ et $xy = 2$, d'où $(x + y)^2 = 9$ et $(x - y)^2 = 1$ : quatre points critiques $(2, 1)$, $(1, 2)$, $(-1, -2)$, $(-2, -1)$. Hessienne $\nabla^2 f = \begin{pmatrix} 6x & 6y \\ 6y & 6x \end{pmatrix}$, $\det = 36(x^2 - y^2)$.
+
+- $(2, 1)$ : $\det = 108 > 0$, $6x = 12 > 0$ : **minimum local**, $f = -28$ ;
+- $(-2, -1)$ : $\det = 108 > 0$, $6x = -12 < 0$ : **maximum local**, $f = 28$ ;
+- $(1, 2)$ et $(-1, -2)$ : $\det = -108 < 0$ : **points selles**.
+
+Aucun extremum n'est global : $f(x, 0) = x^3 - 15x$ n'est bornée ni inférieurement ni supérieurement.
+:::
+
+::: {#exr-existence-parametre}
+## Existence selon un paramètre
+
+Étudier, en fonction du paramètre réel $\alpha$, l'existence de solutions pour le problème $\inf_{(x, y) \in \mathbb{R}^2} f(x, y)$, avec $f(x, y) = x^2 + y^2 + 2\alpha xy - x - y + 1$. Lorsqu'il y a existence, déterminer les solutions ; sinon, exhiber une suite minimisante [cours-1-2, p. 17].
+:::
+
+::: {.complement}
+$f$ est quadratique : $\nabla f = \begin{pmatrix} 2x + 2\alpha y - 1 \\ 2y + 2\alpha x - 1 \end{pmatrix}$, $\nabla^2 f = \begin{pmatrix} 2 & 2\alpha \\ 2\alpha & 2 \end{pmatrix}$, $\det = 4(1 - \alpha^2)$, valeurs propres $2(1 \pm \alpha)$.
+
+- **$|\alpha| < 1$** : hessienne définie positive, $f$ strictement convexe ; unique point critique $x^* = y^* = \frac{1}{2(1 + \alpha)}$, minimum global, $f^* = \frac{2\alpha + 1}{2(\alpha + 1)}$.
+- **$\alpha = 1$** : $f = (x + y)^2 - (x + y) + 1$, convexe ; minimum $3/4$ atteint sur toute la droite $x + y = 1/2$ (infinité de solutions).
+- **$\alpha = -1$** : $f = (x - y)^2 - (x + y) + 1$ ; le long de $x = y = t$, $f = 1 - 2t \to -\infty$ : pas de solution, suite minimisante $(t_k, t_k)$ avec $t_k \to +\infty$.
+- **$|\alpha| > 1$** : hessienne indéfinie (une valeur propre $2(1 - |\alpha|) < 0$), $f$ non bornée inférieurement : pour $\alpha > 1$, $f(t, -t) = 2(1 - \alpha)t^2 + 1 \to -\infty$ ; pour $\alpha < -1$, $f(t, t) = 2(1 + \alpha)t^2 - 2t + 1 \to -\infty$. Pas de solution ; le point critique est un point selle.
+:::
+
+Pour s'entraîner sur ce chapitre : exercices de moindres carrés des annales corrigées ([partiel 2021-2022](../annales/2021-2022-partiel.qmd), [partiel 2022-2023](../annales/2022-2023-partiel.qmd), [test 2023-2024](../annales/2023-2024-test.qmd)).
+
+## À retenir {#sec-retenir-optimalite}
+
+- Existence : $J$ continue et coercive $\Rightarrow$ au moins une solution (@thm-existence-solution). Unicité : $J$ strictement convexe $\Rightarrow$ au plus une solution (@thm-unicite-stricte-convexite). $J$ de classe $C^1$ et $\alpha$-fortement convexe $\Rightarrow$ exactement une (@thm-existence-unicite-forte).
+- Condition nécessaire du premier ordre ($J$ différentiable, $x^*$ minimum local) : $\nabla J(x^*) = 0$ (@eq-cn-ordre-1) ; réciproque fausse (points selles, maxima).
+- Cas convexe ($J$ convexe différentiable, domaine convexe) : $\nabla J(x^*) = 0 \iff x^*$ minimum **global** (@thm-cns-convexe).
+- Second ordre : minimum local et $J$ deux fois différentiable $\Rightarrow \nabla^2 J(x^*) \succeq 0$ (@thm-cn-ordre-2) ; $\nabla J(x^*) = 0$ et $\nabla^2 J(x^*) \succ 0$ (ou $\succeq 0$ au voisinage) $\Rightarrow$ minimum local (@thm-cs-ordre-2). Contre-exemples : $x^3$, $x^4$.
+- Domaine compact et $J$ continue : minimum global, éventuellement sur la frontière ; on y a seulement $\nabla J(x^*)^T d \geq 0$ pour les directions admissibles (@thm-weierstrass).
+- Moindres carrés linéaires : $J = (Y - \Phi x)^T(Y - \Phi x)$, $\nabla J = -2\Phi^TY + 2\Phi^T\Phi x$, $\nabla^2 J = 2\Phi^T\Phi$ (@eq-gradient-moindres-carres) ; si les colonnes de $\Phi$ sont indépendantes, $x^* = (\Phi^T\Phi)^{-1}\Phi^TY$ unique minimum (@eq-moindres-carres-solution).
+- Pondérés : $x^* = (\Phi^TQ\Phi)^{-1}\Phi^TQY$ (@eq-moindres-carres-ponderes). Linéaire « en les paramètres » suffit (parabole). Une contrainte d'égalité linéaire s'élimine par substitution.
+- Modèle exponentiel : passage au log (@eq-moindres-carres-log), qui minimise des erreurs relatives (plus de poids aux petites valeurs) et ne minimise pas exactement le critère d'origine.

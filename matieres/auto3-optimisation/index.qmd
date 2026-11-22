@@ -21,16 +21,16 @@ number-sections: false
 
 ## Chapitres
 
-Plan tiré de l'« Outline » du support 2026-2027 (`slides`).
+Plan tiré de l'« Outline » du support 2026-2027 (`slides`), adopté par Armand le 19 novembre 2026.
 
-| N° | Chapitre (proposé) | Contenu et sources | Statut |
+| N° | Chapitre | Contenu | Statut |
 |---|---|---|---|
-| 1 | Introduction et rappels mathématiques | motivation, exemples ; fonctions, vocabulaire, convexité | [Brouillon]{.statut .brouillon} |
-| 2 | Optimisation sans contrainte : conditions d'optimalité et moindres carrés | conditions d'optimalité ; moindres carrés linéaires | [Brouillon]{.statut .brouillon} |
-| 3 | Méthodes itératives d'optimisation | zéros de fonctions non linéaires, méthode de Newton, descente de gradient, Gauss-Newton | [Brouillon]{.statut .brouillon} |
-| 4 | Optimisation sous contraintes | contraintes d'égalité (multiplicateurs de Lagrange), d'inégalité, mixtes (conditions KKT) | [Brouillon]{.statut .brouillon} |
+| 1 | [Introduction et rappels mathématiques](cours/01-introduction-rappels.qmd) | exemples d'optimisation ; fonctions, gradient, hessienne ; vocabulaire ; convexité, matrices définies positives | [Flashcards générées]{.statut .flashcards} |
+| 2 | [Optimisation sans contrainte : conditions d'optimalité et moindres carrés](cours/02-conditions-optimalite-moindres-carres.qmd) | existence, unicité ; conditions des premier et second ordres ; moindres carrés linéaires, pondérés, modèle exponentiel | [Flashcards générées]{.statut .flashcards} |
+| 3 | [Méthodes itératives d'optimisation](cours/03-methodes-iteratives.qmd) | méthodes de descente, section dorée ; Newton-Raphson ; Newton, régularisation, Armijo ; gradient ; Gauss-Newton, Levenberg-Marquardt | [Flashcards générées]{.statut .flashcards} |
+| 4 | [Optimisation sous contraintes](cours/04-optimisation-sous-contraintes.qmd) | contraintes d'égalité, multiplicateurs de Lagrange ; contraintes d'inégalité, conditions KKT ; cas mixte | [Flashcards générées]{.statut .flashcards} |
 
-Plan **proposé à l'inventaire** du 19 octobre 2026 : à valider avant l'analyse du chapitre 1.
+Chapitres rédigés, vérifiés, validés (sur délégation d'Armand) et flashcards générées le 19 novembre 2026 (109 cartes). Exercices du support et de la version antérieure intégrés dans chaque chapitre (pas de feuille de TD dans les sources).
 
 ## Annales corrigées
 
@@ -44,12 +44,29 @@ Les fichiers `2021-2022-test.pdf` et `2022-2023-test.pdf` reprennent les sujets 
 
 ## Table des notations
 
-À compléter lors de l'analyse du premier chapitre.
+| Notation | Signification | Remarque |
+|---|---|---|
+| $x \in \mathbb{R}^n$ | variable d'optimisation | $\theta$ ou $(a, b)$ dans les annales et la version antérieure |
+| $J(x)$ | fonction objectif (coût, critère) | $f$ dans la version antérieure et certains rappels |
+| $g_i(x) = 0$, $i = 1, \dots, p$ | contraintes d'égalité | |
+| $h_j(x) \leq 0$, $j = 1, \dots, m$ | contraintes d'inégalité | |
+| $p^*$, $x^*$, $X_\mathrm{opt}$ | valeur optimale, point optimal, ensemble optimal | |
+| $\nabla f(x) = Df(x)^T$ | gradient (vecteur **colonne**) | produit avec une direction : $\nabla f^Tv$ |
+| $\nabla^2 f(x)$ | hessienne | « Hess $f$ » dans la version antérieure |
+| $\langle x \mid y \rangle = x^Ty$ | produit scalaire | |
+| $\succ 0$, $\succeq 0$, $\prec 0$, $\preceq 0$ | définie / semi-définie positive, négative | |
+| $\Delta_k$, $M^{(k)}$ | mineur principal dominant d'ordre $k$ | |
+| $\Phi(U)$, $Y$, $R = Y - \Phi x$ | matrice de régression, mesures, résidus (moindres carrés) | $\varphi$, $C$, $E$ dans les notes 2023 et les annales |
+| $\alpha_k$ (support), $\rho^{(k)}$ (version antérieure) | pas d'un algorithme itératif | |
+| $\varepsilon_i(x)$ | résidus des moindres carrés non linéaires | $e_k(\theta)$ dans la version antérieure |
+| $\lambda_i$, $\mu_j$ | multiplicateurs de Lagrange (égalités), multiplicateurs KKT (inégalités, $\mu_j \geq 0$) | |
+| $\mathcal{L}$ | lagrangien | |
 
 ## Conventions de la matière
 
-- **Numéros de page** cités : pages du PDF.
-- Autres conventions (signe de la TF, notations…) : à fixer à l'analyse.
+- **Numéros de page** cités : pages du PDF (le support 2026-2027 affiche « n / 110 », différent de la page du PDF).
+- `log` désigne le logarithme népérien (noté `ln` dans les notes 2023).
+- Lagrangien écrit $\mathcal{L} = J + \sum\lambda_ig_i + \sum\mu_jh_j$ (signe +), d'où $\mu_j \geq 0$ dans les conditions KKT (voir le chapitre 4 pour la convention de signe de la p. 123).
 
 ## Sources
 
@@ -57,12 +74,16 @@ Inventaire complet : `analyses/inventaire-sources.md` (non publié). Sources bru
 
 | id | Source | Nature | Remarque |
 |---|---|---|---|
-| `slides` | `support/introduction-optimisation-malti.pdf` | officielle | support 2026-2027, en anglais |
-| `cours-1-2` | `support/cours-1-2-ancienne-version.pdf` | officielle | version française antérieure (cours 0 à 2) |
-| `cours-3-4` | `support/cours-3-4-ancienne-version.pdf` | officielle | version française antérieure (algorithmes de descente), texte presque absent (lecture sur image) |
-| — | `annales/` | officielle | tests 2021-2024, partiels 2021-2023 |
-| — | `corriges/` | officielle | corrigés des examens 2024-2025 et 2025-2026 (dossier « Annales d'exam » de Moodle) |
+| `slides` | `support/introduction-optimisation-malti.pdf` | officielle | support 2026-2027, en anglais (129 p.) |
+| `cours-1-2` | `support/cours-1-2-ancienne-version.pdf` | officielle | version française antérieure (cours 0 à 2), diapositives imprimées 4 par page |
+| `notes-2023-c12` | même fichier, pages manuscrites | externe | solutions d'exercices d'un ancien élève (promotion 2023), intercalées dans le PDF |
+| `cours-3-4` | `support/cours-3-4-ancienne-version.pdf` | officielle | version française antérieure (algorithmes de descente), diapositives en images |
+| `notes-2023-c34` | même fichier, pages manuscrites | externe | notes d'un ancien élève (promotion 2023) |
+| — | `annales/` | officielle | tests 2021-2024, partiels 2021-2023 (pages d'annales corrigées ci-dessus) |
+| — | `corriges/` | officielle | corrigés des examens 2024-2025 et 2025-2026 : pas encore exploités |
 
 ## Remarques
 
 - Le support 2026-2027 est en anglais ; les versions antérieures sont en français. Bristol rédige en français et garde les termes anglais du support à leur première apparition (`conventions.md` § 1).
+- Le support 2026-2027 (p. 19) indique encore la date d'examen « December 18th, 2025 » : date non mise à jour, à vérifier sur Moodle. Organisation : 9 séances de 1 h 20 (cours et exercices), examen écrit, une feuille A4 manuscrite et une calculatrice autorisées.
+- Coquilles du support corrigées dans les cours : 15 blocs *À vérifier* tranchés (et 1 levé) (voir les rapports `analyses/NN-slug.md`).

@@ -1,0 +1,272 @@
+# Flashcards — EAEP1, chapitre 2 : Convertisseurs DC/DC non isolés.
+# Générées le 2026-11-19 à partir du cours validé (validation déléguée par Armand). Format : conventions.md § 10.
+matiere: eaep1
+chapitre: 2
+cours: cours/02-convertisseurs-dc-dc-non-isoles.qmd
+ids-retires: []
+cartes:
+
+  - id: eaep1-regime-permanent-inductance
+    type: propriete
+    question: |
+      En régime permanent périodique, que vaut la valeur moyenne de la tension aux bornes d'une inductance ? du courant dans un condensateur ? Pourquoi ?
+    reponse: |
+      Toutes deux nulles : $i_L$ et $u_C$ sont périodiques, donc $\int_T u_L\,\mathrm{d}t = L[i_L(T) - i_L(0)] = 0$ (de même pour $i_C$).
+    ref: sec-hypotheses-etude
+    source: officiel
+
+  - id: eaep1-modes-conduction
+    type: definition
+    question: |
+      Sur quel critère distingue-t-on conduction continue, critique et discontinue ?
+    reponse: |
+      L'annulation du courant $i_L$ dans l'inductance : jamais nul (continue), nul en un seul instant en fin de période (critique), nul sur un intervalle (discontinue).
+    ref: sec-hypotheses-etude
+    source: officiel
+
+  - id: eaep1-renforcer-source
+    type: methode
+    question: |
+      Comment renforcer le caractère de source de tension ou de source de courant d'une source imparfaite ?
+    reponse: |
+      Source de tension : condensateur en parallèle. Source de courant : inductance en série.
+    ref: sec-hypotheses-etude
+    source: officiel
+
+  - id: eaep1-buck-m-continu
+    type: formule
+    question: |
+      Rapport de conversion du buck en conduction continue, et comment l'obtenir ?
+    reponse: |
+      $M = U_s/U_e = \alpha$, par $\langle u_L \rangle = 0$ : $(U_e - U_s)\alpha T = U_s(1-\alpha)T$. Abaisseur, sortie indépendante de la charge.
+    ref: eq-buck-m
+    source: officiel
+
+  - id: eaep1-buck-sequences
+    type: propriete
+    question: |
+      Buck, conduction continue : nom des deux phases et pente de $i_L$ dans chacune ?
+    reponse: |
+      $0 < t < \alpha T$ : phase active ($T_r$ ON), pente $(U_e - U_s)/L$. $\alpha T < t < T$ : roue libre ($D$ ON), pente $-U_s/L$.
+    ref: sec-buck-continue
+    source: officiel
+
+  - id: eaep1-buck-lc
+    type: formule
+    question: |
+      Inductance critique du buck (charge $C$ // $R$) ? Condition de conduction continue ?
+    reponse: |
+      $$L_c = \frac{R(1-\alpha)}{2F}$$
+      Conduction continue si $L > L_c$.
+    ref: eq-buck-lc
+    source: officiel
+
+  - id: eaep1-buck-m-discontinu
+    type: formule
+    question: |
+      Rapport de conversion du buck en conduction discontinue ($i_L$ s'annule en $\beta T$) ?
+    reponse: |
+      $M = \alpha/\beta$ ; $\langle u \rangle = \alpha U_e + (1-\beta)U_s$. La sortie dépend de la charge à travers $\beta$.
+    ref: eq-buck-m-discontinu
+    source: officiel
+
+  - id: eaep1-phase-passive
+    type: definition
+    question: |
+      Qu'est-ce que la « phase passive » en conduction discontinue ?
+    reponse: |
+      L'intervalle $\beta T < t < T$ où $T_r$ et $D$ sont bloqués : $i_L = 0$, $u_L = 0$, sans énergie ni débit.
+    ref: sec-buck-discontinue
+    source: officiel
+
+  - id: eaep1-buck-delta-i
+    type: formule
+    question: |
+      Ondulation du courant d'inductance du buck en conduction continue, et sa valeur maximale ?
+    reponse: |
+      $$\Delta I = \frac{\alpha(1-\alpha)U_e}{LF}$$
+      Maximale pour $\alpha = 0{,}5$ : $\frac{U_e T}{4L}$.
+    ref: eq-buck-delta-i
+    source: officiel
+
+  - id: eaep1-buck-delta-u
+    type: formule
+    question: |
+      Ondulation de la tension de sortie du buck, et hypothèse nécessaire ?
+    reponse: |
+      $$\Delta U_s = \frac{\Delta I_L}{8CF} = \frac{\alpha(1-\alpha)U_e}{8LCF^2}$$
+      Courant constant dans la charge : l'ondulation $\delta i_L$ passe entièrement dans $C$.
+    ref: eq-buck-delta-u
+    source: officiel
+
+  - id: eaep1-buck-delta-u-demo
+    type: raisonnement
+    question: |
+      D'où vient le facteur 8 dans $\Delta U_s = \Delta I_L/(8CF)$ du buck ?
+    reponse: |
+      Entre les deux annulations de $\delta i_L$, la charge apportée est l'aire d'un triangle de base $T/2$ et de hauteur $\Delta I_L/2$ : $\frac{\Delta I_L T}{8}$, divisée par $C$.
+    ref: eq-buck-delta-u
+    source: complement
+
+  - id: eaep1-boost-m-continu
+    type: formule
+    question: |
+      Rapport de conversion du boost en conduction continue ?
+    reponse: |
+      $M = \frac{1}{1-\alpha}$ (élévateur), d'après $U_e\alpha T = (U_s - U_e)(1-\alpha)T$.
+    ref: eq-boost-m
+    source: officiel
+
+  - id: eaep1-boost-sequences
+    type: propriete
+    question: |
+      Boost : que se passe-t-il pendant $\alpha T$ et pendant $(1-\alpha)T$ ?
+    reponse: |
+      $\alpha T$ : stockage dans $L$ ($T_r$ ON), $U_e + L$ en court-circuit, $U_s$ en circuit ouvert. $(1-\alpha)T$ : phase active, $U_e$ et $L$ débitent ensemble dans $U_s$ ($D$ ON).
+    ref: sec-boost-continue
+    source: officiel
+
+  - id: eaep1-boost-lc
+    type: formule
+    question: |
+      Inductance critique du boost (charge $C$ // $R$) ?
+    reponse: |
+      $$L_c = \frac{\alpha(1-\alpha)^2 R}{2F}$$
+    ref: eq-boost-lc
+    source: officiel
+
+  - id: eaep1-boost-m-discontinu
+    type: formule
+    question: |
+      Rapport de conversion du boost en conduction discontinue ?
+    reponse: |
+      $M = \frac{\beta}{\beta - \alpha}$ ; $\langle u \rangle = (\beta - \alpha)U_s + (1-\beta)U_e$.
+    ref: eq-boost-m-discontinu
+    source: officiel
+
+  - id: eaep1-boost-vide
+    type: piege
+    question: |
+      Que devient la tension de sortie d'un boost en conduction discontinue quand la charge tend vers zéro ?
+    reponse: |
+      Elle diverge ($M = 1 + \frac{\alpha^2}{2x}$, $x = LFI_s/U_e \to 0$) : ne jamais faire fonctionner un boost à vide sans régulation.
+    ref: sec-boost-discontinue
+    source: complement
+
+  - id: eaep1-boost-resistance-inductance
+    type: propriete
+    question: |
+      Quel est l'effet de la résistance $R_L$ de l'inductance sur le boost ?
+    reponse: |
+      Elle limite le rapport d'élévation : $U_s/U_e$ passe par un maximum (≈ 5 pour $R/R_L = 100$) puis retombe vers 0 quand $\alpha \to 1$.
+    ref: sec-boost-plan-sortie
+    source: officiel
+
+  - id: eaep1-boost-ondulations
+    type: formule
+    question: |
+      Ondulations du boost : $\Delta I$ et $\Delta U_s$ ?
+    reponse: |
+      $$\Delta I = \frac{\alpha U_e}{LF},\qquad \Delta U_s = \frac{I_s\alpha T}{C} = \frac{\alpha U_s}{RCF}$$
+      Pendant $\alpha T$, $C$ fournit seul le courant de charge.
+    ref: eq-boost-ondulations
+    source: officiel
+
+  - id: eaep1-boost-graphe-parabole
+    type: piege
+    question: |
+      Le support trace $\Delta I_L(\alpha)$ du boost en parabole de maximum $U_eT/(4L)$. Pourquoi est-ce à corriger ?
+    reponse: |
+      À $U_e$ fixée, $\Delta I = \alpha U_e/(LF)$ est linéaire en $\alpha$ ; la parabole correspond à $U_s$ fixée, $\Delta I = \alpha(1-\alpha)U_s/(LF)$, de maximum $U_sT/(4L)$.
+    ref: av-boost-graphe-ondulation
+    source: officiel
+
+  - id: eaep1-commande-complementaire
+    type: propriete
+    question: |
+      Hacheur réversible en courant : effet de la commande complémentaire, et problème pratique associé ?
+    reponse: |
+      Le courant d'inductance franchit continûment zéro : plus de conduction discontinue. La complémentarité n'est pas idéale : il faut des temps morts.
+    ref: sec-hacheur-reversible
+    source: officiel
+
+  - id: eaep1-redressement-synchrone
+    type: definition
+    question: |
+      Qu'est-ce que le redressement synchrone ?
+    reponse: |
+      Remplacer une diode par un MOSFET qui conduit en inverse à sa place (commande complémentaire), pour réduire la chute de tension.
+    ref: sec-hacheur-reversible
+    source: officiel
+
+  - id: eaep1-buck-boost-m
+    type: formule
+    question: |
+      Rapport de conversion du buck-boost, en continu et en discontinu ? Particularité de la sortie ?
+    reponse: |
+      Continu : $M = \frac{\alpha}{1-\alpha}$ ; discontinu : $M = \frac{\alpha}{\beta - \alpha}$. Sortie de polarité opposée à l'entrée.
+    ref: eq-buck-boost-m
+    source: officiel
+
+  - id: eaep1-buck-boost-ondulation-us
+    type: formule
+    question: |
+      Ondulation de la tension de sortie du buck-boost ?
+    reponse: |
+      $$\Delta U_s = \frac{\alpha^2 U_e}{(1-\alpha)RCF}$$
+    ref: eq-buck-boost-ondulations
+    source: officiel
+
+  - id: eaep1-buck-boost-contraintes
+    type: propriete
+    question: |
+      Quelle tension supportent $T_r$ et $D$ dans un buck-boost ?
+    reponse: |
+      $U_e + U_s$ (somme des modules).
+    ref: sec-buck-boost
+    source: complement
+
+  - id: eaep1-plan-sortie-critique
+    type: resultat
+    question: |
+      Dans le plan de sortie en grandeurs réduites ($x = LFI_s/U_e$), que vaut le maximum de la courbe critique du buck, et pour quel $\alpha$ ?
+    reponse: |
+      $x = 0{,}125$ pour $\alpha = 0{,}5$ (critique : $x = \alpha(1-\alpha)/2$).
+    ref: sec-buck-plan-sortie
+    source: officiel
+
+  - id: eaep1-cuk-proprietes
+    type: propriete
+    question: |
+      Convertisseur Ćuk : relation avec le buck-boost et deux propriétés ?
+    reponse: |
+      Dual du buck-boost (stockage capacitif, sortie inversée) ; liaison capacitive sécuritaire (sortie en court-circuit supportée) ; inductances couplables.
+    ref: sec-cuk
+    source: officiel
+
+  - id: eaep1-sepic-proprietes
+    type: propriete
+    question: |
+      SEPIC : rapport de conversion et deux atouts cités par le cours ?
+    reponse: |
+      $M = \frac{\alpha}{1-\alpha}$ sans inversion de polarité ; arrêt (*shutdown*) véritable par l'ouverture du transistor ; adapté à la charge de cellules Li-ion (2,5-4,2 V).
+    ref: sec-sepic-zeta
+    source: officiel
+
+  - id: eaep1-sepic-zeta-condensateur
+    type: relation
+    question: |
+      Pendant $\alpha T$, que fait le condensateur de liaison $C$ dans un SEPIC ? dans un Zeta ?
+    reponse: |
+      SEPIC : il se décharge (recharge pendant $(1-\alpha)T$). Zeta : il se recharge (décharge pendant $(1-\alpha)T$).
+    ref: sec-sepic-zeta
+    source: officiel
+
+  - id: eaep1-flyback-principe
+    type: definition
+    question: |
+      Comment passe-t-on du buck-boost au flyback ?
+    reponse: |
+      En remplaçant l'inductance par deux inductances couplées $n_1 : n_2$ (couplage 1:1 = buck-boost) ; on gagne l'isolation galvanique ; conservation des ampère-tours $n_1 i_1 = n_2 i_2$ à la commutation.
+    ref: sec-flyback
+    source: officiel

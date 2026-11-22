@@ -1,0 +1,202 @@
+# Flashcards — EANA2, chapitre 5 : Bruit des composants, rapport signal à bruit et facteur de bruit.
+# Générées le 2026-11-19 à partir du cours validé (étape 8, validation déléguée). Format : conventions.md § 10.
+matiere: eana2
+chapitre: 5
+cours: cours/05-bruit-composants-facteur-bruit.qmd
+ids-retires: []
+cartes:
+
+  - id: eana2-modelisation-bruit-principe
+    type: methode
+    question: |
+      Comment modélise-t-on le bruit d'un composant ?
+    reponse: |
+      Par le composant **sans bruit** associé à des **générateurs de bruit** (tension en série, courant en parallèle) dont la DSP dépend de sa physique.
+    ref: prp-modeles-bruit
+    source: officiel
+
+  - id: eana2-modele-resistance
+    type: formule
+    question: |
+      Quels sont les deux modèles de bruit d'une résistance $R$, et comment passe-t-on de l'un à l'autre ?
+    reponse: |
+      Générateur de tension en série $\overline{v_R^2}(f) = 4kTR$, ou générateur de courant en parallèle $\overline{i_R^2}(f) = 4kT/R$. Équivalents par Thévenin-Norton : $\overline{i_R^2} = \overline{v_R^2}/R^2$.
+    ref: def-modele-resistance
+    source: officiel
+
+  - id: eana2-resistances-association
+    type: propriete
+    question: |
+      Quel bruit produit un réseau de résistances (série ou parallèle) à la même température ?
+    reponse: |
+      Le bruit thermique de sa **résistance équivalente** : en série $4kT(R_1 + R_2)$, en parallèle $4kT\frac{R_1R_2}{R_1 + R_2}$ (on somme les DSP des générateurs non corrélés).
+    ref: exr-association-resistances
+    source: complement
+
+  - id: eana2-resistance-10k-exercice
+    type: exercice
+    question: |
+      Valeur efficace du bruit thermique d'une résistance de 10 kΩ sur 10 MHz à 27 °C ?
+    reponse: |
+      $VQM = 1{,}656 \times 10^{-20} \times 10^4 \times 10^7 = 1{,}66 \times 10^{-9}$ V², soit $V_{eff} \approx 40{,}7$ µV.
+    ref: exr-association-resistances
+    source: complement
+
+  - id: eana2-modele-diode
+    type: formule
+    question: |
+      Bruit dominant et modèle de bruit d'une diode passante ?
+    reponse: |
+      Bruit de grenaille de la jonction PN : générateur de courant en parallèle $\overline{i_d^2}(f) = 2qI_D$ ($I_D$ courant de polarisation) ; bruit en $1/f$ secondaire.
+    ref: eq-bruit-diode
+    source: officiel
+
+  - id: eana2-modele-bipolaire
+    type: formule
+    question: |
+      Sources de bruit d'un transistor bipolaire, et modèle simplifié (émetteur à la masse) ?
+    reponse: |
+      Principal : grenaille du collecteur $2qI_C$ ; secondaires : grenaille de la base $2qI_B$, thermique de $r_{bb}$ ($4kTr_{bb}$). Simplifié : générateur de tension sur la base $\overline{v_{bip}^2}(f) = 2q\,\frac{I_C}{g_m^2}$.
+    ref: eq-bruit-bipolaire
+    source: officiel
+
+  - id: eana2-ramener-bruit-entree
+    type: raisonnement
+    question: |
+      Comment ramène-t-on le bruit de courant de collecteur $2qI_C$ en un générateur de tension sur la base ?
+    reponse: |
+      Une tension $v$ sur la base produit $g_m v$ en sortie : il faut $\overline{v^2}\,g_m^2 = 2qI_C$, soit $\overline{v_{bip}^2} = 2qI_C/g_m^2 = 2kT/g_m$ (avec $g_m = I_C/V_T$) : plus $I_C$ est fort, plus le bruit ramené en entrée est faible.
+    ref: sec-bruit-bipolaire
+    source: complement
+
+  - id: eana2-modele-mos
+    type: formule
+    question: |
+      Bruit dominant d'un MOS saturé et son modèle simplifié (source à la masse) ? Et pour un MOS câblé en diode ?
+    reponse: |
+      Bruit thermique du courant de drain ($4kT\gamma g_m$, $\gamma = 2/3$ en canal long), plus $1/f$. Simplifié : $\overline{v_{MOS}^2}(f) = 4kT\,\frac{2}{3g_m}$ sur la grille. MOS en diode : $\overline{i_{MOS}^2}(f) = 4kT\,\frac23\,g_m$ en parallèle.
+    ref: eq-bruit-mos-tension
+    source: officiel
+
+  - id: eana2-mos-flicker-surface
+    type: propriete
+    question: |
+      Comment le bruit en $1/f$ d'un MOS dépend-il de ses dimensions ?
+    reponse: |
+      Terme $\frac{K}{WLC_{ox}^2}\cdot\frac1f$ sur la grille : inversement proportionnel à la surface $WL$ ; un grand transistor a moins de bruit en $1/f$.
+    ref: def-modele-mos
+    source: officiel
+
+  - id: eana2-modele-aop
+    type: definition
+    question: |
+      Modèle de bruit d'un AOP, et origine de son bruit ?
+    reponse: |
+      AOP **sans bruit** + générateur de tension $\overline{e_n^2}(f)$ en série sur l'entrée $+$ + générateur(s) de courant $\overline{i_n^2}(f)$ entre chaque entrée et la masse. Origine : bruit thermique et $1/f$ du premier étage (paire différentielle).
+    ref: def-modele-aop
+    source: officiel
+
+  - id: eana2-snr-bruit-definition
+    type: definition
+    question: |
+      Qu'est-ce que le rapport signal à bruit, et pourquoi l'utilise-t-on plutôt que la VQM ?
+    reponse: |
+      Rapport de la puissance du signal utile à celle du bruit (rapport des VQM en tension). VQM, DSP, $B_{noise}$ sont des quantifications **absolues** ; dans une chaîne de traitement, on veut une valeur **relative** au signal utile.
+    ref: def-snr-bruit
+    source: officiel
+
+  - id: eana2-facteur-bruit
+    type: definition
+    question: |
+      Définition du facteur de bruit $F$ et du *noise figure* $NF$ ?
+    reponse: |
+      $$F = \frac{SNR_{in}}{SNR_{out}}, \qquad NF = 10\log F$$
+      Sans dimension, il quantifie la dégradation du SNR par la chaîne ; $F \geq 1$, $F = 1$ ($NF = 0$ dB) pour un système sans bruit.
+    ref: eq-facteur-bruit
+    source: officiel
+
+  - id: eana2-facteur-bruit-ampli
+    type: formule
+    question: |
+      Facteur de bruit d'un amplificateur (générateurs $\overline{v_{ampli}^2}$, $\overline{i_{ampli}^2}$ ramenés à l'entrée) attaqué par une source de résistance $R_s$ ?
+    reponse: |
+      $$F = 1 + \frac{\overline{v_{ampli}^2}(f) + R_s^2\,\overline{i_{ampli}^2}(f)}{4kTR_s}$$
+      Générateurs supposés non corrélés.
+    ref: eq-facteur-bruit-ampli
+    source: officiel
+
+  - id: eana2-facteur-bruit-gain
+    type: piege
+    question: |
+      Le facteur de bruit d'un amplificateur dépend-il de son gain ? De la résistance de source ?
+    reponse: |
+      **Pas du gain** : signal et bruit d'entrée sont amplifiés de la même façon. **Oui de $R_s$** : le générateur de tension pèse davantage pour une faible $R_s$, le générateur de courant pour une forte $R_s$.
+    ref: sec-facteur-bruit
+    source: complement
+
+  - id: eana2-friis
+    type: formule
+    question: |
+      Formule de Friis pour $n$ étages : expression et condition d'application ?
+    reponse: |
+      $$F_{tot} = F_1 + \frac{F_2 - 1}{G_1} + \frac{F_3 - 1}{G_1G_2} + \dots + \frac{F_n - 1}{G_1\dots G_{n-1}}$$
+      Étages **adaptés en impédance** (chacun voit à son entrée le même bruit de référence).
+    ref: eq-friis
+    source: officiel
+
+  - id: eana2-friis-premier-etage
+    type: raisonnement
+    question: |
+      Quelle conséquence pratique tire-t-on de la formule de Friis ?
+    reponse: |
+      Le facteur de bruit de la chaîne est à peu près celui du **premier étage** : il faut un premier amplificateur **faible bruit** ($F_1$ faible) et à **fort gain** ($G_1$ élevé), qui rend négligeables les contributions suivantes.
+    ref: thm-friis
+    source: officiel
+
+  - id: eana2-friis-exercice
+    type: exercice
+    question: |
+      A : $F = 2$, $G = 10$ ; B : $F = 10$, $G = 10$. Facteur de bruit de A puis B, et de B puis A ?
+    reponse: |
+      A puis B : $2 + 9/10 = 2{,}9$ (4,6 dB). B puis A : $10 + 1/10 = 10{,}1$ (10,0 dB). Le premier étage impose le bruit.
+    ref: exm-friis
+    source: complement
+
+  - id: eana2-source-commune-resistive-bruit
+    type: resultat
+    question: |
+      Source commune à charge résistive $R_L$ : DSP de bruit ramenée à l'entrée, et conditions pour qu'elle soit faible ?
+    reponse: |
+      $$\overline{v_{ineq}^2}(f) = 4kT\left(\frac{2}{3g_{m1}} + \frac{1}{g_{m1}^2R_L}\right)$$
+      $g_{m1}$ élevé et gain $g_{m1}R_L$ élevé (le terme de $R_L$ devient négligeable).
+    ref: exr-td-source-commune-resistive
+    source: complement
+
+  - id: eana2-source-commune-active-bruit
+    type: resultat
+    question: |
+      Source commune à charge active (PMOS $M_2$) : DSP de bruit ramenée à l'entrée et condition de faible bruit ?
+    reponse: |
+      $$\overline{v_{ineq}^2}(f) = 4kT\,\frac{2}{3g_{m1}}\left(1 + \frac{g_{m2}}{g_{m1}}\right)$$
+      $g_{m1}$ élevé et $g_{m2} \ll g_{m1}$ ; avec $g_{m2} = g_{m1}$, le bruit d'entrée double.
+    ref: exr-td-source-commune-active
+    source: complement
+
+  - id: eana2-miroir-bruit-compromis
+    type: raisonnement
+    question: |
+      Pourquoi un miroir de courant à fort rapport de recopie est-il plus bruyant ?
+    reponse: |
+      Le bruit de la branche de référence ($R_0$, $M_0$) est amplifié par le gain en courant du miroir : dans le TD, passer de ×5 à ×50 multiplie le bruit de sortie par 5,4 ($K_{miroir}$ de 2,33 à 12,5). Compromis **consommation / bruit**.
+    ref: exr-td-miroir-courant
+    source: complement
+
+  - id: eana2-inverseur-aop-bruit
+    type: resultat
+    question: |
+      Amplificateur inverseur ($R_1$, $R_2$, AOP de bruit $e_n$) : DSP du bruit de sortie et sources principales ?
+    reponse: |
+      $$\overline{v_{out}^2}(f) = 4kTR_1\left(\frac{R_2}{R_1}\right)^2 + 4kTR_2 + \overline{e_n^2}\left(1 + \frac{R_2}{R_1}\right)^2$$
+      Pour un fort gain : $R_1$ et $e_n$ dominent ; $R_2$ est $R_2/R_1$ fois plus faible que $R_1$.
+    ref: exr-td-amplificateur-aop
+    source: complement

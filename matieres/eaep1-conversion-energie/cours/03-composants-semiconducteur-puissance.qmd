@@ -1,0 +1,260 @@
+---
+title: "Composants à semiconducteur de puissance"
+matiere: eaep1
+chapitre: 3
+enseignants: ["Jean-Michel Vinassa"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-19
+sources:
+  - id: cours
+    fichier: support/cours-2026-vinassa.pdf
+    nature: officielle
+    version: "P_26_EEL7-EAEP1_exEA207_Cours_JMV (2026-2027)"
+    pages: "43-76"
+  - id: aide-datasheet
+    fichier: support/lire-datasheet-transistor-puissance.pdf
+    nature: officielle
+    version: "« Comment lire la datasheet d'un transistor de puissance ? », S. Azzopardi (scan)"
+    pages: "1-19"
+  - id: td
+    fichier: td/poly-td-2022-2023-vinassa.pdf
+    nature: officielle
+    version: "EA207 Enseignement intégré, poly 2022-2023"
+    pages: "21-28"
+  - id: corrige-2023-ex3
+    fichier: corriges/2023-td-exercice-03-commande-transistor-puissance.pdf
+    nature: externe
+    pages: "1-3"
+---
+
+{{< include /_macros.qmd >}}
+
+Les interrupteurs parfaits du chapitre 2 sont réalisés par des diodes et des transistors de puissance. Ce chapitre rappelle la physique utile (dopage, jonction PN, mécanismes de conduction), décrit la diode PiN, la diode Schottky et le MOSFET de puissance (caractéristiques statiques, compromis de conception, comportement en commutation, commande de grille), puis la lecture d'une fiche technique.
+
+## Fabrication et structure {#sec-fabrication-structure}
+
+Fabrication d'un composant actif de puissance [cours, p. 44] : croissance cristalline (lingot de silicium), découpe et polissage, wafer épitaxié, étapes *front-end* (lithographie, métallisation), puces sur wafer, découpe des puces, report et *bonding*, conditionnement (boîtier, [chapitre 5](05-packaging-thermique.qmd#sec-boitiers)).
+
+**Structure verticale** [cours, p. 51] : une ou deux électrodes au-dessus (source et grille, émetteur et base…), une en face arrière (drain, collecteur, cathode) ; courant **vertical** (densité de l'ordre de 100 A/cm²) ; **surface** de 1 à 10 000 mm², proportionnelle au courant direct ; **épaisseur** de 50 à 400 µm, proportionnelle à la tension tenue (et à la tenue mécanique) ; structure cellulaire.
+
+## Rappels de physique du semiconducteur {#sec-physique-sc}
+
+**Dopage du silicium** [cours, p. 45]. Silicium intrinsèque : densité de paires électron-trou $n_i \approx 10^{10}$ cm⁻³ à 300 K, contre $10^{23}$ atomes par cm³ ; $n_i$ dépend de la température absolue $T$ et de la largeur de bande interdite $E_g$ (constante de Boltzmann $k$). Ajout d'**accepteurs** (atomes trivalents, B ; densité $N_A$) : Si dopé P, excès de trous. Ajout de **donneurs** (atomes pentavalents, P ; densité $N_D$) : Si dopé N, excès d'électrons. Densités de dopants usuelles : $10^{16}$ à $10^{19}$ atomes/cm³.
+
+::: {.complement}
+Loi usuelle : $n_i^2 \propto T^3 e^{-E_g/(kT)}$ ; la forte croissance de $n_i$ avec $T$ explique l'augmentation des courants de fuite avec la température (« ×2 tous les 10 °C » pour la diode, p. 56). Le support affiche une formule de ce type, illisible dans l'extraction du texte : elle n'est pas reprise ici.
+:::
+
+**Jonction PN, zone de charge d'espace** [cours, p. 46, 48]. Au contact, les porteurs majoritaires diffusent (gradient de dopage) : côté P, les trous évacués laissent une charge d'espace négative (accepteurs ionisés) ; côté N, les électrons évacués laissent une charge positive. Il apparaît une **zone de charge d'espace** (ZCE, ou zone désertée) entourée de régions neutres ; le champ est nul hors de la ZCE et **maximal à la jonction** ; un potentiel de diffusion (*built-in voltage*) $V_{bi}$ se développe, qui dépend de $\frac{kT}{q}$ et du produit $N_A N_D$.
+
+::: {.complement}
+Expression classique : $V_{bi} = \frac{kT}{q}\ln\frac{N_A N_D}{n_i^2}$ (environ 0,6 à 0,9 V pour le silicium).
+:::
+
+**Jonction en inverse** [cours, p. 49-50] : quand la tension inverse augmente, la zone désertée **s'élargit** ; si les dopages sont asymétriques, **la zone la moins dopée supporte la plus grande tension** ; la limite est le **champ de claquage** ; un matériau moins dopé supporte une plus forte tension à champ maximal équivalent.
+
+**Courant et conduction** [cours, p. 47]. Deux courants : de **dérive** (dû au champ électrique) et de **diffusion** (dû à un gradient de densité de charges), mettant en jeu la mobilité $\mu$ et la constante de diffusion $D$ des porteurs. Deux mécanismes de conduction :
+
+- **résistivité fixée par le dopage** (paramètre permanent) : seul mécanisme des composants **unipolaires** (à porteurs majoritaires) ;
+- **résistivité modulée par injection de charges** (temporaire, réversible), électrons et trous présents simultanément : mécanisme prépondérant des composants **bipolaires** (à porteurs minoritaires).
+
+## Familles de composants {#sec-familles-composants}
+
+Le support classe les composants actifs de puissance selon leur commutation (spontanée : diodes ; commandée : thyristors, transistors) et leur type de porteurs (unipolaires à porteurs majoritaires, bipolaires à porteurs minoritaires) [cours, p. 52]. Outils de caractérisation : traceur de caractéristiques (Tektronix 371A), analyseur de composants de puissance (Keysight B1505A) [cours, p. 53].
+
+::: {.complement}
+Répartition habituelle de ce tableau : diode **PiN** (bipolaire) et diode **Schottky** (unipolaire) à commutation spontanée ; **MOSFET** (unipolaire), **IGBT**, transistor bipolaire, thyristor et GTO (bipolaires) à commutation commandée. Seules la diode PiN et le thyristor sont lisibles dans le texte extrait de la p. 52.
+:::
+
+## Diodes de puissance {#sec-diodes}
+
+### Diode PiN {#sec-diode-pin}
+
+La **diode PiN** est la base des composants actifs [cours, p. 54] :
+
+- présente dans (presque) toutes les structures ;
+- jonction PN avec une couche **N faiblement dopée** (N⁻, notée $\nu$ ou *i* pour intrinsèque, d'où « PiN »), **responsable de la tenue en tension** ;
+- en polarisation directe, à faible courant, la couche $\nu$ est très résistive ; à fort courant, les zones P⁺ et N⁺ **injectent des porteurs** dans la zone $\nu$ (**modulation** de conductivité) : beaucoup plus de porteurs libres, faible résistivité ;
+- ces charges devront être **évacuées à l'ouverture** de la diode : c'est le **recouvrement** ;
+- d'où un **compromis** entre diodes rapides (faible recouvrement) et faibles pertes en conduction (forte modulation), réglé par la recombinaison des porteurs (non traitée).
+
+Les caractéristiques technologiques (épaisseur de ZCE, champ maximal et tension d'avalanche en fonction de la concentration de la région $\nu$) sont données sous forme d'abaques [cours, p. 55].
+
+::: {#def-modele-diode-direct}
+## Modèle statique de la diode en direct
+
+[cours, p. 56] En polarisation directe, $v_F = V_0 + r_d\,i_F$ ; d'où les **pertes par conduction**
+
+$$
+p_\text{cond} = V_0\,\overline{i_F} + r_d\,I_{F\,rms}^2 ,
+$$ {#eq-pertes-conduction-diode}
+
+où $\overline{i_F}$ est le courant moyen et $I_{F\,rms}$ le courant efficace.
+:::
+
+En polarisation inverse, un **courant de fuite** circule (il double tous les 10 °C) jusqu'à l'**avalanche** ($V_{BD}$, au-delà de $V_{RRM}$) ; la caractéristique directe se déplace avec la température (flèche « T° ↗ » vers les tensions plus faibles à faible courant) [cours, p. 56].
+
+**Caractéristiques dynamiques** [cours, p. 57]. Les charges injectées pendant la conduction doivent être évacuées : **phénomène de recouvrement**. Au blocage, le courant décroît avec une pente $\mathrm{d}i_F/\mathrm{d}t$ imposée par le circuit, devient négatif jusqu'à $-I_{RM}$, puis revient à zéro ; la tension inverse s'établit avec une surtension $V_{RM}$ ; $t_{rr}$ est la durée du recouvrement et $Q_{rr}$ la charge recouvrée. Réduire le recouvrement **dégrade la conduction**. Pertes par commutation (recouvrement) :
+
+$$
+p_\text{com} = Q_{rr}\,E_c\,f ,
+$$ {#eq-pertes-recouvrement}
+
+avec $E_c$ la tension bloquée et $f$ la fréquence de commutation.
+
+![Recouvrement inverse d'une diode PiN (allure idéalisée) : courant $i_D$ et tension $v_D$ au blocage, pente $\mathrm{d}i_F/\mathrm{d}t$ imposée, pic $-I_{RM}$, durée $t_{rr}$, charge recouvrée $Q_{rr}$ (aire hachurée). D'après le support [cours, p. 57], reconstruite (formes simplifiées).](../figures/03-recouvrement-diode.svg){#fig-recouvrement-diode}
+
+### Diode Schottky {#sec-diode-schottky}
+
+Structure **métal-semiconducteur** ; **pas de modulation** de la conductivité de la zone N (la moins dopée) [cours, p. 58]. Conséquences [cours, p. 59-60] : **chute de tension à l'état passant très faible**, **recouvrement inverse inexistant** ; comparaison des tailles de puces PiN et Schottky.
+
+::: {.complement}
+Contrepartie (non écrite dans le support) : la diode Schottky silicium est limitée en tension (quelques dizaines à 200 V environ) et présente un courant de fuite plus élevé ; on la réserve aux basses tensions (redressement de sortie des alimentations), alors que la PiN couvre les hautes tensions.
+:::
+
+## Transistor MOSFET de puissance {#sec-mosfet}
+
+Le support présente les principales structures de MOSFET de puissance (planar, *trench*…) et la structure cellulaire en nid d'abeille **HEXFET** [cours, p. 61-63].
+
+### Caractéristiques statiques {#sec-mosfet-statique}
+
+Réseau $i_D(v_{DS})$ paramétré par $v_{GS}$ dans les quadrants Q1 et Q3 (exemple : *trench* MOSFET PHB96NQ03LT, NXP) [cours, p. 64-65] : en Q3 (courant inverse), le courant passe soit par la **diode de structure**, soit par le **canal du MOSFET conduisant en inverse** dès que $v_{GS} > 2{,}5$ V ; la chute de tension est alors plus faible (base du **redressement synchrone**, [chapitre 2](02-convertisseurs-dc-dc-non-isoles.qmd#sec-hacheur-reversible)).
+
+**Aire de sécurité** (*Safe Operating Area*, SOA) : domaine $(v_{DS}, i_D)$ dans lequel le fonctionnement est garanti [cours, p. 66].
+
+**Compromis tenue en tension / résistance à l'état passant** [cours, p. 67] : en basse tension, la connectique et le canal sont prépondérants dans $R_{DS(on)}$ ; en haute tension, c'est la **zone N⁻** (épaisse et peu dopée pour tenir la tension).
+
+**Compromis charge de grille / résistance à l'état passant** [cours, p. 68, d'après R. K. Williams *et al.*, IEEE Trans. on Electron Devices, 2017] : une puce plus grande abaisse $R_{DS(on)}$ mais augmente $Q_G$.
+
+### Capacités et comportement dynamique {#sec-mosfet-dynamique}
+
+::: {#def-capacites-mosfet}
+## Capacités inter-électrodes
+
+[cours, p. 69]
+
+$$
+C_{iss} = C_{gd} + C_{gs},\qquad C_{oss} = C_{gd} + C_{ds},\qquad C_{rss} = C_{gd},
+$$ {#eq-capacites-mosfet}
+
+capacités d'entrée (*input*), de sortie (*output*) et de transfert inverse (*reverse transfer*).
+:::
+
+Le comportement dynamique (en commutation) est **fixé par les capacités parasites et le câblage** du composant. On représente trois capacités ($C_{GS}$, $C_{GD}$ et la capacité de la diode de structure $C_{DS}$), **non linéaires** : elles diminuent quand $v_{DS}$ augmente [cours, p. 70, 72].
+
+**Réenclenchement par les capacités parasites au blocage** : un $\mathrm{d}v/\mathrm{d}t$ élevé sur le drain injecte un courant dans la grille par $C_{GD}$ et peut rallumer le transistor (sensibilité aux $\mathrm{d}v/\mathrm{d}t$) [cours, p. 71].
+
+### Commutation sur charge inductive {#sec-mosfet-commutation}
+
+Circuit d'étude : cellule de commutation alimentée sous $U_{DC}$, charge inductive représentée par une source de courant $I_0$ avec diode de roue libre $D_{RL}$, grille attaquée par une source de courant $I_{GM}$ limitée en tension à $V_{GM}$ [cours, p. 72].
+
+**Mise en conduction** (quatre phases) :
+
+1. $v_{GS}$ croît jusqu'au seuil $V_T$ (charge de $C_{GS}$) : retard $t_{don}$, $i_D = 0$ ;
+2. $i_D$ croît jusqu'à $I_0$, $v_{DS}$ reste à $U_{DC}$ (la diode conduit encore) ;
+3. **plateau** de $v_{GS}$ ($V_\text{plateau}$) : $v_{DS}$ chute, le courant de grille charge $C_{GD}$ (effet Miller) ;
+4. $v_{GS}$ remonte jusqu'à $V_{GM}$ ; la charge totale fournie est $Q_G$.
+
+**Blocage** : phases inverses (décharge jusqu'au plateau, remontée de $v_{DS}$ jusqu'à $U_{DC}$ sur le plateau, puis chute du courant).
+
+**Tous les temps de commutation, donc les pertes associées, sont à peu près inversement proportionnels à $I_{GM}$** [cours, p. 72].
+
+![Mise en conduction d'un MOSFET sur charge inductive à courant de grille constant : $v_{GS}$, $i_D$ et $v_{DS}$ ; phases 1 à 4 et plateau de Miller. D'après le support [cours, p. 72], reconstruite (allures idéalisées).](../figures/03-commutation-mosfet.svg){#fig-commutation-mosfet}
+
+::: {.notes-externes}
+[corrige-2023-ex3, p. 2-3] Séquence de mise ON commentée en TD : à $t = 0^-$, K ouvert ; $I_G$ charge les capacités d'entrée, $C_{gs}$ // $C_{gd}$ (du point de vue dynamique, drain et source sont reliés à l'entrée) : croissance linéaire de $V_{GS}$. En $t_1$, $V_{GS}$ atteint $V_{TH}$ : le transistor commence à devenir passant, le courant de drain augmente. En $t_2$, $I_D$ atteint $I_L$ (100 % du courant dans le transistor, la diode se bloque). Le MOSFET très passant a un gain en tension (inverseur) : par **effet Miller**, $C_{gd}$ ramenée en entrée vaut $C_{gd}(1 - A_v)$, capacité très grande « dès qu'on a du gain ». À mettre en relation avec $C_{iss}$, $C_{oss}$, $C_{rss}$.
+:::
+
+### Commande de grille et consommation {#sec-commande-grille}
+
+Avec un courant de grille limité par une résistance (cas réel) : étage *push-pull* alimenté sous $V_{CC}$, résistance $R_G$, condensateur de découplage $C$ ; $v_{GS}$ monte vers $V_{CC}$ et le courant de grille présente des pics $\pm V_{CC}/R_G$ à chaque commutation [cours, p. 73].
+
+::: {#def-consommation-grille}
+## Consommation de la commande de grille
+
+[cours, p. 73] Énergie fournie à la grille sur une période et puissance consommée :
+
+$$
+E_G = \int_T u_S\,i_G\,\mathrm{d}t = V_{CC}\,Q_G ,\qquad P_G = f\,V_{CC}\,Q_G .
+$$ {#eq-puissance-grille}
+
+$Q_G$ dépend de $V_{CC}$, de $U_{DC}$ et de $I_0$ ; le fabricant ne spécifie pas la totalité de cette dépendance (courbe de charge de grille $V_{GS}(Q_G)$ pour quelques $V_{DS}$, exemple IRFP250N).
+:::
+
+::: {.complement}
+L'énergie $V_{CC}Q_G$ est prélevée sur l'alimentation de commande ; la moitié environ est dissipée dans $R_G$ à la charge, le reste à la décharge : elle ne dépend pas de $R_G$, qui ne fixe que la vitesse.
+:::
+
+**Conseils de câblage et effets parasites** [cours, p. 74-76] : boucle de commande courte, découplage au plus près ; les **inductances parasites** du câblage provoquent des surtensions $L\,\mathrm{d}i/\mathrm{d}t$ ; ordres de grandeur à la mise ON : environ 10 kV/µs et 1,5 kA/µs.
+
+::: {.notes-externes}
+[corrige-2023-ex3, p. 1-2] Rôle de $R_G$ : $\tau = R_G C_{iss}$ fixe la montée de $V_{GS}$ ; $R_G$ **limite l'appel de courant** issu de l'alimentation $V_{CC}$ (pics $\pm V_{CC}/R_G$), valeurs typiques $4{,}7\ \Omega < R_G < 47\ \Omega$. Exemple : $R_G = 10\ \Omega$, $I_{C\,max} = \frac{V_{CC} - V_{CE\,sat}}{R_G} \approx \frac{V_{CC}}{R_G} = 1{,}5$ A (avec $V_{CC} = 15$ V). Il faut que $\tau$ ne soit pas trop grand : on doit atteindre $V_{CC}$ assez vite. Autre ennemi : l'**inductance** des connexions, $v_\ell = \ell\,\frac{\mathrm{d}i}{\mathrm{d}t}$, avec environ 10 nH par cm (1 µH par m) : 10 cm (100 nH) parcourus par 10 A en 100 ns donnent $v_\ell = 10$ V, à comparer à $V_{CC} = 15$ V, d'où la nécessité de la capacité de découplage.
+:::
+
+## Lire la fiche technique d'un transistor de puissance {#sec-lire-datasheet}
+
+Le document d'aide [aide-datasheet] commente la fiche de l'IRFP140 (International Rectifier, HEXFET canal N, 100 V, 0,077 Ω, boîtier TO-247AC). Points principaux :
+
+- **nomenclature** IRFP140 : IR (International Rectifier), F (transistor MOS), P (boîtier plastique), 1 (transistor 100 V), 4 (taille de puce), 0 (meilleur transistor de la série) [aide-datasheet, p. 2] ;
+- **valeurs limites** : $I_D = 31$ A à $T_C = 25$ °C (donnée peu utile en pratique : maintenir le boîtier à 25 °C exigerait un refroidisseur très performant) ; $I_{DM} = 120$ A en impulsion ; $P_D = 180$ W à $T_C = 25$ °C ; $V_{GS} = \pm 20$ V (protection de l'oxyde de grille) ; énergie d'avalanche $E_{AS} = 100$ mJ en monocoup, $E_{AR} = 18$ mJ en répétitif ; $\mathrm{d}v/\mathrm{d}t < 5{,}5$ V/ns ; $T_J$ entre −55 et +175 °C [aide-datasheet, p. 5] ;
+- **caractéristiques électriques** à $T_J = 25$ °C : $BV_{DSS} \geq 100$ V ; $R_{DS(on)} = 0{,}055\ \Omega$ typique (mesurée à $V_{GS} = 10$ V, en impulsions courtes) ; $V_{GS(th)}$ entre 2 et 4 V ; $Q_g = 39$ nC typique ; $C_{iss} = 1500$ pF, $C_{oss} = 500$ pF, $C_{rss} = 90$ pF ; les temps de commutation sont mesurés sur charge **résistive** et ne sont pas représentatifs de l'électronique de puissance, où les charges sont inductives [aide-datasheet, p. 7] ;
+- **diode substrat-drain** (improprement appelée source-drain) : $V_{SD} \leq 2{,}5$ V, $t_{rr} = 150$ ns, $Q_{rr} = 0{,}91$ µC ; **résistances thermiques** $R_{thJC} = 0{,}83$ K/W, $R_{thCS} = 0{,}24$ K/W, $R_{thJA} = 40$ K/W [aide-datasheet, p. 9] ;
+- **courbes** : $R_{DS(on)}$ normalisée augmente fortement avec $T_J$ (≈ ×2 entre 25 et 150 °C) ; le courant admissible décroît très vite avec la température de boîtier ; la tension de seuil diminue quand $T$ augmente ; capacités décroissantes avec $V_{DS}$ ; courbe de charge de grille [aide-datasheet, p. 10-17].
+
+## Exercices du TD {#sec-exercices-td-ch03}
+
+Le poly de TD 2020-2021 numérote ces exercices 3 et 4 ; l'énoncé de l'exercice 4 renvoie au « TD3 » pour le circuit de commande (décalage de numérotation entre le poly et la liste des TD du cours, p. 2).
+
+::: {#exr-commande-transistor}
+## Circuit de commande du transistor de puissance (TD, exercice 3)
+
+[td, p. 21-25] MOSFET IRFZ34N ($C_{iss} = 700$ pF, $Q_g \leq 34$ nC, $t_{d(on)} = 7$ ns, $t_r = 49$ ns, $t_{d(off)} = 31$ ns, $t_f = 40$ ns), commandé par un *push-pull* bipolaire alimenté sous $V_{CC}$ avec une résistance $R_G$. (1) Commentaires sur le MOSFET, le circuit et les chronogrammes ; (2) fréquence de commutation maximale ; (3) charge de grille et courant de grille pour $t_{don} = 400$ ns et $V_{GS} = 7{,}5$ V ($I_D = 10$ A, $V_{DS} = 28$ V, $V_{GS(TH)} = 3{,}7$ V, $V_{CC} = 20$ V) ; (4) résistance $R_G$ ; (5) temps de commutation différents à l'ouverture et à la fermeture ; (6) puissance dissipée dans la commande.
+:::
+
+:::: {.notes-externes}
+::: {.solution}
+[corrige-2023-ex3, p. 1] Question 1 : étage *push-pull* à transistors bipolaires (*driver*) : **NPN en haut, PNP en bas : correct** ; l'inverse **n'est pas correct** : les jonctions base-collecteur mettent l'alimentation en **court-circuit** (interdit). Rôle de $R_G$ : constante de temps $\tau = R_G C_{iss}$ et limitation des pics de courant $\pm V_{CC}/R_G$ (voir @sec-commande-grille). Un *driver* se caractérise par trois grandeurs : le nombre de voies, le courant qu'il peut fournir à l'étage suivant, la tension maximale côté puissance.
+:::
+::::
+
+:::: {.complement}
+::: {.solution}
+Questions 2 à 6, rédigées par Claude (pas de corrigé ; lectures de courbes approchées) :
+
+2. Une période doit au moins contenir les retards et les temps de commutation : $T_{min} \approx t_{d(on)} + t_r + t_{d(off)} + t_f = 127$ ns, soit $f_{max} \approx 7{,}9$ MHz. C'est une borne théorique (temps mesurés sur charge résistive avec $R_G = 18\ \Omega$) ; en pratique, les commutations ne doivent occuper qu'une petite fraction de la période (pertes par commutation, [chapitre 5](05-packaging-thermique.qmd#sec-pertes-composants)).
+3. Sur la courbe de charge de grille ($V_{DS} = 28$ V), $V_{GS} = 7{,}5$ V est atteint pour $Q_G \approx 17$ nC (plateau vers 5,5 V jusqu'à environ 12 nC, puis pente d'environ 0,45 V/nC). Courant de grille moyen : $I_G = Q_G/t_{don} \approx 17\ \text{nC}/400\ \text{ns} \approx 43$ mA.
+4. Avec un courant moyen imposé par $R_G$ sous la tension disponible $V_{CC} - V_{GS(TH)}$ : $R_G \approx \frac{V_{CC} - V_{GS(TH)}}{I_G} = \frac{20 - 3{,}7}{0{,}043} \approx 380\ \Omega$. Autre convention possible (tension du plateau, ≈ 5,5 V, au lieu du seuil) : ≈ 340 Ω ; l'ordre de grandeur (quelques centaines d'ohms) est le même.
+5. Deux chemins de grille : $R_{G\,on}$ en série avec une diode pour la charge, $R_{G\,off}$ (plus faible) en parallèle avec une diode inversée pour la décharge ; ou des sorties ON et OFF séparées du *driver* (*push-pull* à contrôles séparés des mises ON et OFF, [chapitre 4](04-commande-convertisseurs-dc-dc.qmd#sec-commande-rapprochee)).
+6. $P_G = f\,V_{CC}\,Q_G$ (@eq-puissance-grille) : avec $Q_G \approx 17$ nC et $V_{CC} = 20$ V, $P_G \approx 0{,}34\ \mu\text{J} \times f$, soit 34 mW à 100 kHz.
+:::
+::::
+
+Énoncés voisins corrigés : [partiel 2016-2017, exercice 3](../annales/2016-2017-partiel.qmd#sec-ann1617-ex3) et [partiel 2022-2023, exercice 3](../annales/2022-2023-partiel.qmd#sec-ann2223-ex3).
+
+::: {#exr-commutation-diode-transistor}
+## Commutation de la diode et du transistor de puissance (TD, exercice 4)
+
+[td, p. 26-28] Hacheur série ($V_E = 20$ V, $I_S = 10$ A, $\alpha = 0{,}5$), MOSFET IRFZ34N, diode BYV29, $\mathrm{d}i_T/\mathrm{d}t = 25$ A/µs, $T_j = 100$ °C. (1) Commentaires sur la commutation ; (2) chronogrammes $i_T$, $i_D$, $v_T$, $v_D$ ; (3) trajectoire dans le plan $I_T = f(V_T)$ ; (4) allure des pertes $p(t)$.
+:::
+
+:::: {.complement}
+::: {.solution}
+Éléments de réponse rédigés par Claude (pas de corrigé ; les valeurs de $I_{RM}$ et $t_{rr}$ se lisent sur les annexes du BYV29 à $\mathrm{d}i_F/\mathrm{d}t = 25$ A/µs et $T_j = 100$ °C) :
+
+1. Commutation **dure** (sans circuit d'aide) sur charge inductive : à la fermeture du transistor, la diode de roue libre conduit encore $I_S$ ; tant qu'elle ne s'est pas bloquée, $v_T$ reste égal à $V_E$. Le courant de recouvrement de la diode s'ajoute au courant du transistor : $i_T$ passe par $I_S + I_{RM}$.
+2. Mise en conduction : $i_T$ croît à 25 A/µs, donc atteint $I_S = 10$ A en 0,4 µs ($i_D = I_S - i_T$ décroît d'autant), dépasse $I_S$ de $I_{RM}$ pendant le recouvrement, puis $v_T$ chute à $R_{DS(on)} I_S$ et $v_D$ passe à $-V_E$ (avec une éventuelle surtension). Blocage : $v_T$ remonte d'abord jusqu'à $V_E$ à courant constant $I_S$ (la diode ne peut conduire qu'à ce moment), puis $i_T$ décroît et $i_D$ croît.
+3. Trajectoire quasi rectangulaire dans le plan $(V_T, I_T)$ : montée du courant à $V_T = V_E$ (avec dépassement $I_S + I_{RM}$), puis descente de la tension à courant constant ; au blocage, parcours inverse. Elle doit rester dans l'aire de sécurité (@sec-mosfet-statique).
+4. Pertes : pics de $p(t) = v_T i_T$ à chaque commutation (le plus grand à la mise en conduction, aggravé par le recouvrement), faible palier $R_{DS(on)}I_S^2$ pendant la conduction ; dans la diode, pertes de recouvrement $\approx Q_{rr}V_E$ par cycle (@eq-pertes-recouvrement) et palier $V_0 I_S + r_d I_S^2$ en conduction. Le calcul est l'objet du [chapitre 5](05-packaging-thermique.qmd#sec-pertes-composants).
+:::
+::::
+
+## À retenir {#sec-retenir-composants}
+
+- Structure verticale : surface ∝ courant, épaisseur ∝ tension ; la couche la moins dopée tient la tension (@sec-fabrication-structure, @sec-physique-sc).
+- Unipolaire : résistivité fixée par le dopage ; bipolaire : résistivité modulée par injection de charges, rapide à conduire mais charges à évacuer au blocage (@sec-physique-sc).
+- Diode PiN : modulation de la couche $\nu$, recouvrement ; $v_F = V_0 + r_d i_F$, $p_\text{cond} = V_0\overline{i_F} + r_d I_{F\,rms}^2$ (@eq-pertes-conduction-diode) ; $p_\text{com} = Q_{rr}E_c f$ (@eq-pertes-recouvrement) ; fuite ×2 par 10 °C.
+- Schottky : métal-semiconducteur, faible chute directe, pas de recouvrement (@sec-diode-schottky).
+- MOSFET : diode de structure et conduction inverse ($v_{GS}$ > 2,5 V) ; compromis $R_{DS(on)}$/tension (zone N⁻) et $R_{DS(on)}$/$Q_G$ ; $C_{iss} = C_{gd} + C_{gs}$, $C_{oss} = C_{gd} + C_{ds}$, $C_{rss} = C_{gd}$ (@eq-capacites-mosfet), non linéaires.
+- Commutation inductive : seuil, montée du courant à $v_{DS} = U_{DC}$, plateau de Miller pendant la chute de $v_{DS}$ ; temps ∝ $1/I_{GM}$ (@sec-mosfet-commutation).
+- Commande de grille : $E_G = V_{CC}Q_G$, $P_G = fV_{CC}Q_G$ (@eq-puissance-grille) ; $R_G$ fixe $\tau = R_G C_{iss}$ et limite les pics $V_{CC}/R_G$.

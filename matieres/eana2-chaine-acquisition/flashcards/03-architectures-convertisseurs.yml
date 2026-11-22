@@ -1,0 +1,258 @@
+# Flashcards — EANA2, chapitre 3 : Architectures des convertisseurs.
+# Générées le 2026-11-19 à partir du cours validé (étape 8, validation déléguée). Format : conventions.md § 10.
+matiere: eana2
+chapitre: 3
+cours: cours/03-architectures-convertisseurs.qmd
+ids-retires: []
+cartes:
+
+  - id: eana2-cna-chaine-resistances
+    type: definition
+    question: |
+      Comment fonctionne un CNA à chaîne de résistances (*string DAC*) ? Combien d'éléments demande-t-il ?
+    reponse: |
+      Une chaîne de résistances égales entre $V_{REF}$ et la masse fournit toutes les tensions $kV_{REF}/2^N$ ; un décodeur $N$ vers $2^N$ ferme l'un des $2^N$ interrupteurs MOS pour relier la prise choisie à la sortie. Il faut $2^N$ résistances et $2^N$ interrupteurs.
+    ref: def-cna-chaine
+    source: officiel
+
+  - id: eana2-cna-chaine-monotone
+    type: propriete
+    question: |
+      Pourquoi un CNA à chaîne de résistances est-il monotone par construction ? Quelle est sa limite ?
+    reponse: |
+      Chaque prise de la chaîne est plus haute que la précédente : la sortie croît forcément avec le code. Limite : $2^N$ résistances et interrupteurs, prohibitif au-delà de 8 à 10 bits ; précision fixée par l'appariement des résistances.
+    ref: sec-cna-chaine
+    source: complement
+
+  - id: eana2-r2r-courant
+    type: formule
+    question: |
+      Expression du courant de sortie d'un CNA R-2R 4 bits ($D_3$ MSB), et pourquoi les courants sont-ils pondérés en binaire ?
+    reponse: |
+      $$I_{out} = \frac{V_{ref}}{2R}\left(D_3 + \frac{D_2}{2} + \frac{D_1}{4} + \frac{D_0}{8}\right)$$
+      Vue de chaque nœud, l'échelle présente $2R$ : le courant se partage par moitié à chaque nœud.
+    ref: eq-r2r
+    source: complement
+
+  - id: eana2-r2r-avantage
+    type: relation
+    question: |
+      Quel avantage le réseau R-2R a-t-il sur le CNA à résistances pondérées ?
+    reponse: |
+      Seulement **deux valeurs** de résistance ($R$ et $2R$), faciles à apparier, au lieu de valeurs qui doublent à chaque bit.
+    ref: sec-cna-r2r
+    source: complement
+
+  - id: eana2-cna-capacitif-signe
+    type: piege
+    question: |
+      CNA capacitif de principe : capacité $2C$ en entrée, $C$ en contre-réaction, 1 V appliqué. Que vaut $V_{out}$ ?
+    reponse: |
+      $V_{out} = -\dfrac{1/jC\omega}{1/j2C\omega}\,V_{ref} = -2$ V : le montage est **inverseur**. La formule du support oublie le signe moins.
+    ref: av-cna-capacitif-signe
+    source: complement
+
+  - id: eana2-familles-cna-ponderation
+    type: propriete
+    question: |
+      Quels sont les quatre modes de pondération des CNA, et quelle famille correspond à chacun ?
+    reponse: |
+      - toutes les sorties préparées à l'avance : CNA à chaîne ;
+      - pondération binaire : CNA pondéré (R-2R, capacités) ;
+      - pondération unitaire : CNA entièrement décodé ($2^N - 1$ sources de courant) ;
+      - pondération temporelle : CNA sigma-delta (densité d'impulsions).
+    ref: prp-familles-cna
+    source: officiel
+
+  - id: eana2-can-contient-cna
+    type: propriete
+    question: |
+      Quels blocs contient tout CAN, et qu'en déduit-on sur ses performances ?
+    reponse: |
+      Tout CAN contient un **CNA** et un **comparateur** (toute mesure est une comparaison) ; ses performances sont **au plus celles de son CNA**, qui ne dépassent pas celles de sa référence.
+    ref: prp-mesure-comparaison
+    source: officiel
+
+  - id: eana2-flash-principe
+    type: definition
+    question: |
+      Comment fonctionne un CAN Flash, et à quoi servent les résistances $R/2$ aux extrémités de la chaîne ?
+    reponse: |
+      $V_{in}$ attaque en parallèle $2^N$ comparateurs dont les seuils viennent d'une chaîne de résistances sur $V_{ref}$ ; les sorties forment un **code thermomètre**, traduit en binaire par un encodeur. Les $R/2$ créent l'offset de 0,5 LSB.
+    ref: def-flash
+    source: officiel
+
+  - id: eana2-flash-bilan
+    type: propriete
+    question: |
+      Avantage et inconvénients du CAN Flash ; pour quelles résolutions est-il recommandé ?
+    reponse: |
+      Le plus rapide. Mais $2^N$ comparateurs : grande surface, forte consommation, charge capacitive, erreurs de bulle. Recommandé pour 6-8 bits et moins.
+    ref: sec-flash
+    source: officiel
+
+  - id: eana2-flash-2-bits-exercice
+    type: exercice
+    question: |
+      CAN Flash 2 bits, $V_{ref} = 4$ V, seuils 1, 2 et 3 V ; $V_{in} = 2{,}5$ V. États des comparateurs et code de sortie ?
+    reponse: |
+      Comparateurs 1 et 2 à l'état haut, comparateur 3 à l'état bas (code thermomètre 011) ; l'encodeur de priorité donne $D_{out} = 10$.
+    ref: exm-flash-2-bits
+    source: officiel
+
+  - id: eana2-flash-deux-niveaux
+    type: methode
+    question: |
+      Comment fonctionne un CAN Flash à deux niveaux de $N$ bits ? Combien de comparateurs pour 8 bits, et quel gain d'amplification du résidu ?
+    reponse: |
+      Un Flash $N/2$ bits donne les MSB, un CNA $N/2$ bits les reconvertit, on soustrait de $V_{in}$, on amplifie le résidu par $2^{N/2}$ (le support écrit $2^N$, coquille), un second Flash donne les LSB. 8 bits : $2 \cdot 2^4 = 32$ comparateurs au lieu de 256.
+    ref: sec-flash-deux-niveaux
+    source: officiel
+
+  - id: eana2-simple-rampe
+    type: formule
+    question: |
+      CAN à simple rampe (courant $I$, capacité $C$, horloge $T_{clk}$) : relation entre $V_i$ et le code $D_o$, et valeur du LSB ?
+    reponse: |
+      $V_i = \frac{I}{C}t_1$, $D_o = \frac{t_1}{T_{clk}} = \frac{V_i}{I\,T_{clk}/C}$, $LSB = \frac{I\,T_{clk}}{C}$. Bonne DNL ; la linéarité absolue dépend de la précision de $C$, de $I$ et de l'horloge.
+    ref: eq-simple-rampe
+    source: officiel
+
+  - id: eana2-double-rampe
+    type: formule
+    question: |
+      Expression de $V_{in}$ pour un CAN à double rampe, et de quoi est-elle indépendante ?
+    reponse: |
+      $$V_{in} = V_{ref}\,\frac{\Delta T}{T_{load}}$$
+      ($T_{load}$ : durée connue d'intégration de $V_{in}$ ; $\Delta T$ : durée de la décharge par $-V_{ref}$). Indépendante de $R_1$ et de $C_1$ : le même intégrateur sert aux deux phases.
+    ref: eq-double-rampe
+    source: officiel
+
+  - id: eana2-double-rampe-exercice
+    type: exercice
+    question: |
+      Double rampe : $T_{load}$ = 2000 périodes d'horloge, $V_{ref} = 2$ V, phase 2 de 1250 périodes. $V_{in}$ et pas de mesure ?
+    reponse: |
+      $V_{in} = 2 \times 1250/2000 = 1{,}25$ V ; pas $V_{ref}/2000 = 1$ mV.
+    ref: exr-double-rampe-mesure
+    source: complement
+
+  - id: eana2-pipeline-principe
+    type: definition
+    question: |
+      Principe d'un CAN pipeline : que fait chaque étage, et quand sort le premier résultat ?
+    reponse: |
+      Chaque étage échantillonne son entrée, la convertit sur $k$ bits (jusqu'à 1 bit), soustrait la sortie de son CNA et amplifie le résidu par $2^k$ pour l'étage suivant ; les échantillons sont convertis à la chaîne. Premier résultat après $m$ cycles d'horloge ($m$ étages).
+    ref: def-pipeline
+    source: officiel
+
+  - id: eana2-pipeline-bilan
+    type: propriete
+    question: |
+      Avantages et inconvénients du CAN pipeline ?
+    reponse: |
+      Haut débit, montée en résolution facile. Mais amplificateur de gain exigeant (vitesse, précision), horloge rapide, forte consommation, latence.
+    ref: sec-pipeline
+    source: officiel
+
+  - id: eana2-sar-principe
+    type: methode
+    question: |
+      Comment un CAN SAR détermine-t-il son code, et en combien de cycles ?
+    reponse: |
+      Par **recherche dichotomique** : un CNA interne propose $V_{ref}/2$, puis $V_{ref}/4$ ou $3V_{ref}/4$… ; un comparateur garde ou rejette chaque bit, du MSB au LSB. Il faut $N$ cycles par échantillon.
+    ref: def-sar
+    source: officiel
+
+  - id: eana2-sar-bilan
+    type: piege
+    question: |
+      Points forts et faiblesses du CAN SAR ?
+    reponse: |
+      Faible surface, faible consommation. Mais effort important sur le CNA, $N$ cycles par échantillon (pas pour les CAN très rapides), et une mauvaise décision au début donne un résultat faux, que les bits suivants ne corrigent pas.
+    ref: sec-sar
+    source: officiel
+
+  - id: eana2-osr
+    type: formule
+    question: |
+      Définition du taux de suréchantillonnage (OSR), et convention sur $f_0$ ?
+    reponse: |
+      $$OSR = \frac{f_s}{2f_0}$$
+      $f_0$ : fréquence maximale du signal utile (bande $[0, f_0]$, fréquence de Nyquist $2f_0$). Le filtre passe-bas à $f_0$ élimine le bruit de quantification hors bande.
+    ref: eq-osr
+    source: officiel
+
+  - id: eana2-gain-surechantillonnage
+    type: resultat
+    question: |
+      Combien rapporte un doublement de l'OSR, sans puis avec mise en forme du bruit du 1er ordre ?
+    reponse: |
+      Sans mise en forme : bruit dans la bande en $1/OSR$, soit 3 dB (un demi-bit) par doublement. Avec mise en forme du 1er ordre : bruit en $1/OSR^3$, soit 9 dB (1,5 bit) par doublement.
+    ref: sec-sigma-delta
+    source: complement
+
+  - id: eana2-sigma-delta-bilan
+    type: propriete
+    question: |
+      Principe et bilan d'un CAN sigma-delta ?
+    reponse: |
+      Boucle sommateur, intégrateur, comparateur, CNA 1 bit en retour : train de bits à haute cadence dont le bruit de quantification est repoussé vers les hautes fréquences, puis filtrage numérique (décimation). Haute résolution, peu d'effort analogique ; mais lent et horloge rapide.
+    ref: sec-sigma-delta
+    source: officiel
+
+  - id: eana2-entrelace
+    type: definition
+    question: |
+      Qu'est-ce qu'un CAN entrelacé dans le temps, et quel est son principal problème ?
+    reponse: |
+      $M$ CAN identiques en parallèle, chacun à $f_s/M$, servis à tour de rôle et recombinés à $f_s$. Problème : les **désappariements** entre voies (offset, gain, instant d'échantillonnage, bande passante), qui créent des raies parasites.
+    ref: def-entrelace
+    source: officiel
+
+  - id: eana2-raies-entrelacement
+    type: methode
+    question: |
+      Où tombent les raies parasites d'un CAN entrelacé à 4 voies, et comment les réduit-on ?
+    reponse: |
+      Offset : $f_s/2$ et $f_s/4$ ; gain ou *timing* : $f_s/2 \pm f_{IN}$ et $f_s/4 \pm f_{IN}$. On les réduit par **étalonnage** (SFDR 57 → 87 dB dans l'exemple du support) puis par **randomisation** de l'ordre des voies, qui étale les raies résiduelles dans le plancher de bruit.
+    ref: sec-entrelaces
+    source: officiel
+
+  - id: eana2-comparaison-architectures
+    type: relation
+    question: |
+      Classer Flash, pipeline, SAR, sigma-delta et entrelacés selon leur place dans le plan SNDR / fréquence d'échantillonnage.
+    reponse: |
+      Sigma-delta : hauts SNDR (> 90 dB), basses fréquences ; SAR : milieu (40-80 dB) ; pipeline : fréquences plus élevées, SNDR moyen ; Flash : plus hautes fréquences, faible SNDR ; entrelacés : très hautes fréquences (> 1 GHz).
+    ref: sec-etat-art
+    source: officiel
+
+  - id: eana2-fom-walden
+    type: formule
+    question: |
+      Expression du facteur de mérite de Walden, son hypothèse et son sens de lecture ?
+    reponse: |
+      $$FOM_W = \frac{P}{f_s \cdot 2^{ENOB}}$$
+      Énergie par pas de conversion (J), plus petit = meilleur ; suppose que la puissance double à chaque bit.
+    ref: eq-fom-walden
+    source: officiel
+
+  - id: eana2-fom-schreier
+    type: formule
+    question: |
+      Expression du facteur de mérite de Schreier (SNDR), son hypothèse, et que prend-il en compte ?
+    reponse: |
+      $$FOM_S = SNDR + 10\log\left(\frac{f_s/2}{P}\right)$$
+      En dB, plus grand = meilleur ; suppose que la puissance quadruple à chaque bit (limite du bruit thermique) ; inclut la distorsion (la version DR l'ignore).
+    ref: eq-fom-schreier
+    source: officiel
+
+  - id: eana2-fom-exercice
+    type: exercice
+    question: |
+      CAN de 10 mW, $f_s = 100$ MS/s, ENOB = 10 bits. Que vaut $FOM_W$ ?
+    reponse: |
+      $FOM_W = \frac{10^{-2}}{10^8 \times 2^{10}} \approx 98$ fJ/pas de conversion (les meilleurs circuits : environ 5 fJ/pas).
+    ref: exr-fom-walden
+    source: complement

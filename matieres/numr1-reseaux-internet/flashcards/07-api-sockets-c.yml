@@ -1,0 +1,151 @@
+# Flashcards — NUMR1, chapitre 7 : Programmation réseau en C : processus et API sockets.
+# Générées le 2026-11-21 à partir du cours validé (validation déléguée). Format : conventions.md § 10.
+matiere: numr1
+chapitre: 7
+cours: cours/07-api-sockets-c.qmd
+ids-retires: []
+cartes:
+
+  - id: numr1-fork-retour
+    type: definition
+    question: |
+      Que fait `fork()` et que renvoie-t-il ?
+    reponse: |
+      Il duplique le processus. Retour : $-1$ en cas d'erreur, $0$ dans le processus enfant, le *pid* de l'enfant dans le processus parent.
+    ref: def-fork
+    source: officiel
+
+  - id: numr1-types-socket
+    type: definition
+    question: |
+      Que désignent `SOCK_STREAM`, `SOCK_DGRAM` et `SOCK_RAW` ?
+    reponse: |
+      Mode connecté fiable (TCP/IP) ; mode non connecté non fiable (UDP/IP) ; mode brut, accès direct aux couches inférieures, réservé au superutilisateur.
+    ref: def-attributs-socket
+    source: officiel
+
+  - id: numr1-attributs-socket
+    type: definition
+    question: |
+      Quels sont les attributs d'une socket ?
+    reponse: |
+      Un nom (descripteur de fichier), un type, un processus associé, une adresse (adresse IP + numéro de port).
+    ref: def-attributs-socket
+    source: officiel
+
+  - id: numr1-cinq-appels-universels
+    type: definition
+    question: |
+      Quels sont les cinq appels système universels sous Unix et Linux ?
+    reponse: |
+      `open()`, `close()`, `read()`, `write()`, `ioctl()`.
+    ref: tbl-appels-universels
+    source: officiel
+
+  - id: numr1-descripteurs-standard
+    type: definition
+    question: |
+      Quels descripteurs un processus possède-t-il à sa création ?
+    reponse: |
+      0 : STDIN (clavier) ; 1 : STDOUT (écran) ; 2 : STDERR (écran par défaut).
+    ref: sec-descripteurs-fichier
+    source: officiel
+
+  - id: numr1-regle-or
+    type: propriete
+    question: |
+      Qu'est-ce que la « règle d'or » des descripteurs de fichier ?
+    reponse: |
+      L'appel qui crée un descripteur (`open()`, `socket()`…) renvoie la plus petite valeur positive ou nulle libre.
+    ref: prp-regle-or
+    source: officiel
+
+  - id: numr1-close1-printf
+    type: raisonnement
+    question: |
+      Après `close(1)` puis `fd = open("toto.txt", O_RDWR)`, que vaut `fd` et où va `printf("coucou")` ?
+    reponse: |
+      `fd` vaut 1 (plus petite valeur libre) ; `printf` écrit sur le descripteur 1, donc dans `toto.txt` et non à l'écran.
+    ref: exm-regle-or
+    source: complement
+
+  - id: numr1-sockaddr-in
+    type: definition
+    question: |
+      Champs de `struct sockaddr_in` ?
+    reponse: |
+      `sin_family` (famille, `AF_INET`), `sin_port` (port), `sin_addr` (adresse IP, `struct in_addr` de 4 octets), `sin_zero[8]` (non utilisé). On la transtype en `struct sockaddr *` pour les appels.
+    ref: sec-structures-sockaddr
+    source: officiel
+
+  - id: numr1-appel-socket
+    type: definition
+    question: |
+      Paramètres et valeur de retour de `socket()` ?
+    reponse: |
+      `socket(af, type, protocole)` : famille (`AF_INET`), type (`SOCK_STREAM`, `SOCK_DGRAM`, `SOCK_RAW`), protocole (0 par défaut). Renvoie un descripteur de socket, ou $-1$ en cas d'erreur.
+    ref: def-appel-socket
+    source: officiel
+
+  - id: numr1-htons-ntohs
+    type: definition
+    question: |
+      À quoi servent `htons`, `htonl`, `ntohs` et `ntohl` ?
+    reponse: |
+      Conversions entre l'ordre des octets de l'hôte et l'ordre réseau (*big endian*), pour les entiers courts (16 bits, ports) et longs (32 bits, adresses).
+    ref: def-ordre-octets-reseau
+    source: officiel
+
+  - id: numr1-sendto-recvfrom
+    type: definition
+    question: |
+      Différence entre `sendto()` et `recvfrom()` en UDP ?
+    reponse: |
+      `sendto()` envoie un datagramme aux coordonnées (`sockaddr`) du destinataire et renvoie le nombre d'octets émis ; `recvfrom()` reçoit un datagramme de façon bloquante, fournit les coordonnées de l'expéditeur et renvoie le nombre d'octets reçus.
+    ref: sec-sendto-recvfrom
+    source: officiel
+
+  - id: numr1-bind-inaddr-any
+    type: definition
+    question: |
+      Rôle de `bind()`, et effet de `INADDR_ANY` ?
+    reponse: |
+      Côté serveur, associer à la socket un numéro de port et l'adresse locale ($-1$ si erreur). Avec `sin_addr.s_addr = INADDR_ANY`, le serveur utilise l'adresse IP de la machine qui l'héberge.
+    ref: def-bind
+    source: officiel
+
+  - id: numr1-listen-accept
+    type: definition
+    question: |
+      Rôles de `listen()` et `accept()` ?
+    reponse: |
+      `listen(socket, taille_file)` crée la file d'attente des demandes de connexion ; `accept()`, bloquant, prend une demande de cette file et renvoie un **nouveau** descripteur de socket pour la connexion, avec les coordonnées du client.
+    ref: def-accept
+    source: officiel
+
+  - id: numr1-connect
+    type: definition
+    question: |
+      Rôle de `connect()` ?
+    reponse: |
+      Côté client TCP, établir une connexion avec le serveur dont on donne les coordonnées ; appel bloquant jusqu'à l'établissement.
+    ref: def-connect
+    source: officiel
+
+  - id: numr1-read-write-tcp
+    type: propriete
+    question: |
+      Pourquoi `read()` et `write()` n'ont-ils pas besoin d'adresses en TCP ?
+    reponse: |
+      Parce que la connexion établie fixe déjà les deux extrémités ; on les utilise comme sur un fichier. `read()` est bloquant.
+    ref: sec-read-write
+    source: officiel
+
+  - id: numr1-serveur-exemple-iteratif
+    type: raisonnement
+    question: |
+      Pourquoi le serveur `myserverTcp.c` du support est-il itératif, et comment le rendre parallèle ?
+    reponse: |
+      Il traite chaque connexion dans sa boucle (`accept`, `sleep(10)`, `close`) : les autres attendent dans la file de `listen(sd, 5)`. On le rend parallèle en faisant traiter la connexion par un processus enfant créé par `fork()` après `accept()`.
+    ref: sec-exemple-serveur-tcp
+    source: complement

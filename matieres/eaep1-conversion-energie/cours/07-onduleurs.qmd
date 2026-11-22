@@ -1,0 +1,171 @@
+---
+title: "Conversion DC/AC : onduleurs"
+matiere: eaep1
+chapitre: 7
+enseignants: ["Jean-Michel Vinassa"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-19
+sources:
+  - id: cours
+    fichier: support/cours-2026-vinassa.pdf
+    nature: officielle
+    version: "P_26_EEL7-EAEP1_exEA207_Cours_JMV (2026-2027)"
+    pages: "133-142"
+  - id: aide-fourier
+    fichier: support/aide-decomposition-serie-fourier.pdf
+    nature: officielle
+    version: "Aide « Décomposition en série de Fourier » (scan, 2 p.)"
+    pages: "1-2"
+  - id: td
+    fichier: td/poly-td-2022-2023-vinassa.pdf
+    nature: officielle
+    version: "EA207, « Onduleur monophasé – Commande décalée et calculée » (fin du poly 2022-2023)"
+    pages: "32-34"
+---
+
+{{< include /_macros.qmd >}}
+
+Un onduleur de tension transforme une tension continue en tension alternative en reliant la charge à la source par des bras d'interrupteurs. Ce chapitre présente les structures (monophasées et triphasée), les commandes pleine onde bipolaire et unipolaire (décalée), l'amélioration du spectre par MLI calculée, un exemple de micro-onduleur photovoltaïque, et les commandes 180° et 120° de l'onduleur triphasé. L'outil d'analyse est la décomposition en série de Fourier.
+
+## Onduleur de tension {#sec-onduleur-tension}
+
+Un onduleur est une **source de tension contrôlable en amplitude, en fréquence et en « forme »** (contenu harmonique) [cours, p. 134]. La génération d'une onde sinusoïdale nécessite parfois d'adjoindre un **filtre**. Le courant de sortie étant alternatif, les interrupteurs sont **bidirectionnels en courant** (transistor + diode en antiparallèle) : l'onduleur est réversible en puissance (si la source $U_{DC}$ l'accepte).
+
+**Structures élémentaires** [cours, p. 134] : cellule élémentaire (un bras $K_1$, $K_2$) ; monophasé **à point milieu capacitif** (un bras et deux condensateurs $U_{DC}/2$) ; monophasé **à deux cellules** (pont en H, mode différentiel, $K_1$ à $K_4$) ; **triphasé** (trois bras, $K_1$ à $K_6$).
+
+**Applications** :
+
+- variation de vitesse des machines alternatives (traction électrique, applications industrielles) : amplitude et fréquence variables, contenu harmonique minimisé ;
+- absorption sinusoïdale et correction du facteur de puissance : pas d'harmoniques réinjectés sur le réseau, courant en phase avec la tension ;
+- reconstitution d'un réseau à partir d'une source DC dans les alimentations de secours (UPS, APU) : amplitude et fréquence fixes, contenu harmonique extrêmement faible.
+
+::: {.complement}
+Règle impérative pour tous les onduleurs : les deux interrupteurs d'un **même bras** ne doivent jamais être fermés ensemble (court-circuit de la source de tension, association interdite du [chapitre 1](01-enjeux-electronique-puissance.qmd#sec-association-sources)), ni ouverts ensemble si la charge est inductive (sauf pendant les temps morts, où les diodes assurent la continuité du courant) : leurs commandes sont **complémentaires**.
+:::
+
+## Rappel : décomposition en série de Fourier {#sec-rappel-fourier}
+
+[aide-fourier, p. 1] Un signal $s(t)$ périodique de période $T$ (pulsation du fondamental $\omega = 2\pi f$) se décompose, sous certaines conditions, en
+
+$$
+s(t) = S_0 + \sum_{k=1}^{\infty}\left(A_k\cos k\omega t + B_k\sin k\omega t\right) = S_0 + \sum_{k=1}^{\infty} S_k\sqrt2\,\sin(k\omega t + \varphi_k),
+$$ {#eq-serie-fourier}
+
+$$
+S_0 = \frac1T\int_{t_0}^{t_0+T} s(t)\,\mathrm{d}t,\quad
+A_k = \frac2T\int_{t_0}^{t_0+T} s(t)\cos k\omega t\,\mathrm{d}t,\quad
+B_k = \frac2T\int_{t_0}^{t_0+T} s(t)\sin k\omega t\,\mathrm{d}t,\quad
+S_k = \sqrt{\frac{A_k^2 + B_k^2}{2}},\quad \varphi_k = \arctan\frac{A_k}{B_k},
+$$
+
+où $k$ est le **rang** de l'harmonique, $S_k$ sa **valeur efficace** et $\varphi_k$ son déphasage.
+
+**Simplifications par symétrie** [aide-fourier, p. 2] :
+
+| Symétrie | Conséquence | Calcul |
+|---|---|---|
+| fonction **paire**, $s(t) = s(-t)$ | $B_k = 0$ (pas de sinus) | $A_k = \frac4T\int_0^{T/2} s\cos k\omega t\,\mathrm{d}t$ |
+| fonction **impaire**, $s(t) = -s(-t)$ | $S_0 = 0$, $A_k = 0$ | $B_k = \frac4T\int_0^{T/2} s\sin k\omega t\,\mathrm{d}t$ |
+| **glissement**, $s(t + T/2) = -s(t)$ | $S_0 = 0$, harmoniques pairs nuls | $A_{2p+1}$, $B_{2p+1}$ sur une demi-période, facteur $\frac4T$ |
+| impaire **et** glissement | $S_0 = 0$, $A_p = 0$, $B_{2p} = 0$ | $B_{2p+1} = \frac8T\int_0^{T/4} s\sin(2p+1)\omega t\,\mathrm{d}t$ (quart de période) |
+
+## Onduleur monophasé en pleine onde {#sec-onduleur-monophase}
+
+Pont en H alimenté sous $U_{DC}$, charge $R$-$L$ ; chaque interrupteur $K_i$ est un transistor $T_i$ avec une diode $D_i$ en antiparallèle (MOSFET avec sa diode de structure, ou IGBT + diode) ; bras 1 : $K_1$, $K_2$ ; bras 2 : $K_3$, $K_4$ [cours, p. 135].
+
+**Commande bipolaire** ($+U$, $-U$) [cours, p. 135] : $K_1$ et $K_4$ fermés de 0 à 180°, $K_2$ et $K_3$ de 180° à 360° ; $v = +U_{DC}$ puis $-U_{DC}$. Le courant $i$, en retard sur $v$ (charge inductive), est formé d'exponentielles ; séquences de conduction : $D_1$, $D_4$ (tant que $i < 0$ après le passage de $v$ à $+U_{DC}$), puis $T_1$, $T_4$ ; ensuite $D_2$, $D_3$ puis $T_2$, $T_3$.
+
+**Commande unipolaire** ($+U$, $0$, $-U$), dite **décalée** [cours, p. 135] : la commande du bras 2 est décalée de 60° par rapport à celle du bras 1 (bras 1 : $K_1$ de 0 à 180°, $K_2$ de 180° à 360° ; bras 2 : $K_3$ de 0 à 60°, $K_4$ de 60° à 240°, $K_3$ de 240° à 360°). Quand $K_1$ et $K_3$ (ou $K_2$ et $K_4$) sont fermés, la charge est court-circuitée : $v = 0$ (phase de roue libre). Séquences de conduction : $D_1$-$T_3$, $D_1$-$D_4$, $T_1$-$T_4$, $D_2$-$T_4$, $D_2$-$D_3$, $T_2$-$T_3$.
+
+![Onduleur monophasé, charge $R$-$L$ : tension $v$ et courant $i$ en commande bipolaire (haut) et unipolaire décalée de 60° (bas). Recalculée avec les valeurs de l'exercice du TD ($U = 150$ V, $R = 12\ \Omega$, $L = 5$ mH, 400 Hz). D'après le support [cours, p. 135].](../figures/07-onduleur-commandes.svg){#fig-onduleur-commandes}
+
+::: {.complement}
+**Spectre de la pleine onde.** Le créneau $\pm U$ (impair, symétrie de glissement) a pour harmoniques de rang impair $V_k = \frac{2\sqrt2\,U}{k\pi}$ (valeur efficace), soit $V_1 = 0{,}90\,U$ ; valeur efficace totale $V = U$ ; taux de distorsion $d_g = \frac{\sqrt{V^2 - V_1^2}}{V_1} \approx 48\ \%$. Avec un décalage d'angle $\alpha$ (créneau de largeur $\pi - \alpha$ par demi-période), $V_k = \frac{2\sqrt2\,U}{k\pi}\cos\frac{k\alpha}{2}$ : pour $\alpha = 60°$, l'**harmonique 3 et ses multiples s'annulent** ($\cos 90° = 0$), $V_1 = 0{,}78\,U$, $V = U\sqrt{2/3}$ et $d_g \approx 31\ \%$.
+:::
+
+## Amélioration du spectre : MLI calculée {#sec-mli-calculee}
+
+Le support compare les spectres de $v$ pour la commande unipolaire et pour une **commande à MLI calculée** [cours, p. 136] : on place des « trous » dans les créneaux, repérés sur le quart de période par des angles pré-calculés $\alpha_1 = 18°$, $\alpha_2 = 27°$, $\alpha_3 = 37°$, $\alpha_4 = 53°$, $\alpha_5 = 57°$. Le bras 2 commute à la fréquence fondamentale ($K_3$ de 180° à 360°, $K_4$ de 0 à 180°), le bras 1 réalise les impulsions. Sur le spectre de la commande unipolaire, les harmoniques 5, 7, 11, 13… subsistent (≈ 20 % pour le rang 5) ; avec la MLI calculée, les harmoniques **3 à 11 disparaissent** et les premiers harmoniques significatifs sont repoussés aux rangs **13, 15, 17, 19** (amplitudes ≈ 20 %).
+
+![Spectres de $v$ (amplitude des harmoniques en % de leur fondamental) : commande décalée de 60° et MLI calculée à cinq angles ($\alpha_1$ … $\alpha_5$ = 18°, 27°, 37°, 53°, 57°). Recalculée par série de Fourier. D'après le support [cours, p. 136].](../figures/07-spectres-mli.svg){#fig-spectres-mli}
+
+::: {.complement}
+Intérêt : les harmoniques restants étant de rang élevé, un **filtre LC** de petite taille suffit pour les atténuer (atténuation en $1/n^2$ au-delà de la résonance). L'exercice du TD (@exr-onduleur-a320) le quantifie : avec $L = 0{,}47$ mH et $C = 22$ µF, le taux de distorsion passe de 49 % à environ 3,4 %, et il faudrait un produit $LC$ environ dix fois plus grand pour un résultat comparable en pleine onde.
+:::
+
+## Exemple : micro-onduleur photovoltaïque {#sec-micro-onduleur}
+
+Micro-onduleur de 250 W pour panneau photovoltaïque (exemple industriel) [cours, p. 137-139] : un **étage DC/DC** élève la tension du panneau vers un bus continu (370 à 430 V, nominal 380 V), puis un **étage DC/AC** produit 230/240 V alternatif, 50/60 Hz (courant de sortie 1,1/1,06 A). L'étage DC/AC est un **onduleur à fréquence mixte** : un bras haute fréquence (MOSFET STB18N65M5, diodes, découpage à 17 kHz) et un bras basse fréquence (commutation à 50 Hz), commandés par des *drivers* (L6390) et un microcontrôleur 32 bits (STM32F) ; rendement maximal de conversion 94,1 %.
+
+## Onduleur triphasé {#sec-onduleur-triphase}
+
+Trois bras ($K_1$-$K_2$, $K_3$-$K_4$, $K_5$-$K_6$) alimentés sous $U_{dc}$ (point $M$ : borne négative), charge équilibrée en étoile (impédances $Z$, neutre $N$) [cours, p. 140-141].
+
+**Approche « système triphasé »** : $v_{AN} = v_{AM} + v_{MN}$, etc. ; en sommant, pour une charge équilibrée ($v_{AN} + v_{BN} + v_{CN} = 0$) :
+
+$$
+0 = v_{AM} + v_{BM} + v_{CM} + 3\,v_{MN}
+\;\Rightarrow\;
+v_{NM} = \frac13\,(v_{AM} + v_{BM} + v_{CM}),
+$$ {#eq-tension-neutre}
+
+et $v_{AN} = v_A$, tensions composées $u_{AB} = v_A - v_B$, $u_{BC} = v_B - v_C$, $u_{CA} = v_C - v_A$.
+
+**Commande 180° (onde entière)** [cours, p. 140] : chaque interrupteur conduit pendant 180°, les bras sont décalés de 120° ; à tout instant trois interrupteurs sont fermés. $v_{NM}$ vaut alternativement $U_{dc}/3$ et $2U_{dc}/3$ ; les tensions simples ont la forme en **marches d'escalier** $\pm U_{dc}/3$, $\pm 2U_{dc}/3$ ; les tensions composées sont des créneaux $\pm U_{dc}$ de largeur 120°. Approche « schéma équivalent », séquence 1 ($0 < \theta < 60°$) : $A$ et $C$ reliés au +, $B$ au − : deux impédances en parallèle en série avec la troisième, d'où $v_A = v_C = +U_{dc}/3$ et $v_B = -2U_{dc}/3$.
+
+**Commande 120° (hacheur à topologie variable)** [cours, p. 141] : chaque interrupteur conduit pendant 120° ; à tout instant un seul interrupteur du haut et un seul du bas sont fermés, la troisième phase est en l'air. Séquence 1 ($0 < \theta < 60°$) : $A$ au +, $B$ au −, $C$ non relié : $v_A = +U_{dc}/2$, $v_B = -U_{dc}/2$, $v_C = 0$. Les tensions simples sont des créneaux $\pm U_{dc}/2$ de largeur 120° ; les tensions composées ont la forme en marches $\pm U_{dc}/2$, $\pm U_{dc}$.
+
+![Onduleur triphasé, commande 180° : tensions des bras $v_{AM}$, $v_{BM}$, tension $v_{NM}$, tension simple $v_{AN}$ et tension composée $u_{AB}$, pour une charge résistive équilibrée. D'après le support [cours, p. 140], recalculée.](../figures/07-triphase-180.svg){#fig-triphase-180}
+
+::: {.complement}
+Fondamental des tensions simples en commande 180° : $V_1 = \frac{\sqrt2}{\pi}U_{dc} \approx 0{,}45\,U_{dc}$ (efficace), et les harmoniques de rang multiple de 3 sont absents des tensions simples et composées (ils forment un système homopolaire porté par $v_{NM}$).
+:::
+
+## Exercices du TD {#sec-exercices-td-ch07}
+
+::: {#exr-onduleur-a320}
+## Onduleur monophasé : commande décalée et calculée (TD 5)
+
+[td, p. 32-34] Onduleur de secours d'un Airbus A320 : réseau 115 V / 400 Hz monophasé à partir d'une batterie $U$, charge $R$-$L$, interrupteurs parfaits. (1) À quoi assimiler la charge pour un convertisseur direct ? (2) Interrupteurs d'un même bras ? Commande décalée, $\alpha = 60°$ : (3) chronogrammes ; (4)-(5) série de Fourier, cas $\alpha = 60°$ ; (6) $V$ et $V_1$, $U$ pour $V_1 = 115$ V ; (7) $d_g$. Avec $U = 150$ V, $R = 12\ \Omega$, $L = 5$ mH : (8)-(12) courant $i(t)$, $I_{Max}$, $I_{min}$, instant d'annulation $t_1$ ; (13)-(14) tableau et tracé. MLI unipolaire calculée ($\alpha_1$ … $\alpha_5$ = 18°, 27°, 37°, 53°, 57°) : (15)-(20) chronogrammes, $V_{2k+1}$, point commun avec la commande décalée, $V$, $V_1$, $d_g$. Filtre LC ($L = 0{,}47$ mH, $C = 22$ µF, $R = 12\ \Omega$) : (21)-(25) transmittance, module au fondamental et pour $n = 13$, $d_g$, intérêt de la MLI.
+:::
+
+:::: {.complement}
+::: {.solution}
+Solution rédigée par Claude (pas de corrigé), vérifiée numériquement (script de la figure @fig-onduleur-commandes et calculs du rapport d'analyse).
+
+1. La charge $R$-$L$ doit se comporter comme une **source de courant** (inductance suffisante) : l'onduleur relie alors directement une source de tension à une source de courant.
+2. Les deux interrupteurs d'un même bras doivent être **complémentaires** (jamais fermés ensemble : court-circuit de la batterie ; jamais ouverts ensemble : coupure du courant inductif, surtension).
+3. Origine au début de la séquence 1 (fermeture de $K_1$) : $v = 0$ de 0 à 60°, $+U$ de 60° à 180°, $0$ de 180° à 240°, $-U$ de 240° à 360°.
+4. Avec $\theta' = \theta - \alpha/2$, le créneau positif occupe $[\alpha/2,\ \pi - \alpha/2]$ : le signal est **impair**, à symétrie de glissement et symétrique par rapport à 90° ; il ne reste que des sinus de rang impair : $v(\theta') = \sum_k B_{2k+1}\sin(2k+1)\theta'$.
+5. $B_k = \frac{8}{2\pi}\int_{\alpha/2}^{\pi/2}U\sin k\theta'\,\mathrm{d}\theta' = \frac{4U}{k\pi}\cos\frac{k\alpha}{2}$ ($k$ impair), soit en efficace $V_k = \frac{2\sqrt2\,U}{k\pi}\cos\frac{k\alpha}{2}$. Pour $\alpha = 60°$ : $k = 1$ : $\cos 30° = 0{,}866$ ; $k = 3$ : $\cos 90° = 0$ (harmonique 3 et multiples éliminés). Vérification : $k = 1$, $B_1 = 0{,}866 \times \frac{4U}{\pi} = 1{,}10\,U$ ; $k = 4$ : rang pair, nul par symétrie de glissement.
+6. $V = U\sqrt{\frac{\pi - \alpha}{\pi}} = U\sqrt{2/3} = 0{,}816\,U$ ; $V_1 = \frac{2\sqrt2}{\pi}\,0{,}866\,U = 0{,}780\,U$. $V_1 = 115$ V impose $U = 147{,}5$ V, d'où $V = 120{,}4$ V.
+7. $d_g = \frac{\sqrt{V^2 - V_1^2}}{V_1} = 0{,}31$ (31 %).
+8. Séquence 1 ($0 < \theta < 60°$, $v = 0$) : $L\frac{\mathrm{d}i}{\mathrm{d}t} + Ri = 0$, $i_1(t) = -I_{Max}\,e^{-t/\tau}$ avec $\tau = L/R = 0{,}417$ ms ; en $t = T/6 = 0{,}417$ ms, $-I_{min} = -I_{Max}\,e^{-1}$, soit $I_{min} = 0{,}368\,I_{Max}$.
+9. Séquence 2 ($60° < \theta < 180°$, $v = U$) : $i_2(t) = \frac{U}{R} - \left(\frac{U}{R} + I_{min}\right)e^{-(t - T/6)/\tau}$, qui vaut $I_{Max}$ en $t = T/2$ (durée $T/3$, $e^{-2}$).
+10. En reportant 8 dans 9 : $I_{Max} = \frac{U}{R} - \left(\frac{U}{R} + I_{Max}e^{-1}\right)e^{-2}$, d'où $I_{Max} = \frac{U}{R}\cdot\frac{1 - e^{-2}}{1 + e^{-3}} = 10{,}30$ A ; $I_{min} = 3{,}79$ A.
+11. $i_2 = 0$ pour $t - T/6 = \tau\ln\frac{U/R + I_{min}}{U/R} = 0{,}110$ ms, soit $t_1 = 0{,}527$ ms ($\theta \approx 76°$).
+12. Par symétrie de glissement, la séquence 4 ($v = -U$) se termine en $-I_{Max}$, valeur initiale de la séquence 1 : vérifié.
+13. $i(\theta)$ sur la première demi-période (A) : 0° : −10,30 ; 30° : −6,24 ; 60° : −3,79 ; 90° : 2,62 ; 120° : 6,51 ; 150° : 8,87 ; 180° : 10,30 (puis $i(\theta + 180°) = -i(\theta)$).
+14. Tracé : @fig-onduleur-commandes (bas), dont la simulation retrouve $I_{Max} = 10{,}3$ A.
+15. $v = +U$ sur $[\alpha_1, \alpha_2]$, $[\alpha_3, \alpha_4]$, $[\alpha_5, 180° - \alpha_5]$… (symétrie par rapport à 90°), $0$ dans les « trous », et l'opposé sur la seconde demi-période.
+16. Signal impair à symétrie de glissement et symétrique par rapport à $T/4$ : $B_{2k+1} = \frac8T\int_0^{T/4}v\sin(2k+1)\omega t\,\mathrm{d}t = \frac{4U}{(2k+1)\pi}\left[\cos(2k+1)\alpha_1 - \cos(2k+1)\alpha_2 + \cos(2k+1)\alpha_3 - \cos(2k+1)\alpha_4 + \cos(2k+1)\alpha_5\right]$, d'où la valeur efficace $V_{2k+1}$ de l'énoncé (facteur $\frac{2\sqrt2\,U}{(2k+1)\pi}$).
+17. Point commun : dans les deux cas, on **annule des harmoniques** en plaçant les commutations à des angles choisis (la commande décalée est le cas d'un seul angle, qui annule le rang 3).
+18. Sur le quart de période, $v = U$ pendant $(27 - 18) + (53 - 37) + (90 - 57) = 58°$ : $V = U\sqrt{58/90} = 0{,}803\,U = 120{,}4$ V pour $U = 150$ V.
+19. Crochet pour $k = 0$ : 0,8015, d'où $V_1 = \frac{2\sqrt2 \times 150}{\pi}\times 0{,}8015 = 108{,}2$ V (amplitudes résiduelles des rangs 3 à 11 < 1,5 % du fondamental, dues à l'arrondi des angles au degré).
+20. $d_g = \frac{\sqrt{V^2 - V_1^2}}{V_1} = 0{,}49$ (49 %) : plus élevé qu'en commande décalée, car l'énergie harmonique est repoussée vers les rangs 13 à 19.
+21. Filtre : $L$ en série, $C$ // $R$ : $\underline{T}(j\omega) = \frac{\underline{V_S}}{\underline{V}} = \frac{1}{1 - LC\omega^2 + jL\omega/R}$.
+22. À 400 Hz : $LC\omega^2 = 0{,}065$, $L\omega/R = 0{,}098$ : $|T_1| = 1{,}06 \approx 1$.
+23. Pour $n$ grand, $T_n \approx -\frac{1}{LC n^2\omega^2}$ ; $|T_{13}| \approx 0{,}099$.
+24. En sommant les harmoniques filtrés : $d_g \approx 3{,}4\ \%$.
+25. Les harmoniques de la MLI calculée sont de rang élevé, donc très atténués par un filtre en $1/n^2$ : à distorsion égale, la MLI permet un filtre environ dix fois plus petit ($LC$), donc plus léger et moins cher.
+:::
+::::
+
+## À retenir {#sec-retenir-onduleurs}
+
+- Onduleur de tension : source de tension contrôlable en amplitude, fréquence et contenu harmonique ; interrupteurs bidirectionnels en courant (transistor + diode antiparallèle) ; interrupteurs d'un bras complémentaires (@sec-onduleur-tension).
+- Série de Fourier et symétries : paire → cosinus, impaire → sinus, glissement → rangs impairs seulement, calcul sur $T/4$ si impaire et à glissement (@eq-serie-fourier, @sec-rappel-fourier).
+- Pleine onde bipolaire : $V_k = \frac{2\sqrt2U}{k\pi}$ ($k$ impair), $d_g \approx 48\ \%$ ; unipolaire décalée de $\alpha$ : $V_k = \frac{2\sqrt2U}{k\pi}\cos\frac{k\alpha}{2}$, $\alpha = 60°$ élimine le rang 3 (@sec-onduleur-monophase).
+- MLI calculée : chaque angle supplémentaire élimine un harmonique ; les harmoniques restants, de rang élevé, sont faciles à filtrer (@sec-mli-calculee).
+- Triphasé : $v_{NM} = \frac13(v_{AM} + v_{BM} + v_{CM})$ (@eq-tension-neutre) ; commande 180° : tensions simples en marches $\pm U_{dc}/3$, $\pm 2U_{dc}/3$, composées $\pm U_{dc}$ sur 120° ; commande 120° : tensions simples $\pm U_{dc}/2$ sur 120° (@sec-onduleur-triphase).

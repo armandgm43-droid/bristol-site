@@ -1,0 +1,50 @@
+% Figure — Démodulateur I/Q cohérent : bloc RF -> BDB (TS227, chapitre 5).
+% D'après le support [poly, p. 154], redessinée.
+% Rendu SVG (dvisvgm absent du poste d'Armand : passage par le PDF) :
+%   pdflatex -output-directory=<dossier temporaire> 05-demodulateur-iq.tex
+%   pdftocairo -svg <dossier temporaire>/05-demodulateur-iq.pdf 05-demodulateur-iq.svg
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{sansmath}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\sansmath
+\begin{tikzpicture}[
+    >=Latex, font=\small,
+    bloc/.style={draw, thick, rounded corners=1pt, minimum height=9mm, align=center, fill=black!4},
+    filtre/.style={bloc, minimum width=12mm},
+    sig/.style={font=\footnotesize},
+    mult/.style={draw, circle, inner sep=0pt, minimum size=4.5mm, path picture={
+      \draw (path picture bounding box.south west) -- (path picture bounding box.north east)
+            (path picture bounding box.north west) -- (path picture bounding box.south east);}},
+  ]
+  \node (y) {$y(t)$};
+  \coordinate[right=10mm of y] (b);
+  \node[mult] (xi) at ($(b)+(30mm,14mm)$) {};
+  \node[mult] (xq) at ($(b)+(30mm,-14mm)$) {};
+  \node[filtre] (dph) at ($(xi)!0.5!(xq)$) {$\frac{\pi}{2}$};
+  \coordinate (J) at ($(dph.north)+(0,2.5mm)$);
+  \node[draw, circle, minimum size=5mm, left=4mm of J] (osc) {$\sim$};
+  \node[sig, left=0.5mm of osc] {$2\cos(2\pi f_c t)$};
+  \node[bloc, right=14mm of xi] (fi) {Filtre\\passe-bas};
+  \node[bloc, right=14mm of xq] (fq) {Filtre\\passe-bas};
+  \node[draw, circle, inner sep=1.2pt] (sum) at ($(fi.east)+(18mm,0)$) {$+$};
+  \node[mult] (xj) at (sum |- fq) {};
+  \node[below=5mm of xj] (j) {$j$};
+
+  \draw (y) -- (b); \draw[->] (b) |- (xi); \draw[->] (b) |- (xq);
+  \draw (osc.east) -- (J); \fill (J) circle (0.8pt);
+  \draw[->] (J) -- (xi.south);
+  \draw[->] (J) -- (dph.north);
+  \draw[->] (dph.south) -- (xq.north);
+  \draw[->] (xi) -- node[above, sig] {$y_I(t)$} (fi);
+  \draw[->] (xq) -- node[above, sig] {$y_Q(t)$} (fq);
+  \draw[->] (fi) -- node[above, sig] {$y_{l,I}(t)$} (sum);
+  \draw[->] (fq) -- node[above, sig] {$y_{l,Q}(t)$} (xj);
+  \draw[->] (j) -- (xj);
+  \draw[->] (xj) -- (sum);
+  \draw[->] (sum) -- ++(12mm,0) node[right, sig] {$y_l(t)$};
+\end{tikzpicture}
+\end{document}

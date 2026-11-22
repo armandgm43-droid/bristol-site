@@ -1,0 +1,235 @@
+---
+title: "Packaging et thermique"
+matiere: eaep1
+chapitre: 5
+enseignants: ["Jean-Michel Vinassa"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-19
+sources:
+  - id: cours
+    fichier: support/cours-2026-vinassa.pdf
+    nature: officielle
+    version: "P_26_EEL7-EAEP1_exEA207_Cours_JMV (2026-2027)"
+    pages: "91-102"
+  - id: td
+    fichier: td/poly-td-2022-2023-vinassa.pdf
+    nature: officielle
+    version: "EA207 Enseignement intégré, poly 2022-2023"
+    pages: "29-31"
+---
+
+{{< include /_macros.qmd >}}
+
+Les pertes des composants actifs se transforment en chaleur, qu'il faut évacuer pour que la température de jonction reste admissible. Ce chapitre présente les boîtiers et modules de puissance, les limites thermiques des matériaux, le calcul des pertes par conduction et par commutation, les mécanismes de transport de la chaleur et la modélisation thermique par analogie électrique.
+
+## Composants et boîtiers {#sec-boitiers}
+
+Deux familles de composants actifs de puissance [cours, p. 92] :
+
+| Composants discrets (montés en surface ou traversants) | Modules de puissance |
+|---|---|
+| un composant élémentaire (transistor, diode) par boîtier | plusieurs puces par boîtier |
+| pas d'isolation avec la semelle (la plupart du temps) | besoin d'isolation électrique |
+| puissances faibles à moyennes | puissances moyennes à fortes |
+| technologie bas coût, grande cadence de production | peu standardisé, dimensions jusqu'à 20 × 15 × 5 cm |
+| matériaux : cuivre, brasure, aluminium, époxy | forme un circuit ou un composant élémentaire |
+| courant max < 100 A, tension max < 1200 V | courant max < 3600 A, tension max < 6500 V |
+
+Principaux boîtiers [cours, p. 93] : **TO** (*Transistor Outline*) et DO (*Diode Outline*) : TO-252 (D-PAK), TO-263 (D²PAK), TO-126, TO-220, DO-220AC, TO-220FP, TO-218, TO-247, TO-264 ; **SO** (*Small Outline*) : SOT (transistor), SOD (diode), SOIC (circuit intégré), par exemple SOD-323 (1,7 × 1,25 × 0,95 mm) à SO8 (4,9 × 3,5 × 1 mm) ; **SON** (*Small Outline Non-leaded*).
+
+Moyens de dissiper la chaleur [cours, p. 94] : dissipateurs dédiés et profilés à air en convection naturelle ; composants directement soudés sur circuit imprimé (vias thermiques vers un plan de cuivre) ; convection forcée par air (ventilateur) ; refroidissement par eau.
+
+**Constitution** d'un composant de puissance (MOSFET TO-220, module IGBT + diodes) [cours, p. 95] : puce (*silicon die*), brasures supérieure et inférieure (*solder*), fil de *bonding*, semelle (*base plate*), boîtier (*case*), terminaisons, gel diélectrique, substrat DBC ; puis interface thermique (TIM) et dissipateur (*heat sink*).
+
+**Technologie des modules** [cours, p. 96] :
+
+- substrats isolés (isolation électrique, conduction thermique) : **DBC** (*Direct Bonded Copper* : cuivre 0,3 mm de part et d'autre d'une céramique Al₂O₃ ou AlN de 0,63 mm) : bonnes performances thermiques et électriques, cher ; **IMS** (*Insulated Metal Substrate* : cuivre 35-105 µm sur polyimide ou époxy 0,12 mm, sur Al ou Cu 1-3 mm) : moins performant, peu cher, coefficient de dilatation (CTE) plus élevé ;
+- connexion aux puces : **report par brasage** (en deux étapes au four : puce-substrat, joint supérieur haute température ; substrat-semelle, joint inférieur basse température ; pâte à braser, préformes, nombreux alliages, RoHS) et **fils de *bonding*** en aluminium (diamètre 100-400 µm, soudure ultrasonique).
+
+## Limites thermiques {#sec-limites-thermiques}
+
+Températures caractéristiques [cours, p. 97] :
+
+| Température | Phénomène |
+|---|---|
+| 1414 °C | fusion du silicium (puce) |
+| 660 °C | fusion de l'aluminium (fils de câblage, métallisations) |
+| ≈ 350 °C | la tension directe de la diode $V_F$ s'annule |
+| 280 °C | fusion d'une brasure typique de report de puce |
+| 217 °C | fusion de la brasure Sn₉₆,₅Ag₃,₀Cu₀,₅ |
+| ≈ 200 °C | limite de tenue à une tension de 1 kV (Si) |
+| 183 °C | fusion de l'alliage Sn₆₃Pb₃₇ |
+| 165-185 °C | $T_{max}$ de fonctionnement d'un transistor de puissance (Si) |
+| 155-190 °C | transition vitreuse du composite de moulage |
+| 130 °C | $T_{max}$ du matériau de circuit imprimé FR4 |
+| 125 °C | $T_{max}$ de beaucoup de circuits numériques |
+| 85 °C | $T_{max}$ de la plupart des condensateurs électrolytiques |
+| 60 °C | danger de brûlure au toucher d'une surface métallique |
+| −40 °C | $T_{min}$ de fonctionnement en automobile |
+| −55 °C | $T_{min}$ de stockage du semiconducteur |
+
+Le support trace aussi la température de jonction limite en fonction de la tension de claquage pour le silicium, le SiC (3C, 6H, 4H), le GaN (2H) et le diamant : plus la tension tenue est élevée, plus la température limite est basse, et les matériaux à grand gap tolèrent des températures bien plus élevées que le silicium [cours, p. 97]. Conclusions :
+
+- la majorité des composants de puissance ont des **performances moindres quand $T$ augmente** ;
+- de **fortes variations de température** posent des problèmes de **fiabilité**.
+
+## Pertes dans les composants actifs {#sec-pertes-composants}
+
+**Cellule de commutation idéalisée** [cours, p. 98] : diodes parfaites, aucune inductance, commutations linéaires ; source de tension $U_{dc}$, source de courant $I_0$ ; interrupteur $K$ (tension $v_K$, courant $i_K$).
+
+**Puissance dissipée instantanée** : pendant la mise en conduction ($t_{swON}$) et le blocage ($t_{swOFF}$), $v_K$ et $i_K$ varient linéairement et se croisent : le pic de puissance vaut $U_{dc} I_0$ ; pendant la conduction ($t_{ON} \cong \alpha T$), $p = v_{KON}\,I_0$.
+
+![Puissance instantanée dissipée dans l'interrupteur d'une cellule de commutation idéalisée : triangles de hauteur $U_{dc}I_0$ (énergies $E_{swON}$, $E_{swOFF}$) et palier de conduction $v_{KON}I_0$ pendant $t_{ON} \cong \alpha T$. D'après le support [cours, p. 98], recalculée.](../figures/05-pertes-commutation.svg){#fig-pertes-commutation}
+
+**Décomposition des pertes** : valeur moyenne glissante (moyenne sur la période de découpage)
+
+$$
+\overline{p_K} = \frac{1}{T}\int_T v_K\,i_K\,\mathrm{d}t = \frac{1}{T}\left[E_{swON} + E_{swOFF}\right] + \frac{1}{T}\int_{t_{ON}} v_{KON}\,i_0\,\mathrm{d}t,
+$$
+
+avec $E_{swON} \approx \frac12\,(U_{dc} I_0)\,t_{swON}$ et $E_{swOFF} \approx \frac12\,(U_{dc} I_0)\,t_{swOFF}$. Sous les hypothèses « tension $U_{dc}$ et courant $I_0$ constants durant la période, formes d'ondes idéalisées » [cours, p. 98] :
+
+$$
+\overline{p_K} = \underbrace{f\left[E_{swON} + E_{swOFF}\right]}_{\text{pertes par commutation}} + \underbrace{\left[\alpha\,v_{KON}\,I_0\right]}_{\text{pertes par conduction}} .
+$$ {#eq-pertes-commutation-conduction}
+
+::: {.complement}
+Les pertes par commutation sont **proportionnelles à la fréquence** : c'est la limite principale à la montée en fréquence (alors que les éléments passifs diminuent avec $f$, [chapitre 6](06-composants-passifs-puissance.qmd#sec-stockage-decoupage)). Pour un MOSFET, $v_{KON} = R_{DS(on)} I_0$, donc $P_\text{cond} = \alpha R_{DS(on)} I_0^2$ ; pour une diode, voir le modèle $V_0 + r_d i$ du [chapitre 3](03-composants-semiconducteur-puissance.qmd#def-modele-diode-direct).
+:::
+
+## Transport de la chaleur {#sec-transport-chaleur}
+
+[cours, p. 99]
+
+**Rayonnement.** Loi de Stefan-Boltzmann : $P = \sigma\,S\,\varepsilon\,T^4$, avec $\sigma = 5{,}67 \cdot 10^{-8}$ W·m⁻²·K⁻⁴, $S$ la surface, $\varepsilon$ l'émissivité ($0 < \varepsilon < 1$, corps noir $\varepsilon = 1$). Négligeable aux dimensions et températures classiques des puces.
+
+::: {.a-verifier .tranche #av-rayonnement-unite}
+**Source** [cours, p. 99] : « À 400 K, P = 0,15 W.cm² ».
+
+**Problème** : une puissance surfacique s'exprime en W·cm⁻² ; le calcul donne $\sigma T^4 = 5{,}67 \cdot 10^{-8} \times 400^4 \approx 1450$ W/m², soit 0,145 W/cm² (corps noir).
+
+**Proposition** : « À 400 K, $P/S \approx 0{,}15$ W·cm⁻² » (pour $\varepsilon = 1$).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+**Conduction.** Transfert de chaleur dans la matière ; puissance conduite à travers une épaisseur $e$ de section $S$ :
+
+$$
+P = -\frac{\lambda S}{e}\,\Delta T ,
+$$ {#eq-conduction-thermique}
+
+avec la conductivité thermique $\lambda$ = 20 à 400 W·m⁻¹·K⁻¹. Pour une piste en cuivre de $e = 100$ µm, $S = 1$ cm² et $\Delta T = 1$ °C, on a $P = 400$ W.
+
+**Convection.** Déplacement de matière ; pas d'expression simple (convection naturelle, forcée, type d'écoulement…).
+
+::: {.complement}
+Vérification : $\frac{\lambda S}{e}\Delta T = \frac{400 \times 10^{-4}}{10^{-4}} \times 1 = 400$ W (cuivre, $\lambda \approx 400$ W·m⁻¹·K⁻¹). Le signe « − » traduit que la chaleur va du chaud vers le froid ($\Delta T$ compté dans le sens du flux).
+:::
+
+## Modélisation thermique {#sec-modelisation-thermique}
+
+### Analogie thermique-électrique {#sec-analogie-thermique}
+
+[cours, p. 100]
+
+| Grandeur thermique | Unité | Grandeur électrique | Unité |
+|---|---|---|---|
+| $T$ température | K, °C | $U$ tension | V |
+| $J$ flux de chaleur | W·m⁻² | $J$ densité de courant | A·m⁻² |
+| $P$ chaleur (puissance) | W | $I$ courant | A |
+| $Q_{th}$ quantité de chaleur | J, W·s | $Q$ charge | C, A·s |
+| $\lambda$ conductivité thermique | W·K⁻¹·m⁻¹ | $\sigma$ conductivité électrique | Ω⁻¹·m⁻¹ |
+| $R_{th}$ résistance thermique | K·W⁻¹ | $R$ résistance | Ω, V·A⁻¹ |
+| $C_{th}$ capacité thermique | J·K⁻¹ | $C$ capacité | F, C·V⁻¹ |
+
+Expressions correspondantes :
+
+$$
+C_{th} = \frac{\mathrm{d}Q}{\mathrm{d}T},\quad C_{th} = c\,\rho\,e\,S = c\,M,\quad R_{th} = \frac{e}{\lambda S},\quad Q_{th}(t) = \int_0^t p(t)\,\mathrm{d}t,
+$$ {#eq-rth-cth}
+
+$$
+p(t) = \frac{T_A - T_B}{R_{th}} + C_{th}\,\frac{\mathrm{d}(T_A - T_B)}{\mathrm{d}t}
+\quad\longleftrightarrow\quad
+i(t) = \frac{u_A - u_B}{R} + C\,\frac{\mathrm{d}(u_A - u_B)}{\mathrm{d}t}.
+$$ {#eq-analogie-thermique}
+
+La puissance $P$ est une **source de courant** débitant dans $R_{th}$ // $C_{th}$ entre les nœuds de température $T_A$ et $T_B$ ($c$ : capacité thermique massique, $\rho$ : masse volumique, $M$ : masse).
+
+::: {.a-verifier .tranche #av-analogie-capacite-dq-du}
+**Source** [cours, p. 100], colonne « Expression électrique » : « $C = \frac{dQ}{dT}$ ».
+
+**Problème** : en électricité, la capacité est le rapport de la charge à la **tension** ; $T$ est la grandeur thermique (copie de la colonne voisine).
+
+**Proposition** : $C = \frac{\mathrm{d}Q}{\mathrm{d}U}$.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+::: {.a-verifier .tranche #av-analogie-capacite-plane}
+**Source** [cours, p. 100], colonne « Expression électrique » : « $C = \varepsilon\,\frac{e}{S}$ ».
+
+**Problème** : la capacité d'un condensateur plan croît avec la surface et décroît avec l'épaisseur ; le support lui-même écrit $C = \varepsilon\,\frac{S}{e}$ au [chapitre 6](06-composants-passifs-puissance.qmd#sec-condensateurs) (p. 109).
+
+**Proposition** : $C = \varepsilon\,\frac{S}{e}$.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+### Modèle simplifié de fiche technique {#sec-modele-datasheet}
+
+Le constructeur donne une chaîne de résistances thermiques en série entre la jonction (température $T_j$), le boîtier ($T_c$), le dissipateur ($T_s$) et l'ambiance ($T_a$) [cours, p. 101] : $R_{th\,j\text{-}c}$, $R_{th\,c\text{-}s}$, $R_{th\,s\text{-}a}$. La puissance $P$ injectée au nœud $T_j$ produit l'échauffement
+
+$$
+\Delta T = T_j - T_a = P\,\left(R_{th\,j\text{-}c} + R_{th\,c\text{-}s} + R_{th\,s\text{-}a}\right).
+$$ {#eq-temperature-jonction}
+
+![Modèle thermique statique d'un composant sur dissipateur : source de puissance $P$ et résistances thermiques en série de la jonction à l'ambiance ; en régime transitoire, chaque nœud porte une capacité thermique (pointillés gris). D'après le support [cours, p. 101-102], redessiné.](../figures/05-reseau-thermique.svg){#fig-reseau-thermique}
+
+### Conduction unidirectionnelle dans plusieurs milieux {#sec-reseau-cauer-foster}
+
+En régime variable, chaque couche (puce, brasure, cadre…) a sa résistance $R_{th\,i}$ et sa capacité $C_{th\,i}$ ; le support représente [cours, p. 102] :
+
+- un réseau où les capacités $C_{th1}$, $C_{th2}$, $C_{th3}$ sont reliées à $T_a$, puis une variante où elles sont reliées à une référence (masse) avec $T_a$ imposée par une source ;
+- un réseau de cellules $R$ // $C$ en série entre $T_j$ et $T_a$ ;
+- le découpage d'une puce sur brasure et *leadframe* en six couches ($R_{th1}$…$R_{th6}$, $C_{th1}$…$C_{th6}$) entre « $T_j$ » et « $T_c$ », avec un cône d'épanouissement du flux de chaleur (angle $\alpha$).
+
+::: {.complement}
+Ces deux représentations portent des noms usuels : réseau de **Cauer** (capacités à la masse : modèle physique, couche par couche) et réseau de **Foster** (cellules $R$ // $C$ en série : modèle mathématique ajusté sur la courbe d'impédance thermique $Z_{th}(t)$ de la fiche technique). Pour une impulsion de puissance courte, les capacités absorbent l'énergie et l'échauffement $P\,Z_{th}(t_p)$ est inférieur à $P\,R_{th}$ ; l'utilisation de $Z_{th}$ est traitée dans le [partiel 2016-2017, exercice 2](../annales/2016-2017-partiel.qmd#sec-ann1617-ex2).
+:::
+
+## Exercices du TD {#sec-exercices-td-ch05}
+
+::: {#exr-pertes-radiateur}
+## Calcul de pertes et dimensionnement de radiateur (TD, exercice 5)
+
+[td, p. 29-31] Suite de l'exercice de commutation du [chapitre 3](03-composants-semiconducteur-puissance.qmd#exr-commutation-diode-transistor). (1) Pertes moyennes par commutation, par conduction et totales du transistor et de la diode pour $f$ = 10, 50, 200 et 500 kHz ; (2) rendement ; (3) commentaires sur l'assemblage hybride (substrat Cu-céramique-Cu, semelle Cu) ; (4) diode à 100 kHz, $P = 5{,}06$ W, $T_J = 100$ °C, $T_A = 50$ °C, $R_{thJC} = 2{,}6$ K/W : température de boîtier et résistance thermique du refroidissement ; (5) impulsion unique de 100 ms : élévation de $T_J$ ; (6) transistor : courbe $P = f(T_J)$ à partir de $R_{DS(on)}(T_J)$ ; (7) $T_J$ pour $R_{th'CA}$ = 2,4, 8 et 30 K/W ($T_A = 50$ °C, $R_{thJC} = 2{,}2$ K/W) ; (8) longueur minimale de radiateur (profilés CO190P, CO854P) pour $T_J \leq 60$ °C, avec une rondelle isolante de 0,7 K/W.
+:::
+
+:::: {.complement}
+::: {.solution}
+Solution rédigée par Claude (pas de corrigé ; les questions 1, 2 et 6 à 8 demandent les résultats numériques de l'exercice précédent, non fournis : seule la méthode est donnée).
+
+1. Pour chaque composant, @eq-pertes-commutation-conduction : $P_\text{com} = f(E_{on} + E_{off})$ croît linéairement avec $f$, $P_\text{cond}$ (transistor : $\alpha R_{DS(on)}(T_J) I_S^2$ ; diode : $(1-\alpha)(V_0 I_S + r_d I_S^2)$) n'en dépend pas.
+2. $\eta = \frac{P_s}{P_s + P_T + P_D}$ avec $P_s = \alpha V_E I_S$ (charge du hacheur série) : le rendement baisse quand $f$ augmente.
+3. Assemblage : la chaleur traverse puce, brasure, cuivre, céramique (isolante électriquement mais conductrice de la chaleur), cuivre, brasure, semelle, interface thermique, radiateur ; environ 90 % du flux part par conduction vers le radiateur et 10 % par convection et rayonnement (annexe 1).
+4. $T_C = T_J - P\,R_{thJC} = 100 - 5{,}06 \times 2{,}6 = 86{,}8$ °C ; $R_{thCA} = \frac{T_C - T_A}{P} = \frac{36{,}8}{5{,}06} \approx 7{,}3$ K/W.
+5. $\Delta T_J = P\,Z_{thJC}(100\ \text{ms})$, $Z_{th}$ lu sur l'annexe 3 en impulsion unique ; comme $Z_{th}(t_p) < R_{thJC}$, l'élévation est inférieure à $P R_{thJC} = 13{,}2$ K.
+6. $P(T_J) = P_\text{com} + \alpha I_S^2\,R_{DS(on)}(25\ °\text{C})\,k(T_J)$, avec $k$ le facteur de normalisation de l'annexe 4 : courbe croissante.
+7. Point de fonctionnement : intersection de $P(T_J)$ et de la droite thermique $P = \frac{T_J - T_A}{R_{thJC} + R_{th'CA}}$ ; pour $R_{th'CA}$ grande, la droite est peu pentue et l'intersection peut ne pas exister (emballement thermique : $R_{DS(on)}$ et donc $P$ croissent avec $T_J$).
+8. Résistance du radiateur nécessaire : $R_{th,rad} \leq \frac{T_J - T_A}{P} - R_{thJC} - 0{,}7$ K/W, puis longueur lue sur les courbes $R_{th}$(longueur) des profilés (annexe 5).
+:::
+::::
+
+Applications corrigées : [partiel 2016-2017, exercice 2](../annales/2016-2017-partiel.qmd#sec-ann1617-ex2), [partiel 2017-2018, partie D](../annales/2017-2018-partiel.qmd#sec-ann1718-d), [partiel 2022-2023, exercice 4](../annales/2022-2023-partiel.qmd#sec-ann2223-ex4).
+
+## À retenir {#sec-retenir-thermique}
+
+- Discrets (une puce, < 100 A, < 1200 V) et modules (plusieurs puces, isolation, jusqu'à 3600 A, 6500 V) ; substrats DBC (performant, cher) et IMS (bon marché) ; brasures et fils de *bonding* (@sec-boitiers).
+- Limites : $T_{max}$ ≈ 165-185 °C pour un transistor Si, 85 °C pour les électrolytiques, 130 °C pour le FR4 ; les cycles thermiques dégradent la fiabilité (@sec-limites-thermiques).
+- Pertes : $\overline{p_K} = f(E_{swON} + E_{swOFF}) + \alpha v_{KON} I_0$, avec $E_{sw} \approx \frac12 U_{dc}I_0 t_{sw}$ (@eq-pertes-commutation-conduction) ; commutation ∝ $f$.
+- Conduction : $P = \frac{\lambda S}{e}\Delta T$ (@eq-conduction-thermique) ; rayonnement négligeable ; convection sans formule simple (@sec-transport-chaleur).
+- Analogie : $T$ ↔ tension, $P$ ↔ courant, $R_{th} = \frac{e}{\lambda S}$ ↔ $R$, $C_{th} = c\rho eS$ ↔ $C$ (@eq-rth-cth, @eq-analogie-thermique).
+- Statique : $T_j = T_a + P(R_{th\,j\text{-}c} + R_{th\,c\text{-}s} + R_{th\,s\text{-}a})$ (@eq-temperature-jonction) ; dynamique : réseaux de cellules $R_{th}C_{th}$ (@sec-reseau-cauer-foster).

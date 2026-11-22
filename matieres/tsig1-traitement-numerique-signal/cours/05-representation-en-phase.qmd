@@ -4,8 +4,8 @@ matiere: tsig1
 chapitre: 5
 enseignants: ["Yannick Berthoumieu"]
 annee: "2026-2027"
-statut: verifie
-date-modified: 2026-10-31
+statut: flashcards
+date-modified: 2026-11-21
 sources:
   - id: notes
     fichier: notes/date-inconnue.pdf
@@ -116,14 +116,14 @@ $$ {#eq-rif-symetrique}
 ![Phase linéaire : réponse impulsionnelle à phase nulle $\tilde{h}[n]$, symétrique et non causale, puis $h[n]$ décalée de $D$ échantillons, causale. D'après les notes de cours [notes, f. 12 r°], redessinée (RIF symétrique de longueur 9, $D = 4$).](../figures/05-phase-lineaire-rif.svg){#fig-phase-lineaire-rif}
 
 ::: {.notes-externes}
-On veut un filtre **causal** à partir d'un filtre **non causal** pour la phase, d'où le **RIF** : $H(\omega) = e^{-j\beta\omega + \alpha}\, \tilde H(\omega)$ (tel qu'écrit), $\tilde H$ à phase nulle, de réponse $\tilde h[n]$ non causale symétrique ; $h[n]$ est sa version décalée, causale symétrique.
+On veut un filtre **causal** à partir d'un filtre **non causal** pour la phase, d'où le **RIF** : $H(\omega) = e^{j(-\beta\omega + \alpha)}\, \tilde H(\omega)$ (écriture corrigée, voir le bloc ci-dessous), $\tilde H$ à phase nulle, de réponse $\tilde h[n]$ non causale symétrique ; $h[n]$ est sa version décalée, causale symétrique.
 
-Justification de la phase nulle : $\tilde h$ réelle avec $\tilde h[2] = \tilde h[-2]$. Dans la TF, les termes $\tilde h[-2]\, e^{-j2\pi f}$ (tel qu'écrit) et $\tilde h[2]\, e^{-j4\pi f}$ se regroupent en $2\,\tilde h[2] \cos(4\pi f)$, réel ; la ligne suivante donne $2j\,\tilde h[2] \sin(4\pi f)$.
+Justification de la phase nulle : $\tilde h$ réelle avec $\tilde h[2] = \tilde h[-2]$. Dans la TF, les termes $\tilde h[-2]\, e^{j4\pi f}$ et $\tilde h[2]\, e^{-j4\pi f}$ se regroupent en $2\,\tilde h[2] \cos(4\pi f)$, réel ; dans le cas antisymétrique ($\tilde h[-2] = -\tilde h[2]$), on obtient $-2j\,\tilde h[2] \sin(4\pi f)$, imaginaire pur (exposant, cas et signe corrigés, voir le bloc ci-dessous).
 
 On peut générer un filtre à phase linéaire à condition d'avoir un RIF tel que $h[n] = \pm h[M - n]$ [notes-2023-ch05, p. 3].
 :::
 
-::: {.a-verifier #av-phase-nulle-symetrie-tf}
+::: {.a-verifier .tranche #av-phase-nulle-symetrie-tf}
 **Source** [notes-2023-ch05, p. 3] : « $H(\omega) = e^{-j\beta\omega + \alpha}\, \tilde H(\omega)$ » ; « TF → $\tilde h(-2)\, e^{-j2\pi f}$ … $\tilde h(2)\, e^{-j4\pi f}$ ↳ $2\tilde h(2)\cos(4\pi f)$ / $2j\,\tilde h(2)\sin(4\pi f)$ ».
 
 **Problème** :
@@ -133,6 +133,8 @@ On peut générer un filtre à phase linéaire à condition d'avoir un RIF tel q
 3. La ligne en sinus correspond au cas **antisymétrique** $\tilde h[-2] = -\tilde h[2]$, non indiqué ; on obtient alors $\tilde h[2]\bigl(e^{-j4\pi f} - e^{j4\pi f}\bigr) = -2j\, \tilde h[2] \sin(4\pi f)$ (signe opposé à celui des notes).
 
 **Proposition** : $H(\omega) = e^{j(-\beta\omega + \alpha)}\, \tilde H(\omega)$ ; cas symétrique : $\tilde h[-2]\, e^{j4\pi f} + \tilde h[2]\, e^{-j4\pi f} = 2\,\tilde h[2] \cos(4\pi f)$ (réel, phase nulle) ; cas antisymétrique : $-2j\,\tilde h[2] \sin(4\pi f)$ (imaginaire pur, d'où une phase constante de $\pm\frac{\pi}{2}$, le terme $\alpha$).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21) ; le bloc *Notes externes* ci-dessus est écrit sous la forme corrigée.
 :::
 
 ::: {.complement}
@@ -153,12 +155,14 @@ $H(z) = \sum_n h[n]\, z^{-n} = \sum_n h[M - n]\, z^{-n} = z^{-M} \sum_n h[n]\, z
 [notes-2023-ch05, p. 4]
 ::::
 
-::: {.a-verifier #av-rif-phase-lineaire-exposant}
+::: {.a-verifier .tranche #av-rif-phase-lineaire-exposant}
 **Source** [notes-2023-ch05, p. 4] : « $= z^{-M} \sum h(n)\, z$ ».
 
 **Problème** : l'exposant de $z$ manque ; écrit ainsi, la somme ne vaut pas $H(z^{-1})$.
 
 **Proposition** : changement d'indice $m = M - n$ : $\sum_n h[M-n]\, z^{-n} = \sum_m h[m]\, z^{-(M-m)} = z^{-M} \sum_m h[m]\, z^{m} = z^{-M} H(z^{-1})$.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
 :::
 
 ::: {.complement}
@@ -197,7 +201,7 @@ $$
 Il suffit de comparer $|e^{j\omega} - b|^2$ et $|b\, e^{j\omega} - 1|^2$ [notes, f. 12 v°].
 :::
 
-::: {.a-verifier #av-module-passe-tout}
+::: {.a-verifier .tranche #av-module-passe-tout}
 **Source** [notes, f. 12 v°] : « $|e^{j\omega} - b|^2 = (\cos\omega - b)^2 + \sin(\omega)$ » et « $|b e^{j\omega} - 1|^2 = (b\cos\omega - 1)^2$ » (deux lignes précédentes, avec $\sqrt{1 + b^2}$, raturées).
 
 **Problème** : il manque le carré du sinus dans la première expression et le terme $b^2\sin^2\omega$ dans la seconde ; telles qu'écrites, les deux expressions ne sont pas égales et la démonstration ne conclut pas.
@@ -212,6 +216,8 @@ $$
 d'où $|H_1(\omega)| = |H_2(\omega)|$.
 
 **Autres sources** : les notes 2023 font le calcul complet : « $\cos\omega + j\sin\omega - b = (\cos\omega - b) + j\sin\omega \Rightarrow |\,|^2 = 1 - 2b\cos\omega + b^2$ » et « $b(\cos\omega + j\sin\omega) - 1 = (b\cos\omega - 1) + jb\sin\omega \Rightarrow |\,|^2 = b^2 - 2b\cos\omega + 1$ », d'où $|H_1| = |H_2|$ [notes-2023-ch05, p. 1] ; même résultat dans le cas général, $|1 - \alpha e^{-j\omega}|^2 = 1 - 2b\cos(\omega - \theta) + b^2$ [notes-2023-ch04, p. 5].
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
 :::
 
 ### Décomposition en passe-tout et retard de groupe {#sec-passe-tout}

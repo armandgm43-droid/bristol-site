@@ -1,0 +1,295 @@
+# Flashcards — AUTO1, chapitre 2 : Analyse de la commande en boucle fermée.
+# Générées le 2026-11-19 à partir du cours validé (étape 8, validation déléguée par Armand). Format : conventions.md § 10.
+matiere: auto1
+chapitre: 2
+cours: cours/02-analyse-boucle-fermee.qmd
+ids-retires: []
+cartes:
+
+  # --- Fonctions de transfert ---
+
+  - id: auto1-bo-bf
+    type: definition
+    question: |
+      Expressions de la boucle ouverte $\beta(p)$ et de la boucle fermée $H(p)$ en fonction de $C(p)$ et $G(p)$ ?
+    reponse: |
+      $\beta(p) = C(p)\,G(p)$ ; $H(p) = \dfrac{\beta(p)}{1 + \beta(p)}$ (retour unitaire).
+    ref: def-boucle-ouverte-fermee
+    source: officiel
+
+  - id: auto1-sortie-globale
+    type: formule
+    question: |
+      Expression de $S(p)$ en fonction de $E$, $P_u$ et $P_s$ ?
+    reponse: |
+      $$S = \frac{\beta}{1 + \beta}E + \frac{G}{1 + \beta}P_u + \frac{1}{1 + \beta}P_s$$
+      (superposition, système linéaire).
+    ref: eq-sortie-globale
+    source: officiel
+
+  - id: auto1-ft-regulation
+    type: formule
+    question: |
+      Fonctions régulation $S/P_u$ et $S/P_s$ ?
+    reponse: |
+      $S/P_u = \dfrac{G}{1 + \beta}$ ; $S/P_s = \dfrac{1}{1 + \beta}$.
+    ref: sec-ft-sortie
+    source: officiel
+
+  - id: auto1-sensibilite-consigne
+    type: formule
+    question: |
+      Fonction de sensibilité de la commande par rapport à la consigne ?
+    reponse: |
+      $\dfrac{U(p)}{E(p)} = \dfrac{C(p)}{1 + \beta(p)}$
+    ref: eq-sensibilites
+    source: officiel
+
+  - id: auto1-sensibilite-perturbations
+    type: formule
+    question: |
+      Fonctions de sensibilité $U/P_u$ et $U/P_s$ ?
+    reponse: |
+      $U/P_u = -\dfrac{CG}{1 + \beta}$ ; $U/P_s = -\dfrac{C}{1 + \beta}$.
+    ref: eq-sensibilites
+    source: officiel
+
+  - id: auto1-denominateur-commun
+    type: propriete
+    question: |
+      Quel point commun ont toutes les fonctions de transfert de la boucle, et pourquoi est-il important ?
+    reponse: |
+      Le même dénominateur $1 + \beta(p)$, dont les zéros sont les pôles de la boucle fermée : une seule équation caractéristique décide de la stabilité de toutes.
+    ref: sec-ft-sensibilite
+    source: complement
+
+  # --- Précision et rejet ---
+
+  - id: auto1-bo-forme-canonique
+    type: definition
+    question: |
+      Forme canonique de la boucle ouverte utilisée pour l'analyse de la précision, et comportement pour $p \to 0$ ?
+    reponse: |
+      $\beta(p) = \dfrac{\beta_0}{p^i}\dfrac{(1 + p/\omega_{cn1})\cdots}{(1 + p/\omega_{cd1})\cdots}$, avec $i$ intégrations et $\beta_0$ gain statique de la boucle ouverte ; $\beta(p) \sim \beta_0/p^i$.
+    ref: eq-bo-canonique
+    source: officiel
+
+  - id: auto1-erreur-valeur-finale
+    type: methode
+    question: |
+      Comment calcule-t-on l'erreur en régime permanent ?
+    reponse: |
+      Théorème de la valeur finale : $\varepsilon_\infty = \lim_{p \to 0} p\,\dfrac{1}{1 + \beta(p)}E(p)$, avec $\beta \sim \beta_0/p^i$.
+    ref: eq-erreur-valeur-finale
+    source: officiel
+
+  - id: auto1-erreur-statique-i0
+    type: formule
+    question: |
+      Erreur statique pour un échelon $e_0$ quand la boucle n'a aucune intégration ?
+    reponse: |
+      $\varepsilon_s = \dfrac{e_0}{1 + \beta_0}$ ; elle est nulle dès qu'il y a une intégration.
+    ref: prp-erreurs-permanentes
+    source: officiel
+
+  - id: auto1-erreur-trainage
+    type: formule
+    question: |
+      Erreur de traînage et retard pour une rampe de pente $e_0$, selon le nombre $i$ d'intégrations ?
+    reponse: |
+      $i = 0$ : infinie ; $i = 1$ : $\varepsilon_t = e_0/\beta_0$, retard $T = 1/\beta_0$ ; $i = 2$ : nulle.
+    ref: prp-erreurs-permanentes
+    source: officiel
+
+  - id: auto1-role1-integration
+    type: resultat
+    question: |
+      Qu'est-ce qui assure la précision statique ? (1er rôle de l'action intégrale)
+    reponse: |
+      Le **nombre d'intégrations dans la boucle** : une intégration annule l'erreur statique, deux annulent aussi l'erreur de traînage.
+    ref: prp-erreurs-permanentes
+    source: officiel
+
+  - id: auto1-rejet-perturbation-sortie
+    type: condition
+    question: |
+      Condition pour qu'une perturbation de sortie en échelon soit rejetée ?
+    reponse: |
+      Au moins une intégration **dans la boucle**, dans $G(p)$ ou dans $C(p)$ : $\lim_{p\to 0}\dfrac{p_{s0}}{1 + \beta_0/p^i} = 0 \iff i \geq 1$.
+    ref: sec-rejet-sortie
+    source: officiel
+
+  - id: auto1-rejet-perturbation-commande
+    type: condition
+    question: |
+      Condition pour qu'une perturbation de commande en échelon soit rejetée ?
+    reponse: |
+      Au moins une intégration **dans le régulateur** $C(p)$ : l'effet résiduel vaut $p_{u0}\lim_{p\to 0} p^k/C_0$, nul si $k \geq 1$.
+    ref: eq-rejet-commande
+    source: officiel
+
+  - id: auto1-integration-procede-pu
+    type: piege
+    question: |
+      Le procédé contient une intégration. Une perturbation de commande en échelon est-elle rejetée avec un régulateur proportionnel ?
+    reponse: |
+      Non : l'intégration du procédé est placée **après** le point d'application de $p_u$. Il reste $v_s(\infty) = p_{u0}/C_0$ ; il faut une intégration dans $C(p)$.
+    ref: prp-rejet-perturbation
+    source: complement
+
+  - id: auto1-regle-rejet
+    type: resultat
+    question: |
+      Règle générale de rejet d'une perturbation indicielle (2e rôle de l'action intégrale) ?
+    reponse: |
+      Il faut une intégration placée **avant son point d'application**.
+    ref: prp-rejet-perturbation
+    source: officiel
+
+  # --- Stabilité ---
+
+  - id: auto1-methodes-stabilite
+    type: methode
+    question: |
+      Trois méthodes d'étude de la stabilité de la boucle fermée ?
+    reponse: |
+      1 pôles de $H$ (zéros de $1 + \beta = 0$, à partie réelle négative) ; 2 critère de Routh sur le polynôme de $1 + \beta$ ; 3 étude de $\beta(j\omega)$ par rapport au point critique $-1$ (Bode, Nichols, plan complexe). Les deux premières se compliquent dès l'ordre 3.
+    ref: sec-methodes-stabilite
+    source: officiel
+
+  - id: auto1-point-critique
+    type: definition
+    question: |
+      Que représente le point critique en boucle ouverte ?
+    reponse: |
+      $\beta(j\omega) = -1$, soit $|\beta(j\omega)|_\mathrm{dB} = 0$ et $\operatorname{Arg}[\beta(j\omega)] = -180°$ : solutions de l'équation caractéristique $1 + \beta = 0$ en régime sinusoïdal.
+    ref: sec-methodes-stabilite
+    source: officiel
+
+  - id: auto1-marge-phase
+    type: definition
+    question: |
+      Définition de la marge de phase et condition de stabilité associée ?
+    reponse: |
+      $M_\varphi = \operatorname{Arg}[\beta(j\omega_u)] - (-180°)$, à la pulsation au gain unité $\omega_u$ ($|\beta(j\omega_u)| = 1$). Stable si elle existe et est positive.
+    ref: eq-marge-phase
+    source: officiel
+
+  - id: auto1-marge-gain
+    type: definition
+    question: |
+      Définition de la marge de gain ?
+    reponse: |
+      $M_{G\mathrm{dB}} = 0 - |\beta(j\omega_{-180})|_\mathrm{dB}$, à la pulsation où $\operatorname{Arg}[\beta] = -180°$. Stable si elle existe et est positive.
+    ref: def-marges
+    source: officiel
+
+  - id: auto1-degre-stabilite
+    type: relation
+    question: |
+      Que traduit une augmentation des marges de stabilité sur la réponse de la boucle fermée ?
+    reponse: |
+      Un degré de stabilité plus grand : facteur d'amortissement $z$ plus grand, facteur de résonance $Q_\mathrm{dB}$ et premier dépassement $D_1$ plus faibles.
+    ref: sec-degre-stabilite
+    source: officiel
+
+  - id: auto1-d1-marge-phase
+    type: relation
+    question: |
+      Ordres de grandeur du cours entre premier dépassement et marge de phase ?
+    reponse: |
+      $D_1 = 25\ \%$ ↔ $M_\varphi = 45°$ ; $D_1 = 10\ \%$ ↔ $M_\varphi = 60°$.
+    ref: prp-depassement-marge
+    source: officiel
+
+  - id: auto1-action-marge-phase
+    type: relation
+    question: |
+      Quelle action du régulateur règle la marge de phase ?
+    reponse: |
+      L'action **avance de phase**, c'est-à-dire l'action dérivée (D).
+    ref: sec-degre-stabilite
+    source: officiel
+
+  - id: auto1-retard-stabilite
+    type: propriete
+    question: |
+      Quel est l'effet d'un retard pur $e^{-\tau p}$ dans la boucle sur la marge de phase ?
+    reponse: |
+      Il ne change pas le gain mais retranche $\tau\omega_u$ (rad) à l'argument : la marge de phase diminue (TD 2 : de 22° à 12° environ avec $\tau = 0{,}03$ s).
+    ref: sec-td2-black
+    source: complement
+
+  # --- Rapidité, saturation, filtrage ---
+
+  - id: auto1-wu-bande-passante
+    type: relation
+    question: |
+      Que fixe-t-on en choisissant la pulsation au gain unité $\omega_u$ de la boucle ouverte ?
+    reponse: |
+      La bande passante de la boucle fermée ($\omega_u$ voisine de sa coupure à $-6$ dB, ordre de grandeur), donc la rapidité et le temps de réponse à ±5 %.
+    ref: sec-rapidite
+    source: officiel
+
+  - id: auto1-temps-reponse
+    type: formule
+    question: |
+      Relation entre temps de réponse à ±5 % et $\omega_u$, et domaine de validité ?
+    reponse: |
+      $t_r = 3/\omega_u$, établie pour un second ordre : ordre de grandeur (une action intégrale lente allonge la convergence).
+    ref: eq-temps-reponse
+    source: officiel
+
+  - id: auto1-action-rapidite
+    type: relation
+    question: |
+      Quelle action du régulateur fixe la rapidité ?
+    reponse: |
+      L'action **proportionnelle** : le gain de $C(j\omega)$ fixe le gain de $\beta(j\omega)$, donc $\omega_u$.
+    ref: sec-rapidite
+    source: officiel
+
+  - id: auto1-pic-commande
+    type: formule
+    question: |
+      Pic de commande pour un échelon de consigne $e_0$, et hypothèse utilisée ?
+    reponse: |
+      $u(0^+) = e_0\lim_{p \to \infty} C(p)$ : amplitude de la consigne × gain HF du régulateur. Hypothèse : procédé passe-bas ($G \to 0$ en HF). Il faut $u_0 < U_{\max}$.
+    ref: prp-pic-commande
+    source: officiel
+
+  - id: auto1-pic-commande-demo
+    type: raisonnement
+    question: |
+      Quel théorème donne le pic de commande, et à partir de quelle fonction de transfert ?
+    reponse: |
+      Le théorème de la valeur initiale, $u_0 = \lim_{p\to\infty} p\,U(p)$, appliqué à $U = \dfrac{C}{1 + \beta}E$ avec $E = e_0/p$ ; on écrit $\dfrac{C}{1 + CG} = \dfrac{1}{1/C + G}$.
+    ref: sec-saturation
+    source: officiel
+
+  - id: auto1-action-filtrage-role
+    type: relation
+    question: |
+      Pourquoi ajoute-t-on une action de filtrage au régulateur ?
+    reponse: |
+      Pour éviter que le bruit présent sur le signal de commande soit appliqué à l'entrée du procédé : filtrage en hautes fréquences (spécification 6).
+    ref: sec-filtrage
+    source: officiel
+
+  - id: auto1-quatre-actions
+    type: relation
+    question: |
+      Associer chaque action P, I, D, F à la spécification qu'elle règle.
+    reponse: |
+      P → rapidité ($\omega_u$) ; I → précision et rejet des perturbations ; D → degré de stabilité ($M_\varphi$, $D_1$) ; F → bruit de commande. La saturation est une vérification.
+    ref: tbl-specifications-actions
+    source: officiel
+
+  - id: auto1-td3-precision
+    type: exercice
+    question: |
+      $G(p) = \dfrac{4}{p(1 + p/10)(1 + 0{,}01p)}$, régulateur de gain statique $C_0$ sans intégration : erreur statique, erreur de traînage (rampe $v_{e0}$) et retard ?
+    reponse: |
+      $i = 1$, $\beta_0 = 4C_0$ : $\varepsilon_s = 0$ ; $\varepsilon_t = v_{e0}/(4C_0)$ ; $T = 1/(4C_0)$.
+    ref: exr-td3-rejet-precision
+    source: officiel

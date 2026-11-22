@@ -1,0 +1,215 @@
+# Flashcards — NUMC1, chapitre 2 : Mémoires.
+# Générées le 2026-11-19 à partir du cours validé (étape 8, validation déléguée par Armand). Format : conventions.md § 10.
+matiere: numc1
+chapitre: 2
+cours: cours/02-memoires.qmd
+ids-retires: []
+cartes:
+
+  - id: numc1-memoires-familles
+    type: definition
+    question: |
+      Quelles sont les trois grandes familles de mémoires, avec un exemple de chacune ?
+    reponse: |
+      - volatiles en lecture-écriture : SRAM, DRAM ;
+      - non volatiles en lecture-écriture : EPROM, EEPROM/flash ;
+      - non volatiles en lecture seule : ROM (programmée à la fabrication).
+    ref: sec-classification-memoires
+    source: officiel
+
+  - id: numc1-matrice-memoire-taille
+    type: formule
+    question: |
+      Une matrice mémoire a un décodeur rangée sur $M$ bits d'adresse et un décodeur colonne sur $N$ bits. Combien de bits contient-elle, et comment obtient-on des mots de $X$ bits ?
+    reponse: |
+      $2^{M+N}$ bits. Pour des mots de $X$ bits, on associe $X$ circuits mémoire de $2^{M+N}$ bits.
+    ref: def-matrice-memoire
+    source: officiel
+
+  - id: numc1-word-bit-lines
+    type: definition
+    question: |
+      Rôle des lignes de mot (*word lines*) et des lignes de bit (*bit lines*) d'une matrice mémoire ?
+    reponse: |
+      Les lignes de mot, commandées par le décodeur rangée, sélectionnent une rangée de cellules ; les lignes de bit transportent les données lues ou écrites, vers les amplificateurs et le décodeur colonne.
+    ref: def-matrice-memoire
+    source: officiel
+
+  - id: numc1-bit-lines-differentielles
+    type: propriete
+    question: |
+      Avantages d'une lecture sur des lignes de bit différentielles ($B$, $\overline{B}$) ?
+    reponse: |
+      La donnée est lue sur la différence $\Delta V_{B\overline{B}}$ : meilleure **immunité au bruit** et lecture plus **rapide**.
+    ref: sec-architecture-memoire
+    source: officiel
+
+  - id: numc1-ram-sam
+    type: definition
+    question: |
+      Différence entre une mémoire à accès aléatoire (RAM) et une mémoire à accès séquentiel (SAM) ?
+    reponse: |
+      RAM : toute adresse est accessible directement. SAM (FIFO, piles) : un bloc de gestion des adresses génère lui-même les adresses successives.
+    ref: sec-architecture-memoire
+    source: officiel
+
+  - id: numc1-sram-6t
+    type: definition
+    question: |
+      Structure d'une cellule SRAM 6T ?
+    reponse: |
+      Deux inverseurs CMOS rebouclés ($M_1$-$M_2$, $M_3$-$M_4$) qui mémorisent $Q$ et $\overline{Q}$, et deux transistors d'accès ($M_5$, $M_6$) commandés par la ligne de mot WL, reliés aux lignes de bit BL et $\overline{\text{BL}}$.
+    ref: def-sram-6t
+    source: officiel
+
+  - id: numc1-dram-1t
+    type: definition
+    question: |
+      Structure d'une cellule DRAM 1T ?
+    reponse: |
+      Un transistor d'accès (commandé par la ligne de mot) qui relie la ligne de bit à un condensateur de stockage ; le bit est la charge du condensateur.
+    ref: def-dram-1t
+    source: officiel
+
+  - id: numc1-sram-vs-dram
+    type: relation
+    question: |
+      Comparer SRAM et DRAM : capacité, lecture, consommation, usage.
+    reponse: |
+      - SRAM : faible capacité (4 à 8 transistors par bit), lecture non destructive et rapide, consommation importante ; mémoire cache.
+      - DRAM : grande capacité (1 condensateur), lecture destructive, rafraîchissement, consommation faible ; mémoire principale.
+    ref: tbl-sram-dram
+    source: officiel
+
+  - id: numc1-dram-sram-ordres
+    type: resultat
+    question: |
+      À capacité équivalente, rapports de surface et de temps d'accès entre DRAM et SRAM ?
+    reponse: |
+      Surface DRAM ≈ ¼ surface SRAM ; temps d'accès DRAM ≈ 4 × temps d'accès SRAM.
+    ref: sec-sram-vs-dram
+    source: officiel
+
+  - id: numc1-dram-rafraichissement
+    type: raisonnement
+    question: |
+      Pourquoi une DRAM doit-elle être rafraîchie, et pourquoi sa lecture est-elle destructive ?
+    reponse: |
+      La charge du condensateur fuit : il faut la relire et la réécrire périodiquement. À la lecture, cette petite charge est partagée avec la grande capacité de la ligne de bit : la cellule doit être réécrite.
+    ref: sec-sram-vs-dram
+    source: complement
+
+  - id: numc1-grille-flottante-programmation
+    type: propriete
+    question: |
+      Effet d'une charge négative, puis d'une charge positive, sur la grille flottante d'un transistor mémoire ?
+    reponse: |
+      Charge négative (par HEI ou effet tunnel) : transistor **bloqué** quel que soit $V_G$. Charge positive : transistor **passant** quel que soit $V_G$.
+    ref: def-grille-flottante
+    source: officiel
+
+  - id: numc1-hei
+    type: definition
+    question: |
+      Que signifie HEI, et à quoi sert ce mécanisme dans une mémoire flash ?
+    reponse: |
+      *Hot Electron Injection* : des électrons accélérés par un fort champ drain-source franchissent l'oxyde et se piègent sur la grille flottante ; c'est le mode de programmation de la flash NOR.
+    ref: sec-grille-flottante
+    source: complement
+
+  - id: numc1-flash-nor-nand
+    type: relation
+    question: |
+      Comparer flash NOR et flash NAND : organisation, programmation, avantage, inconvénient.
+    reponse: |
+      - NOR : cellules en parallèle (source à la masse), programmation par HEI, effacement par tunnel, par bloc ; écriture par bit (type RAM).
+      - NAND : cellules en série, programmation et effacement par effet tunnel, par bloc ; grande densité, mais écriture séquentielle par bloc.
+    ref: tbl-flash-nor-nand
+    source: officiel
+
+  - id: numc1-mlc
+    type: definition
+    question: |
+      Qu'est-ce qu'une cellule MLC ?
+    reponse: |
+      *Multi-level cell* : cellule qui stocke plusieurs bits grâce à plusieurs niveaux de charge, typiquement 4 niveaux pour 2 bits.
+    ref: sec-flash-nor-nand
+    source: officiel
+
+  - id: numc1-eprom-eeprom-flash
+    type: definition
+    question: |
+      Différences entre PROM, EPROM, EEPROM et flash EEPROM ?
+    reponse: |
+      - PROM : programmée à la fabrication (masques, fusibles, antifusibles) ;
+      - EPROM : effaçable par UV (10-20 min, fenêtre de quartz) ;
+      - EEPROM : effaçable électriquement, 10k-100k cycles ;
+      - flash EEPROM : idem, mais effaçable par zone.
+    ref: sec-nvm-familles
+    source: officiel
+
+  - id: numc1-nvram
+    type: definition
+    question: |
+      Qu'est-ce qu'une NVRAM ?
+    reponse: |
+      Une combinaison RAM/ROM sur la même puce : la ROM est recopiée dans la RAM à la mise sous tension, la RAM dans la ROM à la mise hors tension.
+    ref: sec-nvm-familles
+    source: officiel
+
+  - id: numc1-ssd-vs-dd
+    type: relation
+    question: |
+      Avantages et inconvénients d'un SSD par rapport à un disque dur ?
+    reponse: |
+      Avantages : pas d'usure mécanique, accès < 1 ms, faible consommation, lecture possible même après une écriture défectueuse. Inconvénients : nombre de cycles d'écriture limité, capacité plus faible, prix plus élevé (~1 €/Go contre 0,05 €/Go).
+    ref: tbl-ssd-dd
+    source: officiel
+
+  - id: numc1-endurance-flash
+    type: resultat
+    question: |
+      Ordre de grandeur de l'endurance d'une mémoire flash (cycles d'écriture par cellule) ?
+    reponse: |
+      De l'ordre de $10^4$ à $10^5$ cycles (valeurs du support ; une diapositive cite ~1M pour un SSD).
+    ref: sec-ssd
+    source: officiel
+
+  - id: numc1-memoires-emergentes
+    type: relation
+    question: |
+      Principe de stockage des mémoires PCRAM, RRAM et MRAM ?
+    reponse: |
+      Toutes stockent l'information sous forme de **résistance** :
+      - PCRAM : verre chalcogénide amorphe (forte résistance) ou cristallin (faible) ;
+      - RRAM : filament ionique conducteur créé ou dissous selon le signe de la tension ;
+      - MRAM : polarisation de couches magnétiques (spin).
+    ref: sec-memoires-beyond-cmos
+    source: officiel
+
+  - id: numc1-lecture-colonne-nand
+    type: methode
+    question: |
+      Lecture d'une colonne flash NAND (grilles programmables positivement) : tensions sur les lignes de mot, et valeur codée par un transistor non programmé ?
+    reponse: |
+      Ligne lue à 0, autres lignes à 1. Une cellule non programmée est alors bloquée : la chaîne est ouverte et la ligne de bit reste à 1. Transistor non programmé = **1** ; cellule programmée (toujours passante, dessinée comme un fil) = 0.
+    ref: exr-td-eeprom-colonnes
+    source: complement
+
+  - id: numc1-lecture-colonne-nor
+    type: methode
+    question: |
+      Lecture d'une colonne flash NOR (grilles programmables négativement) : tensions sur les lignes de mot, et valeur codée par un transistor non programmé ?
+    reponse: |
+      Ligne lue à 1, autres lignes à 0. Une cellule non programmée conduit et tire la ligne de bit à 0. Transistor non programmé = **0** ; cellule programmée (toujours bloquée, absente du schéma) = 1.
+    ref: exr-td-eeprom-colonnes
+    source: complement
+
+  - id: numc1-decodeur-nor-nand
+    type: methode
+    question: |
+      Comment un décodeur d'adresses en matrice NOR commande-t-il la lecture d'une matrice flash NAND ?
+    reponse: |
+      Chaque sortie $W_i$ est un NON-OU des littéraux d'adresse qui valent 0 pour l'adresse $i$ ($W_0 = \overline{A_1 + A_0}$…). La matrice NAND se lit rangée choisie à 0 : ses lignes de mot reçoivent les compléments $\overline{W_i}$.
+    ref: exr-td-eeprom-matrice
+    source: complement

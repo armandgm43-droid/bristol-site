@@ -1,0 +1,373 @@
+---
+title: "Transmission sur fréquence porteuse"
+matiere: ts227
+chapitre: 5
+enseignants: ["Romain Tajan"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-21
+sources:
+  - id: poly
+    fichier: poly_ts227.pdf
+    nature: officielle
+    version: "2025-10-09"
+    pages: "139-157"
+  - id: notes-2023
+    fichier: notes/2023-notes-cours.pdf
+    nature: externe
+    seance: inconnue
+    pages: "9-13"
+---
+
+{{< include /_macros.qmd >}}
+
+<!-- Étapes 2 à 8 faites le 2026-11-21 (mandat d'Armand : « continue jusqu'à avoir fait tous les cours », validation déléguée).
+     Rapport : ../analyses/05-transmission-frequence-porteuse.md. Figures : ../figures/05-*.tex (TikZ, rendu pdflatex + pdftocairo)
+     et ../figures/05-*.py (matplotlib). Les notes d'Armand (notes/date-inconnue.pdf) ne couvrent pas ce chapitre. -->
+
+## Introduction {#sec-intro-porteuse}
+
+Dans cette partie, on s'intéresse aux **communications en bande transposée**, aussi appelées **communications sur fréquence porteuse** [poly, p. 141].
+
+![Modèle complexe de l'architecture sur fréquence porteuse : le modulateur numérique et le filtre de mise en forme produisent l'enveloppe complexe $s_l(t)$, que l'étage BDB → RF transpose autour de $f_c$ ; à la réception, l'étage RF → BDB ramène le signal en bande de base. D'après le support [poly, p. 141], redessinée.](../figures/05-chaine-porteuse.svg){#fig-chaine-porteuse}
+
+**Définitions** [poly, p. 142] :
+
+- $f_c$ : fréquence porteuse en Hz ;
+- $S_k = A_k e^{j\phi_k}$ : symboles complexes ;
+- $s_s(t)$, $s_l(t)$, $y_l(t)$, $r_l(t)$ sont des signaux complexes ($\in \mathbb{C}$) ;
+- $s(t)$, $y(t)$, $z(t)$ sont des signaux réels ($\in \mathbb{R}$).
+
+**Objectifs** [poly, p. 143] :
+
+- montrer qu'il est possible d'étendre les classes de symboles de $\mathbb{R}$ à $\mathbb{C}$ ;
+- montrer que le degré de liberté introduit par la modulation en $e^{j2\pi f_c t}$ permet de « jouer » sur les amplitudes et/ou les phases et/ou les fréquences ;
+- présenter les architectures de base des communications numériques pour les transmissions sans fil.
+
+::: {.complement}
+La chaîne de la @fig-chaine-porteuse est celle du chapitre 2 ([chapitre 2](02-communication-sans-bruit.qmd)) à laquelle on ajoute deux étages : l'étage **BDB → RF** (bande de base → radiofréquence) à l'émission, qui multiplie l'enveloppe complexe par $e^{j2\pi f_c t}$ et en prend la partie réelle, et l'étage **RF → BDB** à la réception, qui fait l'opération inverse (@sec-demodulateur-iq). Notations : les symboles notés $a_n$ (réels) au chapitre 2 deviennent $S_n$ (complexes) ; le signal des symboles $s_a(t)$ devient $s_s(t)$. Attention, dans ce chapitre et le suivant, $A_k$ désigne le **module** du symbole $S_k$, alors qu'aux chapitres 3 et 4 $A_n$ désigne le symbole réel lui-même.
+:::
+
+### Pourquoi communiquer sur fréquence porteuse ? {#sec-pourquoi-porteuse}
+
+D'après [poly, p. 144] :
+
+- physique (taille des antennes, propagation des ondes électromagnétiques dans l'air ou le vide, etc.) ;
+- débits atteignables ;
+- standards de communications.
+
+::: {.complement}
+Explications usuelles (non détaillées par le support) : une antenne efficace a des dimensions de l'ordre d'une fraction de la longueur d'onde $\lambda = c/f$ ; à 1 kHz, $\lambda = 300$ km, ce qui exclut l'émission directe d'un signal en bande de base par voie hertzienne, alors qu'à 2,4 GHz, $\lambda \approx 12{,}5$ cm. Les porteuses élevées donnent accès à de larges bandes, donc à des débits plus élevés (chapitre 2 : la bande nécessaire croît avec le débit symbole). Enfin, les standards (Wi-Fi, téléphonie mobile, radiodiffusion…) et la réglementation attribuent à chaque service une bande de fréquences autour d'une porteuse, ce qui permet à plusieurs systèmes de partager le spectre.
+:::
+
+### Hypothèses {#sec-hypotheses-porteuse}
+
+D'après [poly, p. 145] :
+
+- le modèle de canal considéré est un canal passe-bande idéal de bande passante $B_c$ autour de $f_c$ (expression du support corrigée, bloc `av-canal-passe-bande-symetrie`) :
+
+$$
+H_c(f) = \begin{cases} 1, & \text{si } \big||f| - f_c\big| \leq \frac{B_c}{2}, \\ 0, & \text{sinon,} \end{cases}
+$$ {#eq-canal-passe-bande}
+
+  où $H_c(f)$ est la transformée de Fourier de $h_c(t)$ et $B_c$ représente la **bande passante** du canal (aussi appelée **bande de cohérence**) ;
+- $z(t) \sim \mathcal{N}(0, \sigma_z^2)$ et est blanc ;
+- la bande passante du signal $s(t)$, notée $B$, vérifie $B \leq B_c$.
+
+::: {.a-verifier .tranche #av-canal-passe-bande-symetrie}
+**Source** [poly, p. 145] : « $H_c(f) = 1$, si $|f - f_c| \leq \frac{B_c}{2}$ ; 0, sinon ».
+
+**Problème** : la réponse impulsionnelle $h_c(t)$ d'un canal physique est réelle, donc $H_c(f)$ a la symétrie hermitienne ($|H_c|$ pair, rappel p. 147). Telle qu'elle est écrite, $H_c(f)$ ne laisse passer que la bande $[f_c - B_c/2, f_c + B_c/2]$ des fréquences positives et coupe la bande symétrique autour de $-f_c$ ; $h_c(t)$ serait alors complexe, et un signal réel $s(t)$ ne traverserait le canal qu'à moitié (perte de la symétrie hermitienne du signal reçu).
+
+**Proposition** : $H_c(f) = 1$ si $\big||f| - f_c\big| \leq \frac{B_c}{2}$ (deux bandes, autour de $f_c$ et de $-f_c$), 0 sinon (@eq-canal-passe-bande).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+:::
+
+::: {.complement}
+- Avec ce canal, un signal $s(t)$ de bande $B \leq B_c$ centrée sur $f_c$ traverse le canal sans déformation : c'est ce qui justifie, au chapitre 6, l'hypothèse « le canal ne déforme pas le signal ».
+- Un bruit blanc a une DSP constante sur tout l'axe des fréquences, donc une puissance (variance) infinie ([bruit blanc](03-dsp-signaux-codes-en-ligne.qmd#sec-bruit-blanc), DSP $N_0/2$). L'écriture $z(t) \sim \mathcal{N}(0, \sigma_z^2)$ du support se comprend comme la loi des valeurs du bruit après limitation à une bande donnée (comme au chapitre 4, où seule la variance $\sigma^2$ du bruit **filtré** intervient).
+:::
+
+## Enveloppe complexe d'un signal passe-bande {#sec-enveloppe-complexe}
+
+### Rappels {#sec-rappels-porteuse}
+
+::: {#prp-spectre-signal-reel}
+## Spectre d'un signal réel et translation en fréquence
+
+D'après [poly, p. 147] :
+
+- si $s(t)$ est un **signal réel**, alors sa transformée de Fourier présente une **symétrie hermitienne**, c'est-à-dire $S(f) = S^*(-f)$, où $S(f) = \TF(s(t))$ ; donc $|S(f)|$ est pair et $\arg(S(f))$ est impair ;
+- $\TF\!\left(s(t)\, e^{j2\pi f_c t}\right) = S(f - f_c)$.
+
+**Remarque** : le spectre d'un signal réel étant symétrique, seule la connaissance de $S(f)$ pour $f \geq 0$ est nécessaire pour reconstruire $S(f)$, donc $s(t)$.
+:::
+
+::: {.complement}
+Démonstrations, avec la convention $\TF[x](f) = \int x(t)\, e^{-j2\pi ft}\, \mathrm{d}t$ de la matière : $S^*(-f) = \int s^*(t)\, e^{-j2\pi ft}\, \mathrm{d}t = S(f)$ si $s = s^*$ ; et $\int s(t)\, e^{j2\pi f_c t}\, e^{-j2\pi ft}\, \mathrm{d}t = \int s(t)\, e^{-j2\pi (f - f_c)t}\, \mathrm{d}t = S(f - f_c)$. La même symétrie a été utilisée pour l'autocorrélation et la DSP au chapitre 3.
+:::
+
+### Enveloppe complexe {#sec-definition-enveloppe-complexe}
+
+![Module du spectre d'une enveloppe complexe $s_l(t)$ (en haut) et du signal passe-bande réel $s(t) = \mathrm{Re}(s_l(t)\, e^{j2\pi f_c t})$ associé (en bas) : la partie de fréquences positives de $S(f)$ est $S_l$ translaté en $f_c$, la partie de fréquences négatives est son image hermitienne. D'après le support [poly, p. 148], redessinée : modules seulement (les phases tracées par le support ne sont pas reproduites) ; hauteurs relatives (facteur $\frac12$) et rappel en pointillés gris de $|S_l(f - f_c)|$ ajoutés d'après la relation du complément ci-dessous.](../figures/05-spectre-enveloppe.svg){#fig-spectre-enveloppe}
+
+De cette approche, on conclut qu'à tout signal passe-bande $s(t) \in \mathbb{R}$ correspond une unique enveloppe complexe $s_l(t)$. En conséquence, un signal passe-bande se décompose comme [poly, p. 148]
+
+$$
+s(t) = \mathrm{Re}\!\left(s_l(t)\, e^{j2\pi f_c t}\right),
+$$ {#eq-signal-passe-bande}
+
+qui se réécrit
+
+$$
+\begin{aligned}
+s(t) &= \mathrm{Re}(s_l(t)) \cos(2\pi f_c t) - \mathrm{Im}(s_l(t)) \sin(2\pi f_c t) \\
+&= p(t) \cos(2\pi f_c t) - q(t) \sin(2\pi f_c t) .
+\end{aligned}
+$$ {#eq-composantes-iq}
+
+- On retrouve l'expression initiale de $s(t)$.
+- $p(t)$ module l'amplitude de la porteuse **en phase** (cosinus).
+- $q(t)$ module l'amplitude de la porteuse **en quadrature** (sinus).
+
+::: {#def-enveloppe-complexe}
+## Enveloppe complexe
+
+Le signal $s(t)$ s'exprime de la façon suivante [poly, p. 149] :
+
+$$
+s(t) = \mathrm{Re}\!\left(s_l(t)\, e^{j2\pi f_c t}\right) = p(t) \cos(2\pi f_c t) - q(t) \sin(2\pi f_c t),
+$$
+
+donc $p(t)$ et $q(t)$ véhiculent le message binaire. Le signal complexe
+
+$$
+s_l(t) = p(t) + j\, q(t),
+$$ {#eq-enveloppe-complexe}
+
+associé au signal réel $s(t)$, s'appelle son **enveloppe complexe** par rapport à $f_c$. $p(t)$ est la **composante en phase** (voie I), $q(t)$ la **composante en quadrature** (voie Q).
+:::
+
+::: {.complement}
+**L'« approche » du support** (p. 148) n'est pas écrite ; elle s'appuie sur la remarque de la p. 147 : comme $S(f)$ est entièrement déterminé par sa partie $f \geq 0$, on peut ne garder que cette partie, la ramener autour de 0 et en faire le spectre d'un signal (complexe) en bande de base. Précisément, si $s(t)$ est passe-bande (spectre nul hors de $\big||f| - f_c\big| \leq B/2$, avec $B/2 < f_c$), on pose
+
+$$
+S_l(f) = 2\, S(f + f_c)\ \text{pour } f + f_c > 0, \qquad S_l(f) = 0 \ \text{sinon} ;
+$$
+
+$s_l$ est unique, et l'on vérifie, avec $\mathrm{Re}(u) = \frac{1}{2}(u + u^*)$ et la propriété de translation,
+
+$$
+S(f) = \frac{1}{2}\left[S_l(f - f_c) + S_l^*(-f - f_c)\right],
+$$
+
+ce qui est la relation tracée sur la @fig-spectre-enveloppe. $S_l$ n'a **pas** de symétrie hermitienne en général : $s_l(t)$ est complexe, et c'est cette liberté (deux signaux réels $p$ et $q$ dans la même bande) qu'exploitent les modulations du chapitre 6. La bande de $s(t)$ est $B$, centrée sur $f_c$ ; celle de $s_l(t)$ est $[-B/2, B/2]$.
+
+**Passage à @eq-composantes-iq** : avec $s_l = p + jq$ et $e^{j2\pi f_c t} = \cos(2\pi f_c t) + j\sin(2\pi f_c t)$, la partie réelle du produit vaut $p\cos(2\pi f_c t) - q\sin(2\pi f_c t)$.
+
+« L'expression initiale de $s(t)$ » à laquelle renvoie le support n'apparaît pas dans le polycopié ; il s'agit vraisemblablement de l'écriture $s(t) = \mathrm{Re}(s_l(t)\, e^{j2\pi f_c t})$ de l'étage BDB → RF (@fig-chaine-porteuse).
+:::
+
+:::: {.notes-externes}
+Développement fait en 2023 avec les symboles $S_k = |S_k|\, e^{j\phi_k}$ et le filtre de mise en forme $g(t)$ (notations des notes : enveloppe complexe $s_e(t) = \sum_k S_k\, g(t - k\Ts)$, porteuse $f_0$) [notes-2023, p. 11] :
+
+$$
+\begin{aligned}
+s(t) = \mathrm{Re}\!\left(s_e(t)\, e^{j2\pi f_0 t}\right)
+&= \mathrm{Re}\Big(\sum_{k \in \mathbb{Z}} |S_k|\, e^{j\phi_k}\, g(t - k\Ts)\, e^{j2\pi f_0 t}\Big)
+= \mathrm{Re}\Big(\sum_{k \in \mathbb{Z}} |S_k|\, g(t - k\Ts)\, e^{j(2\pi f_0 t + \phi_k)}\Big) \\
+&= \sum_{k \in \mathbb{Z}} |S_k|\, g(t - k\Ts) \cos(2\pi f_0 t + \phi_k) \\
+&= \underbrace{\sum_k |S_k| \cos(\phi_k)\, g(t - k\Ts) \cos(2\pi f_0 t)}_{\text{partie du signal en phase I}}
+- \underbrace{\sum_k |S_k| \sin(\phi_k)\, g(t - k\Ts) \sin(2\pi f_0 t)}_{\text{partie du signal en quadrature Q}},
+\end{aligned}
+$$
+
+soit $s(t) = \mathrm{Re}(s_e(t)) \cos(2\pi f_0 t) - \mathrm{Im}(s_e(t)) \sin(2\pi f_0 t)$ (encadré). Le signal $s(t)$ est celui de la sortie de l'« étage analogique », « en l'absence d'amplification » ; $f_0$ est choisie « en fonction de la route de fréquence autorisée dans le canal de propagation ».
+
+**Remarque** [notes-2023, p. 11] : $\phi_k$ provoque un déphasage dans la porteuse, donc un **saut de phase**, qui induit des **remontées spectrales** (harmoniques avec des amplitudes plus grandes).
+::::
+
+::: {.complement}
+Le passage de la première à la deuxième ligne suppose $g(t)$ (le $h(t)$ du support) **réel**, pour pouvoir sortir $g(t - k\Ts)$ de la partie réelle ; c'est aussi l'hypothèse implicite du support quand il écrit $s(t) = \sum_k A_k h(t - k\Ts) \cos(2\pi f_c t + \phi_k)$ (p. 156, et chapitre 6). La remarque sur les sauts de phase vaut pour une mise en forme par une porte : le changement brutal de phase à chaque $k\Ts$ élargit le spectre (lobes secondaires du sinus cardinal, chapitre 3), d'où l'intérêt des filtres de mise en forme plus doux.
+:::
+
+Afin d'extraire l'information binaire contenue dans $s(t)$, il faut être capable d'extraire l'enveloppe complexe $s_l(t)$ à partir du signal reçu $y(t)$ [poly, p. 150].
+
+## Enveloppe complexe par projections orthogonales {#sec-projections-orthogonales}
+
+Il existe plusieurs approches afin de retrouver l'enveloppe complexe $s_l(t)$ à partir de $s(t)$ [poly, p. 152] :
+
+- le filtrage de Hilbert ;
+- les projections orthogonales.
+
+Dans ce cours, on ne s'intéresse qu'à la seconde approche.
+
+::: {.complement}
+Le nom vient de l'orthogonalité des deux porteuses : sur une durée longue devant $1/f_c$, $\cos(2\pi f_c t)$ et $\sin(2\pi f_c t)$ sont orthogonales (la moyenne de leur produit, $\frac12 \sin(4\pi f_c t)$, est nulle). Multiplier par l'une puis filtrer (moyenner) revient à « projeter » $s(t)$ sur cette porteuse : on récupère $p(t)$ sur le cosinus et $q(t)$ sur le sinus sans mélange des deux (@sec-demodulateur-iq). Le filtrage de Hilbert, non traité, construit le signal analytique $s(t) + j\hat{s}(t)$, dont le spectre est la partie $f > 0$ de $S(f)$ (multipliée par 2).
+:::
+
+### Architecture d'émission : modulateur I/Q {#sec-modulateur-iq}
+
+Si l'on considère un modèle d'émetteur $\mathbb{R}$ et non $\mathbb{C}$, il vient, à partir de l'expression de $s(t)$, que l'étage BDB → RF de la @fig-chaine-porteuse est en pratique implémenté comme sur la @fig-modulateur-iq [poly, p. 153].
+
+![Implémentation pratique de l'émetteur (modulateur I/Q) : les parties réelle et imaginaire du signal des symboles sont filtrées par $h(t)$, donnant $p(t)$ et $q(t)$, qui modulent deux porteuses en quadrature issues d'un même oscillateur. D'après le support [poly, p. 153], redessinée.](../figures/05-modulateur-iq.svg){#fig-modulateur-iq}
+
+::: {.complement}
+**Lecture du schéma.**
+
+- Si $h(t)$ est réel, $\mathrm{Re}(s_s) \star h = \mathrm{Re}(s_s \star h) = \mathrm{Re}(s_l) = p(t)$ et de même $\mathrm{Im}(s_s) \star h = q(t)$ : les deux filtres réels remplacent le filtre complexe de la @fig-chaine-porteuse, et seules des opérations sur des signaux réels subsistent (« modèle d'émetteur $\mathbb{R}$ »).
+- Le bloc $\frac{\pi}{2}$ est un **déphaseur** : il transforme $\cos(2\pi f_c t)$ en $\cos(2\pi f_c t + \frac{\pi}{2}) = -\sin(2\pi f_c t)$. Avec un sommateur, la sortie vaut bien $p(t)\cos(2\pi f_c t) - q(t)\sin(2\pi f_c t) = s(t)$ (@eq-composantes-iq). Si le déphaseur retarde de $\frac{\pi}{2}$ (sortie $\sin$), il faut une soustraction : c'est le schéma des notes de 2023 ci-dessous ; les deux schémas réalisent la même opération.
+- Les deux voies utilisent le **même oscillateur local** : seule la quadrature des deux porteuses importe.
+:::
+
+::: {.notes-externes}
+Version « système » dessinée en 2023 [notes-2023, p. 11] : modulateur numérique (bits → $\mathrm{Re}(s_\delta(t))$ et $\mathrm{Im}(s_\delta(t))$), deux filtres $g(t)$ (partie **numérique**), puis, au-delà d'une frontière numérique/analogique, deux **mélangeurs** $\otimes$ alimentés par un **oscillateur local** $\cos(2\pi f_0 t)$ et un **déphaseur de $\frac{\pi}{2}$**, et un soustracteur qui délivre $s(t)$ (partie **analogique**). Ici $s_\delta(t) = \sum_k S_k\, \delta(t - k\Ts)$ est le signal des symboles (le $s_s(t)$ du support).
+:::
+
+::: {#exm-qpsk-porte}
+## Enveloppe complexe d'une QPSK mise en forme par une porte [notes-2023, p. 9-10]
+
+Exemple traité en 2023 (*Notes externes*). Constellation $\{e^{j\pi/4}, e^{j3\pi/4}, e^{j5\pi/4}, e^{j7\pi/4}\}$, étiquetage $00 \to e^{j\pi/4}$, $01 \to e^{j3\pi/4}$, $10 \to e^{j5\pi/4}$, $11 \to e^{j7\pi/4}$ ; séquence binaire $01\,00\,10\,11$ ; filtre de mise en forme $g(t) = 1$ pour $t \in [0, \Ts/2[$, 0 ailleurs (porte de largeur $\Ts/2$). Donner l'allure de $\mathrm{Re}(s_e(t))$ et $\mathrm{Im}(s_e(t))$.
+:::
+
+::: {.notes-externes}
+Solution des notes [notes-2023, p. 10] : $s_e(t) = \sum_k S_k\, g(t - k\Ts)$ (car $g(t) \star \delta(t - t_0) = g(t - t_0)$), soit
+
+$$
+s_e(t) = e^{j\frac{3\pi}{4}} g(t) + e^{j\frac{\pi}{4}} g(t - \Ts) + e^{j\frac{5\pi}{4}} g(t - 2\Ts) + e^{j\frac{7\pi}{4}} g(t - 3\Ts)
+$$
+
+(troisième symbole corrigé, bloc `av-notes2023-symbole-qpsk`) ; parties réelle et imaginaire en créneaux d'amplitude $\pm\frac{\sqrt{2}}{2}$ et de durée $\Ts/2$ (@fig-exemple-qpsk-porte).
+:::
+
+::: {.a-verifier .tranche #av-notes2023-symbole-qpsk}
+**Source** [notes-2023, p. 10] : « $s_e(t) = e^{j\frac{3\pi}{4}} g(t) + e^{j\pi/4} g(t - \Ts) + e^{j3\pi/4} g(t - 2\Ts) + e^{j7\pi/4} g(t - 3\Ts)$ ».
+
+**Problème** : le troisième couple de bits est $10$, associé à $e^{j5\pi/4}$ par l'étiquetage et par la suite de symboles des notes elles-mêmes (« $e^{j3\pi/4}\ e^{j\pi/4}\ e^{j5\pi/4}\ e^{j7\pi/4}$ », p. 9) ; les chronogrammes de la p. 10 tracent d'ailleurs $-\frac{\sqrt2}{2}$ sur les deux voies en $2\Ts$, ce qui correspond à $e^{j5\pi/4}$.
+
+**Proposition** : $e^{j5\pi/4}\, g(t - 2\Ts)$ pour le troisième terme.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+:::
+
+![Exemple QPSK, porte de largeur $\Ts/2$ : parties réelle et imaginaire de l'enveloppe complexe pour les bits $01\,00\,10\,11$ (flèches : impulsions $\mathrm{Re}(S_k)\,\delta(t - k\Ts)$ et $\mathrm{Im}(S_k)\,\delta(t - k\Ts)$ du signal des symboles). D'après les notes externes [notes-2023, p. 10], redessinée.](../figures/05-exemple-qpsk-porte.svg){#fig-exemple-qpsk-porte}
+
+::: {.complement}
+Cet étiquetage naturel n'est **pas** un étiquetage de Gray ($01$ en $3\pi/4$ et $10$ en $5\pi/4$ sont voisins et diffèrent de deux bits) ; le support utilise toujours un étiquetage de Gray (chapitre 6). Avec la porte de largeur $\Ts/2$, $p(t)$ et $q(t)$ s'annulent la moitié du temps : c'est un exemple de calcul, pas un choix pratique de filtre.
+:::
+
+### Architecture de réception : démodulateur I/Q cohérent {#sec-demodulateur-iq}
+
+![Architecture de réception correspondante : le signal reçu est multiplié par $2\cos(2\pi f_c t)$ (voie I) et par sa version déphasée de $\frac{\pi}{2}$ (voie Q), puis chaque voie est filtrée par un passe-bas ; la voie Q est multipliée par $j$ et ajoutée à la voie I. D'après le support [poly, p. 154], redessinée.](../figures/05-demodulateur-iq.svg){#fig-demodulateur-iq}
+
+::: {#def-demodulateur-iq}
+## Démodulateur I/Q cohérent
+
+L'architecture de la @fig-demodulateur-iq constitue le bloc « RF → BDB » et est appelée un **démodulateur I/Q cohérent** [poly, p. 154].
+:::
+
+Montrons que cette architecture de réception permet bien de retrouver $s_l(t)$ en l'absence de bruit et de canal [poly, p. 154-157]. On suppose que $y(t) = s(t)$ (pas de canal, pas de bruit). Avec $s(t) = \sum_k A_k\, h(t - k\Ts) \cos(2\pi f_c t + \phi_k)$ :
+
+- sur la voie I :
+$$
+y_I(t) = 2 \sum_{k \in \mathbb{Z}} A_k\, h(t - k\Ts) \cos(2\pi f_c t + \phi_k) \cos(2\pi f_c t) ;
+$$
+- sur la voie Q :
+$$
+y_Q(t) = -2 \sum_{k \in \mathbb{Z}} A_k\, h(t - k\Ts) \cos(2\pi f_c t + \phi_k) \sin(2\pi f_c t) .
+$$
+
+En utilisant les formules trigonométriques classiques, on obtient
+
+$$
+y_I(t) = \sum_{k \in \mathbb{Z}} A_k\, h(t - k\Ts) \cos(\phi_k) + \text{signaux à } 2f_c,
+\qquad
+y_Q(t) = \sum_{k \in \mathbb{Z}} A_k\, h(t - k\Ts) \sin(\phi_k) + \text{signaux à } 2f_c .
+$$ {#eq-voies-iq-avant-filtrage}
+
+Après filtrage passe-bas de fréquence de coupure inférieure à $2f_c$, on a
+
+$$
+y_{l,I}(t) = \sum_{k \in \mathbb{Z}} A_k\, h(t - k\Ts) \cos(\phi_k),
+\qquad
+y_{l,Q}(t) = \sum_{k \in \mathbb{Z}} A_k\, h(t - k\Ts) \sin(\phi_k) .
+$$
+
+On reconstruit $y_l(t) = y_{l,I}(t) + j\, y_{l,Q}(t)$, et l'on vérifie
+
+$$
+\begin{aligned}
+y_l(t) &= y_{l,I}(t) + j\, y_{l,Q}(t)
+= \sum_{k \in \mathbb{Z}} A_k\, h(t - k\Ts) \cos(\phi_k) + j \sum_{k \in \mathbb{Z}} A_k\, h(t - k\Ts) \sin(\phi_k) \\
+&= \sum_{k \in \mathbb{Z}} A_k\, h(t - k\Ts) \left(\cos(\phi_k) + j \sin(\phi_k)\right)
+= s_l(t) .
+\end{aligned}
+$$ {#eq-demodulation-iq}
+
+::: {.complement}
+**Étapes et conditions.**
+
+- Expression de $s(t)$ : avec $s_l(t) = \sum_k A_k e^{j\phi_k} h(t - k\Ts)$ et $h$ réel, @eq-signal-passe-bande donne $s(t) = \sum_k A_k h(t - k\Ts) \cos(2\pi f_c t + \phi_k)$ (même calcul que dans les notes de 2023 ci-dessus).
+- Voie Q : le déphaseur transforme $2\cos(2\pi f_c t)$ en $2\cos(2\pi f_c t + \frac{\pi}{2}) = -2\sin(2\pi f_c t)$, d'où le signe $-$ de $y_Q$.
+- Formules utilisées : $2\cos a \cos b = \cos(a - b) + \cos(a + b)$ et $-2\cos a \sin b = \sin(a - b) - \sin(a + b)$ ; avec $a = 2\pi f_c t + \phi_k$ et $b = 2\pi f_c t$, $a - b = \phi_k$ et $a + b = 4\pi f_c t + \phi_k$. Les termes en $a + b$ sont les « signaux à $2f_c$ ».
+- **Facteur 2** : il compense le $\frac{1}{2}$ des formules de produit ; sans lui (oscillateur $\cos(2\pi f_c t)$, comme dans les notes de 2023), on obtient $\frac{1}{2} s_l(t)$.
+- **Filtre passe-bas** : les termes utiles occupent $[-B/2, B/2]$ et les termes parasites $[2f_c - B/2, 2f_c + B/2]$ (et leurs symétriques) ; une fréquence de coupure $f_{co}$ telle que $B/2 \leq f_{co} \leq 2f_c - B/2$ sépare les deux, ce qui suppose $B < 2f_c$, toujours vrai pour un signal passe-bande ($B/2 < f_c$).
+- **Cohérent** : l'oscillateur local du récepteur a exactement la fréquence et la phase de celui de l'émetteur. Avec une erreur de phase $\theta$ (oscillateur $2\cos(2\pi f_c t + \theta)$), le même calcul donne $y_l(t) = s_l(t)\, e^{-j\theta}$ : la constellation tourne. Un décalage de fréquence la fait tourner en permanence (annale 2016-2017, @sec-annales-porteuse).
+- Sans canal ni bruit, le démodulateur restitue exactement $s_l(t)$ : la chaîne sur porteuse se ramène à la chaîne en bande de base des chapitres 2 et 4, avec des symboles complexes (chapitre 6).
+:::
+
+:::: {.notes-externes}
+Même démonstration faite en 2023, avec un oscillateur local $\cos(2\pi f_0 t)$ sans facteur 2 [notes-2023, p. 12-13]. Le démodulateur est dessiné comme sur la @fig-demodulateur-iq, sans la recombinaison par $j$ : sorties $s_I(t)$ (mélange par $\cos(2\pi f_0 t)$) et $s_Q(t)$ (mélange « par une phase de $\frac{\pi}{2}$ »), puis, sur chaque voie, un « filtre passe-bas pour couper la composante continue à $2f_0$ » (il s'agit de la composante centrée sur $2f_0$, et non d'une composante continue).
+
+$$
+\begin{aligned}
+s_I(t) = s(t) \cos(2\pi f_0 t)
+&= \sum_k |S_k| \cos(\phi_k)\Big[\frac{1}{2} + \frac{1}{2}\cos(2\pi\, 2f_0\, t)\Big] g(t - k\Ts)
+- \sum_k |S_k| \sin(\phi_k)\, \frac{1}{2}\sin(2\pi\, 2f_0\, t)\, g(t - k\Ts),
+\end{aligned}
+$$
+
+(fréquence $2f_0$ du premier crochet corrigée, bloc `av-notes2023-demodulation-voie-i`), dont l'allure fréquentielle est tracée sur la @fig-spectre-voie-i : le terme en bande de base « qui porte l'information », et la somme des deux termes à $2f_0$. Avec un filtre passe-bas de réponse impulsionnelle $f_{p\text{-}bas}(t)$,
+
+$$
+s_{e,I}(t) = f_{p\text{-}bas}(t) \star s_I(t) = \frac{1}{2} \sum_k |S_k| \cos(\phi_k)\, g(t - k\Ts) .
+$$
+
+Sur la voie Q, $s_Q(t) = -s(t)\sin(2\pi f_0 t)$ ; le premier terme est « porté à $2f_0$ », le second vaut $\frac{1}{2}\sum_k |S_k|\sin(\phi_k)\, g(t - k\Ts) - \frac{1}{2}\sum_k |S_k|\sin(\phi_k)\, g(t - k\Ts)\sin(4\pi f_0 t)$ (terme en bande de base, terme porté à $2f_0$), d'où $s_{e,Q}(t) = \frac{1}{2}\sum_k |S_k| \sin(\phi_k)\, g(t - k\Ts)$.
+
+En combinant la partie en phase et celle en quadrature, on retrouve, en l'absence de toute distorsion, l'enveloppe complexe générée à l'émetteur : $s_{e,I}(t) + j\, s_{e,Q}(t) = \frac{1}{2} s_e(t)$.
+
+Remarques des notes : « $s(t)$ est réparti en deux sous-signaux de puissances égales » ; le filtrage passe-bas « est également nécessaire pour ne pas trop contraindre la conversion CAN » (convertisseur analogique-numérique placé après le démodulateur).
+::::
+
+::: {.a-verifier .tranche #av-notes2023-demodulation-voie-i}
+**Source** [notes-2023, p. 12] : première ligne, « $s_I(t) = s(t)\cos(2\pi f_0 t) = \sum_k |S_k| \cos(\phi_k) \cos(2\pi f_c t) \cos(2\pi f_0 t) - \sum_k |S_k| \sin(\phi_k) \sin(2\pi f_0 t) \cos(2\pi f_0 t)$ » ; deuxième ligne, « $= \sum_k |S_k|\cos(\phi_k)\left[\frac12 + \frac12 \cos(2\pi f_0 t)\right] g(t - k\Ts) - \sum_k |S_k|\sin(\phi_k)\, \frac12 \sin(2\pi \times 2f_0 t)\, g(t - k\Ts)$ ».
+
+**Problème** : (1) $\cos^2(2\pi f_0 t) = \frac12 + \frac12\cos(2\pi\, 2f_0\, t)$ : la fréquence du crochet est $2f_0$ (comme dans le second terme et sur la figure de la même page), pas $f_0$ ; (2) la première ligne omet les facteurs $g(t - k\Ts)$ et écrit une fois $f_c$ pour $f_0$.
+
+**Proposition** : $\left[\frac12 + \frac12\cos(2\pi\, 2f_0\, t)\right]$, avec $g(t - k\Ts)$ dans chaque terme et $f_0$ partout (écrit ainsi ci-dessus).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+:::
+
+![Allure fréquentielle de la voie I du démodulateur avant le filtre passe-bas : terme en bande de base (porteur de l'information) et termes autour de $2f_c$. D'après les notes externes [notes-2023, p. 12], redessinée (fréquences positives, comme dans les notes) ; gabarit d'un filtre passe-bas ajouté en pointillés gris.](../figures/05-spectre-voie-i.svg){#fig-spectre-voie-i}
+
+## Exercices et annales {#sec-annales-porteuse}
+
+Le poly ne propose pas d'exercice sur ce chapitre. Deux sujets de partiel corrigés dans Bristol l'utilisent :
+
+- [partiel 2018-2019, question 6](../annales/2018-2019-partiel.qmd#sec-ann1819-gen) (intérêt d'émettre sur fréquence porteuse) et [exercice](../annales/2018-2019-partiel.qmd#sec-ann1819-ex) (modulateur et démodulateur I/Q, réception d'une QPSK bruitée) ;
+- [partiel 2016-2017, exercice](../annales/2016-2017-partiel.qmd#sec-ann1617-ex) (décalage de fréquence de l'oscillateur local).
+
+## À retenir {#sec-retenir-porteuse}
+
+Origine : support officiel, sauf mention *(notes externes)* ou *(complément)* ; *(corrigé)* signale une correction de source (bloc tranché).
+
+- **Chaîne sur porteuse** : symboles complexes $S_k = A_k e^{j\phi_k}$, enveloppe complexe $s_l(t)$ (complexe), signal émis $s(t)$ réel (@fig-chaine-porteuse) ; intérêts : physique (antennes, propagation), débits, standards.
+- **Canal** : passe-bande idéal de bande $B_c$ autour de $\pm f_c$, $\big||f| - f_c\big| \leq B_c/2$ *(corrigé : le support écrit $|f - f_c|$)* (@eq-canal-passe-bande) ; bande du signal $B \leq B_c$ ; bruit blanc gaussien.
+- **Signal réel** : $S(f) = S^*(-f)$ ; $\TF(s(t)\,e^{j2\pi f_c t}) = S(f - f_c)$ (@prp-spectre-signal-reel).
+- **Enveloppe complexe** : $s(t) = \mathrm{Re}(s_l(t)\, e^{j2\pi f_c t})$ (@eq-signal-passe-bande), unique pour un signal passe-bande ; $s_l = p + jq$ (@def-enveloppe-complexe, @eq-enveloppe-complexe) ; $s(t) = p(t)\cos(2\pi f_c t) - q(t)\sin(2\pi f_c t)$ : $p$ en phase (I), $q$ en quadrature (Q) (@eq-composantes-iq) ; $S(f) = \frac12[S_l(f - f_c) + S_l^*(-f - f_c)]$ *(complément)*.
+- **Extraction de $s_l$** : filtrage de Hilbert ou **projections orthogonales** (seule méthode du cours).
+- **Modulateur I/Q** : $\mathrm{Re}(s_s)$ et $\mathrm{Im}(s_s)$ filtrés par $h(t)$ réel → $p$, $q$ ; deux porteuses en quadrature issues d'un même oscillateur, déphaseur $\frac{\pi}{2}$ (@fig-modulateur-iq).
+- **Démodulateur I/Q cohérent** : multiplication par $2\cos(2\pi f_c t)$ et par sa version déphasée de $\frac{\pi}{2}$, filtres passe-bas de coupure $< 2f_c$, $y_l = y_{l,I} + j\,y_{l,Q}$ (@def-demodulateur-iq) ; sans canal ni bruit, $y_l(t) = s_l(t)$ (@eq-demodulation-iq) ; oscillateur $\cos$ sans facteur 2 : $\frac12 s_l(t)$ *(notes externes)* ; erreur de phase $\theta$ : $s_l\,e^{-j\theta}$ *(complément)*.

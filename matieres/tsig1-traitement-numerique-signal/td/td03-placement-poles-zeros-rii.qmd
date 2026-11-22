@@ -18,7 +18,7 @@ sources:
 {{< include /_macros.qmd >}}
 
 ::: {.complement}
-Énoncé découpé question par question [td, p. 9-10] ; sous chaque question, dans cet ordre : le corrigé manuscrit d'un ancien élève (*Notes externes*, [corrige-2023-td03]), puis les explications et contrôles ajoutés par Claude (*Complément*). Il n'y a pas de notes d'Armand sur ce TD. Les blocs *À vérifier* signalent des erreurs du corrigé de 2023 : ils restent **ouverts** tant qu'Armand ne les a pas tranchés.
+Énoncé découpé question par question [td, p. 9-10] ; sous chaque question, dans cet ordre : le corrigé manuscrit d'un ancien élève (*Notes externes*, [corrige-2023-td03]), puis les explications et contrôles ajoutés par Claude (*Complément*). Il n'y a pas de notes d'Armand sur ce TD. Les blocs *À vérifier* signalent des erreurs du corrigé de 2023 (ou de l'énoncé) ; ils ont tous été tranchés le 21 novembre 2026 (validation déléguée par Armand) et restent visibles avec la mention *Corrigé*.
 
 Dans l'exercice 1, la troisième sous-question de la question 1 est numérotée « -a » une seconde fois dans le recueil : elle est notée 1-c ici. L'annexe du recueil (définitions et formulaire, p. 11) est reprise en [fin de page](#sec-td03-annexe), suivie des renvois vers les sujets d'examen du recueil. Les corrections étaient auparavant dans les chapitres [4](../cours/04-implementation-equations-differences.qmd#sec-exercices-td-ch04) et [5](../cours/05-representation-en-phase.qmd#sec-exercices-td-ch05).
 :::
@@ -134,12 +134,14 @@ Rappel de cours du corrigé : pôles dans le disque unité $\mathcal{C}_1$ : sta
 :::
 ::::
 
-::: {.a-verifier #av-td-minimum-phase-decomposition}
+::: {.a-verifier .tranche #av-td-minimum-phase-decomposition}
 **Source** [corrige-2023-td03, p. 2] : « $H_1(z) = H_2(z)\, H_3(z)$ », avec $H_2(z)$ souligné et annoté « minimum de phase ».
 
 **Problème** : l'énoncé [td, p. 9] pose $H_2(f) = H_1(f)\, H_3(f)$. Le filtre à minimum de phase est $H_1$ (tous ses zéros, de module $0{,}55$, sont dans le cercle unité, [définition du minimum de phase](../cours/05-representation-en-phase.qmd#def-minimum-phase)) ; $H_2$ a deux zéros hors du cercle (module $\frac{1}{0{,}55} \approx 1{,}82$). Le corrigé intervertit les rôles, ce qui contredit [la décomposition du cours](../cours/05-representation-en-phase.qmd#eq-decomposition-min-passe-tout) ($H = H_\mathrm{min}\, A$). La conclusion $|H_3| = 1$ reste juste.
 
 **Proposition** : « $H_2(z) = H_1(z)\, H_3(z)$, avec $H_1$ à minimum de phase et $H_3$ passe-tout ».
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
 :::
 
 ::: {.complement}
@@ -181,12 +183,14 @@ Cours associé : [équations aux différences](../cours/04-implementation-equati
 :::
 ::::
 
-::: {.a-verifier #av-td-rii-ou-rif}
+::: {.a-verifier .tranche #av-td-rii-ou-rif}
 **Source** [corrige-2023-td03, p. 2] : après l'équation $y(n) = x(n) + b_1 x(n-1) - a_1 y(n-1) - a_2 y(n-2)$, « $\Rightarrow$ RIF : ne dépend que du présent et du passé ».
 
 **Problème** : dépendre seulement du présent et du passé caractérise un filtre **causal**. La sortie dépend des sorties passées $y[n-1]$, $y[n-2]$ (dénominateur non constant) : le filtre est **récursif**, à réponse impulsionnelle infinie dès que $(a_1, a_2) \neq (0, 0)$ et que le dénominateur ne se simplifie pas avec le numérateur.
 
 **Proposition** : « RII : la récursion sur $y[n-1]$, $y[n-2]$ (pôles non nuls) donne une réponse impulsionnelle infinie ; filtre causal ».
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
 :::
 
 ![](sujets/td03-ex2-q2.png){fig-alt="Question n°2 : on définit alors un second filtre de réponse impulsionnelle g(k) et tel que sa fonction de transfert satisfait Gz(z) = Hz(−z²). Étant donné l'expression de Hz(z) donnée à la question précédente, donner l'expression de Gz(z). En déduire l'équation aux différences associée au second filtre."}
@@ -261,12 +265,14 @@ $$
 $$
 :::
 
-::: {.a-verifier #av-td-annexe-derivee}
+::: {.a-verifier .tranche #av-td-annexe-derivee}
 **Source** [td, p. 11] : « $\sum_{k=0}^{K-1} C_k \dfrac{d^k y(t)}{dt^k} = \sum_{l=0}^{L-1} D_l \dfrac{d^l x(t)}{dt^p}$ ».
 
 **Problème** : l'ordre de dérivation du second membre doit être le même au numérateur et au dénominateur ; $p$ désigne ailleurs dans le tableau la variable de Laplace.
 
 **Proposition** : $\dfrac{\mathrm{d}^l x(t)}{\mathrm{d}t^l}$ (forme retenue dans le tableau ci-dessus).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
 :::
 
 ::: {.complement}

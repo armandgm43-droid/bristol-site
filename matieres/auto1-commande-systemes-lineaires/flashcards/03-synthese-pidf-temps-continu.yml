@@ -1,0 +1,381 @@
+# Flashcards — AUTO1, chapitre 3 : Synthèse d'un régulateur PIDF en temps continu.
+# Générées le 2026-11-19 à partir du cours validé (étape 8, validation déléguée par Armand). Format : conventions.md § 10.
+matiere: auto1
+chapitre: 3
+cours: cours/03-synthese-pidf-temps-continu.qmd
+ids-retires: []
+cartes:
+
+  - id: auto1-conditions-synthese-wu
+    type: formule
+    question: |
+      Quelles sont les deux conditions de synthèse imposées à la pulsation au gain unité désirée $\omega_u$ ?
+    reponse: |
+      $|C(j\omega_u)G(j\omega_u)| = 1$ (0 dB) et $\operatorname{Arg}[C(j\omega_u)G(j\omega_u)] = -180° + M_\varphi$.
+    ref: eq-conditions-wu
+    source: officiel
+
+  # --- Structure ---
+
+  - id: auto1-structure-pidf
+    type: formule
+    question: |
+      Structure du régulateur PIDF, en nommant chaque facteur ?
+    reponse: |
+      $$C(p) = C_0 \cdot \frac{1 + p/\omega_i}{p/\omega_i} \cdot \frac{1 + p/\omega_b}{1 + p/\omega_h} \cdot \frac{1}{1 + p/\omega_f}$$
+      P, I (intégrateur tronqué), D (avance de phase), F (filtre).
+    ref: def-pidf
+    source: officiel
+
+  - id: auto1-forme-produit
+    type: raisonnement
+    question: |
+      Pourquoi le cours écarte-t-il la forme somme $C_P + C_I/p + C_D\,p$ au profit d'une forme produit ?
+    reponse: |
+      Avec une somme, les actions ne se règlent pas de façon **découplée** ; la forme produit, réglée dans le domaine fréquentiel, permet de régler chaque action séparément.
+    ref: sec-principe-pidf
+    source: officiel
+
+  - id: auto1-troncature-integrale
+    type: raisonnement
+    question: |
+      Pourquoi tronquer l'action intégrale en hautes fréquences ?
+    reponse: |
+      L'intégrateur pur $1/p$ apporte $-90°$ à toutes les fréquences, notamment à $\omega_u$, ce qui ruinerait la marge de phase. Tronqué, il ne déphase presque plus au-delà de $\omega_i$.
+    ref: sec-integrale-pure
+    source: officiel
+
+  - id: auto1-troncature-derivee
+    type: raisonnement
+    question: |
+      Pourquoi tronquer le dérivateur $p$ en basses et en hautes fréquences ?
+    reponse: |
+      Gain nul en BF (il compenserait une intégration), gain croissant sans limite en HF (amplification du bruit), et pas plus de $+90°$ d'avance. On utilise $\dfrac{1 + p/\omega_b}{1 + p/\omega_h}$.
+    ref: sec-principe-pidf
+    source: officiel
+
+  # --- P ---
+
+  - id: auto1-p-rapidite
+    type: methode
+    question: |
+      Régulateur P : comment régler $C_0$ pour fixer la rapidité ?
+    reponse: |
+      $\omega_u = 3/t_r$, puis $C_0 = 1/|G(j\omega_u)|$ (ou $C_{0\,\mathrm{dB}} = -|G(j\omega_u)|_\mathrm{dB}$). On en déduit $M_\varphi = \operatorname{Arg}[G(j\omega_u)] + 180°$ et la précision.
+    ref: prp-synthese-p
+    source: officiel
+
+  - id: auto1-p-marge
+    type: methode
+    question: |
+      Régulateur P : comment régler $C_0$ pour fixer la marge de phase ?
+    reponse: |
+      Chercher $\omega_u$ tel que $\operatorname{Arg}[G(j\omega_u)] = -180° + M_\varphi$ (le gain ne change pas la phase), puis $C_0 = 1/|G(j\omega_u)|$ ; en déduire $t_r = 3/\omega_u$ et la précision.
+    ref: prp-synthese-p
+    source: officiel
+
+  - id: auto1-p-erreur-statique
+    type: piege
+    question: |
+      Régulateur P, procédé sans intégration de gain statique $G_0$ : erreur statique pour un échelon $e_0$ ? (la note de cours p. 38 contient une coquille)
+    reponse: |
+      $\varepsilon_s = \dfrac{e_0}{1 + C_0G_0}$. La p. 38 écrit $\dfrac{C_0G_0}{1 + C_0G_0}$, qui est la valeur finale de la sortie (échelon unité), pas l'erreur.
+    ref: av-erreur-statique-p
+    source: officiel
+
+  # --- I et PI ---
+
+  - id: auto1-integrale-tronquee
+    type: formule
+    question: |
+      Fonction de transfert de l'action intégrale tronquée, et ses paramètres ?
+    reponse: |
+      $C(p) = C_0\,\dfrac{1 + p/\omega_i}{p/\omega_i}$, paramètres $C_0$ et $\omega_i = 1/\tau_i$.
+    ref: def-action-integrale
+    source: officiel
+
+  - id: auto1-integrale-phase-wu
+    type: formule
+    question: |
+      Module et argument de l'intégrateur tronqué à $\omega_u$ ?
+    reponse: |
+      $|C(j\omega_u)| = C_0\,\dfrac{\sqrt{1 + (\omega_u/\omega_i)^2}}{\omega_u/\omega_i}$ ; $\operatorname{Arg}[C(j\omega_u)] = -90° + \arctan(\omega_u/\omega_i)$.
+    ref: eq-integrale-frequence
+    source: officiel
+
+  - id: auto1-integrale-valeurs
+    type: resultat
+    question: |
+      Déphasage de l'intégrateur tronqué à $\omega_u$ pour $\omega_i = \omega_u/10$, $\omega_u/5$, $\omega_u/2$ ?
+    reponse: |
+      $-5{,}7°$, $-11{,}3°$, $-26{,}6°$ (module quasi 0 dB, $+1$ dB pour $\omega_u/2$).
+    ref: sec-integrateur-tronque
+    source: notes-externes
+
+  - id: auto1-pi-c0
+    type: formule
+    question: |
+      Condition qui donne $C_0$ dans la synthèse d'un PI ?
+    reponse: |
+      $$C_0\,\frac{\sqrt{1 + (\omega_u/\omega_i)^2}}{\omega_u/\omega_i}\,|G(j\omega_u)| = 1$$
+    ref: eq-c0-pi
+    source: officiel
+
+  - id: auto1-pi-trois-methodes
+    type: methode
+    question: |
+      Trois méthodes de synthèse d'un PI : que fixe-t-on dans chacune ?
+    reponse: |
+      1 on choisit $\omega_i$ et on en déduit $M_\varphi$ ; 2 on fixe le déphasage $\operatorname{Arg}[C(j\omega_u)]$, d'où $\omega_i$ ; 3 on fixe $M_\varphi$, d'où $\operatorname{Arg}[C(j\omega_u)] = -180° + M_\varphi - \operatorname{Arg}[G(j\omega_u)]$, puis $\omega_i$. Dans les trois cas, $C_0$ par la condition de module.
+    ref: prp-synthese-pi
+    source: officiel
+
+  - id: auto1-pi-limite
+    type: piege
+    question: |
+      Quand la 3e méthode de synthèse d'un PI (marge de phase imposée) n'a-t-elle pas de solution ?
+    reponse: |
+      Quand $\operatorname{Arg}[G(j\omega_u)] \leq -180° + M_\varphi$ : le PI ne peut que retarder la phase ; il faut ajouter une avance de phase (D).
+    ref: prp-synthese-pi
+    source: complement
+
+  # --- D et PD ---
+
+  - id: auto1-pulsations-pd
+    type: formule
+    question: |
+      Position des pulsations $\omega_b$ et $\omega_h$ de l'action dérivée par rapport à $\omega_u$ ?
+    reponse: |
+      $\omega_u$ est la pulsation centrale : $\omega_b = \omega_u/\sqrt{a}$, $\omega_h = \omega_u\sqrt{a}$, avec $a = \omega_h/\omega_b$.
+    ref: eq-pulsations-d
+    source: officiel
+
+  - id: auto1-a-phim
+    type: formule
+    question: |
+      Relation entre l'avance de phase $\phi_m$ apportée à $\omega_u$ et $a = \omega_h/\omega_b$ ?
+    reponse: |
+      $$a = \frac{1 + \sin\phi_m}{1 - \sin\phi_m}$$
+      (calculer le sinus avec $\phi_m$ en degrés).
+    ref: eq-a-phim
+    source: officiel
+
+  - id: auto1-a-phim-demo
+    type: raisonnement
+    question: |
+      Étape clé pour établir $a = (1 + \sin\phi_m)/(1 - \sin\phi_m)$ ?
+    reponse: |
+      $\phi_m = \arctan\sqrt{a} - \arctan(1/\sqrt{a})$ donne $\tan\phi_m = \dfrac{a - 1}{2\sqrt{a}}$, soit $\sin\phi_m = \dfrac{a - 1}{a + 1}$, que l'on inverse.
+    ref: sec-caracterisation-d
+    source: complement
+
+  - id: auto1-module-d
+    type: resultat
+    question: |
+      Module de $C_D = \dfrac{1 + p/\omega_b}{1 + p/\omega_h}$ à $\omega_u$ et en hautes fréquences ?
+    reponse: |
+      $\sqrt{a}$ à $\omega_u$ (soit $10\log a$ dB) ; $a$ en HF (soit $20\log a$ dB).
+    ref: eq-module-d
+    source: officiel
+
+  - id: auto1-pd-methode
+    type: methode
+    question: |
+      Étapes de la synthèse d'un PD pour $\omega_u$ et $M_\varphi$ imposés ?
+    reponse: |
+      $\phi_m = -180° + M_\varphi - \operatorname{Arg}[G(j\omega_u)]$ ; $a = \frac{1 + \sin\phi_m}{1 - \sin\phi_m}$ ; $\omega_b = \omega_u/\sqrt{a}$, $\omega_h = \omega_u\sqrt{a}$ ; $C_0 = \dfrac{1}{\sqrt{a}\,|G(j\omega_u)|}$.
+    ref: prp-synthese-pd
+    source: officiel
+
+  - id: auto1-pd-c0-db
+    type: formule
+    question: |
+      Condition de module en dB qui fixe $C_0$ dans un PD ?
+    reponse: |
+      $20\log C_0 + 10\log a + |G(j\omega_u)|_\mathrm{dB} = 0$ dB.
+    ref: eq-c0-pd
+    source: officiel
+
+  - id: auto1-pd-limite-70
+    type: condition
+    question: |
+      Avance de phase maximale d'une cellule PD, en théorie et en pratique, et pourquoi la limite pratique ?
+    reponse: |
+      $+90°$ en théorie, $+70°$ en pratique : au-delà, $a$ et donc le gain HF $C_0\,a$ deviennent trop grands (bruit amplifié, pic de commande, saturation).
+    ref: sec-limitations-pd
+    source: officiel
+
+  - id: auto1-pic-pd
+    type: formule
+    question: |
+      Pic de commande d'un régulateur PD (ou PID) pour un échelon $e_0$ ?
+    reponse: |
+      $u(0^+) = C_0\,a\,e_0$ (gain HF du régulateur × amplitude de la consigne).
+    ref: eq-pic-pd
+    source: officiel
+
+  - id: auto1-pic-critere
+    type: propriete
+    question: |
+      À quoi sert le calcul du pic de commande dans la synthèse ?
+    reponse: |
+      C'est le critère de **validité** (pas de saturation, $u_0 < U_{\max}$) et d'**optimalité** de la commande (choix de $\omega_u$… : un pic très inférieur à $U_{\max}$ signale une commande sous-exploitée).
+    ref: sec-limitations-pd
+    source: officiel
+
+  - id: auto1-n-avances
+    type: methode
+    question: |
+      Comment réaliser une avance de phase totale $\phi'_m$ trop grande pour une seule cellule ?
+    reponse: |
+      Avec $n$ cellules identiques $\left(\frac{1 + p/\omega_b}{1 + p/\omega_h}\right)^n$, chacune apportant $\phi_m = \phi'_m/n < 70°$.
+    ref: prp-n-avances
+    source: officiel
+
+  - id: auto1-n-avances-formules
+    type: formule
+    question: |
+      Avec $n$ cellules d'avance de phase : expressions de $C_0$ et du pic de commande ?
+    reponse: |
+      $C_0 = \dfrac{1}{(\sqrt{a})^n|G(j\omega_u)|}$ ; $u(0^+) = C_0\,a^n\,e_0$.
+    ref: eq-n-avances
+    source: officiel
+
+  - id: auto1-avance-totale
+    type: formule
+    question: |
+      Avance de phase totale à apporter à $\omega_u$ (sans actions I et F) ?
+    reponse: |
+      $\phi'_m = \operatorname{Arg}[C(j\omega_u)G(j\omega_u)] - \operatorname{Arg}[G(j\omega_u)] = -180° + M_\varphi - \operatorname{Arg}[G(j\omega_u)]$.
+    ref: prp-n-avances
+    source: officiel
+
+  # --- F et PIDF ---
+
+  - id: auto1-filtre
+    type: formule
+    question: |
+      Action de filtrage : fonction de transfert et argument à $\omega_u$ ?
+    reponse: |
+      $C(p) = \dfrac{1}{1 + p/\omega_f}$ ; $\operatorname{Arg}[C(j\omega_u)] = -\arctan(\omega_u/\omega_f)$, soit $-5{,}7°$ pour $\omega_f = 10\,\omega_u$.
+    ref: def-action-filtrage
+    source: officiel
+
+  - id: auto1-pidf-choix-wi-wf
+    type: methode
+    question: |
+      Dans la synthèse d'un PIDF, où place-t-on habituellement $\omega_i$ et $\omega_f$, et que coûtent-elles en phase à $\omega_u$ ?
+    reponse: |
+      $\omega_i = \omega_u/10$ et $\omega_f = 10\,\omega_u$ : environ $-5{,}7°$ chacune, à compenser par l'avance de phase.
+    ref: sec-methodologie-pidf
+    source: officiel
+
+  - id: auto1-pidf-avance
+    type: formule
+    question: |
+      Avance de phase totale à apporter dans un PIDF ?
+    reponse: |
+      $\phi'_m = -180° + M_\varphi - \left(\operatorname{Arg}[G(j\omega_u)] + \operatorname{Arg}[C_I(j\omega_u)] + \operatorname{Arg}[C_F(j\omega_u)]\right)$.
+    ref: sec-methodologie-pidf
+    source: officiel
+
+  - id: auto1-pidf-mesures
+    type: definition
+    question: |
+      Quelles sont les deux grandeurs à mesurer sur le procédé pour synthétiser un PIDF ?
+    reponse: |
+      $|G(j\omega_u)|_\mathrm{dB}$ et $\operatorname{Arg}[G(j\omega_u)]$, module et argument du procédé à la pulsation $\omega_u$ désirée.
+    ref: sec-methodologie-pidf
+    source: officiel
+
+  - id: auto1-reduire-pic
+    type: methode
+    question: |
+      Le pic de commande d'un PIDF fait saturer. Quels leviers permettent de le réduire ?
+    reponse: |
+      Diminuer $C_0\,a^n$ : répartir l'avance sur plusieurs cellules ($n = 2$), réduire la marge de phase ou $\omega_u$, écarter les actions I et F de $\omega_u$ pour qu'elles déphasent moins.
+    ref: tbl-solutions-pidf
+    source: officiel
+
+  - id: auto1-optimiser-avance
+    type: piege
+    question: |
+      Pourquoi accélérer l'intégration, filtrer plus tôt, réduire $D_1$ ou $t_r$ augmente-t-il le pic de commande ?
+    reponse: |
+      Chacun de ces choix demande une **avance de phase plus grande** à $\omega_u$ (plus de déphasage de I ou F, plus de marge, ou $|\operatorname{Arg} G|$ plus grand), donc un $a$ et un gain HF plus grands.
+    ref: sec-exemple-pidf-optimisation
+    source: officiel
+
+  - id: auto1-pic-filtre
+    type: piege
+    question: |
+      Avec l'action F, $\lim_{p\to\infty} C(p) = 0$. Que vaut alors l'estimation $u(0^+) = C_0\,a\,e_0$ ?
+    reponse: |
+      C'est le gain du palier entre $\omega_h$ et $\omega_f$ : une **majoration** du pic, qui se produit juste après $0^+$ (filtre établi). Si $\omega_f$ est proche de $\omega_h$, le pic réel est plus faible.
+    ref: sec-exemple-pidf-initial
+    source: complement
+
+  # --- Exemples et TD ---
+
+  - id: auto1-exemple-pidf-donnees
+    type: exercice
+    question: |
+      $t_r = 0{,}15$ s, $D_1 = 10\ \%$, $\operatorname{Arg}[G(j\omega_u)] = -160°$, $|G(j\omega_u)|_\mathrm{dB} = -8$ dB, $\omega_i = \omega_u/10$, $\omega_f = 10\,\omega_u$ : $\omega_u$, $M_\varphi$ et avance de phase totale ?
+    reponse: |
+      $\omega_u = 3/0{,}15 = 20$ rad/s ; $M_\varphi = 60°$ ; $\phi'_m = -120° - (-160° - 6° - 6°) = 52°$.
+    ref: sec-exemple-pidf-initial
+    source: officiel
+
+  - id: auto1-exemple-pidf-reglage
+    type: exercice
+    question: |
+      Suite : avec $\phi'_m = 52°$ en une cellule, $\omega_u = 20$ rad/s et $|G(j\omega_u)| = -8$ dB, calculer $a$, $C_0$ et le pic de commande.
+    reponse: |
+      $a = 8{,}43$, $\omega_b = 6{,}9$ rad/s, $\omega_h = 58$ rad/s ; $C_0 = 1/(\sqrt{8{,}43} \times 10^{-8/20}) = 0{,}87$ ; $u(0^+) = 0{,}87 \times 8{,}43\,e_0 = 7{,}3\,e_0$ : saturation dès $e_0 > 1{,}37$ V si $U_{\max} = 10$ V.
+    ref: sec-exemple-pidf-initial
+    source: officiel
+
+  - id: auto1-td1-p-marge60
+    type: exercice
+    question: |
+      TD 1 : $\operatorname{Arg}[G(j\omega)] = -120°$ à 25,3 rad/s, où $|G| = +32{,}7$ dB. Régulateur P pour $M_\varphi = 60°$ ?
+    reponse: |
+      $\omega_u = 25{,}3$ rad/s ; $C_0 = 10^{-32{,}7/20} = 1/43{,}15 = 0{,}023$.
+    ref: sec-td1-pi
+    source: officiel
+
+  - id: auto1-td1-pi-marge60
+    type: exercice
+    question: |
+      TD 1 : à $\omega_u = 18{,}4$ rad/s, $\operatorname{Arg}[G] = -100°$, $|G| = 62{,}37$. PI pour $M_\varphi = 60°$ ?
+    reponse: |
+      $\operatorname{Arg}[C(j\omega_u)] = -20°$, donc $\arctan(\omega_u/\omega_i) = 70°$ : $\omega_i = 18{,}4/\tan 70° = 6{,}7$ rad/s ; $C_0 = 1/(1{,}06 \times 62{,}37) = 0{,}015$.
+    ref: sec-td1-pi
+    source: officiel
+
+  - id: auto1-td1-pd
+    type: exercice
+    question: |
+      TD 1-2 : à $\omega_u = 70$ rad/s, on donne $|G| = +10$ dB et $\operatorname{Arg}[G] = -160°$. PD pour $M_\varphi = 45°$ ?
+    reponse: |
+      $\phi_m = 25°$, $a = 2{,}46$, $\omega_b = 44{,}6$ rad/s, $\omega_h = 109{,}8$ rad/s, $C_0 = 1/(\sqrt{a} \times 3{,}16) = 0{,}20$. (Ces données ne correspondent pas au $G(p)$ du TD : méthode seulement.)
+    ref: exr-td1-pd
+    source: officiel
+
+  - id: auto1-td3-pi
+    type: exercice
+    question: |
+      TD 3 : $G = \dfrac{4}{p(1 + p/10)(1 + 0{,}01p)}$, $t_r = 0{,}4$ s, $M_\varphi = 45°$. Structure minimale, $\omega_u$ et régulateur ?
+    reponse: |
+      PI (intégration exigée par le rejet de $p_u$). $\omega_u = 7{,}5$ rad/s, $|G| = 0{,}43$, $\operatorname{Arg} G = -131°$ ; $\operatorname{Arg} C = -4°$ : $\omega_i = 0{,}52$ rad/s, $C_0 = 2{,}33$ ; pic $2{,}33\,e_0$, pas de saturation à 1 V.
+    ref: sec-td3-synthese
+    source: officiel
+
+  - id: auto1-td3-pid-saturation
+    type: exercice
+    question: |
+      TD 3, 2e partie : PID avec $C_0 = 4{,}01$ et $a = 3{,}16$, entrée limitée à ±10 V. La commande sature-t-elle pour un échelon de 0,1 V ? de 1 V ?
+    reponse: |
+      $u(0^+) = C_0\,a\,e_0 \approx 12{,}7\,e_0$ : 1,27 V pour 0,1 V (pas de saturation) ; 12,7 V pour 1 V : **saturation**.
+    ref: sec-td3-synthese
+    source: complement

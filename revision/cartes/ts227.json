@@ -1117,6 +1117,306 @@
       "chap": "Ch. 04 — Transmission en présence de bruit",
       "front": "4-PAM $\\{\\pm 1, \\pm 3\\}$, $g_0 = 1$, $\\sigma^2 = \\frac{1}{16}$. Les intervalles $\\pm 3\\sigma$ se chevauchent-ils ? Que vaut $P_s$ ?",
       "back": "$\\sigma = \\frac{1}{4}$ : intervalles $[A - 0{,}75, A + 0{,}75]$, disjoints et sans seuil. $P_s = 2 \\cdot \\frac{3}{4}\\, Q(4) \\approx 4{,}8 \\cdot 10^{-5}$ : transmission fiable."
+    },
+    {
+      "key": "ts227-porteuse-signaux-reels-complexes",
+      "chap": "Ch. 05 — Transmission sur fréquence porteuse",
+      "front": "Dans la chaîne sur fréquence porteuse, quels signaux sont complexes et lesquels sont réels ?",
+      "back": "Complexes : symboles $S_k = A_k e^{j\\phi_k}$, $s_s(t)$, $s_l(t)$, $y_l(t)$, $r_l(t)$ (bande de base). Réels : le signal émis $s(t)$, le signal reçu $y(t)$ et le bruit $z(t)$."
+    },
+    {
+      "key": "ts227-porteuse-interets",
+      "chap": "Ch. 05 — Transmission sur fréquence porteuse",
+      "front": "Pour quelles trois raisons le support justifie-t-il la communication sur fréquence porteuse ?",
+      "back": "- Physique : taille des antennes, propagation des ondes électromagnétiques ;\n- débits atteignables ;\n- standards de communications."
+    },
+    {
+      "key": "ts227-porteuse-objectifs-degres-liberte",
+      "chap": "Ch. 05 — Transmission sur fréquence porteuse",
+      "front": "Quel degré de liberté la modulation par $e^{j2\\pi f_c t}$ apporte-t-elle par rapport à la bande de base ?",
+      "back": "Les symboles passent de $\\mathbb{R}$ à $\\mathbb{C}$ : on peut « jouer » sur l'amplitude et/ou la phase et/ou la fréquence de la porteuse."
+    },
+    {
+      "key": "ts227-canal-passe-bande-ideal",
+      "chap": "Ch. 05 — Transmission sur fréquence porteuse",
+      "front": "Modèle de canal du chapitre 5 : expression de $H_c(f)$, et condition sur la bande $B$ du signal ?",
+      "back": "Canal passe-bande idéal de bande $B_c$ (bande de cohérence) :\n$$H_c(f) = 1 \\text{ si } \\big||f| - f_c\\big| \\leq \\frac{B_c}{2}, \\quad 0 \\text{ sinon}$$\net $B \\leq B_c$ (bruit blanc gaussien additif)."
+    },
+    {
+      "key": "ts227-canal-passe-bande-piege",
+      "chap": "Ch. 05 — Transmission sur fréquence porteuse",
+      "front": "Pourquoi la condition $|f - f_c| \\leq B_c/2$ écrite par le support pour le canal est-elle incorrecte ?",
+      "back": "Elle ne garde que la bande autour de $+f_c$ : $H_c$ n'aurait pas la symétrie hermitienne, donc $h_c(t)$ serait complexe. Un canal physique (réel) passe aussi la bande autour de $-f_c$ : $\\big||f| - f_c\\big| \\leq B_c/2$."
+    },
+    {
+      "key": "ts227-tf-signal-reel-hermitienne",
+      "chap": "Ch. 05 — Transmission sur fréquence porteuse",
+      "front": "Quelle symétrie a la TF d'un signal réel, et quelle conséquence en tire-t-on pour décrire $s(t)$ ?",
+      "back": "Symétrie hermitienne : $S(f) = S^*(-f)$ ($|S|$ pair, $\\arg S$ impair). Il suffit de connaître $S(f)$ pour $f \\geq 0$ pour reconstruire $s(t)$."
+    },
+    {
+      "key": "ts227-tf-translation-frequence",
+      "chap": "Ch. 05 — Transmission sur fréquence porteuse",
+      "front": "TF de $s(t)\\, e^{j2\\pi f_c t}$ ?",
+      "back": "$$\\operatorname{TF}\\!\\left(s(t)\\, e^{j2\\pi f_c t}\\right) = S(f - f_c)$$\n(translation du spectre de $f_c$)."
+    },
+    {
+      "key": "ts227-enveloppe-complexe-definition",
+      "chap": "Ch. 05 — Transmission sur fréquence porteuse",
+      "front": "Définition de l'enveloppe complexe $s_l(t)$ d'un signal passe-bande réel $s(t)$ par rapport à $f_c$ ?",
+      "back": "L'unique signal complexe $s_l(t) = p(t) + j\\,q(t)$ tel que\n$$s(t) = \\mathrm{Re}\\!\\left(s_l(t)\\, e^{j2\\pi f_c t}\\right).$$"
+    },
+    {
+      "key": "ts227-composantes-phase-quadrature",
+      "chap": "Ch. 05 — Transmission sur fréquence porteuse",
+      "front": "Expression de $s(t)$ à l'aide des composantes en phase et en quadrature, et rôle de chacune ?",
+      "back": "$$s(t) = p(t)\\cos(2\\pi f_c t) - q(t)\\sin(2\\pi f_c t)$$\n$p = \\mathrm{Re}(s_l)$ module l'amplitude de la porteuse en phase (cosinus, voie I) ; $q = \\mathrm{Im}(s_l)$ celle de la porteuse en quadrature (sinus, voie Q)."
+    },
+    {
+      "key": "ts227-composantes-iq-signe",
+      "chap": "Ch. 05 — Transmission sur fréquence porteuse",
+      "front": "D'où vient le signe moins dans $s(t) = p\\cos(2\\pi f_c t) - q\\sin(2\\pi f_c t)$ ?",
+      "back": "De la partie réelle du produit $(p + jq)(\\cos(2\\pi f_c t) + j\\sin(2\\pi f_c t))$ : le terme $jq \\cdot j\\sin = -q\\sin$ est réel."
+    },
+    {
+      "key": "ts227-spectre-enveloppe-relation",
+      "chap": "Ch. 05 — Transmission sur fréquence porteuse",
+      "front": "Relation entre le spectre $S(f)$ d'un signal passe-bande et celui de son enveloppe complexe $S_l(f)$ ?",
+      "back": "$$S(f) = \\frac{1}{2}\\left[S_l(f - f_c) + S_l^*(-f - f_c)\\right]$$\nLa partie $f > 0$ est $S_l$ translaté en $f_c$ (moitié de hauteur) ; la partie $f < 0$ en est l'image hermitienne. $S_l$ n'est pas hermitien en général."
+    },
+    {
+      "key": "ts227-enveloppe-complexe-information",
+      "chap": "Ch. 05 — Transmission sur fréquence porteuse",
+      "front": "Pourquoi faut-il extraire l'enveloppe complexe du signal reçu ?",
+      "back": "L'information binaire est portée par $p(t)$ et $q(t)$, donc par $s_l(t)$ : pour la retrouver, il faut extraire $s_l(t)$ du signal reçu $y(t)$."
+    },
+    {
+      "key": "ts227-sauts-phase-remontees",
+      "chap": "Ch. 05 — Transmission sur fréquence porteuse",
+      "front": "Quel effet spectral ont les sauts de phase de la porteuse d'un symbole au suivant (mise en forme par une porte) ?",
+      "back": "Ils induisent des remontées spectrales (lobes secondaires plus importants), d'où l'intérêt de filtres de mise en forme plus doux."
+    },
+    {
+      "key": "ts227-extraction-enveloppe-methodes",
+      "chap": "Ch. 05 — Transmission sur fréquence porteuse",
+      "front": "Quelles sont les deux approches pour retrouver $s_l(t)$ à partir de $s(t)$, et laquelle le cours retient-il ?",
+      "back": "Le filtrage de Hilbert et les projections orthogonales ; le cours ne traite que les projections orthogonales (démodulateur I/Q)."
+    },
+    {
+      "key": "ts227-modulateur-iq-architecture",
+      "chap": "Ch. 05 — Transmission sur fréquence porteuse",
+      "front": "Comment est implémenté en pratique (signaux réels) l'étage BDB → RF ?",
+      "back": "Modulateur I/Q : $\\mathrm{Re}(s_s)$ et $\\mathrm{Im}(s_s)$ sont filtrés par $h(t)$ (réel), donnant $p(t)$ et $q(t)$ ; $p$ multiplie $\\cos(2\\pi f_c t)$, $q$ multiplie la porteuse déphasée de $\\frac{\\pi}{2}$ (même oscillateur) ; les deux voies sont additionnées."
+    },
+    {
+      "key": "ts227-modulateur-iq-dephaseur",
+      "chap": "Ch. 05 — Transmission sur fréquence porteuse",
+      "front": "Dans le modulateur I/Q du support, pourquoi un sommateur suffit-il pour obtenir $p\\cos - q\\sin$ ?",
+      "back": "Le déphaseur donne $\\cos(2\\pi f_c t + \\frac{\\pi}{2}) = -\\sin(2\\pi f_c t)$ : le signe moins est porté par la porteuse de la voie Q. Avec un déphaseur qui donne $+\\sin$, il faut un soustracteur (schéma des notes de 2023)."
+    },
+    {
+      "key": "ts227-demodulateur-iq-architecture",
+      "chap": "Ch. 05 — Transmission sur fréquence porteuse",
+      "front": "Architecture du démodulateur I/Q cohérent (bloc RF → BDB) ?",
+      "back": "$y(t)$ est multiplié par $2\\cos(2\\pi f_c t)$ (voie I) et par sa version déphasée de $\\frac{\\pi}{2}$, $-2\\sin(2\\pi f_c t)$ (voie Q) ; chaque voie passe dans un filtre passe-bas ; $y_l = y_{l,I} + j\\,y_{l,Q}$."
+    },
+    {
+      "key": "ts227-demodulation-voies-avant-filtrage",
+      "chap": "Ch. 05 — Transmission sur fréquence porteuse",
+      "front": "Que valent les voies I et Q du démodulateur avant filtrage, pour $y(t) = s(t) = \\sum_k A_k h(t - k{T_s})\\cos(2\\pi f_c t + \\phi_k)$ ?",
+      "back": "$$y_I(t) = \\sum_k A_k h(t - k{T_s})\\cos\\phi_k + \\text{signaux à } 2f_c$$\n$$y_Q(t) = \\sum_k A_k h(t - k{T_s})\\sin\\phi_k + \\text{signaux à } 2f_c$$"
+    },
+    {
+      "key": "ts227-demodulation-formules-trigo",
+      "chap": "Ch. 05 — Transmission sur fréquence porteuse",
+      "front": "Quelles formules trigonométriques donnent les voies I et Q du démodulateur, avec $a = 2\\pi f_c t + \\phi_k$ et $b = 2\\pi f_c t$ ?",
+      "back": "$2\\cos a\\cos b = \\cos(a - b) + \\cos(a + b)$ et $-2\\cos a\\sin b = \\sin(a - b) - \\sin(a + b)$, avec $a - b = \\phi_k$ (bande de base) et $a + b = 4\\pi f_c t + \\phi_k$ (signaux à $2f_c$)."
+    },
+    {
+      "key": "ts227-demodulation-filtre-passe-bas",
+      "chap": "Ch. 05 — Transmission sur fréquence porteuse",
+      "front": "Quelle condition sur la fréquence de coupure $f_{co}$ des filtres passe-bas du démodulateur I/Q ?",
+      "back": "Inférieure à $2f_c$ (support) ; plus précisément $B/2 \\leq f_{co} \\leq 2f_c - B/2$ pour garder le terme utile et éliminer les termes à $2f_c$."
+    },
+    {
+      "key": "ts227-demodulation-iq-resultat",
+      "chap": "Ch. 05 — Transmission sur fréquence porteuse",
+      "front": "Que restitue le démodulateur I/Q cohérent en l'absence de canal et de bruit ?",
+      "back": "Exactement l'enveloppe complexe émise :\n$$y_l(t) = \\sum_k A_k h(t - k{T_s})(\\cos\\phi_k + j\\sin\\phi_k) = s_l(t)$$"
+    },
+    {
+      "key": "ts227-demodulation-facteur-deux",
+      "chap": "Ch. 05 — Transmission sur fréquence porteuse",
+      "front": "Pourquoi l'oscillateur local du démodulateur du support vaut-il $2\\cos(2\\pi f_c t)$ ? Que se passe-t-il avec $\\cos(2\\pi f_c t)$ ?",
+      "back": "Le facteur 2 compense le $\\frac12$ des formules de produit : on obtient $y_l = s_l$. Avec $\\cos(2\\pi f_c t)$ (notes de 2023), on obtient $\\frac{1}{2} s_l(t)$."
+    },
+    {
+      "key": "ts227-demodulation-coherente",
+      "chap": "Ch. 05 — Transmission sur fréquence porteuse",
+      "front": "Que signifie « cohérent » pour le démodulateur I/Q, et que produit une erreur de phase $\\theta$ de l'oscillateur local ?",
+      "back": "L'oscillateur local a la fréquence et la phase de la porteuse émise. Avec $2\\cos(2\\pi f_c t + \\theta)$, on obtient $s_l(t)\\, e^{-j\\theta}$ : la constellation tourne de $-\\theta$ (en permanence si la fréquence est décalée)."
+    },
+    {
+      "key": "ts227-modulation-numerique-definition",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "Qu'appelle-t-on modulation numérique et démodulation numérique ?",
+      "back": "Modulation numérique : associer à une étiquette binaire un symbole complexe $S_k = A_k e^{j\\phi_k}$. Démodulation numérique : l'opération inverse."
+    },
+    {
+      "key": "ts227-enveloppe-symboles-complexes",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "Enveloppe complexe du signal émis avec des symboles $S_k = A_k e^{j\\phi_k}$ ?",
+      "back": "$$s_l(t) = \\sum_k A_k\\, e^{j\\phi_k}\\, h(t - k{T_s})$$"
+    },
+    {
+      "key": "ts227-recepteur-optimal-complexe",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "Les résultats sur l'IES et le récepteur optimal restent-ils valables avec des symboles complexes ? Conditions sur $h$ et $h_a$ ?",
+      "back": "Oui : $h(t)$ et $h_a(t)$ doivent être demi-Nyquist, et $h_a(t) = \\lambda h^*(-t)$, $\\lambda \\in \\mathbb{R}^+$ (filtre adapté)."
+    },
+    {
+      "key": "ts227-modele-complexe-echantillons",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "Expression des échantillons reçus sur porteuse, et hypothèses ?",
+      "back": "$$r_n = g_0 A_n e^{j\\phi_n} + z'_n$$\n$z'_n$ : enveloppe complexe du bruit filtré. Hypothèses : canal à bande passante infinie (non déformant), étages RF sans déformation, filtres demi-Nyquist adaptés."
+    },
+    {
+      "key": "ts227-decision-plus-proche-voisin",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "Comment le démodulateur numérique décide-t-il du symbole à partir de l'échantillon complexe reçu ?",
+      "back": "Décision au plus proche voisin : on choisit le symbole de la constellation le plus proche de l'échantillon (dispersé par le bruit autour de la valeur attendue), puis on en déduit les bits par la règle d'association."
+    },
+    {
+      "key": "ts227-familles-modulations",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "Quelles sont les quatre familles de modulations numériques du cours, et sur quoi porte chacune ?",
+      "back": "- M-ASK : amplitude (⇔ M-PAM) ;\n- M-PSK : phase ;\n- M-APK : amplitude et phase (dont M-QAM) ;\n- M-FSK : fréquence."
+    },
+    {
+      "key": "ts227-signal-module-general",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "Expression du signal émis $s(t)$ commune à toutes les modulations numériques ($S_n = A_n e^{j\\phi_n}$), et hypothèse implicite ?",
+      "back": "$$s(t) = \\sum_n A_n\\, h(t - n{T_s})\\cos(2\\pi f_c t + \\phi_n)$$\nElle découle de $s = \\mathrm{Re}(s_l e^{j2\\pi f_c t})$ pour un filtre $h(t)$ réel."
+    },
+    {
+      "key": "ts227-symboles-hypotheses-etiquetage",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "Quelles hypothèses le cours fait-il sur $A_n$, $\\phi_n$ et l'étiquetage ?",
+      "back": "$A_n$ et $\\phi_n$ : variables aléatoires discrètes, généralement indépendantes et uniformes, obtenues à partir de $n_b = \\log_2 M$ bits et de la constellation ; étiquetage toujours de Gray."
+    },
+    {
+      "key": "ts227-mask-constellation",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "Constellation et étiquetage de la 4-ASK du cours ?",
+      "back": "Symboles réels (voie I) $-3, -1, 1, 3$ étiquetés $00, 01, 11, 10$ (Gray) : c'est la 4-PAM du chapitre 2 sur la voie en phase."
+    },
+    {
+      "key": "ts227-mpsk-phases",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "Symboles et phases d'une M-PSK ?",
+      "back": "$A_n = 1$ et\n$$\\phi_n = \\frac{2\\pi i}{M} + \\phi_{ini}, \\quad i \\in \\{0, \\dots, M - 1\\}$$\n($M$ points régulièrement répartis sur le cercle unité ; $\\phi_{ini} = \\pi/4$ pour la QPSK du cours)."
+    },
+    {
+      "key": "ts227-8psk-gray",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "Étiquetage de Gray de la 8-PSK du cours, en partant de la phase 0 et en tournant dans le sens direct ?",
+      "back": "$111, 110, 010, 011, 001, 000, 100, 101$ : un seul bit change entre deux points voisins (y compris entre $101$ et $111$)."
+    },
+    {
+      "key": "ts227-mapk-compromis",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "Pourquoi les M-APK offrent-elles le meilleur compromis (puissance, $P_b$) à bande fixée ?",
+      "back": "Quand $M$ augmente, une M-ASK consomme de plus en plus d'énergie, et une M-PSK voit sa $P_b$ se dégrader ; l'APK utilise à la fois l'amplitude et la phase."
+    },
+    {
+      "key": "ts227-mqam-definition",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "Qu'est-ce qu'une M-QAM ?",
+      "back": "Un cas particulier de M-APK dont les symboles sont distribués sur une grille rectangulaire : $S_n \\in \\{\\pm 1 \\pm j, \\pm 3 \\pm j, \\pm 3 \\pm 3j, \\pm 1 \\pm 3j, \\dots\\}$."
+    },
+    {
+      "key": "ts227-16qam-deux-ask",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "Comment se lit l'étiquetage de Gray de la 16-QAM du cours, et quelle structure révèle-t-il ?",
+      "back": "Les deux premiers bits ne dépendent que de la partie réelle ($-3, -1, 1, 3 \\to 00, 01, 11, 10$), les deux derniers que de la partie imaginaire : une M-QAM carrée est formée de deux $\\sqrt{M}$-ASK indépendantes sur les voies I et Q."
+    },
+    {
+      "key": "ts227-4qam-qpsk",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "La 4-QAM et la QPSK ($\\phi_{ini} = \\pi/4$) sont-elles des modulations différentes ?",
+      "back": "Non : même constellation (à un facteur $\\sqrt2$ près), donc mêmes performances. Le support leur donne seulement deux étiquetages de Gray différents."
+    },
+    {
+      "key": "ts227-mfsk-frequences",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "Signal et fréquences d'une M-FSK ?",
+      "back": "$$s(t) = \\sum_n h(t - n{T_s})\\cos\\big(2\\pi(f_c + f_n)t + \\phi_{ini}\\big)$$\n$f_n \\in \\left\\{(2i - (M - 1))\\frac{\\Delta f}{2}\\right\\}$, $i = 0, \\dots, M - 1$, $f_n \\ll f_c$, $\\Delta f$ : écart entre porteuses adjacentes."
+    },
+    {
+      "key": "ts227-pb-mask",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "$P_b$ de la M-ASK en fonction de $E_b/N_0$, et lien avec le chapitre 4 ?",
+      "back": "$$P_b = 2\\frac{M - 1}{M\\log_2 M}\\, Q\\!\\left(\\sqrt{\\frac{6\\log_2 M}{M^2 - 1}\\frac{E_b}{N_0}}\\right)$$\nC'est le $P_{b,\\min}$ de la M-PAM du chapitre 4 (filtre adapté, Gray, symboles équiprobables)."
+    },
+    {
+      "key": "ts227-pb-mpsk",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "Probabilités d'erreur de la M-PSK en fonction de $E_b/N_0$ (étiquetage de Gray) ?",
+      "back": "$M \\geq 4$, fort RSB :\n$$P_s \\simeq 2Q\\!\\left(\\sqrt{2\\log_2 M\\, \\sin^2\\!\\left(\\frac{\\pi}{M}\\right)\\frac{E_b}{N_0}}\\right), \\qquad P_b \\simeq \\frac{P_s}{\\log_2 M}$$\nBPSK et QPSK : $P_b = Q\\left(\\sqrt{2E_b/N_0}\\right)$."
+    },
+    {
+      "key": "ts227-pb-mpsk-piege",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "Le support donne pour la M-PSK $P_b = 2Q\\left(\\sqrt{2\\log_2 M \\sin^2(\\pi/M)\\, E_b/N_0}\\right)$. Quel est le problème ?",
+      "back": "C'est une approximation de $P_s$ (pas de $P_b$), valable pour $M \\geq 4$. Pour $M = 2$ elle donne $2Q(\\sqrt{2E_b/N_0})$, le double de la valeur exacte de la BPSK ; les courbes du support suivent d'ailleurs $Q(\\sqrt{2E_b/N_0})$."
+    },
+    {
+      "key": "ts227-pb-fsk-binaire",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "$P_b$ de la FSK binaire à fréquences orthogonales en démodulation cohérente, et borne pour la M-FSK ?",
+      "back": "$$P_b = Q\\!\\left(\\sqrt{\\frac{E_b}{N_0}}\\right) \\quad (M = 2), \\qquad P_b \\leq \\frac{M}{2}\\, Q\\!\\left(\\sqrt{\\log_2 M\\, \\frac{E_b}{N_0}}\\right)$$\n(le support écrit $2Q(\\sqrt{E_b/N_0})$, sans dépendance en $M$ : corrigé)."
+    },
+    {
+      "key": "ts227-pb-mqam-carree",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "Approximation de $P_b$ d'une M-QAM carrée (Gray), et cas de la 4-QAM ?",
+      "back": "$$P_b \\simeq \\frac{4}{\\log_2 M}\\left(1 - \\frac{1}{\\sqrt M}\\right) Q\\!\\left(\\sqrt{\\frac{3\\log_2 M}{M - 1}\\frac{E_b}{N_0}}\\right)$$\n4-QAM : $P_b = Q(\\sqrt{2E_b/N_0})$, comme la QPSK."
+    },
+    {
+      "key": "ts227-bpsk-qpsk-meme-pb",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "La QPSK transmet deux bits par symbole : a-t-elle une $P_b$ plus mauvaise que la BPSK à $E_b/N_0$ égal ?",
+      "back": "Non : $P_b = Q(\\sqrt{2E_b/N_0})$ pour les deux (courbes confondues) ; la QPSK double l'efficacité spectrale sans perte en $E_b/N_0$."
+    },
+    {
+      "key": "ts227-comparaison-modulations-m-fixe",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "À $M$ fixé, comment se classent ASK, PSK et QAM en $P_b$ en fonction de $E_b/N_0$ ?",
+      "back": "L'ASK est la moins bonne (environ 4 dB de plus que la 4-PSK pour $M = 4$) ; PSK et QAM sont identiques pour $M = 4$ ; au-delà, la QAM est meilleure et la PSK se dégrade vite quand $M$ augmente."
+    },
+    {
+      "key": "ts227-efficacite-spectrale-points",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "Sur la figure efficacité spectrale / $E_b/N_0$ du support, à quelle qualité de service sont placés les points des modulations, et quelle efficacité ont-ils ?",
+      "back": "$P_b = 10^{-3}$ sans codage de canal ; $\\eta = \\log_2 M$ (BPSK 1, 4-QAM 2, 8-PSK 3, 16-QAM 4, 64-QAM 6), tous dans la région atteignable sous la capacité de Shannon."
+    },
+    {
+      "key": "ts227-capacite-shannon-limite",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "Condition de Shannon reliant $E_b/N_0$ et l'efficacité spectrale $\\eta$ (canal à bruit blanc gaussien), et sa limite quand $\\eta \\to 0$ ?",
+      "back": "$$\\frac{E_b}{N_0} \\geq \\frac{2^\\eta - 1}{\\eta}$$\nlimite $\\ln 2$, soit $-1{,}6$ dB."
+    },
+    {
+      "key": "ts227-augmenter-m-compromis",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "Que gagne-t-on et que perd-on en augmentant $M$ ?",
+      "back": "On gagne en efficacité spectrale ($\\eta = \\log_2 M$ à bande minimale) ; on perd en énergie : il faut un $E_b/N_0$ plus grand pour la même $P_b$."
+    },
+    {
+      "key": "ts227-objectifs-conception",
+      "chap": "Ch. 06 — Modulation et démodulation numériques",
+      "front": "Quels objectifs le concepteur d'un système de communications numériques doit-il arbitrer (conclusion du cours) ?",
+      "back": "Maximiser $\\eta = D_b/B$ ; minimiser $P_b$, la puissance émise $E_b$, la bande $B$, la complexité… ou toute combinaison : trouver le meilleur compromis est fondamental."
     }
   ]
 }

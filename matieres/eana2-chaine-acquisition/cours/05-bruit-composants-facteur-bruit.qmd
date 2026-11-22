@@ -1,0 +1,406 @@
+---
+title: "Bruit des composants, rapport signal à bruit et facteur de bruit"
+matiere: eana2
+chapitre: 5
+enseignants: ["Thierry Taris"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-19
+sources:
+  - id: bruit
+    fichier: support/cours-initiation-bruit-taris.pdf
+    nature: officielle
+    version: "Initiation au bruit en électronique, EA233, 4 h (diapositives datées du 13 mars 2014)"
+    pages: "30-44"
+  - id: td-bruit
+    fichier: td/td-bruit.pdf
+    nature: officielle
+    version: "Module EA 233, TD « Initiation aux bruits en électronique » (sans corrigé)"
+    pages: "1-4"
+---
+
+{{< include /_macros.qmd >}}
+
+Ce chapitre applique les outils du [chapitre 4](04-bruit-outils-types.qmd) aux composants : chaque composant est modélisé par un composant **sans bruit** associé à des **générateurs de bruit** dont la DSP dépend de sa physique. On en déduit le bruit des montages, puis deux grandeurs relatives qui caractérisent une chaîne de traitement : le **rapport signal à bruit** et le **facteur de bruit**, avec la formule de Friis pour les étages en cascade. Les exercices du TD terminent le chapitre.
+
+## Modélisation des composants {#sec-modelisation-composants}
+
+### Résistance {#sec-bruit-resistance}
+
+::: {#def-modele-resistance}
+## Modèle de bruit d'une résistance
+
+Composition du bruit [bruit, p. 31] : **principal**, bruit thermique (matériau dopé, donc résistif) ; **secondaire**, bruit en $1/f$.
+
+La résistance bruyante est remplacée par une résistance sans bruit $R$ et, au choix :
+
+- un générateur de **tension** de bruit **en série** : $\overline{v_R^2}(f) = 4kTR$ ;
+- un générateur de **courant** de bruit **en parallèle** : $\overline{i_R^2}(f) = 4kT\,\dfrac1R$.
+:::
+
+::: {.complement}
+Les deux modèles sont équivalents (transformation Thévenin-Norton appliquée aux racines de DSP) : $\overline{i_R^2} = \overline{v_R^2}/R^2$. On choisit celui qui simplifie le calcul : générateur de tension pour une résistance en série dans une maille, générateur de courant pour une résistance reliée à un nœud.
+:::
+
+::: {#exr-association-resistances}
+## Association de résistances [bruit, p. 33]
+
+a. Calculer la VQM et la valeur efficace de la tension de bruit $V_{eff}$ d'une résistance $R = 10$ kΩ sur une bande de 10 MHz, à 27 °C. b. Écrire la DSP équivalente de deux résistances $R_1$ et $R_2$ en série. c. Même question en parallèle.
+:::
+
+:::: {.complement}
+::: {.solution}
+a. Bruit blanc : $VQM = 4kTR \times B = 1{,}656 \times 10^{-20} \times 10^4 \times 10^7 = 1{,}66 \times 10^{-9}\ \mathrm{V^2}$, soit $V_{eff} = \sqrt{VQM} \approx 40{,}7$ µV.
+
+b. En série, les deux générateurs de tension (non corrélés) s'additionnent en DSP : $\overline{v^2}(f) = 4kTR_1 + 4kTR_2 = 4kT(R_1 + R_2)$ : c'est le bruit de la résistance équivalente $R_1 + R_2$.
+
+c. En parallèle, les générateurs de courant s'additionnent : $\overline{i^2}(f) = 4kT\left(\frac1{R_1} + \frac1{R_2}\right)$, soit en tension $\overline{v^2}(f) = 4kT\,\frac{R_1R_2}{R_1 + R_2}$ : c'est encore le bruit thermique de la résistance équivalente. Un réseau de résistances seules à la même température produit le bruit thermique de sa résistance équivalente.
+:::
+::::
+
+### Diode {#sec-bruit-diode}
+
+::: {#def-modele-diode}
+## Modèle de bruit d'une diode
+
+Composition [bruit, p. 32] : **principal**, bruit de grenaille (jonction PN) ; **secondaire**, bruit en $1/f$. Modèle : la diode (résistance dynamique $R_{diode}$) en parallèle avec un générateur de courant de bruit
+
+$$
+\overline{i_d^2}(f) = 2qI_D,
+$$ {#eq-bruit-diode}
+
+où $I_D$ est le courant de polarisation de la diode (passante).
+:::
+
+### Transistor bipolaire {#sec-bruit-bipolaire}
+
+::: {#def-modele-bipolaire}
+## Modèle de bruit d'un transistor bipolaire
+
+Composition [bruit, p. 34] :
+
+- **principal** : bruit de grenaille du **courant de collecteur** $I_C$ ;
+- secondaire : bruit de grenaille du **courant de base** $I_B$ ;
+- secondaire : bruit thermique de la **résistance d'accès de base** $r_{bb}$.
+
+**Modèle complet** (schéma petits signaux $r_{be}$, $g_m v_{be}$, $r_{ce}$) :
+
+$$
+\overline{i_c^2}(f) = 2qI_c, \qquad \overline{v_{rbb}^2}(f) = 4kT\,r_{bb}, \qquad \overline{i_b^2}(f) = 2qI_B.
+$$
+
+**Modèle simplifié** (émetteur à la masse) : un seul générateur de tension sur la base,
+
+$$
+\overline{v_{bip}^2}(f) = 2q\,\frac{I_C}{g_m^2}.
+$$ {#eq-bruit-bipolaire}
+:::
+
+::: {.a-verifier .tranche #av-bruit-base-notation}
+**Source** [bruit, p. 34] : la troisième formule du modèle complet est écrite « $\overline{i_{rbb}^2}(f) = 2qI_B$ ».
+
+**Problème** : le générateur en $2qI_B$ est le bruit de grenaille du **courant de base**, noté $\overline{i_b^2}(f)$ sur le schéma de la même diapositive ; l'indice « $rbb$ » est celui de la résistance d'accès, dont le bruit est thermique ($4kTr_{bb}$).
+
+**Proposition** : $\overline{i_b^2}(f) = 2qI_B$.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+::: {.complement}
+Le modèle simplifié ramène le bruit du collecteur sur la base : un générateur de tension $v$ sur la base produit le courant $g_m v$ en sortie ; pour obtenir $\overline{i_c^2} = 2qI_C$, il faut $\overline{v_{bip}^2} = 2qI_C/g_m^2$. Avec $g_m = I_C/V_T$ ($V_T = kT/q$), on obtient $\overline{v_{bip}^2} = 2kT/g_m$ : plus le courant de collecteur est fort, plus le transistor est silencieux, en tension ramenée à l'entrée. Le modèle simplifié néglige $r_{bb}$ et le bruit de base.
+:::
+
+### Transistor MOS {#sec-bruit-mos}
+
+::: {#def-modele-mos}
+## Modèle de bruit d'un transistor MOS
+
+Composition [bruit, p. 35] :
+
+- **principal** : bruit thermique du **courant de drain** $I_D$ ;
+- secondaire : bruit en $1/f$ du courant de drain ;
+- secondaire : bruit thermique de la **résistance de grille** $r_{gg}$.
+
+**Modèle complet** (schéma petits signaux $c_{gs}$, $g_m v_{gs}$, $r_{ds}$) :
+
+$$
+\overline{i_D^2}(f) = 4kT\gamma\,g_m, \qquad \overline{v_g^2}(f) = 4kT\,r_{gg} + \frac{K}{WLC_{ox}^2}\cdot\frac1f.
+$$
+
+**Modèle simplifié** (source à la masse) : un générateur de tension sur la grille,
+
+$$
+\overline{v_{MOS}^2}(f) = 4kT\,\frac23\,\frac1{g_m}.
+$$ {#eq-bruit-mos-tension}
+
+Pour un MOS **câblé en diode** [bruit, p. 38 ; td-bruit, p. 4] : un générateur de courant en parallèle,
+
+$$
+\overline{i_{MOS}^2}(f) = 4kT\,\frac23\,g_m.
+$$ {#eq-bruit-mos-courant}
+:::
+
+::: {.complement}
+Le facteur $\frac23$ des modèles simplifiés est la valeur de $\gamma$ du modèle complet pour un transistor à canal long en saturation ; il est plus grand pour les canaux courts. Comme pour le bipolaire, $\overline{v_{MOS}^2} = \overline{i_D^2}/g_m^2$. Dans le terme en $1/f$, $W$ et $L$ sont la largeur et la longueur du canal, $C_{ox}$ la capacité de l'oxyde par unité de surface et $K$ une constante du procédé : un **grand transistor** (surface $WL$) a moins de bruit en $1/f$.
+:::
+
+### Amplificateur opérationnel {#sec-bruit-aop}
+
+::: {#def-modele-aop}
+## Modèle de bruit d'un AOP
+
+Composition [bruit, p. 36] : **bruit thermique** du premier étage (paire différentielle, charge, polarisation) ; **bruit en $1/f$** de la paire différentielle CMOS du premier étage.
+
+Modèle : un AOP **sans bruit** précédé de
+
+- **un générateur de tension de bruit** $\overline{e_n^2}(f)$, en série avec l'entrée $+$ ;
+- **un (ou deux) générateurs de courant de bruit** $\overline{i_n^2}(f)$, entre chaque entrée et la masse.
+:::
+
+Ordre de grandeur, AOP OPA227 (Texas Instruments) à $f = 100$ Hz [bruit, p. 37] : $\overline{e_n^2}(f) \approx 9 \times 10^{-18}\ \mathrm{V^2/Hz}$ et $\overline{i_n^2}(f) \approx 6{,}4 \times 10^{-25}\ \mathrm{A^2/Hz}$. Sur la courbe de la fiche technique (racines de DSP), les deux bruits décroissent en $1/f$ aux basses fréquences puis deviennent blancs (bruit thermique).
+
+::: {.complement}
+En racines de DSP, unités des fiches techniques : $e_n \approx 3\ \mathrm{nV/\sqrt{Hz}}$ et $i_n \approx 0{,}8\ \mathrm{pA/\sqrt{Hz}}$. Une résistance de 1 kΩ à 300 K produit $\sqrt{4kTR} \approx 4\ \mathrm{nV/\sqrt{Hz}}$ : le bruit de l'AOP est du même ordre que celui des résistances usuelles d'un montage.
+:::
+
+### Synthèse des modèles {#sec-synthese-modeles}
+
+::: {#prp-modeles-bruit}
+## Modèles usuels de bruit (à connaître) [bruit, p. 38 ; td-bruit, p. 4]
+
+Deux types de bruit servent à la modélisation : **bruit blanc** (thermique et grenaille) et **bruit rose** ($1/f$). Le modèle dépend de la **physique** du composant ($4kT = 1{,}656 \times 10^{-20}$ J à 300 K) :
+
+| Composant | Bruit dominant | Modèle |
+|---|---|---|
+| Résistance | thermique | $\overline{i_R^2}(f) = 4kT/R$ en parallèle, ou $\overline{v_R^2}(f) = 4kTR$ en série |
+| Diode (passante) | grenaille | $\overline{i_D^2}(f) = 2qI_D$ en parallèle |
+| Bipolaire | grenaille | $\overline{i_{bip}^2}(f) = 2qI_C$ |
+| MOS (saturé) | thermique (+ $1/f$) | $\overline{v_{MOS}^2}(f) = 4kT\,\dfrac{2}{3g_m}$ sur la grille |
+| MOS câblé en diode | thermique | $\overline{i_{MOS}^2}(f) = 4kT\,\dfrac23\,g_m$ en parallèle |
+| AOP | thermique + $1/f$ | $\overline{e_n^2}(f)$ en série sur l'entrée $+$, $\overline{i_n^2}(f)$ sur chaque entrée |
+| Inductance, capacité | thermique, dû à la résistivité du matériau | — |
+:::
+
+## Rapport signal à bruit {#sec-snr-bruit}
+
+Le bruit est quantifié par sa VQM, sa valeur efficace, sa DSP, sa racine de DSP et la bande équivalente de bruit : ce sont des quantifications **absolues** du bruit d'un circuit ou d'un système [bruit, p. 40]. Dans une chaîne de traitement du signal (analogique, RF ou autre), on considère plutôt une valeur **relative** du bruit par rapport au signal utile.
+
+::: {#def-snr-bruit}
+## Rapport signal à bruit (SNR)
+
+Le **rapport signal à bruit** (*Signal-to-Noise Ratio*, SNR) est le rapport de la puissance du signal utile à celle du bruit [bruit, p. 40] ; en tensions, $SNR = \overline{v_{signal}^2}/\overline{v_{bruit}^2}$ (rapport des VQM).
+:::
+
+## Facteur de bruit {#sec-facteur-bruit}
+
+::: {#def-facteur-bruit}
+## Facteur de bruit $F$
+
+Pour une chaîne de traitement du signal, le **facteur de bruit** quantifie la **dégradation du rapport signal à bruit** ; il est **sans dimension** [bruit, p. 41] :
+
+$$
+F = \frac{SNR_{in}}{SNR_{out}}, \qquad F|_{dB} = NF = 10\log\left[\frac{SNR_{in}}{SNR_{out}}\right].
+$$ {#eq-facteur-bruit}
+:::
+
+**Amplificateur bruyant** [bruit, p. 41-42] : une source sinusoïdale $v_{in}\cos(\omega_{in}t)$, de résistance interne $R_s$ (bruit $\overline{v_{Rs}^2}(f)$), attaque un amplificateur de gain $G_{ampli}$ et de bande équivalente $B_{noise}$, dont le bruit est modélisé par $\overline{v_{ampli}^2}(f)$ et $\overline{i_{ampli}^2}(f)$ ramenés à l'entrée. Avec $\overline{v_{Rs}^2} = \overline{v_{Rs}^2}(f)\cdot B_{noise}$ :
+
+$$
+SNR_{in} = \frac{v_{ineff}^2}{\overline{v_{Rs}^2}}, \qquad SNR_{out} = \frac{G_{ampli}^2\,v_{ineff}^2}{\left[\overline{v_{Rs}^2} + \overline{v_{ampli}^2}(f)\,B_{noise} + R_s^2\,\overline{i_{ampli}^2}(f)\,B_{noise}\right] G_{ampli}^2},
+$$
+
+d'où
+
+$$
+F = \frac{SNR_{in}}{SNR_{out}} = 1 + \frac{\overline{v_{ampli}^2}(f) + R_s^2\,\overline{i_{ampli}^2}(f)}{\overline{v_{Rs}^2}(f)}.
+$$ {#eq-facteur-bruit-ampli}
+
+::: {.complement}
+Lecture de @eq-facteur-bruit-ampli :
+
+- $F \geq 1$ : un amplificateur ne peut que dégrader le SNR ; $F = 1$ ($NF = 0$ dB) pour un amplificateur sans bruit ;
+- le gain disparaît : signal et bruit d'entrée sont amplifiés de la même façon ; seul compte le bruit **ajouté** par l'amplificateur, comparé au bruit de la **source** ($\overline{v_{Rs}^2}(f) = 4kTR_s$) ;
+- $F$ dépend de $R_s$ : le générateur de tension pèse davantage pour une faible $R_s$, le générateur de courant pour une forte $R_s$ ;
+- la formule suppose $\overline{v_{ampli}^2}$ et $\overline{i_{ampli}^2}$ **non corrélés** (sinon un terme croisé s'ajoute).
+:::
+
+### Mise en cascade : formule de Friis {#sec-friis}
+
+On étudie une chaîne de 3 étages, chacun **adapté en impédance** en entrée et en sortie, de gains $G_1, G_2, G_3$ et de bruits ajoutés (ramenés en sortie de chaque étage) $N_1, N_2, N_3$ [bruit, p. 43] (@fig-friis-chaine) :
+
+$$
+S_{out} = G_1G_2G_3\,S_{in}, \qquad N_{out} = G_1G_2G_3\,N_{in} + G_2G_3\,N_1 + G_3\,N_2 + N_3,
+$$
+
+avec, pour chaque étage, $F_1 = 1 + \dfrac{N_1}{G_1N_{in}}$, $F_2 = 1 + \dfrac{N_2}{G_2N_{in2}}$, $F_3 = 1 + \dfrac{N_3}{G_3N_{in3}}$. Alors
+
+$$
+F_{tot} = \frac{SNR_{in}}{SNR_{out}} = \frac{S_{in}}{N_{in}}\cdot\frac{N_{out}}{S_{out}} = 1 + \frac{N_1}{G_1N_{in}} + \frac{N_2}{G_1G_2N_{in}} + \frac{N_3}{G_1G_2G_3N_{in}} = F_1 + \frac{F_2 - 1}{G_1} + \frac{F_3 - 1}{G_1G_2}.
+$$
+
+::: {.complement}
+La dernière égalité utilise $N_{in2} = N_{in3} = N_{in}$ : les étages étant adaptés, chacun voit à son entrée le même bruit de source de référence (bruit thermique de la résistance d'adaptation, $kTB$ en puissance disponible).
+:::
+
+![Chaîne de trois étages adaptés : chaque étage $i$ a un gain $G_i$, un facteur de bruit $F_i$ et ajoute le bruit $N_i$ (ramené à sa sortie). D'après le support [bruit, p. 43], redessinée.](../figures/05-friis-chaine.svg){#fig-friis-chaine}
+
+::: {#thm-friis}
+## Formule de Friis
+
+Le facteur de bruit total d'une chaîne de $n$ étages adaptés vaut [bruit, p. 43] :
+
+$$
+F_{tot} = F_1 + \frac{F_2 - 1}{G_1} + \frac{F_3 - 1}{G_1G_2} + \dots + \frac{F_n - 1}{G_1G_2\dots G_{n-1}}.
+$$ {#eq-friis}
+
+Le facteur de bruit d'une chaîne d'amplificateurs est **approximativement celui du premier amplificateur** : d'où l'importance de choisir un premier amplificateur **faible bruit** ($G_1$ élevé, $F_1$ faible).
+:::
+
+::: {#exm-friis}
+## Ordre des étages (exemple de Claude, Complément)
+
+Un amplificateur faible bruit A ($F = 2$, soit 3 dB ; $G = 10$) et un amplificateur B ($F = 10$, soit 10 dB ; $G = 10$). A puis B : $F_{tot} = 2 + \frac{10 - 1}{10} = 2{,}9$ (4,6 dB). B puis A : $F_{tot} = 10 + \frac{2 - 1}{10} = 10{,}1$ (10,0 dB). Le premier étage impose le bruit de la chaîne.
+:::
+
+## Exercices du TD {#sec-exercices-td-bruit}
+
+Le support annonce, en complément du cours, **1 h 20 d'exercices de TD** et **2 h 50 de travaux pratiques** sous le logiciel TINA [bruit, p. 44]. Le TD [td-bruit] n'a pas de corrigé : les solutions ci-dessous sont **rédigées par Claude** et vérifiées par le calcul, avec les modèles de la @prp-modeles-bruit ($r_{ds}$ négligée sauf mention contraire). Les TP (simulations TINA) ne sont pas traités dans Bristol.
+
+### Exercice 1 : montage source commune {#sec-td-ex1}
+
+::: {#exr-td-source-commune-resistive}
+## Source commune à charge résistive [td-bruit, p. 1]
+
+Un transistor MOS $M_1$, source à la masse, attaqué en tension sur la grille ($v_{in}$), a pour charge une résistance $R_L$ reliée à l'alimentation ; la sortie $v_{out}$ est prise sur le drain (figure 1a du TD).
+
+1. Quel est le gain en tension du montage ?
+2. Faire un schéma équivalent en bruit du circuit.
+3. Exprimer la DSP de tension de bruit d'entrée équivalente $\overline{v_{ineq}^2}(f)$.
+4. Quelles sont les conditions pour que ce circuit soit faible bruit, c'est-à-dire $\overline{v_{ineq}^2}(f)$ petit ?
+:::
+
+:::: {.complement}
+::: {.solution}
+1. $A_v = \dfrac{v_{out}}{v_{in}} = -g_{m1}R_L$ (avec $r_{ds}$ : $-g_{m1}(R_L \parallel r_{ds})$).
+2. $M_1$ sans bruit avec $\overline{v_{MOS1}^2} = 4kT\frac{2}{3g_{m1}}$ en série sur la grille ; $R_L$ sans bruit avec $\overline{v_{RL}^2} = 4kTR_L$ en série (l'alimentation est une masse pour les petits signaux).
+3. En sortie : $\overline{v_{out}^2} = g_{m1}^2R_L^2\,\overline{v_{MOS1}^2} + 4kTR_L$. On divise par $|A_v|^2 = g_{m1}^2R_L^2$ :
+$$\overline{v_{ineq}^2}(f) = 4kT\left(\frac{2}{3g_{m1}} + \frac{1}{g_{m1}^2R_L}\right).$$
+4. Il faut un **$g_{m1}$ élevé** (transistor large et fortement polarisé) et un **gain $g_{m1}R_L$ élevé** : le terme de $R_L$ vaut alors $\frac{3}{2g_{m1}R_L}$ fois celui du transistor et devient négligeable ; il reste $4kT\frac{2}{3g_{m1}}$.
+:::
+::::
+
+::: {#exr-td-source-commune-active}
+## Source commune à charge active [td-bruit, p. 1]
+
+La charge est maintenant un transistor PMOS $M_2$ dont la grille est polarisée à une tension fixe $v_{pol}$ ; on note $\overline{v_1^2}(f)$ et $\overline{v_2^2}(f)$ les DSP des générateurs de bruit de grille de $M_1$ et $M_2$ (figure 1b du TD).
+
+5. Faire un schéma équivalent en bruit du montage.
+6. Exprimer la DSP du courant de bruit de sortie $\overline{i_{out}^2}(f)$ en fonction de $\overline{v_1^2}$, $\overline{v_2^2}$, $g_{m1}$ et $g_{m2}$.
+7. Exprimer la DSP de tension de bruit d'entrée équivalente.
+8. Quelles sont les conditions pour que ce circuit soit faible bruit ?
+:::
+
+:::: {.complement}
+::: {.solution}
+5. $M_1$ et $M_2$ sans bruit, chacun avec son générateur de grille : $\overline{v_1^2} = 4kT\frac{2}{3g_{m1}}$ et $\overline{v_2^2} = 4kT\frac{2}{3g_{m2}}$ ($v_{pol}$ est une masse pour les petits signaux).
+6. Sortie en court-circuit : chaque générateur produit un courant de drain $g_m v$ ; sources non corrélées :
+$$\overline{i_{out}^2}(f) = g_{m1}^2\,\overline{v_1^2} + g_{m2}^2\,\overline{v_2^2} = 4kT\,\frac23\,(g_{m1} + g_{m2}).$$
+7. Le signal d'entrée donne $i_{out} = g_{m1}v_{in}$, donc
+$$\overline{v_{ineq}^2}(f) = \frac{\overline{i_{out}^2}}{g_{m1}^2} = \overline{v_1^2} + \left(\frac{g_{m2}}{g_{m1}}\right)^2\overline{v_2^2} = 4kT\,\frac{2}{3g_{m1}}\left(1 + \frac{g_{m2}}{g_{m1}}\right).$$
+8. **$g_{m1}$ élevé** et **$g_{m2} \ll g_{m1}$** : le transistor de charge doit avoir une faible transconductance pour le même courant (transistor long et étroit, forte tension de commande). La charge active ajoute au minimum le bruit d'un transistor ; avec $g_{m2} = g_{m1}$, le bruit d'entrée double.
+:::
+::::
+
+### Exercice 2 : miroir de courant {#sec-td-ex2}
+
+::: {#exr-td-miroir-courant}
+## Miroir de courant [td-bruit, p. 2]
+
+Une résistance $R_0$, reliée à $V_{dd}$, alimente un transistor NMOS $M_0$ câblé en diode (courant $I_0$) ; $M_1$, de même grille, recopie le courant : $I_1 = I_{out}$ (figure 2 du TD).
+
+1. Rappeler le fonctionnement du circuit, avec la relation entre $I_0$ et $I_1$ en fonction des dimensions des transistors.
+2. Établir le schéma équivalent en bruit du circuit.
+3. Exprimer la DSP de tension de bruit $\overline{v_{eq}^2}(f)$ sur la grille de $M_1$.
+4. Exprimer la DSP de courant de bruit $\overline{i_{out}^2}(f)$ en sortie du miroir.
+5. En mettant $\overline{i_{out}^2}(f)$ sous la forme $\overline{i_{out}^2}(f) = 4kT\,g_{m1}\,K_{miroir}$, donner l'expression de $K_{miroir}$. Quelle est sa dimension, et que représente-t-il ?
+6. Calculer $I_0$, $I_1$, $Y_{miroir} = I_1/(I_0 + I_1)$, $K_{miroir}$ et $\overline{i_{out}^2}(f)$ pour les deux cas suivants. Conclure.
+
+| | Cas 1 | Cas 2 |
+|---|---|---|
+| $(W/L)_0$ | 20/0,25 µm | 2/0,25 µm |
+| $(W/L)_1$ | 100/0,25 µm | 100/0,25 µm |
+| $g_{m0}$ | 5 mS | 0,5 mS |
+| $g_{m1}$ | 20 mS | 20 mS |
+| $V_{dd}$ | 2,5 V | 2,5 V |
+| $V_{GS}$ | 1,5 V | 2 V |
+| $R_0$ | 200 Ω | 1 kΩ |
+:::
+
+:::: {.complement}
+::: {.solution}
+1. $M_0$, câblé en diode, fixe la tension $V_{GS}$ commune aux deux grilles ; le courant de référence vaut $I_0 = (V_{dd} - V_{GS})/R_0$. En saturation, à même $V_{GS}$ (et en négligeant la modulation de longueur de canal), les courants sont proportionnels aux rapports de dimensions : $\dfrac{I_1}{I_0} = \dfrac{(W/L)_1}{(W/L)_0}$.
+2. $R_0$ : $\overline{i_{R0}^2} = 4kT/R_0$ entre le nœud de grille et la masse (petits signaux) ; $M_0$ en diode : $\overline{i_{M0}^2} = 4kT\frac23 g_{m0}$ sur le même nœud, et impédance $1/g_{m0}$ ; $M_1$ saturé : $\overline{i_{M1}^2} = 4kT\frac23 g_{m1}$ en sortie (ou $\overline{v_{MOS1}^2} = 4kT\frac{2}{3g_{m1}}$ sur sa grille).
+3. Les deux courants de bruit du nœud traversent l'impédance $R_0 \parallel \frac{1}{g_{m0}}$ :
+$$\overline{v_{eq}^2}(f) = \frac{4kT\left(\frac1{R_0} + \frac23 g_{m0}\right)}{\left(\frac1{R_0} + g_{m0}\right)^2}.$$
+4. $\overline{i_{out}^2}(f) = g_{m1}^2\,\overline{v_{eq}^2}(f) + 4kT\,\frac23\,g_{m1}$.
+5. $$K_{miroir} = \frac23 + g_{m1}\,\frac{\frac1{R_0} + \frac23 g_{m0}}{\left(\frac1{R_0} + g_{m0}\right)^2}.$$ $K_{miroir}$ est **sans dimension** (des S²/S² × S/S) : c'est le bruit de sortie du miroir rapporté à $4kT\,g_{m1}$, un **facteur d'excès de bruit** ; il vaudrait $\frac23$ si seul $M_1$ bruitait, et le reste vient de la branche de référence, amplifiée par le gain en courant du miroir.
+6. Avec $4kT = 1{,}656 \times 10^{-20}$ J :
+
+| | Cas 1 | Cas 2 |
+|---|---|---|
+| $I_0 = (V_{dd} - V_{GS})/R_0$ | 5 mA | 0,5 mA |
+| $I_1 = I_0\,(W/L)_1/(W/L)_0$ | 25 mA (× 5) | 25 mA (× 50) |
+| $Y_{miroir}$ | 0,833 | 0,980 |
+| $K_{miroir}$ | 2,33 | 12,5 |
+| $\overline{i_{out}^2}(f)$ | $7{,}7 \times 10^{-22}\ \mathrm{A^2/Hz}$ | $4{,}1 \times 10^{-21}\ \mathrm{A^2/Hz}$ |
+
+**Conclusion** : le cas 2 est plus **économe** (98 % du courant consommé sert la sortie, contre 83 %), mais son bruit de sortie est **5,4 fois plus grand** : le fort rapport de recopie amplifie le bruit de la branche de référence. Un miroir faible bruit demande une branche de référence assez « forte » ($g_{m0}$ et $1/R_0$ non négligeables devant $g_{m1}$) : compromis **consommation / bruit**.
+
+Remarque : les $g_m$ donnés ne suivent pas exactement la loi quadratique (à même $V_{GS}$, on attendrait $g_{m1}/g_{m0} = I_1/I_0$, soit 5 et 50, au lieu de 4 et 40) ; les valeurs de l'énoncé sont utilisées telles quelles.
+:::
+::::
+
+### Exercice 3 : amplificateur à AOP {#sec-td-ex3}
+
+::: {#exr-td-amplificateur-aop}
+## Amplificateur à base d'AOP [td-bruit, p. 3]
+
+Montage de la figure 3 du TD : $V_{in}$ attaque l'entrée $-$ de l'AOP à travers $R_1$ ; $R_2$ relie la sortie à l'entrée $-$ ; l'entrée $+$ est à la masse.
+
+1. Quel est le gain en tension $A_{v1}$ ? Proposer des valeurs pour $|A_{v1}| = 100$.
+2. Proposer un schéma de montage non inverseur et rappeler son gain $A_{v2}$.
+3. Faire un schéma équivalent en bruit de l'amplificateur, en négligeant les générateurs de courant de bruit de l'AOP.
+4. Exprimer le générateur de tension de bruit équivalent en sortie $\overline{v_{out}^2}(f)$.
+5. Conclure sur les deux sources principales de bruit de ce montage quand il réalise une amplification de tension.
+6. Calculer le rapport signal à bruit en sortie pour un signal sinusoïdal d'entrée d'amplitude 1 mV. Le bruit de l'AOP peut être négligé ; $R_1 = 1$ kΩ ; $BW_{circuit} = 1$ MHz (de type ordre 1, définie par le produit gain-bande de la fiche technique de l'AOP).
+:::
+
+:::: {.complement}
+::: {.solution}
+1. Montage inverseur : $A_{v1} = -\dfrac{R_2}{R_1}$ ; par exemple $R_1 = 1$ kΩ (valeur de la question 6) et $R_2 = 100$ kΩ.
+2. Non inverseur : $V_{in}$ sur l'entrée $+$, $R_1$ entre l'entrée $-$ et la masse, $R_2$ entre la sortie et l'entrée $-$ : $A_{v2} = 1 + \dfrac{R_2}{R_1}$.
+3. AOP sans bruit avec $\overline{e_n^2}$ en série sur l'entrée $+$ ; $R_1$ avec $4kTR_1$ en série ; $R_2$ avec $4kTR_2$ en série ; l'entrée $V_{in}$ est court-circuitée (source idéale).
+4. Superposition des DSP (sources non corrélées) : le bruit de $R_1$ est amplifié comme le signal ($-R_2/R_1$), celui de $R_2$ apparaît tel quel en sortie (gain 1), celui de l'AOP voit le gain non inverseur :
+$$\overline{v_{out}^2}(f) = 4kTR_1\left(\frac{R_2}{R_1}\right)^2 + 4kTR_2 + \overline{e_n^2}\left(1 + \frac{R_2}{R_1}\right)^2.$$
+5. Avec $G = R_2/R_1 \gg 1$ : la contribution de $R_1$ ($4kTR_1G^2$) est $G$ fois plus grande que celle de $R_2$ ($4kTR_2 = 4kTR_1G$) ; celle de l'AOP vaut environ $\overline{e_n^2}G^2$. Les deux sources principales sont donc **$R_1$** et le **générateur $e_n$ de l'AOP** ; ramené à l'entrée, le bruit vaut environ $4kTR_1 + \overline{e_n^2}$ (@fig-td-ao-contributions).
+6. $G = 100$, $R_2 = 100$ kΩ, AOP négligé : $\overline{v_{out}^2}(f) = 1{,}656 \times 10^{-20} \times (10^3 \times 10^4 + 10^5) = 1{,}67 \times 10^{-13}\ \mathrm{V^2/Hz}$. Bande de bruit d'un ordre 1 ([chapitre 4](04-bruit-outils-types.qmd#eq-bnoise-ordre1)) : $B_{noise} = \frac{\pi}{2} \times 1\ \mathrm{MHz} = 1{,}57$ MHz, d'où $VQM = 2{,}63 \times 10^{-7}\ \mathrm{V^2}$ (513 µV efficaces). Signal de sortie : amplitude 100 mV, puissance $\frac{0{,}1^2}{2} = 5 \times 10^{-3}\ \mathrm{V^2}$.
+$$SNR_{out} = \frac{5 \times 10^{-3}}{2{,}63 \times 10^{-7}} \approx 1{,}9 \times 10^4, \quad \text{soit environ } 42{,}8\ \mathrm{dB}.$$
+(En prenant directement 1 MHz comme bande de bruit, on trouverait 44,8 dB : l'écart vient du facteur $\pi/2$.)
+:::
+::::
+
+![Contributions au bruit de sortie (DSP) de l'amplificateur inverseur de l'exercice 3 en fonction du gain $R_2/R_1$, pour $R_1 = 1$ kΩ à 300 K, avec un AOP de $e_n = 3\ \mathrm{nV/\sqrt{Hz}}$ (ordre de grandeur de l'OPA227 [bruit, p. 37]). La contribution de $R_2$ croît comme le gain, celles de $R_1$ et de l'AOP comme son carré. Calcul de Claude (Complément).](../figures/05-td-ao-contributions.svg){#fig-td-ao-contributions}
+
+Pour d'autres exercices corrigés sur ces notions (bruit équivalent, ENBW, facteur de bruit, température équivalente), voir les annales : [partiel 2016-2017](../annales/2016-2017-partiel-initiation-bruit.qmd) et [partiel 2015-2016](../annales/2015-2016-partiel-initiation-bruit.qmd).
+
+## À retenir {#sec-retenir-bruit-composants}
+
+- Un composant bruyant = composant **sans bruit** + générateurs de bruit (@prp-modeles-bruit).
+- Résistance : $4kTR$ en série ou $4kT/R$ en parallèle ; un réseau de résistances produit le bruit thermique de sa résistance équivalente (@def-modele-resistance, @exr-association-resistances).
+- Diode : $\overline{i_d^2} = 2qI_D$ (@eq-bruit-diode). Bipolaire : grenaille du collecteur $2qI_C$ (principal), de la base $2qI_B$, thermique de $r_{bb}$ ; simplifié $\overline{v_{bip}^2} = 2qI_C/g_m^2$ (@eq-bruit-bipolaire).
+- MOS : thermique du drain $4kT\gamma g_m$ (principal), $1/f$, thermique de $r_{gg}$ ; simplifié $\overline{v_{MOS}^2} = 4kT\frac{2}{3g_m}$ sur la grille (@eq-bruit-mos-tension) ; MOS en diode $\overline{i_{MOS}^2} = 4kT\frac23 g_m$ (@eq-bruit-mos-courant).
+- AOP : AOP sans bruit + $\overline{e_n^2}$ en série sur l'entrée $+$ + $\overline{i_n^2}$ sur les entrées ; bruit thermique et $1/f$ du premier étage (@def-modele-aop).
+- SNR : rapport des puissances (VQM) du signal et du bruit (@def-snr-bruit). Facteur de bruit $F = SNR_{in}/SNR_{out} \geq 1$, $NF = 10\log F$ (@eq-facteur-bruit) ; amplificateur : $F = 1 + \frac{\overline{v_{ampli}^2}(f) + R_s^2\overline{i_{ampli}^2}(f)}{4kTR_s}$, indépendant du gain (@eq-facteur-bruit-ampli).
+- Friis, étages adaptés : $F_{tot} = F_1 + \frac{F_2 - 1}{G_1} + \frac{F_3 - 1}{G_1G_2} + \dots$ (@eq-friis) ; le premier étage fixe le bruit : premier amplificateur faible bruit, à fort gain.
+- Source commune : $\overline{v_{ineq}^2} = 4kT(\frac{2}{3g_{m1}} + \frac{1}{g_{m1}^2R_L})$ (charge résistive), $4kT\frac{2}{3g_{m1}}(1 + \frac{g_{m2}}{g_{m1}})$ (charge active) : $g_{m1}$ grand, gain grand, $g_{m2} \ll g_{m1}$.
+- Amplificateur inverseur : $\overline{v_{out}^2} = 4kTR_1(\frac{R_2}{R_1})^2 + 4kTR_2 + \overline{e_n^2}(1 + \frac{R_2}{R_1})^2$ ; sources principales : $R_1$ et $e_n$.

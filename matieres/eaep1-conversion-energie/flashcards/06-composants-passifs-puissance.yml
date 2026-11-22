@@ -1,0 +1,175 @@
+# Flashcards — EAEP1, chapitre 6 : Composants de puissance passifs.
+# Générées le 2026-11-19 à partir du cours validé (validation déléguée par Armand). Format : conventions.md § 10.
+matiere: eaep1
+chapitre: 6
+cours: cours/06-composants-passifs-puissance.qmd
+ids-retires: []
+cartes:
+
+  - id: eaep1-passifs-frequence
+    type: raisonnement
+    question: |
+      Pourquoi cherche-t-on des fréquences de découpage élevées du point de vue des composants passifs ?
+    reponse: |
+      L'énergie maximale à stocker dans $L$ et $C$ (filtrage sans résistance) est proportionnelle à la période de découpage : composants plus petits et moins chers.
+    ref: sec-stockage-decoupage
+    source: officiel
+
+  - id: eaep1-filtre-lc
+    type: formule
+    question: |
+      Fonction de transfert du filtre LC de sortie (à vide) et valeur moyenne transmise ?
+    reponse: |
+      $$F(p) = \frac{1}{1 + LCp^2}$$
+      $\langle u_e \rangle = \alpha U_{DC}$ est transmise intégralement.
+    ref: eq-filtre-lc
+    source: officiel
+
+  - id: eaep1-grandeurs-dimensionnantes
+    type: propriete
+    question: |
+      Grandeurs dimensionnantes d'une inductance et d'un condensateur ?
+    reponse: |
+      Inductance : $L$, $I_{max}$ ($\frac12 LI_{max}^2$), $I_{rms}$ (Joule), $U_{max}$ (isolement). Condensateur : $C$, $U_{max}$ ($\frac12 CU_{max}^2$), $I_{rms}$ (échauffement).
+    ref: sec-stockage-decoupage
+    source: officiel
+
+  - id: eaep1-energie-max-condensateur
+    type: formule
+    question: |
+      Énergie maximale stockable dans un condensateur en fonction du diélectrique ?
+    reponse: |
+      $$E_{max} = \frac{\varepsilon_0}{2}\,\varepsilon_r\,E_d^2\,S\,e$$
+      $E_d$ : champ disruptif ; $Se$ : volume de diélectrique.
+    ref: eq-energie-condensateur
+    source: officiel
+
+  - id: eaep1-modele-condensateur
+    type: definition
+    question: |
+      Modèle simplifié (type D) d'un condensateur et sa fréquence de résonance ?
+    reponse: |
+      $ESR$, $ESL$ et $C$ en série ;
+      $$F_0 = \frac{1}{2\pi\sqrt{ESL \cdot C}}$$
+      inductif au-delà de $F_0$, $|Z| = ESR$ à la résonance.
+    ref: eq-resonance-condensateur
+    source: officiel
+
+  - id: eaep1-ondulation-esr
+    type: piege
+    question: |
+      Électrolytique de 270 µF (ESR 120 mΩ) à 200 kHz : qui fixe l'ondulation de sortie ?
+    reponse: |
+      L'ESR : $|Z_C| \approx 3$ mΩ ≪ 120 mΩ, donc $\Delta U \approx ESR \cdot \Delta I_L$, et non $\Delta I_L/(8CF)$.
+    ref: sec-condensateur-modele
+    source: complement
+
+  - id: eaep1-ceramique-classes
+    type: relation
+    question: |
+      Céramiques classe 1 (C0G) et classe 2 (X7R) : différences et usages ?
+    reponse: |
+      Classe 1 ($\varepsilon_r < 500$) : stables, précises, linéaires, faibles pertes, plus chères. Classe 2 ($\varepsilon_r > 500$, BaTiO₃) : forte capacité volumique, bon marché, mais $C$ dépend de $U$ et $T$ : surtout découplage.
+    ref: sec-technologies-condensateurs
+    source: officiel
+
+  - id: eaep1-electrolytiques
+    type: propriete
+    question: |
+      Trois caractéristiques des condensateurs électrolytiques ?
+    reponse: |
+      Polarisés (oxyde isolant) ; forte énergie volumique mais ESR relativement élevée ; sensibles à la température (à froid $C$ baisse et ESR augmente, à chaud la fuite augmente).
+    ref: sec-technologies-condensateurs
+    source: officiel
+
+  - id: eaep1-energie-inductance
+    type: formule
+    question: |
+      Énergie maximale stockable dans une inductance à induction maximale donnée ?
+    reponse: |
+      $$E_{max} = \frac{B_{max}^2}{2\mu}\,S\,l$$
+      proportionnelle au volume et à l'inverse de la perméabilité.
+    ref: eq-energie-inductance
+    source: officiel
+
+  - id: eaep1-role-entrefer
+    type: raisonnement
+    question: |
+      Pourquoi les inductances de puissance ont-elles un entrefer ?
+    reponse: |
+      À volume donné, il faut une réluctance élevée (perméabilité faible) pour stocker de l'énergie : le ferromagnétique canalise le champ, l'entrefer stocke l'énergie.
+    ref: sec-inductances
+    source: officiel
+
+  - id: eaep1-transformateur-parfait
+    type: propriete
+    question: |
+      Un transformateur parfait stocke-t-il de l'énergie ?
+    reponse: |
+      Non : réluctance nulle, circuit sans entrefer, inductance propre infinie ; $n_1 i_1 = n_2 i_2$.
+    ref: sec-transformateur
+    source: officiel
+
+  - id: eaep1-inductance-air
+    type: propriete
+    question: |
+      Avantage et inconvénients d'une inductance à air ?
+    reponse: |
+      Pas de saturation ; mais beaucoup de volume et de rayonnement. $L \propto n^2$ (formules de Nagaoka).
+    ref: sec-inductances-air
+    source: officiel
+
+  - id: eaep1-pertes-fer
+    type: formule
+    question: |
+      Dépendance des pertes par hystérésis et par courants de Foucault en $F$ et $B_{max}$ ?
+    reponse: |
+      Hystérésis : $\propto F\,B_{max}^2\,V$. Foucault : $\propto F^2 B_{max}^2\,V$.
+    ref: sec-inductances-noyau
+    source: officiel
+
+  - id: eaep1-produit-aires
+    type: formule
+    question: |
+      Méthode du produit des aires pour une inductance ?
+    reponse: |
+      $$E_{max} = \frac12\,k_w k_i B_{max} J_{max}\,(A_eA_w)$$
+      $k_w$ : remplissage en cuivre, $k_i = I_{max}/I_{rms}$, $J$ : densité de courant.
+    ref: eq-produit-aires
+    source: officiel
+
+  - id: eaep1-abaque-entrefer
+    type: piege
+    question: |
+      Abaque fabricant $LI^2$ / entrefer : que représente l'entrefer lu ?
+    reponse: |
+      La somme des entrefers rencontrés par les lignes de champ (le plus souvent deux entrefers dans un noyau E).
+    ref: sec-dimensionnement-magnetique
+    source: officiel
+
+  - id: eaep1-nombre-spires-al
+    type: formule
+    question: |
+      Nombre de spires à partir de l'inductance spécifique $A_L$ ?
+    reponse: |
+      $A_L = L/n^2$ (perméance, inverse de la réluctance), donc $n = \sqrt{L/A_L}$.
+    ref: av-al-definition
+    source: complement
+
+  - id: eaep1-densite-courant
+    type: resultat
+    question: |
+      Règle de métier pour la densité de courant dans un bobinage ?
+    reponse: |
+      Entre 4 et 8 A/mm², puis vérifier que l'enroulement loge dans la fenêtre de bobinage.
+    ref: sec-dimensionnement-magnetique
+    source: officiel
+
+  - id: eaep1-effet-peau
+    type: exercice
+    question: |
+      Épaisseur de peau à 100 kHz avec $\delta = 70 f^{-0{,}5}$ mm ? Conséquence pour un fil de 3,8 mm ?
+    reponse: |
+      $\delta = 0{,}22$ mm : seule une couronne d'environ 2,5 mm² sur 11,3 mm² conduit l'alternatif, $R_{AC} \approx 4{,}5\,R_{DC}$.
+    ref: exr-dimensionnement-inductance
+    source: complement

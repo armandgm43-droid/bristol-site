@@ -1,0 +1,187 @@
+# Flashcards — NUMR1, chapitre 5 : La couche transport : UDP et TCP.
+# Générées le 2026-11-21 à partir du cours validé (validation déléguée). Format : conventions.md § 10.
+matiere: numr1
+chapitre: 5
+cours: cours/05-transport-udp-tcp.qmd
+ids-retires: []
+cartes:
+
+  - id: numr1-port
+    type: definition
+    question: |
+      Qu'est-ce qu'un port ?
+    reponse: |
+      Entier de 16 bits qui identifie une application sur une machine (un port local, un port distant).
+    ref: def-port
+    source: officiel
+
+  - id: numr1-socket-couple
+    type: definition
+    question: |
+      Qu'est-ce qu'une socket au sens réseau, et qu'est-ce qui identifie complètement un échange ?
+    reponse: |
+      Le couple (adresse IP, numéro de port). La combinaison de deux sockets identifie complètement l'échange UDP ou TCP entre deux applications.
+    ref: def-socket
+    source: officiel
+
+  - id: numr1-ports-reserves
+    type: definition
+    question: |
+      Ports réservés de FTP, SSH, TELNET et WWW ? Où sont-ils définis sous UNIX ?
+    reponse: |
+      21, 22, 23, 80 ; fichier `/etc/services`.
+    ref: tbl-ports-reserves
+    source: officiel
+
+  - id: numr1-port-client-serveur
+    type: propriete
+    question: |
+      Quel numéro de port prennent un serveur et un client ?
+    reponse: |
+      Le serveur : un port *well-known* (réservé). Le client : un port élevé non affecté, attribué par le système.
+    ref: sec-ports-sockets
+    source: officiel
+
+  - id: numr1-trois-couples
+    type: propriete
+    question: |
+      De quels couples de valeurs a-t-on besoin pour communiquer, et lesquels renseigne le programmeur ?
+    reponse: |
+      Adresses physiques, adresses IP et ports, source et destination. L'adresse physique destination vient d'ARP ; le programmeur ne renseigne que l'adresse IP et le port **destination**.
+    ref: prp-six-valeurs
+    source: officiel
+
+  - id: numr1-udp-proprietes
+    type: definition
+    question: |
+      Propriétés d'UDP et taille de son en-tête ?
+    reponse: |
+      Non connecté, non fiable, sans garantie (RFC 768) ; en-tête de 8 octets : ports source et destination, longueur, checksum (facultatif) ; UDP/IP = 28 octets.
+    ref: def-udp
+    source: officiel
+
+  - id: numr1-udp-non-assure
+    type: propriete
+    question: |
+      Que n'assure pas UDP, et quand le préférer à TCP ?
+    reponse: |
+      Ni connexion, ni retransmission, ni séquencement, ni contrôle de flux. Préférable pour transmettre rapidement sur un réseau local.
+    ref: prp-udp-non-fiable
+    source: officiel
+
+  - id: numr1-tcp-proprietes
+    type: definition
+    question: |
+      Propriétés du transport assuré par TCP ?
+    reponse: |
+      Connecté (connexion, transfert, libération), fiable (contrôle et retransmission), sans perte (octets numérotés), ordonné, acquittements, contrôle de flux par fenêtre glissante, *full duplex*. RFC 793.
+    ref: sec-tcp
+    source: officiel
+
+  - id: numr1-send-and-wait
+    type: definition
+    question: |
+      Qu'est-ce que le mécanisme Send and Wait, et quel est son défaut ?
+    reponse: |
+      On émet un segment et on attend son acquittement avant le suivant (retransmission si la temporisation expire). Le réseau est très mal exploité : il n'est utilisé que pendant la transmission.
+    ref: def-send-and-wait
+    source: officiel
+
+  - id: numr1-fenetre-glissante
+    type: definition
+    question: |
+      Principe de la fenêtre glissante ?
+    reponse: |
+      L'émetteur peut envoyer plusieurs segments avant de recevoir un acquittement ; chaque acquittement fait glisser la fenêtre. Si elle est assez grande, l'émission n'est jamais bloquée.
+    ref: def-fenetre-glissante
+    source: officiel
+
+  - id: numr1-fenetre-tcp-octets
+    type: propriete
+    question: |
+      Particularités de la fenêtre glissante de TCP ?
+    reponse: |
+      Elle porte sur les **octets** (numérotation séquentielle, 3 pointeurs, dans les deux sens) ; sa taille varie : le récepteur annonce ce qu'il peut accepter (Window), départ lent (*slow start*) ; réduire la fenêtre réduit le débit : contrôle de flux.
+    ref: prp-fenetre-variable
+    source: officiel
+
+  - id: numr1-sequence-acknowledge
+    type: definition
+    question: |
+      Que contiennent les champs Sequence Number et Acknowledge Number de TCP ?
+    reponse: |
+      SN : numéro (en octets) du premier octet de données du segment. AN : numéro du dernier octet reçu + 1, c'est-à-dire du prochain octet attendu ; il acquitte tous les octets précédents.
+    ref: av-sequence-number
+    source: officiel
+
+  - id: numr1-entete-tcp-taille
+    type: resultat
+    question: |
+      Taille de l'en-tête TCP, et avec IP ? Sur quoi porte le checksum TCP ?
+    reponse: |
+      20 octets ; TCP/IP = 40 octets. Le checksum TCP couvre l'en-tête **et** les données (celui d'IP, l'en-tête seul).
+    ref: sec-entete-tcp
+    source: officiel
+
+  - id: numr1-indicateurs-tcp
+    type: definition
+    question: |
+      Rôle des indicateurs SYN, ACK, FIN, RST, PSH et URG ?
+    reponse: |
+      SYN : établissement ; ACK : tenir compte de l'AN ; FIN : fin de connexion ; RST : reprendre la connexion au début ; PSH : délivrer immédiatement ; URG : segment urgent (Urgent Pointer valide).
+    ref: tbl-champs-entete-tcp
+    source: officiel
+
+  - id: numr1-piggy-backing
+    type: definition
+    question: |
+      Qu'est-ce que le *piggy backing* ?
+    reponse: |
+      L'envoi d'un acquittement dans un segment qui transporte aussi des données (les acquittements ne sont pas obligatoires à chaque segment).
+    ref: sec-entete-tcp
+    source: officiel
+
+  - id: numr1-connexion-tcp
+    type: methode
+    question: |
+      Échanges de l'établissement d'une connexion TCP ?
+    reponse: |
+      SYN, SN = $x$ ; puis SYN, SN = $y$ avec ACK, AN = $x+1$ ; puis ACK, AN = $y+1$ (échange en trois temps).
+    ref: prp-connexion-tcp
+    source: officiel
+
+  - id: numr1-liberation-tcp
+    type: methode
+    question: |
+      Échanges de la libération d'une connexion TCP ?
+    reponse: |
+      FIN, SN = $x$ ; ACK, AN = $x+1$ ; (fin de l'application distante) FIN, SN = $y$ ; ACK, AN = $y+1$. Chaque sens est fermé séparément.
+    ref: prp-connexion-tcp
+    source: officiel
+
+  - id: numr1-commandes-unix
+    type: definition
+    question: |
+      Rôle des commandes `ifconfig`, `netstat`, `route`, `arp -a`, `ping` et `traceroute` ?
+    reponse: |
+      Configuration de l'interface ; statistiques (table de routage, échanges UDP/TCP) ; table de routage ; cache ARP ; tester si une machine est « vivante » ; tracer le chemin vers une machine.
+    ref: tbl-commandes-unix
+    source: officiel
+
+  - id: numr1-fichiers-unix
+    type: definition
+    question: |
+      Que contiennent `/etc/hosts`, `/etc/networks` et `/etc/services` ?
+    reponse: |
+      Associations adresse IP – nom de machine ; adresse de réseau – nom de réseau ; numéro de port – nom de service.
+    ref: tbl-fichiers-unix
+    source: officiel
+
+  - id: numr1-ipv6-ipsec
+    type: propriete
+    question: |
+      Quelles réponses aux limites de TCP/IP le support cite-t-il ?
+    reponse: |
+      Pénurie d'adresses (classe B épuisée) : IPv6, adresses de 128 bits ($2^{128} \approx 3{,}4 \times 10^{38}$). Sécurité absente au niveau IP : IPsec.
+    ref: sec-bilan-tcpip
+    source: officiel

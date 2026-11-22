@@ -18,11 +18,19 @@ number-sections: false
 | Enseignants | à compléter |
 | Année | 2026-2027 |
 
+> **Avertissement : cours reconstruit à partir de notes externes, aucun support officiel.** Le seul document de cours disponible est une page de notes manuscrites d'un ancien élève (promotion 2023, `notes-2023`). Le chapitre en reprend tout le contenu (blocs *Notes externes*) ; les explications, méthodes et solutions ajoutées sont de Claude (blocs *Complément*). À relire avec un œil critique.
+
 ## Chapitres
 
-**Aucun support officiel reçu** (le dossier Moodle de l'archive est vide). Plan à établir quand le support ou les notes d'Armand arriveront.
+Plan établi le 21 novembre 2026 (validation déléguée par Armand) à partir de l'unique page de notes ; les annales servent à vérifier la couverture et fournissent les exemples.
 
-*Plan à établir.*
+| N° | Chapitre | Contenu | Statut |
+|---|---|---|---|
+| 1 | [Régimes de commutation et schéma aux variations](cours/01-regimes-schema-variations.qmd) | repos, régimes impulsionnel, transitoire et permanent ; continuité ; schéma aux variations ; schéma instantané ; exemples des partiels 2017-2018 et 2022-2023 | [Flashcards générées]{.statut .flashcards} |
+
+Rédigé, vérifié et validé le 21 novembre 2026 (validation déléguée) ; aucun bloc *À vérifier* restant (deux doutes de lecture levés). **15 flashcards**, paquet « EANA1 » de l'application de révision.
+
+**Sujets des annales sans source de cours**, non rédigés (aucune note ni support) : diodes en commutation, transistor en commutation commandé à travers un condensateur, multivibrateurs et temporisation (LM555, astable à AOP, portes CMOS), pompe de charge à diodes. Leurs exercices sont corrigés dans les pages d'annales ci-dessous ; ils deviendront des chapitres si un support ou des notes arrivent.
 
 ## Annales corrigées
 
@@ -40,12 +48,20 @@ Exercices repris : le transistor commandé à travers un condensateur (2013-2014
 
 ## Table des notations
 
-À compléter lors de l'analyse du premier chapitre.
+| Grandeur | Notation du cours | Autres notations des sources |
+|---|---|---|
+| Différence de potentiel (tension aux bornes d'un composant) | $\Delta V_C$, $\Delta V_D$ | $\Delta V_{C_2}$ (notes) |
+| Saut à la commutation | $\delta X = X(0^+) - X(0^-)$ | $\Delta V_s$ (sujet 2017-2018, ex. I) |
+| Instants juste avant, juste après la commutation | $0^-$, $0^+$ | |
+| Sortie | $V_{out}$ | $V_s$ (sujets 2013-2018) |
+| Régime impulsionnel, régime permanent | RI, RP (abréviations des notes) | |
+| Diode linéarisée : tension de seuil, résistance dynamique | $V_D$, $R_D$ | |
 
 ## Conventions de la matière
 
 - **Numéros de page** cités : pages du PDF.
-- Autres conventions (signe de la TF, notations…) : à fixer à l'analyse.
+- **Flèches de tension** : la pointe désigne le premier potentiel ($\Delta V_C = V_A - V_B$ pour une flèche dessinée de $B$ vers $A$), comme dans les corrigés d'annales.
+- **Lettres $\Delta$ et $\delta$** : $\Delta$ pour une différence de potentiel, $\delta$ pour un saut à la commutation.
 
 ## Sources
 
@@ -53,11 +69,12 @@ Inventaire complet : `analyses/inventaire-sources.md` (non publié). Sources bru
 
 | id | Source | Nature | Remarque |
 |---|---|---|---|
-| `notes-2023` | `notes/2023-notes-cours.pdf` | externe | 2 p. (ancien élève) ; contenu à relever à l'analyse |
+| `notes-2023` | `notes/2023-notes-cours.pdf` | externe | 2 p. (ancien élève) : p. 1 seule écrite (régimes, schéma aux variations), p. 2 blanche ; chapitre 1 |
 | — | `annales/` | officielle | partiels 2013-2018 et 2022-2023 |
 
 La nature `externe` désigne des documents qui ne viennent ni des enseignants ni d'Armand (notes et corrigés manuscrits d'un ancien élève, promotion 2023). Dans les chapitres, leur contenu ira en bloc *Notes externes* (`conventions.md` § 5.1).
 
 ## Remarques
 
-- Matière en attente de sources.
+- Une seule page de notes de cours : la matière reste en attente d'un support officiel ou de notes de 2026-2027 pour les autres sujets.
+- Rapports : `analyses/inventaire-sources.md` (plan), `analyses/01-regimes-schema-variations.md`, `analyses/session-2026-11-21.md` (non publiés).

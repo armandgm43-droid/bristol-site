@@ -1,0 +1,425 @@
+---
+title: "Circuits FPGA"
+matiere: numc1
+chapitre: 5
+enseignants: ["Bertrand Le Gal"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-19
+sources:
+  - id: fpga
+    fichier: support/circuits-fpga-le-gal.pdf
+    nature: officielle
+    version: "EN201, « Technologie des circuits numériques — les circuits FPGA », 2022-2023 (version d'une année antérieure, fournie par un ancien élève)"
+    pages: "1-110"
+  - id: td3
+    fichier: td/td03-vhdl-placement-routage.pdf
+    nature: officielle
+    version: "EN201, TD n° 3 « Du VHDL au placement-routage » (fichier reçu sous le nom EN208_TD2_VHDL)"
+    pages: "1-4"
+  - id: td4
+    fichier: td/td04-vhdl-synthese-additionneur-fpga.pdf
+    nature: officielle
+    version: "EN201, TD n° 4 « Synthèse d'additionneur dans un circuit FPGA » (fichier reçu sous le nom EN208_TD3_VHDL)"
+    pages: "1-5"
+  - id: corrige-2023-td4
+    fichier: corriges/2023-td04-synthese-additionneur-fpga.pdf
+    nature: externe
+    version: "corrigé manuscrit d'un ancien élève (promotion 2023)"
+    pages: "1-3"
+---
+
+{{< include /_macros.qmd >}}
+
+Un FPGA (*Field Programmable Gate Array*) est un circuit **déjà fabriqué** que l'on configure après coup pour réaliser n'importe quelle fonction numérique ([chapitre 3](03-conception-circuits-integres.qmd#def-fpga-conception)). Ce chapitre situe les FPGA parmi les circuits (re)configurables, détaille leur architecture (élément logique à LUT et bascule, interconnexions, blocs dédiés DSP et RAM), leur configuration, les principales familles du marché, leur flot de conception et les systèmes sur puce programmables (SoPC). Les deux TD refont à la main la synthèse et le placement-routage.
+
+## Cibles technologiques et circuits reconfigurables {#sec-cibles-reconfigurables}
+
+Plan du support [fpga, p. 3] : introduction (classification, évolution, contexte d'utilisation) ; architecture (élément configurable de base, blocs dédiés DSP et RAM) ; configuration ; fabricants (Xilinx, Altera) ; flot de conception ; systèmes sur puce programmables.
+
+Pour intégrer une application numérique, trois grandes familles de cibles [fpga, p. 6] : l'**implantation logicielle** (processeur), le **codesign** et les *soft-cores* (logiciel + matériel), et l'**architecture dédiée**, en particulier le circuit **ASIC** préconçu et fondu par un tiers. Un ASIC part d'une description dans un langage de description, passe par le *design* du circuit, puis par une fonderie (Intel, TSMC…) qui le fabrique à partir de la matière première (sable) [fpga, p. 8].
+
+Les circuits programmables **ne sont pas vraiment des ASIC** [fpga, p. 9] : ils sont directement disponibles chez le fournisseur, leur développement et leur programmation sont « rapides », et ils ne demandent pas de fonderie.
+
+| Famille | Taille typique |
+|---|---|
+| PLD (*Programmable Logic Device*) | 100 à 200 portes |
+| CPLD (*Complex PLD*) | 5 à 10 k portes |
+| FPGA (*Field Programmable Gate Array*) | plus de $10^6$ portes |
+
+: Familles de circuits (re)programmables [fpga, p. 9]. {#tbl-familles-reconfigurables}
+
+| | Antifusible | EPROM (EEPROM, flash) | SRAM |
+|---|---|---|---|
+| Facilité de programmation | faible | très importante | importante |
+| Densité | faible | élevée | très élevée |
+| Famille de circuit | FPGA | PLD, CPLD | CPLD, FPGA |
+| Reprogrammabilité | non | oui | oui |
+
+: Techniques de programmation [fpga, p. 10]. {#tbl-techniques-programmation}
+
+::: {.a-verifier .tranche #av-antifusible-densite}
+**Source** [fpga, p. 10] : densité « faible » pour les antifusibles ; [conception, p. 24] (chapitre 3) : antifusibles « extrêmement intégré[s] ».
+
+**Problème** : les deux supports semblent se contredire sur la densité de la technologie antifusible.
+
+**Proposition** : les deux affirmations ne portent pas sur la même chose. L'antifusible est un élément de connexion très petit ([chapitre 3](03-conception-circuits-integres.qmd#tbl-programmation-interconnexions)) ; la « densité faible » du tableau de B. Le Gal porte vraisemblablement sur la capacité des circuits disponibles dans cette technologie, à fabrication plus complexe que le CMOS. Retenir les deux, chacune avec son sens.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+::: {#def-pal}
+## PAL
+
+[fpga, p. 11] Un PAL comporte un ensemble d'opérateurs **ET** sur lesquels se connectent les variables d'entrée et leurs compléments, un ensemble d'opérateurs **OU** qui reçoivent les sorties des ET, et une éventuelle structure de sortie (inverseurs, logique trois états, registres…). Les interconnexions de ces matrices sont **programmables** (fusibles).
+:::
+
+- **CPLD** [fpga, p. 12] : un ensemble de fonctions de type PAL (blocs logiques) reliées par une **matrice de connexion** centrale, entourées de blocs d'entrée-sortie. Intérêt : circuits numériques de faible complexité (5 000 à 100 000 portes). Exemples : Altera MAX II (240 à 2 200 éléments logiques), Xilinx CoolRunner-II (32 à 512 *macrocells*).
+- **FPGA** [fpga, p. 13] : de nombreux **modules logiques** et un **réseau d'interconnexions** entre eux, **non centralisé** (canaux de routage et connexions programmables), entourés de blocs d'entrée-sortie ; deux familles, à **SRAM** (reprogrammable) et à **antifusibles** (non reprogrammable) ; capacités d'intégration élevées.
+
+::: {.complement}
+La différence entre CPLD et FPGA est donc l'organisation du routage : une matrice centrale unique dans le CPLD (temps de propagation prévisibles, mais taille limitée), un réseau maillé réparti entre les blocs dans le FPGA (grande capacité, mais délais qui dépendent du placement et du routage).
+:::
+
+| Caractéristique | FPGA SRAM | CPLD | ASIC *standard cell* | ASIC *full custom* |
+|---|---|---|---|---|
+| Densité (portes/m²) | 1 500 à 6 500 (0,13 µm à 90 nm) | faible (0,18 µm) | grande (90 nm) | grande (90 nm) |
+| Performance | 500 MHz, 10 Gbit/s | 200 MHz | quelques GHz, 12 Gbit/s | quelques GHz, 20 Gbit/s |
+| Consommation | grande | grande | faible | faible |
+| Flexibilité | grande | grande | aucune | aucune |
+| Temps de conception | court | court | long | très long |
+| Utilisation des outils | facile | facile | complexe | complexe |
+| Coût de conception | faible | faible | élevé | très élevé |
+| Volume de production | faible et moyen | faible et moyen | > 1 000 000 pièces | > 1 000 000 pièces |
+
+: Circuits (re)configurables et ASIC [fpga, p. 15]. {#tbl-fpga-vs-asic}
+
+Le support illustre ensuite l'évolution des technologies et des coûts de production [fpga, p. 16-17], le contexte d'utilisation des FPGA (prototypage avant une production de masse, ou production en petite et moyenne série) [fpga, p. 18], leurs domaines d'utilisation dans l'industrie en 2008 et 2018 [fpga, p. 19-20] et le classement des vendeurs [fpga, p. 21].
+
+## Classification des FPGA {#sec-classification-fpga}
+
+[fpga, p. 22]
+
+- **Selon le mode de configuration** : FPGA à **antifusibles** (programmable une fois : le circuit est figé physiquement au niveau des connexions) ; FPGA à **cellules SRAM** (reprogrammable : les interconnexions sont modifiées par les cellules SRAM).
+- **Selon l'architecture interne** : architecture en **îlots de calcul**, architecture **hiérarchique**, architecture **logarithmique**.
+
+**Architecture en îlots** [fpga, p. 25] : les éléments fonctionnels (logique, mémoire, E/S) sont regroupés sous forme de **matrice** ; le support l'attribue à Xilinx et Atmel. La régularité de cette architecture se voit sur les photographies de puces (Virtex II, Virtex 4, comparés à des processeurs et à un GPU) [fpga, p. 26].
+
+**Architecture hiérarchique** [fpga, p. 41] : chaque niveau $i$ correspond à une matrice de $4^{2i}$ cellules ; les réseaux de routage dépendent du niveau de hiérarchie. Le support l'attribue à Xilinx, puis aux FPGA d'Altera et de Lattice.
+
+::: {.a-verifier .tranche #av-architecture-xilinx}
+**Source** [fpga, p. 25] : architecture en matrice (îlots) : « Type d'architecture employé chez Xilinx et Atmel » ; [fpga, p. 41] : architecture hiérarchique : « Type d'architecture employé chez Xilinx », puis « Architecture utilisée dans les FPGA de chez Altera et Lattice ».
+
+**Problème** : Xilinx est cité pour deux architectures différentes ; par ailleurs, le titre de la diapositive p. 25 (« Les domaines d'utilisation des FPGA dans l'industrie (2008) ») est celui de la p. 19, recopié par erreur.
+
+**Proposition** : retenir pour Xilinx l'organisation **matricielle en îlots** (cohérente avec les CLB et le « tableau de matrices de connexion » de la p. 37), le caractère hiérarchique portant sur le **réseau de routage** (ressources de routage hiérarchiques, p. 37) ; retenir l'architecture hiérarchique pour Altera et Lattice.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+## L'élément logique de base {#sec-element-logique}
+
+::: {#def-lut}
+## LUT (*Look-Up Table*)
+
+Une LUT à $n$ entrées est une **mémoire de $2^n$ bits** adressée par les entrées : elle réalise **n'importe quelle** fonction logique de $n$ variables, dont la table de vérité est précalculée et chargée dans la mémoire [fpga, p. 27, 29]. Une LUT4 est une mémoire de 16 bits.
+:::
+
+La **cellule de base** étudiée par le support est composée d'une **LUT à 4 entrées** et d'une **bascule D** (*flip-flop*), pour la logique séquentielle [fpga, p. 27] ; les cellules réelles sont un peu plus complexes.
+
+![Cellule élémentaire : LUT4 (logique combinatoire), bascule D (logique séquentielle) et multiplexeur de sortie commandé par un bit de configuration (sortie combinatoire ou registre). D'après le support [fpga, p. 27, 39] ; le multiplexeur de sortie et son bit de configuration sont reconstruits, d'après les éléments logiques du TD 3 (@exr-td3-placement-routage).](../figures/05-cellule-lut4.svg){#fig-cellule-lut4}
+
+### Cas d'étude : ASIC ou FPGA {#sec-cas-etude-lut}
+
+Fonction : $O = E_3 E_1 + E_2 E_0 + E_1 E_0$ [fpga, p. 28-32].
+
+- **Solution ASIC** [fpga, p. 28] : l'équation est réalisée avec des portes ET et OU ; l'intégration est contrainte par la **bibliothèque de portes** fournie par le fondeur.
+- **Solution FPGA** [fpga, p. 29] : l'intégration est contrainte par les **ressources disponibles** dans le FPGA. Il faut **précalculer le contenu de la mémoire** (LUT4 = mémoire de 16 bits) à partir de la fonction. Quelle que soit la complexité de la fonction (4 entrées au plus), il faut **1 LUT4** ; mais une fonction à 1 entrée (NON) consomme aussi 1 LUT4.
+
+Le support donne la table de vérité de la LUT (entrées $I_3 = E_3$ … $I_0 = E_0$), regroupe les lignes par 4 pour former le paramètre `INIT` en hexadécimal, et l'instanciation VHDL de la primitive Xilinx `LUT4` [fpga, p. 31-32] :
+
+```vhdl
+LIBRARY UNISIM;
+USE UNISIM.Vcomponents.ALL;
+-- ...
+ARCHITECTURE ArcTop OF top IS
+BEGIN
+  i_LUT : LUT4
+    GENERIC MAP( INIT => x"BEB8" )
+    PORT MAP( I0 => I0, I1 => I1, I2 => I2, I3 => I3, O => O );
+END ArcTop;
+```
+
+::: {.a-verifier .tranche #av-lut-init-beb8}
+**Source** [fpga, p. 31-32] : la table de vérité du cas d'étude donne $O = 1$ pour les entrées $I_3 I_2 I_1 I_0$ = 0011, 0100, 0101, 0111, 1001, 1010, 1011, 1100, 1101, 1111, et `INIT => x"BEB8"`.
+
+**Problème** : `x"BEB8"` est cohérent avec cette table (bit $k$ de `INIT` = sortie pour l'entrée de valeur $k$), mais la table ne correspond pas à l'équation annoncée $O = E_3E_1 + E_2E_0 + E_1E_0$ : pour 0100 ($E_2$ seul), 1001 ($E_3$ et $E_0$) et 1100 ($E_3$ et $E_2$), aucun produit n'est vrai ($O = 0$) ; pour 1110 ($E_3$ et $E_1$), $O = 1$. Par ailleurs, les regroupements par 4 lignes de la diapositive sont décalés d'une ligne.
+
+**Proposition** : pour l'équation annoncée, $O = 1$ pour 0011, 0101, 0111, 1010, 1011, 1101, 1110, 1111, soit `INIT => x"ECA8"` (bits 15 à 12 : 1110 = E ; 11 à 8 : 1100 = C ; 7 à 4 : 1010 = A ; 3 à 0 : 1000 = 8).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+::: {.complement}
+**Méthode** pour calculer `INIT` : écrire la table de vérité dans l'ordre des entrées croissantes ($I_3 I_2 I_1 I_0$ de 0000 à 1111) ; le bit $k$ de `INIT` est la sortie pour l'entrée de valeur $k$. On lit les sorties de bas en haut par paquets de 4 (entrées 15 à 12, puis 11 à 8, etc.), chaque paquet donnant un chiffre hexadécimal, du poids fort au poids faible.
+:::
+
+**Ce que permet une LUT4** [fpga, p. 33] : un additionneur 1 bit, une mémoire de 16 bits, un registre à décalage, toutes les équations logiques à 4 entrées… Limite : une équation à $n > 4$ entrées demande **plusieurs LUT4 interconnectées**.
+
+**Combien d'entrées pour la LUT ?** [fpga, p. 34-35] Beaucoup d'entrées donnent des mémoires énormes, mais moins de LUT sur le chemin de calcul ; c'est un compromis entre surface, nombre de LUT et temps critique (étude d'Ahmed et Rose, 2004). Aujourd'hui, les LUT ont **6 à 8 entrées** et **1 ou 2 sorties**. Chez Xilinx, le passage des LUT4 (Virtex-4) aux **LUT6** (Virtex-5, 6, 7) a été réalisé en factorisant deux LUT de taille inférieure : moins d'étages de logique à traverser pour les fonctions complexes (chemin critique), mais un risque d'inefficacité (une LUT6 pour implanter B = NON A), d'où un fonctionnement en **mode 2 sorties**.
+
+### Interconnexions {#sec-interconnexions-fpga}
+
+[fpga, p. 36-37]
+
+- Les **blocs de connexion** (BC) relient les éléments configurables au réseau de routage ;
+- les **matrices de connexion** (MC, topologies *Universal* ou *Wilton*) relient les blocs de connexion entre eux.
+
+L'architecture peut être vue comme un **tableau de matrices de connexion** ; les ressources de routage sont **hiérarchiques**, et il existe des ressources de routage **dédiées aux horloges et aux retenues**.
+
+### Ressources spécialisées et CLB {#sec-clb}
+
+En théorie, toutes les fonctions numériques peuvent être intégrées avec des LUT, mais certaines implantations sont inefficaces. D'où l'ajout de **ressources spécialisées** [fpga, p. 38] : blocs mémoire (RAM 18/36 kbits), blocs DSP (MAC), et d'autres blocs dédiés (PLL, PCIe, Ethernet…).
+
+::: {#def-clb}
+## CLB (*Configurable Logic Block*)
+
+Élément logique configurable de base chez Xilinx, construit à partir de **cellules élémentaires** (2 à 4 en règle générale) [fpga, p. 39]. Chaque cellule élémentaire comprend un **générateur de fonction LUT**, une **chaîne de propagation rapide de la retenue** et une **bascule D**.
+:::
+
+Dans la terminologie Xilinx (série 7), un CLB contient des *slices* ; une *slice* compte 4 LUT6 (chacune avec deux sorties O6 et O5) et 8 registres ; certaines *slices* peuvent servir de mémoire et sont placées près des colonnes de blocs DSP [fpga, p. 40].
+
+Chez **Altera**, la cellule de base est plus complexe [fpga, p. 48-53] : l'**ALM** (*Adaptive Logic Module*) associe une ALUT, 2 registres et 2 additionneurs complets ; l'*Adaptive LUT* est une LUT à 8 entrées à plusieurs sorties, découpable en LUT plus petites pour maximiser l'occupation. Du Stratix II au Stratix V, le nombre de registres par ALM passe de 2 à 4.
+
+::: {.complement}
+Le support illustre aussi la synthèse d'un premier TP (gestion d'un bouton rotatif et allumage de LED) : vue RTL et vue technologique après synthèse, puis résultat du placement-routage (39 bascules et 53 LUT4 utilisées sur 9 312, soit 1 %) [fpga, p. 42-46].
+:::
+
+## Les blocs dédiés {#sec-blocs-dedies}
+
+### Blocs DSP {#sec-blocs-dsp}
+
+Les FPGA servent à des calculs intensifs (calcul scientifique, vidéo, communications numériques, traitement du signal) qui consomment beaucoup d'opérations arithmétiques (multiplications, MAC) ; les structures à base de LUT y sont **inefficaces** [fpga, p. 55]. Mesures sur Virtex-4 [fpga, p. 56] : le nombre de LUT et le chemin critique des additionneurs et surtout des multiplieurs croissent avec le nombre de bits ; implanter des multiplications avec des LUT devient vite inefficace, à cause du nombre de LUT et des délais de routage entre LUT.
+
+- **DSP48 de Xilinx** (Virtex-4 à Virtex-7) [fpga, p. 57-58] : multiplieur **25 × 18** en complément à 2, pré-additionneur, **accumulateur 48 bits**, détecteur de motifs ; jusqu'à 600 MHz. Le nombre de blocs DSP utilisés croît **par paliers** avec la taille des opérandes (entrées limitées à 18 bits) ; tant que les opérandes tiennent dans les entrées du bloc, le DSP a un chemin critique plus court que la même multiplication en LUT. L'usage des DSP demande parfois quelques LUT (communication entre blocs, calculs temporaires).
+- **Bloc DSP d'Altera** [fpga, p. 59-61] : basé sur des multiplieurs 18 × 18, 4 multiplieurs par bloc (2 par demi-bloc) ; un bloc implante efficacement un **filtre FIR à 4 points** (si le format des données est compatible).
+
+### Blocs RAM {#sec-blocs-ram}
+
+[fpga, p. 62-65] Les blocs RAM ont été ajoutés pour une **mémorisation efficace** des données ; ils sont **répartis en colonnes** dans la matrice du FPGA. Leur taille et leur nombre varient selon le FPGA : Spartan-6, 12 à 268 blocs de 18 kbits (4 820 kbits au plus). Ce sont des RAM **double port vrai** (*true dual-port*) : chaque port a ses propres adresse, données, horloge et validation d'écriture, et peut lire et écrire ; la largeur des données est configurable (de 16K × 1 à 512 × 36 selon le bloc), avec des bits de parité optionnels.
+
+### Autres ressources {#sec-autres-ressources-fpga}
+
+Blocs usuels des FPGA actuels [fpga, p. 66-67] : gestion d'**horloge (PLL)**, liens rapides **SERDES**, interfaces **PCIe** et **Ethernet**. Les fabricants différencient leurs gammes en fonction des besoins applicatifs (quantité de logique, de DSP, de RAM, d'E/S rapides) [fpga, p. 68-69].
+
+## Configuration d'un FPGA {#sec-configuration-fpga}
+
+### Modes de configuration {#sec-modes-configuration}
+
+Le fichier de configuration (*bitstream*) est chargé dans le FPGA, en **série** ou en **parallèle** (bus de données de 8 bits) [fpga, p. 71-73] :
+
+- **mode maître** (*Master*) : le FPGA est maître de sa configuration ; au démarrage, il charge lui-même les données depuis une **mémoire externe** (EPROM) qui contient le *bitstream* ; mode généralement utilisé en **production** ;
+- **mode esclave** (*Slave*) : le FPGA subit la configuration ; un acteur extérieur (câble, EPLD, autre FPGA) lui transmet le *bitstream* ; mode utilisé en phase de **développement** (« ce que vous faites en TP ») ;
+- **mode périphérique** : le FPGA est vu comme un périphérique du système embarqué dans lequel il est intégré ; c'est le **processeur** qui le configure.
+
+::: {.complement}
+Les trois modes répondent au même problème : un FPGA à SRAM est volatile ([chapitre 3](03-conception-circuits-integres.qmd#tbl-programmation-interconnexions)) et perd sa configuration à chaque coupure d'alimentation. En TP, le câble de programmation passe par le bus JTAG ([chapitre 4](04-test-testabilite.qmd#sec-scan-design)).
+:::
+
+### Types de configuration {#sec-types-configuration}
+
+[fpga, p. 75]
+
+- **configuration simple contexte** : l'ensemble du FPGA est configuré à partir d'une matrice (configuration la plus courante) ;
+- **configuration partielle simple contexte** : le FPGA est configuré partiellement (modification par partie) ;
+- **configuration partielle multi-contextes** : le FPGA est configuré partiellement, avec passage d'un contexte à l'autre ;
+- **auto-reconfiguration partielle** : développement d'architectures reconfigurables partiellement et de manière autonome ;
+- **reconfiguration dynamique** : architectures reconfigurables partiellement ou totalement **en cours d'exécution**.
+
+**Reconfiguration partielle** [fpga, p. 76-80] : exemple des communications numériques, où une même chaîne peut utiliser différents algorithmes au cours du temps. On « découpe dans le temps » le FPGA : les parties du design qui ne servent pas en même temps se partagent les mêmes ressources, d'où un circuit plus petit et une consommation statique plus faible ; on peut aussi alterner entre une version haute performance et une version basse consommation d'un même bloc. Chez Xilinx, une partie **statique** est préservée et des **partitions reconfigurables** reçoivent des *bit files* partiels, soit depuis un processeur interne via le port ICAP (FPGA **auto-reconfigurable**), soit depuis un processeur externe via le port de configuration (FPGA **reconfigurable de l'extérieur**). Le support évoque aussi les MPSoC (plusieurs cœurs de processeur dans un même FPGA) [fpga, p. 77].
+
+## Les fabricants {#sec-fabricants-fpga}
+
+Historique des FPGA Xilinx [fpga, p. 82] :
+
+| Année | Famille | Caractéristiques |
+|---|---|---|
+| 1985 | XC2000 | premier FPGA Xilinx (1 500 portes) |
+| 1998 | Spartan | petits circuits, utilisation facilitée |
+| 1999 | Virtex | applications complexes (4 millions de portes), 0,22 µm, 5 niveaux d'interconnexion |
+| 2000 | Spartan II | moyenne capacité (100 000 portes), bas coût |
+| 2001 | Virtex II | 8 millions de portes, 0,15 µm, 8 niveaux d'interconnexion |
+| 2002 | Virtex II Pro | plus de 10 millions de portes, 0 à 4 cœurs PowerPC 405, 0,13 µm, 9 niveaux |
+| 2004 | Spartan-3 | 50K à 5M portes, bas coût, 0,09 µm |
+| 2004 | Virtex-4 | sous-familles LX, SX, FX ; 0 à 2 cœurs de processeur ; 0,09 µm, 11 niveaux |
+| 2006 | Virtex-5 | sous-familles LX, SX, SXT, FX ; **LUT à 6 entrées** ; 0,065 µm, 11 niveaux |
+| 2009 | Virtex-6 | sous-familles LX, LXT, SXT ; LUT6 ; 0,040 µm, 11 niveaux |
+| 2010 | Artix-7, Kintex-7, Virtex-7 | LUT6 ; 0,028 µm, 11 niveaux |
+
+: Historique des FPGA Xilinx [fpga, p. 82]. {#tbl-historique-xilinx}
+
+::: {.a-verifier .tranche #av-virtex6-technologie}
+**Source** [fpga, p. 82] : « 2009 : Famille Virtex-6, […] Technologie 0.040 μm, 11 niveaux d'interconnexion. Famille Virtex-6 Technologie 0.045 μm, 9 niveaux d'interco. »
+
+**Problème** : la même famille reçoit deux technologies et deux nombres de niveaux d'interconnexion.
+
+**Proposition** : la seconde mention concerne vraisemblablement la famille **Spartan-6** de la même génération (présentée p. 84) ; retenir 0,040 µm et 11 niveaux pour le Virtex-6.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+Le support présente ensuite des extraits de documentation : Spartan-3E, Spartan-6, Virtex-6, Zynq UltraScale+, et chez Altera (Intel) les Stratix [fpga, p. 83-90].
+
+## Flot de conception d'un FPGA {#sec-flot-conception-fpga}
+
+::: {#def-vhdl}
+## VHDL
+
+*VHSIC (Very High Speed Integrated Circuit) Hardware Description Language* : langage de **description de structures électroniques numériques** [fpga, p. 92].
+:::
+
+Historique [fpga, p. 92] : défini au milieu des années 1980 par le Département de la Défense américain (même période que le langage ADA) ; standardisé en 1987 (IEEE 1076-1987), révisé en 1993 (IEEE 1076-1993), étendu à l'analogique (VHDL-AMS, 1999) et aux types numériques (IEEE 1076-2008).
+
+::: {.a-verifier .tranche #av-vhdl-ams-norme}
+**Source** [fpga, p. 92] : « Extension à l'analogique VHDL-AMS (norme IEEE 1076.1999) ».
+
+**Problème** : la norme de VHDL-AMS est la norme IEEE 1076.1 (édition 1999), distincte de la norme VHDL 1076.
+
+**Proposition** : VHDL-AMS = IEEE 1076.1-1999.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+Un modèle VHDL peut être [fpga, p. 93] :
+
+- **comportemental** : il décrit la fonctionnalité par un algorithme séquentiel ou une table de vérité, sans référence à une structure d'implémentation ; cas particulier, le modèle **flux de données** ou **RTL** décrit le flux entre entrées et sorties au niveau bit, par des équations élémentaires ;
+- **structurel** : il décrit l'objet comme un ensemble d'objets élémentaires interconnectés (proche du schéma).
+
+Le VHDL a deux jeux d'instructions : les instructions **séquentielles** (exécutées les unes après les autres) et les instructions **concurrentes** (exécutées « en même temps ») [fpga, p. 93]. Le langage est détaillé au [chapitre 6](06-vhdl-synthese.qmd).
+
+Le flot de synthèse (rappel du flot traditionnel et vue complète du flot Xilinx [fpga, p. 94-95]) est celui du [chapitre 3](03-conception-circuits-integres.qmd#sec-flot-fpga). **Outils** [fpga, p. 96] : les fabricants proposent leurs outils de CAO (ISE Foundation chez Xilinx, Quartus II chez Altera), qui réalisent l'implémentation (placement-routage et configuration) ; pour les applications complexes, on utilise aussi des outils commerciaux de synthèse logique (DC FPGA, Synplify Pro) et de simulation VHDL.
+
+**Réutilisation** (*Design for Reuse*) [fpga, p. 97-99] : plutôt que de « réinventer la roue », on assemble des **composants virtuels** (IP, *Intellectual Property*), dont l'usage augmente avec la complexité des circuits.
+
+## Systèmes sur puce programmables (SoPC) {#sec-sopc}
+
+[fpga, p. 101] L'approche **SoC** (technologie ASIC) répond aux besoins de performances et d'intégration, mais elle s'adapte difficilement à l'évolution des systèmes, reste réservée aux grands volumes et ses étapes de fabrication et de test sont longues et coûteuses. Le **système sur puce programmable** y répond en partie (développement et prototypage rapides, composants reconfigurables à volonté en quelques ms), au prix d'une densité moindre (~10 millions de portes) et de performances moins élevées (consommation élevée). Notations : SOPC (Altera, *System On a Programmable Chip*), SORC (Xilinx, *System On a Reprogrammable Chip*), CSOC (*Configurable System On Chip*).
+
+| | *Soft-core* | *Hard-core* |
+|---|---|---|
+| Nature | processeur **décrit en VHDL**, synthétisé et placé-routé dans la logique du FPGA | processeur **gravé dans le silicium** du FPGA |
+| Atouts | modifiable à souhait (configuration, personnalisation) ; généralement indépendant du FPGA (architecture portable et pérenne) ; multiples compromis coût/performance | implantation performante (> 400 MHz) ; taille optimale (*full custom*) ; architecture courante (OS, GCC) |
+| Limites | performances en retrait ; intégration selon les ressources du FPGA cible | personnalisation quasi inexistante ; approche non pérenne (PowerPC sur Virtex-5, ARM sur Virtex-7) ; interconnexion par bus partagé avec les blocs VHDL ; FPGA plus chers |
+| Exemples | MicroBlaze et PicoBlaze (Xilinx), NIOS II (Altera), Plasma (MIPS), Leon-3 (SPARC) | PowerPC, ARM (Xilinx Zynq) |
+
+: *Soft-cores* et *hard-cores* [fpga, p. 102-103]. {#tbl-soft-hard-cores}
+
+La gamme **Zynq-7000** de Xilinx est la première à associer sur une même puce un processeur **dual-core ARM Cortex-A9** MPCore et de la logique programmable [fpga, p. 104] : le processeur gère le contrôle et les périphériques (Ethernet) et exécute l'application, les accélérateurs étant dans la logique programmable ; le Cortex-A9 apporte bibliothèques optimisées, chaînes de compilation, OS embarqués et écosystème. Le support présente enfin des cartes de développement (ZedBoard), les domaines d'utilisation des FPGA Xilinx, les compétences nécessaires et le flot de conception d'un SoPC [fpga, p. 105-109], et une anecdote : la protection de la PlayStation 3 contournée en 2010 avec une carte FPGA Spartan-3 à 100 $ [fpga, p. 110].
+
+## Exercices du TD {#sec-exercices-td-fpga}
+
+::: {#exr-td3-placement-routage}
+## TD 3 : du VHDL au placement-routage
+
+[td3, p. 1-4] Un concepteur décrit le circuit suivant :
+
+```vhdl
+ENTITY circuit IS
+  PORT ( A, B, C, RESET, W : IN  std_logic;
+         H                 : IN  std_logic;
+         S1, S2            : OUT std_logic);
+END circuit;
+
+ARCHITECTURE Behavioral OF circuit IS
+  SIGNAL S0 : std_logic;
+BEGIN
+  S1 <= S0 WHEN W = '1' ELSE A;
+  PROCESS (RESET, H)
+  BEGIN
+    IF (RESET = '0') THEN
+      S0 <= '0';
+      S2 <= '1';
+    ELSIF (H'event AND H = '1') THEN
+      S0 <= NOT ((A AND B) OR C);
+      S2 <= A AND B AND C;
+    END IF;
+  END PROCESS;
+END Behavioral;
+```
+
+1. *Synthèse comportementale* : dessiner le circuit équivalent avec des portes, multiplexeurs et bascules D.
+2. *Mapping technologique, choix des LUT* : estimer le nombre de LUT4 nécessaires aux parties combinatoires, les entourer sur le schéma, donner leurs tables de vérité.
+3. *Configuration des LE* : le FPGA ciblé a des éléments logiques classiques (une LUT4, une chaîne de propagation rapide de la retenue, une bascule D) ; surligner, sur les schémas d'éléments logiques fournis (entrées data1 à data4, LUT chain, REG chain, clock, ena, aclr, aload), les lignes utilisées, avec le nom des signaux VHDL.
+4. *Placement* des trois éléments logiques et des broches d'E/S sur le FPGA fictif fourni.
+5. *Routage, 1re phase* : tracer en lignes droites les connexions.
+6. *Routage, 2e phase* : montrer à main levée à quoi pourrait ressembler le routage.
+:::
+
+:::: {.complement}
+::: {.solution}
+Solution rédigée par Claude (questions 1 à 3 ; les questions 4 à 6 se font sur les feuilles fournies, sans réponse unique).
+
+1. Le processus est sensible à RESET et à H : deux **bascules D** déclenchées sur le front montant de H, avec une **remise à zéro asynchrone active à 0** (RESET = '0') :
+   - $S_0$ : entrée $D = \overline{AB + C}$, forcée à 0 par RESET ;
+   - $S_2$ : entrée $D = A \cdot B \cdot C$, forcée à **1** par RESET (mise à 1 asynchrone).
+
+   $S_1$ est combinatoire : un **multiplexeur** 2 vers 1 qui choisit $S_0$ si $W = 1$, $A$ sinon.
+2. **Trois LUT4** (chacune à 3 entrées utilisées) :
+   - LUT 1 (A, B, C) → $\overline{AB + C}$ : vaut 1 pour ABC = 000, 010, 100 ; 0 ailleurs ;
+   - LUT 2 (A, B, C) → $ABC$ : vaut 1 pour 111 seulement ;
+   - LUT 3 (W, S0, A) → $S_1$ : vaut S0 si W = 1, A si W = 0 (1 pour W S0 A = 001, 011, 110, 111).
+3. Trois éléments logiques : LE 1 = LUT 1 + bascule ($S_0$, aclr ← RESET) ; LE 2 = LUT 2 + bascule ($S_2$, mise à 1 par RESET, par exemple via l'entrée aload) ; LE 3 = LUT 3 en sortie combinatoire (bascule inutilisée), qui reçoit $S_0$ par le routage. L'horloge H arrive sur l'entrée clock des LE 1 et 2.
+
+Hypothèses : la polarité active des entrées aclr et aload des éléments logiques fournis n'est pas précisée par l'énoncé ; un inverseur sur RESET peut être nécessaire.
+:::
+::::
+
+::: {#exr-td4-additionneur}
+## TD 4 : synthèse d'un additionneur dans un FPGA
+
+[td4, p. 1-5] Les éléments logiques (LE) du FPGA ont une LUT4, un registre programmable et des chemins dédiés (propagation des retenues, cascade). Ils ont quatre modes : normal, arithmétique, compteur/décompteur, compteur avec remise à zéro synchrone. En **mode normal**, le LE offre une LUT4 et un chemin de cascade (Cascade In, Cascade Out) pour les fonctions de plus de 4 entrées, sans chemin optimisé pour les retenues. En **mode arithmétique**, il offre **quatre LUT2** (de mêmes entrées) et deux multiplexeurs 2 vers 1 sur leurs sorties, avec un chemin rapide de retenue (Carry In, Carry Out), mais limite les fonctions à deux entrées de données.
+
+1. Additionneur complet à base de LUT4 : (1-1) table de vérité de $S_k$ et $C_k$ en fonction de $A_k$, $B_k$, $C_{k-1}$ ; (1-2) schéma en mode normal, avec les LE entourés ; (1-3) capacité mémoire distribuée équivalente (en octets).
+2. Additionneur complet à base de LUT2 : (2-1) tableaux de Karnaugh et formes réduites ; (2-2) additionneur complet à partir de deux demi-additionneurs et d'un bloc $g$ ; (2-3) schéma en mode arithmétique ; (2-4) table de vérité de chaque LUT ; (2-5) capacité mémoire équivalente.
+3. Additionneur/soustracteur : (3-1) synoptique d'un additionneur $n$ bits ; (3-2) additionneur/soustracteur 4 bits en complément à 2 (commande SOUSTRAC : 0 = addition, 1 = soustraction ; $A - B = A + \overline{B} + 1$) ; (3-3) nombre minimal de LUT4 et capacité mémoire pour des mots de 48 bits ; (3-4) même question en LUT2 ; (3-5) alternative offerte par les FPGA.
+4. Débordement : équation du bit OV (*overflow*) en arithmétique signée, en fonction des retenues $C_{n-1}$ et $C_{n-2}$.
+:::
+
+:::: {.complement}
+::: {.solution}
+Solution rédigée par Claude.
+
+**1.** $S_k = A_k \oplus B_k \oplus C_{k-1}$ ; $C_k = A_kB_k + C_{k-1}(A_k \oplus B_k) = A_kB_k + A_kC_{k-1} + B_kC_{k-1}$ (majorité). En mode normal : **2 LUT4** (une pour $S_k$, une pour $C_k$, chacune à 3 entrées utilisées), donc 2 LE. Capacité : $2 \times 16 = 32$ bits $=$ **4 octets**.
+
+**2.** (2-2) Premier demi-additionneur sur $A_k$, $B_k$ (somme $A_k \oplus B_k$, retenue $A_kB_k$), second sur ($A_k \oplus B_k$, $C_{k-1}$) ; $S_k$ est la somme du second ; $g$ est un **OU** des deux retenues : $C_k = A_kB_k + (A_k \oplus B_k)C_{k-1}$. (2-3, 2-4) En mode arithmétique, $C_{k-1}$ commande les deux multiplexeurs (@fig-additionneur-arithmetique) :
+
+- LUT a : $A \oplus B$ (0110) et LUT b : $\overline{A \oplus B}$ (1001) → $S_k$ ;
+- LUT c : $A \cdot B$ (0001) et LUT d : $A + B$ (0111) → $C_k$.
+
+En effet, si $C_{k-1} = 0$ : $S_k = A \oplus B$, $C_k = AB$ ; si $C_{k-1} = 1$ : $S_k = \overline{A \oplus B}$, $C_k = A + B$. (2-5) $4 \times 4 = 16$ bits $=$ **2 octets**.
+
+![Additionneur complet dans un élément logique en mode arithmétique : quatre LUT2 de mêmes entrées $A_k$, $B_k$ et deux multiplexeurs commandés par la retenue entrante $C_{k-1}$. Solution du TD [td4, p. 4], reconstruite.](../figures/05-additionneur-mode-arithmetique.svg){#fig-additionneur-arithmetique}
+
+**3.** (3-1) Additionneur à **propagation de retenue** : $n$ additionneurs complets en chaîne, $C_{k-1}$ de l'étage $k$ venant de l'étage $k-1$, $C_{-1} = 0$. (3-2) Chaque $B_k$ passe par un OU exclusif avec SOUSTRAC ($B_k \oplus 1 = \overline{B_k}$), et la retenue entrante du premier étage vaut SOUSTRAC (le « +1 »). (3-3) En mode normal, chaque bit a 4 entrées ($A_k$, $B_k$, SOUSTRAC, $C_{k-1}$) : le OU exclusif est absorbé dans les deux LUT4 du bit ; $48 \times 2 = $ **96 LUT4**, soit $96 \times 16 = 1\,536$ bits $=$ **192 octets**. (3-4) En mode arithmétique, les LUT2 n'ont que deux entrées ($A_k$ et l'entrée B) : il faut calculer $B_k \oplus \text{SOUSTRAC}$ à part, soit une LUT2 de plus par bit : $48 \times 5 = $ **240 LUT2**, soit $240 \times 4 = 960$ bits $=$ **120 octets** (hypothèse : la LUT2 du OU exclusif est comptée seule). (3-5) Utiliser les ressources dédiées : chaînes de retenue rapides et blocs **DSP** (@sec-blocs-dsp).
+
+**4.** En complément à 2, il y a débordement quand la retenue entrant dans le bit de poids fort diffère de la retenue sortante : $OV = C_{n-1} \oplus C_{n-2}$.
+:::
+::::
+
+:::: {.notes-externes}
+Le corrigé externe [corrige-2023-td4, p. 1-3] trouve aussi 2 LUT4 et **4 octets** (question 1-3), $S_k = C_{k-1} \oplus A_k \oplus B_k$ et $C_k = A_kB_k + C_{k-1}(A_k \oplus B_k)$ (question 2-1), **2 octets** en mode arithmétique (question 2-5), et propose pour la question 3 un additionneur 4 bits à propagation de retenue avec OU exclusif sur B commandé par SOUSTRAC, en marquant le chemin critique (chaîne des retenues).
+::::
+
+## À retenir {#sec-retenir-fpga}
+
+- PLD (100-200 portes), CPLD (5-10 k, matrice de connexion centrale), FPGA (> $10^6$, routage réparti) (@tbl-familles-reconfigurables) ; programmation par antifusibles (non reprogrammable), EEPROM/flash ou SRAM (volatile, la plus dense) (@tbl-techniques-programmation).
+- FPGA vs ASIC : flexibles, conception courte et peu coûteuse, mais plus lents et plus consommateurs, réservés aux séries faibles et moyennes (@tbl-fpga-vs-asic).
+- LUT à $n$ entrées = mémoire de $2^n$ bits : toute fonction de $n$ variables (@def-lut) ; cellule de base = LUT + bascule D (+ chaîne de retenue) ; CLB = 2 à 4 cellules (@def-clb).
+- `INIT` d'une LUT : bit $k$ = sortie pour l'entrée de valeur $k$ ; pour $O = E_3E_1 + E_2E_0 + E_1E_0$, `x"ECA8"` (@sec-cas-etude-lut).
+- LUT actuelles : 6 à 8 entrées, 1 ou 2 sorties (LUT6 Xilinx depuis Virtex-5) ; compromis taille mémoire / nombre de LUT sur le chemin critique.
+- Interconnexions : blocs de connexion et matrices de connexion ; routage hiérarchique ; ressources dédiées aux horloges et aux retenues (@sec-interconnexions-fpga).
+- Blocs dédiés : DSP (DSP48 Xilinx : multiplieur 25 × 18, accumulateur 48 bits ; Altera : 4 multiplieurs 18 × 18), RAM en colonnes (18/36 kbits, double port), PLL, SERDES, PCIe, Ethernet (@sec-blocs-dedies).
+- Configuration : modes maître (EPROM externe, production), esclave (développement), périphérique (processeur) ; reconfiguration partielle et dynamique (@sec-configuration-fpga).
+- VHDL : modèles comportemental (dont RTL / flux de données) et structurel ; instructions séquentielles et concurrentes (@def-vhdl).
+- SoPC : *soft-cores* (VHDL, portables, moins performants) et *hard-cores* (silicium, rapides, figés), ex. Zynq-7000 (ARM Cortex-A9) (@tbl-soft-hard-cores).
+- Additionneur complet : 2 LUT4 (4 octets) en mode normal, 4 LUT2 + 2 multiplexeurs (2 octets) en mode arithmétique ; débordement $OV = C_{n-1} \oplus C_{n-2}$ (@exr-td4-additionneur).

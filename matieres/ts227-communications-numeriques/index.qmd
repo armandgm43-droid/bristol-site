@@ -22,8 +22,8 @@ number-sections: false
 | 2 | [Principes de communication en l'absence de bruit](cours/02-communication-sans-bruit.qmd) | [Flashcards générées]{.statut .flashcards} |
 | 3 | [DSP des signaux codés en ligne](cours/03-dsp-signaux-codes-en-ligne.qmd) | [Flashcards générées]{.statut .flashcards} |
 | 4 | [Transmission en présence de bruit](cours/04-transmission-presence-bruit.qmd) | [Flashcards générées]{.statut .flashcards} |
-| 5 | Transmission sur fréquence porteuse | [Brouillon]{.statut .brouillon} |
-| 6 | Modulation et démodulation numériques | [Brouillon]{.statut .brouillon} |
+| 5 | [Transmission sur fréquence porteuse](cours/05-transmission-frequence-porteuse.qmd) | [Flashcards générées]{.statut .flashcards} |
+| 6 | [Modulation et démodulation numériques](cours/06-modulation-demodulation-numeriques.qmd) (avec la conclusion du poly) | [Flashcards générées]{.statut .flashcards} |
 
 ## TD corrigés
 
@@ -79,6 +79,7 @@ Le cours Bristol suit les notations **du cours** (poly). Correspondance avec le 
 - **Porte** : $\Pi_T(t)$ désigne la porte de largeur $T$ centrée en 0 (notation des notes de cours).
 - **Sinus cardinal** : $\sinc(x) = \frac{\sin(\pi x)}{\pi x}$, donc $\TF[\Pi_T](f) = T \sinc(fT)$ (correction du TD, p. 8 ; notes, f. 5 v°). Utilisé à partir du chapitre 3.
 - **Autocorrélation** : convention du poly, $R_X(t, \tau) = \E[X(t)\, X^*(t - \tau)]$ et $R_A[m] = \E[A_n A^*_{n-m}]$ ; l'énoncé du TD utilise l'autre convention (décision d'Armand du 2026-10-07, chapitre 3, section des exercices du TD).
+- **Enveloppe complexe** (ch. 5) : $s(t) = \mathrm{Re}\left(s_l(t)\,e^{j2\pi f_c t}\right)$ avec $s_l(t) = p(t) + j\,q(t)$ (voie I : $p$, voie Q : $q$), d'où $s(t) = p(t)\cos(2\pi f_c t) - q(t)\sin(2\pi f_c t)$ ; convention du poly ([chapitre 5](cours/05-transmission-frequence-porteuse.qmd#eq-enveloppe-complexe)).
 - **Numéros de page** cités : pages du PDF.
 
 ## Sources
@@ -92,7 +93,7 @@ Le cours Bristol suit les notations **du cours** (poly). Correspondance avec le 
 | — | rtajan.github.io | externe | site de l'enseignant, **non inventorié** |
 | `tp…` | `tp/tp01-modulation-psk.pdf`, `tp/tp02-densite-spectrale-puissance.pdf`, `tp/tp03-performances-bruit.pdf`, D. Dallet et R. Tajan, 4 p. chacun | officielle | TP Matlab (phase 2) ; fichiers fournis dans `tp/fichiers/` ; aide `tp/rappels-matlab.pdf` |
 | `ts205` | `support/ts205-ofdm.pdf`, « Principes des communications multiporteuses. Introduction à l'OFDM », 3 p. | officielle | support complémentaire (ancien module TS205), rangé avec TS227 |
-| `notes-2023` | `notes/2023-notes-cours.pdf`, 16 p. | externe | notes manuscrites d'un ancien élève (promotion 2023), **reçues le 19 octobre 2026, pas encore exploitées** dans les chapitres |
+| `notes-2023` | `notes/2023-notes-cours.pdf`, 16 p. | externe | notes manuscrites d'un ancien élève (promotion 2023), reçues le 19 octobre 2026 ; p. 9-13 exploitées au ch. 5 et p. 16 au ch. 6 (21 novembre 2026), p. 1-8 et 14-15 pas encore exploitées |
 | — | `corriges/2023-…pdf` | externe | TD annoté, correction annotée, exercice 1 (ancien élève) |
 | `sujet-2015` … `sujet-2019` | `annales/2015-2016-partiel.pdf`, `2016-2017-partiel.pdf`, `2017-2018-partiel.pdf`, `2018-2019-partiel-p1.jpg` à `-p3.jpg`, `2019-2020-partiel.pdf` | officielle | sujets de partiel (photos ou scans), corrigés dans les [annales corrigées](#sec-annales-corrigees) |
 

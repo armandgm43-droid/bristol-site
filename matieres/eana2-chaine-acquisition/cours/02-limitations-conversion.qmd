@@ -1,0 +1,225 @@
+---
+title: "Limitations de la conversion"
+matiere: eana2
+chapitre: 2
+enseignants: ["François Rivet"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-19
+sources:
+  - id: can
+    fichier: support/cours-conversion-analogique-numerique-rivet.pdf
+    nature: officielle
+    version: "Introduction à la conversion analogique numérique, EA233 (septembre 2025), en anglais"
+    pages: "44-46, 54-68, 148"
+---
+
+{{< include /_macros.qmd >}}
+
+Un convertisseur réel s'écarte du convertisseur idéal du [chapitre 1](01-principe-caracteristiques-can.qmd#sec-caracteristique-ideale). Ce chapitre présente l'erreur de quantification, inhérente même à un CAN idéal, les imperfections de l'échantillonneur-bloqueur, l'apport du bruit (*dithering*), puis les erreurs statiques (offset, gain) et les deux métriques de non-linéarité qui servent de spécifications : la **DNL** et l'**INL**.
+
+## Erreur de quantification {#sec-erreur-quantification}
+
+::: {#def-erreur-quantification}
+## Erreur de quantification
+
+Un CAN transforme la plage continue d'entrée en un nombre fini de codes de sortie : même **idéal**, il introduit une erreur, l'**erreur de quantification** $\varepsilon$ [can, p. 55]. Pour une rampe d'entrée de pente 1, c'est la différence entre l'entrée et l'équivalent analogique du code de sortie.
+
+- Caractéristique sans décalage : $0 < |\varepsilon| < V_{LSB}$ [can, p. 55] ;
+- caractéristique décalée de $V_{LSB}/2$ : $0 < |\varepsilon| < \dfrac{V_{LSB}}{2}$ [can, p. 56].
+:::
+
+![Caractéristique d'un CAN idéal 3 bits soumis à une rampe, et erreur de quantification correspondante (en $V_{LSB}$). Sans décalage, l'erreur est une dent de scie entre $0$ et $-V_{LSB}$ ; avec le décalage de $V_{LSB}/2$, elle reste entre $-V_{LSB}/2$ et $+V_{LSB}/2$. En pointillés gris : entrée idéale (droite). D'après le support [can, p. 55-56], recalculée.](../figures/02-erreur-quantification.svg){#fig-erreur-quantification}
+
+::: {.complement}
+Sur les courbes d'erreur du support, $\varepsilon$ est tracée sous l'axe (de $0$ à $-V_{LSB}$ sans décalage) : c'est la valeur du code moins l'entrée, signe opposé à la définition écrite. Seule la valeur absolue compte pour les bornes, d'où l'écriture $|\varepsilon|$. La @fig-erreur-quantification suit la convention des courbes du support.
+:::
+
+::: {.a-verifier .tranche #av-borne-erreur-quantification}
+**Source** [can, p. 45 et p. 58] : avec le décalage de $V_{LSB}/2$, « $0 < E_i < V_{LSB}/2$ ».
+
+**Problème** : après le décalage, l'erreur prend les deux signes (@fig-erreur-quantification, à droite) ; l'écriture sans valeur absolue contredit la p. 56 du même support, « $0 < |\varepsilon| < V_{LSB}/2$ ». Par ailleurs l'erreur peut être nulle (entrée au milieu d'une marche) et atteindre $V_{LSB}/2$ (entrée sur une transition) : les inégalités sont larges.
+
+**Proposition** : $-\dfrac{V_{LSB}}{2} \leq \varepsilon \leq \dfrac{V_{LSB}}{2}$, soit $|\varepsilon| \leq V_{LSB}/2$.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+::: {.complement}
+**Bruit de quantification.** Si le signal parcourt de nombreux niveaux, $\varepsilon$ est en pratique uniformément répartie sur $[-q/2, q/2]$ ; sa puissance (valeur quadratique moyenne) vaut alors $q^2/12$, et sa valeur efficace $q/\sqrt{12} \approx 0{,}29\,q$. C'est elle qui fixe le SNR d'un CAN idéal, $6{,}02N + 1{,}76$ dB ([chapitre 1](01-principe-caracteristiques-can.qmd#eq-snr-ideal)). Sans décalage, l'erreur est répartie sur $[0, q]$ : sa moyenne vaut $q/2$ (un offset) et sa valeur quadratique moyenne $q^2/3$, quatre fois plus : le décalage de $V_{LSB}/2$ supprime cet offset.
+:::
+
+## Échantillonneur-bloqueur {#sec-echantillonneur-bloqueur}
+
+::: {#def-echantillonneur-bloqueur}
+## Échantillonneur-bloqueur (S&H)
+
+Un échantillonneur-bloqueur (*Sample and Hold*, S&H) **maintient le signal constant** pendant la conversion. Il se compose d'un **interrupteur** et d'un **condensateur** de maintien [can, p. 57].
+:::
+
+Exigences, et erreurs correspondantes [can, p. 57] :
+
+- **temps d'établissement RC faible** : la tension aux bornes du condensateur doit s'établir vite et rester stable à **moins de 1 LSB** ;
+- **instant de commutation exact**, sinon erreur d'ouverture (*aperture error*) ; une incertitude aléatoire sur cet instant est la **gigue** (*jitter*) ;
+- **tension stable** sur le condensateur pendant le maintien, sinon erreur de **décroissance** (*droop error*) ;
+- **pas d'injection de charge** par l'interrupteur (*charge injection*, « *hold step* » à l'ouverture).
+
+Le chronogramme du support enchaîne les phases *sample* (le condensateur suit l'entrée après un temps d'acquisition) et *hold* (la tension est figée, avec le saut dû à l'injection de charge et la lente décroissance) ; du **bruit** s'ajoute aussi au signal échantillonné.
+
+::: {.complement}
+Pourquoi la gigue compte : une sinusoïde $A\sin(2\pi f_{in}t)$ a une pente maximale $2\pi f_{in}A$ ; une erreur d'instant $\Delta t$ produit donc une erreur de tension jusqu'à $2\pi f_{in}A\,\Delta t$, d'autant plus grande que le signal est rapide. C'est la limite représentée par les droites de gigue (67 fs et 1000 fs) du graphique d'état de l'art du [chapitre 3](03-architectures-convertisseurs.qmd#sec-etat-art).
+:::
+
+## Bruit et *dithering* {#sec-dithering}
+
+Avec le décalage de $V_{LSB}/2$, un CAN idéal donne pour une entrée constante toujours le même code : l'erreur ($\leq V_{LSB}/2$) ne peut pas être réduite en répétant la mesure [can, p. 58].
+
+Le support montre qu'un **bruit aléatoire uniformément réparti**, ajouté « par nature » au signal (ici $\pm 250$ mV, soit une boîte de hauteur $V_{rand} = 500$ mV), fait basculer le code au gré du bruit autour d'une transition : sur la fenêtre d'échantillonnage, on compte $N_1 = 11$ résultats égaux à 1 et $N_0 = 32$ résultats égaux à 0 [can, p. 58].
+
+::: {.complement}
+**Exploitation (lecture de Claude, le support ne donne pas le calcul).** Si $V$ est la tension (centre de la boîte) et $V_S$ le seuil de transition entre les codes 0 et 1, la probabilité d'obtenir 1 est la fraction de la boîte située au-dessus du seuil :
+
+$$
+\frac{N_1}{N_0 + N_1} \approx \frac{V + 250\ \mathrm{mV} - V_S}{500\ \mathrm{mV}} \quad\Rightarrow\quad V - V_S \approx 500 \times \frac{11}{43} - 250 \approx -122\ \mathrm{mV}.
+$$
+
+La moyenne de nombreux résultats bruités estime donc la position du signal **à l'intérieur d'une marche** : c'est le principe du *dithering*, qui améliore la résolution effective au prix de mesures répétées (ou d'un suréchantillonnage suivi d'un filtrage, voir le [chapitre 3](03-architectures-convertisseurs.qmd#sec-sigma-delta)).
+:::
+
+## Erreurs statiques : offset et gain {#sec-offset-gain}
+
+::: {#def-erreur-offset}
+## Erreur d'offset
+
+**Translation parallèle de toute la caractéristique** [can, p. 59]. Elle est due à la **différence des potentiels de masse**. Parfois, le décalage volontaire de $\frac12$ LSB est compté dans l'offset.
+:::
+
+::: {#def-erreur-gain}
+## Erreur de gain (de pleine échelle)
+
+L'erreur de **pleine échelle**, parfois appelée « erreur de gain », est la différence entre la transition idéale vers le code le plus élevé et la transition réelle vers ce code, **une fois l'erreur d'offset annulée** [can, p. 60]. Elle correspond à des marches $\Delta V$ **toutes égales** mais trop petites ou trop grandes ; elle est due à une tension $V_{ref}$ trop petite ou trop grande.
+:::
+
+## Non-linéarités : DNL et INL {#sec-non-linearites}
+
+::: {#def-dnl}
+## Non-linéarité différentielle (DNL)
+
+La DNL est la **pire variation de la largeur réelle d'une marche par rapport à la largeur idéale** : une promesse que l'écart ne dépassera pas une valeur X [can, p. 62]. C'est l'écart de $\Delta V$ à $V_{LSB}$, **exprimé en $V_{LSB}$**, défini **après suppression de l'erreur de gain**. Elle est due au **désappariement des éléments de référence**.
+:::
+
+Sur la caractéristique du support, deux marches voisines mesurent $V_{LSB} + V_{LSB}/2$ et $V_{LSB} - V_{LSB}/2$ (étiquettes « $\Delta V + V_{LSB}/2$ » et « $\Delta V - V_{LSB}/2$ », $\Delta V$ désignant ici la marche idéale) : leurs DNL valent $+0{,}5$ et $-0{,}5$ LSB.
+
+::: {#def-inl}
+## Non-linéarité intégrale (INL)
+
+L'INL est l'**écart de la fonction de transfert à une droite** [can, p. 61]. Cette droite est la meilleure droite d'ajustement des points de la caractéristique, ou la droite qui relie ses extrémités (*endpoints*). On la détermine en mesurant les tensions de toutes les transitions de code et en les comparant aux tensions idéales ; l'écart, **exprimé en LSB**, est l'INL. En un point donné, l'INL est l'**accumulation des DNL de tous les codes précédents** (inférieurs), d'où son nom d'« intégrale ».
+:::
+
+::: {.complement}
+**Formules usuelles** (non écrites dans le support). Si $V_k$ est la tension de transition vers le code $k$ et $V_{LSB}$ la marche moyenne (gain et offset retirés) :
+
+$$
+DNL_k = \frac{V_{k+1} - V_k}{V_{LSB}} - 1, \qquad INL_k = \frac{V_k - V_{k,\,idéal}}{V_{LSB}} = \sum_{j < k} DNL_j.
+$$ {#eq-dnl-inl}
+
+Exemple de la @fig-erreurs-statiques (troisième panneau), transitions $0{,}5 ; 1{,}2 ; 2{,}6 ; 3{,}3 ; 4{,}9 ; 5{,}6 ; 6{,}5$ LSB au lieu de $0{,}5 ; 1{,}5 ; \dots ; 6{,}5$ : $DNL = -0{,}3 ; +0{,}4 ; -0{,}3 ; +0{,}6 ; -0{,}3 ; -0{,}1$ (codes 1 à 6) et $INL = 0 ; -0{,}3 ; +0{,}1 ; -0{,}2 ; +0{,}4 ; +0{,}1 ; 0$ (transitions 1 à 7), chaque INL étant la somme des DNL précédentes. Les spécifications retiennent les pires valeurs : DNL $= +0{,}6 / -0{,}3$ LSB, INL $= \pm 0{,}4$ LSB.
+:::
+
+## Codes manquants et non-monotonie {#sec-codes-manquants}
+
+::: {#def-codes-manquants}
+## Codes manquants
+
+Certaines combinaisons de bits **n'apparaissent jamais** en sortie [can, p. 63]. Selon le support, cela se produit si la **DNL maximale dépasse 1 $V_{LSB}$** ou si l'**INL maximale dépasse 0,5 $V_{LSB}$**. Exemple du support : le code 100 n'est jamais produit, le convertisseur passant directement de 011 à 101.
+:::
+
+::: {.a-verifier .tranche #av-codes-manquants-condition}
+**Source** [can, p. 63] : « Occurs, if maximum DNL > 1 $V_{LSB}$ or maximum INL > 0.5 $V_{LSB}$ ».
+
+**Problème** : un code manque lorsque sa marche a une **largeur nulle**, c'est-à-dire $DNL = -1$ LSB ; une DNL **positive** supérieure à 1 LSB élargit une marche sans supprimer de code par elle-même. Le critère usuel est inverse : $|DNL| < 1$ LSB **garantit** l'absence de code manquant. Une INL supérieure à 0,5 LSB n'entraîne pas non plus forcément un code manquant.
+
+**Proposition** : lire les deux conditions du support comme des **situations à risque** (et non des conditions suffisantes) ; retenir : code manquant $\Leftrightarrow$ marche de largeur nulle ($DNL = -1$ LSB) ; $|DNL| < 1$ LSB $\Rightarrow$ aucun code manquant.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+::: {#def-non-monotonie}
+## Non-monotonie
+
+Un résultat de conversion **plus faible pour une tension d'entrée plus élevée** [can, p. 64]. Cela implique qu'un même résultat peut provenir de **deux plages de tension disjointes**.
+:::
+
+![Erreurs statiques d'un CAN 3 bits (en orange) comparées à la caractéristique idéale décalée de $V_{LSB}/2$ (pointillés gris) : offset (translation), gain (marches égales mais trop larges), non-linéarités (marches inégales, DNL et INL non nulles), code manquant (100). D'après le support [can, p. 59-63], redessinée avec des transitions illustratives choisies par Claude.](../figures/02-erreurs-statiques.svg){#fig-erreurs-statiques}
+
+## Synthèse des erreurs et spécifications {#sec-synthese-erreurs}
+
+Le support distingue [can, p. 65] :
+
+- les **principaux types d'erreurs** : offset et gain ;
+- les **principales métriques** : INL et DNL.
+
+Les erreurs d'une spécification sont des **pires cas** : un INL de $\pm 0{,}25$ LSB signifie que le composant ne s'écartera jamais de plus de 0,25 LSB de sa valeur idéale, **à condition de fonctionner dans les limites spécifiées** (température, tension d'entrée, courant disponible…). **L'INL et la DNL sont les spécifications.**
+
+Rappel global [can, p. 66] : métriques dynamiques SNR, SNDR, ENOB $= (SNDR|_{dB} - 1{,}76)/6{,}02$ et SFDR ([chapitre 1](01-principe-caracteristiques-can.qmd#sec-snr-sndr-enob-sfdr)) ; erreurs offset et gain ; métriques INL et DNL.
+
+::: {.complement}
+Offset et gain sont des erreurs **linéaires** : on les corrige par un simple étalonnage (soustraction d'une constante, multiplication par un facteur). DNL et INL ne se corrigent pas ainsi : c'est pourquoi ce sont elles qui caractérisent la précision intrinsèque d'un convertisseur, et pourquoi elles sont définies après suppression de l'offset et du gain.
+:::
+
+## Spécifier sa conversion {#sec-specifier-conversion}
+
+Spécifier un convertisseur, c'est choisir le couple **vitesse / résolution** adapté au signal : le support l'illustre par une courbe continue $f(t)$ et sa version échantillonnée et quantifiée en marches [can, p. 67].
+
+L'espace des applications [can, p. 68] place chaque application dans le plan **vitesse** (1 kHz à 10 GHz) / **bits de résolution** (6 à 24 bits). Les applications rapides (oscilloscopes numériques, radar, communications SONET, défense) se situent vers 6-10 bits au-delà de 100 MHz ; la vidéo, l'imagerie (échographie, caméras), l'infrastructure sans fil et l'analyse de spectre au milieu ; les applications de précision (IRM, audio DVD, contrôle de procédés, mesure de précision, analyse d'eau, pesage) vers 16-24 bits à basse fréquence. Une **frontière des hautes performances** borne ce qui est réalisable : on ne peut pas avoir à la fois une très grande vitesse et une très grande résolution.
+
+## Limites de performance {#sec-limites-performance}
+
+Les performances d'un circuit analogique sont limitées par [can, p. 148] :
+
+- le comportement en haute fréquence des composants ;
+- le **bruit** : diaphonie (analogique-analogique, analogique-numérique), couplage par l'alimentation, **bruit thermique** (bruit blanc) ;
+- les composants parasites (capacités, inductances) ;
+- les retards des interconnexions.
+
+::: {#exm-bruit-lsb}
+## Bruit et résolution
+
+Pour que la conversion ait un sens, **tout bruit doit rester inférieur à $V_{LSB}$** [can, p. 148] :
+
+- $V_{ref} = 5$ V, 10 bits : $V_{LSB} = 5/2^{10} = 5/1024 = 4{,}9$ mV ;
+- $V_{ref} = 5$ V, 16 bits : $V_{LSB} = 5/2^{16} = 5/65536 = 76\ \mu$V.
+
+L'étude du bruit fait l'objet des chapitres [4](04-bruit-outils-types.qmd) et [5](05-bruit-composants-facteur-bruit.qmd) (« *Noise = Thierry Taris* », [can, p. 148]).
+:::
+
+::: {.complement}
+Ordre de grandeur : le bruit thermique d'une résistance de 10 kΩ à 300 K, sur une bande de 1 MHz, a une valeur efficace $\sqrt{4kTRB} \approx 13\ \mu$V ([chapitre 4](04-bruit-outils-types.qmd#sec-bruit-thermique)) : négligeable devant le LSB d'un CAN 10 bits, mais déjà du même ordre que celui d'un CAN 16 bits.
+:::
+
+## Exemples d'application {#sec-exemples-limitations}
+
+Pas d'exercice dans le support : l'exercice ci-dessous, énoncé et solution, est proposé par Claude.
+
+:::: {.complement}
+::: {#exr-dnl-inl-mesure}
+## DNL et INL à partir des transitions mesurées
+
+Un CAN 3 bits ($V_{LSB} = 1$ mV après correction d'offset et de gain) présente les transitions mesurées $0{,}5 ; 1{,}5 ; 2{,}0 ; 3{,}5 ; 4{,}5 ; 5{,}5 ; 6{,}5$ mV (idéal : $0{,}5 ; 1{,}5 ; \dots ; 6{,}5$ mV). Calculer la DNL de chaque code et l'INL de chaque transition. Ce convertisseur a-t-il un code manquant ?
+:::
+
+::: {.solution}
+Largeurs des codes 1 à 6 : $1{,}0 ; 0{,}5 ; 1{,}5 ; 1{,}0 ; 1{,}0 ; 1{,}0$ mV, d'où $DNL = 0 ; -0{,}5 ; +0{,}5 ; 0 ; 0 ; 0$ LSB (@eq-dnl-inl). INL des transitions 1 à 7 : $0 ; 0 ; -0{,}5 ; 0 ; 0 ; 0 ; 0$ LSB (somme cumulée des DNL). Aucune marche n'est de largeur nulle ($DNL > -1$) : **pas de code manquant**. Spécifications : DNL $= \pm 0{,}5$ LSB, INL $= -0{,}5$ LSB.
+:::
+::::
+
+## À retenir {#sec-retenir-limitations}
+
+- Erreur de quantification (même pour un CAN idéal) : $0 \leq |\varepsilon| < V_{LSB}$ sans décalage, $|\varepsilon| \leq V_{LSB}/2$ avec le décalage de $V_{LSB}/2$ (@def-erreur-quantification, @fig-erreur-quantification) ; bruit de quantification de puissance $q^2/12$.
+- Échantillonneur-bloqueur (interrupteur + condensateur) : établissement à moins de 1 LSB, instant exact (erreur d'ouverture, gigue), maintien stable (*droop*), pas d'injection de charge (@def-echantillonneur-bloqueur).
+- *Dithering* : un bruit ajouté fait basculer le code ; la moyenne des résultats situe le signal à l'intérieur d'une marche (@sec-dithering).
+- Offset : translation de toute la caractéristique (différence des masses) (@def-erreur-offset). Gain (pleine échelle) : marches égales mais trop petites ou trop grandes, $V_{ref}$ inexact, mesurée offset annulé (@def-erreur-gain).
+- DNL : écart de chaque marche à $V_{LSB}$, en LSB, après suppression du gain ; due au désappariement (@def-dnl). INL : écart à une droite (meilleure droite ou extrémités), en LSB, cumul des DNL (@def-inl, @eq-dnl-inl).
+- Code manquant : marche de largeur nulle ($DNL = -1$ LSB) ; $|DNL| < 1$ LSB garantit qu'il n'y en a pas (@def-codes-manquants). Non-monotonie : code plus faible pour une entrée plus forte (@def-non-monotonie).
+- Les spécifications sont des pires cas, valables dans les conditions spécifiées ; **INL et DNL sont les spécifications** (@sec-synthese-erreurs).
+- Tout bruit doit rester sous $V_{LSB}$ : 4,9 mV pour 10 bits, 76 µV pour 16 bits sous 5 V (@exm-bruit-lsb).

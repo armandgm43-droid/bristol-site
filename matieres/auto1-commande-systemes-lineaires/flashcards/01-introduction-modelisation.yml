@@ -1,0 +1,118 @@
+# Flashcards — AUTO1, chapitre 1 : Introduction, objectifs de la commande et rappels de modélisation.
+# Générées le 2026-11-19 à partir du cours validé (étape 8, validation déléguée par Armand). Format : conventions.md § 10.
+matiere: auto1
+chapitre: 1
+cours: cours/01-introduction-modelisation.qmd
+ids-retires: []
+cartes:
+
+  - id: auto1-systeme-dynamique
+    type: definition
+    question: |
+      Qu'est-ce qu'un système dynamique, et quelle classe de systèmes étudie le cours AUTO1 ?
+    reponse: |
+      Un système dont le fonctionnement est régi par des **équations différentielles**.
+      Le cours porte sur les systèmes monovariables, linéaires, stationnaires, à temps continu et discret.
+    ref: def-systeme-dynamique
+    source: officiel
+
+  - id: auto1-interet-boucle-fermee
+    type: propriete
+    question: |
+      Quels sont les trois intérêts d'une commande en boucle fermée cités par le cours ?
+    reponse: |
+      Rejeter les perturbations ; stabiliser un système instable en boucle ouverte (lanceur, pendule inversé…) ; contrôler le système malgré les incertitudes.
+    ref: sec-objectifs-commande
+    source: officiel
+
+  - id: auto1-boucle-ouverte-perturbation
+    type: propriete
+    question: |
+      En boucle ouverte, que devient une perturbation de sortie en échelon ?
+    reponse: |
+      Elle se retrouve intégralement sur la sortie : rien ne la corrige, puisque la commande ne dépend pas de la sortie mesurée.
+    ref: sec-commande-bo
+    source: officiel
+
+  - id: auto1-regulation-asservissement
+    type: definition
+    question: |
+      Quelles sont les deux fonctions d'une boucle de commande ?
+    reponse: |
+      **Régulation** : la sortie ne suit pas les perturbations.
+      **Asservissement** : la sortie suit la consigne.
+    ref: def-regulation-asservissement
+    source: officiel
+
+  - id: auto1-six-specifications
+    type: definition
+    question: |
+      Quelles sont les six spécifications du cahier des charges, dans l'ordre du cours ?
+    reponse: |
+      1 rejet des perturbations ; 2 précision statique ; 3 degré de stabilité (premier dépassement) ; 4 rapidité ; 5 saturation ($u \leq U_{\max}$) ; 6 filtrage du bruit de commande.
+    ref: tbl-six-specifications
+    source: officiel
+
+  - id: auto1-specification-regulation
+    type: relation
+    question: |
+      Parmi les six spécifications, laquelle relève de la fonction régulation ?
+    reponse: |
+      La spécification 1 : que les perturbations influencent le moins possible la sortie, donc soient rejetées le plus rapidement possible. Les cinq autres relèvent de l'asservissement.
+    ref: tbl-six-specifications
+    source: officiel
+
+  - id: auto1-degre-liberte
+    type: methode
+    question: |
+      Quel est le degré de liberté de l'automaticien pour obtenir les performances du cahier des charges, et de quoi a-t-il besoin pour le régler ?
+    reponse: |
+      Le régulateur $C(p)$. Il faut un modèle du procédé, son étude temporelle et fréquentielle, les fonctions de transfert de la boucle, l'influence de $C(j\omega)$ sur chaque spécification et une méthodologie de synthèse.
+    ref: sec-demarche-synthese
+    source: officiel
+
+  - id: auto1-objectif-cours
+    type: resultat
+    question: |
+      Quel est l'objectif du cours AUTO1 ?
+    reponse: |
+      Apprendre et maîtriser la méthodologie de synthèse d'un régulateur **PIDF** à temps continu et à temps discret.
+    ref: sec-demarche-synthese
+    source: officiel
+
+  - id: auto1-c1-erreur-statique
+    type: exercice
+    question: |
+      Boucle à retour unitaire avec $C(p) = 1$ et un procédé de gain statique 1 : erreur statique pour un échelon de consigne unité ?
+    reponse: |
+      $\varepsilon_s = \dfrac{1}{1 + \beta_0} = \dfrac{1}{1 + 1} = 0{,}5$ : la sortie ne rejoint que la moitié de la consigne.
+    ref: fig-reponses-boucle-fermee
+    source: complement
+
+  - id: auto1-depassement-second-ordre
+    type: formule
+    question: |
+      Premier dépassement d'un second ordre en fonction de $z$, et condition d'application ?
+    reponse: |
+      $$D_1 = e^{-\pi z/\sqrt{1 - z^2}}$$
+      Régime oscillant : $0 < z < 1$.
+    ref: eq-second-ordre
+    source: notes-externes
+
+  - id: auto1-pseudo-pulsation
+    type: formule
+    question: |
+      Pseudo-pulsation et instant du premier dépassement d'un second ordre ($0 < z < 1$) ?
+    reponse: |
+      $\omega_p = \omega_n\sqrt{1 - z^2} = 2\pi/T_p$ ; $t_1 = \dfrac{\pi}{\omega_n\sqrt{1 - z^2}}$.
+    ref: eq-second-ordre
+    source: notes-externes
+
+  - id: auto1-resonance-second-ordre
+    type: formule
+    question: |
+      Facteur et pulsation de résonance d'un second ordre, et condition d'existence ?
+    reponse: |
+      $Q = \dfrac{1}{2z\sqrt{1 - z^2}}$, $\omega_r = \omega_n\sqrt{1 - 2z^2}$ ; résonance seulement si $z < 1/\sqrt{2} \approx 0{,}707$.
+    ref: eq-second-ordre
+    source: notes-externes

@@ -1,0 +1,182 @@
+# Flashcards — EAEP1, chapitre 7 : Conversion DC/AC : onduleurs.
+# Générées le 2026-11-19 à partir du cours validé (validation déléguée par Armand). Format : conventions.md § 10.
+matiere: eaep1
+chapitre: 7
+cours: cours/07-onduleurs.qmd
+ids-retires: []
+cartes:
+
+  - id: eaep1-definition-onduleur
+    type: definition
+    question: |
+      Qu'est-ce qu'un onduleur de tension, et pourquoi ses interrupteurs sont-ils bidirectionnels en courant ?
+    reponse: |
+      Une source de tension contrôlable en amplitude, fréquence et contenu harmonique ; le courant de sortie est alternatif (transistor + diode en antiparallèle).
+    ref: sec-onduleur-tension
+    source: officiel
+
+  - id: eaep1-structures-onduleurs
+    type: propriete
+    question: |
+      Structures élémentaires d'onduleurs citées par le cours ?
+    reponse: |
+      Cellule élémentaire (un bras) ; monophasé à point milieu capacitif ; monophasé à deux cellules (pont en H) ; triphasé (trois bras).
+    ref: sec-onduleur-tension
+    source: officiel
+
+  - id: eaep1-applications-onduleurs
+    type: propriete
+    question: |
+      Trois applications des onduleurs ?
+    reponse: |
+      Variation de vitesse des machines alternatives ; absorption sinusoïdale et correction du facteur de puissance ; reconstitution d'un réseau (UPS, APU).
+    ref: sec-onduleur-tension
+    source: officiel
+
+  - id: eaep1-bras-complementaire
+    type: piege
+    question: |
+      Comment doivent être les deux interrupteurs d'un même bras d'onduleur, et pourquoi ?
+    reponse: |
+      Complémentaires : jamais fermés ensemble (court-circuit de la source de tension), jamais ouverts ensemble avec une charge inductive (hors temps morts, où les diodes conduisent).
+    ref: sec-onduleur-tension
+    source: complement
+
+  - id: eaep1-symetries-fourier
+    type: methode
+    question: |
+      Conséquences d'une fonction paire, impaire, et d'une symétrie de glissement sur la série de Fourier ?
+    reponse: |
+      Paire : pas de sinus ($B_k = 0$). Impaire : $S_0 = 0$, pas de cosinus. Glissement $s(t + T/2) = -s(t)$ : $S_0 = 0$ et pas d'harmoniques pairs.
+    ref: sec-rappel-fourier
+    source: officiel
+
+  - id: eaep1-fourier-quart-periode
+    type: formule
+    question: |
+      Coefficients d'un signal impair à symétrie de glissement, calculés sur un quart de période ?
+    reponse: |
+      $$B_{2p+1} = \frac8T\int_0^{T/4} s(t)\sin(2p+1)\omega t\,\mathrm{d}t$$
+      les autres coefficients sont nuls.
+    ref: sec-rappel-fourier
+    source: officiel
+
+  - id: eaep1-commande-bipolaire
+    type: definition
+    question: |
+      Commande bipolaire d'un pont en H : états des interrupteurs et tension $v$ ?
+    reponse: |
+      $K_1$, $K_4$ fermés sur une demi-période, $K_2$, $K_3$ sur l'autre : $v = +U_{DC}$ puis $-U_{DC}$.
+    ref: sec-onduleur-monophase
+    source: officiel
+
+  - id: eaep1-commande-unipolaire
+    type: definition
+    question: |
+      Commande unipolaire (décalée) d'un pont en H : principe ?
+    reponse: |
+      La commande du bras 2 est décalée par rapport au bras 1 ; quand $K_1$, $K_3$ (ou $K_2$, $K_4$) sont fermés, la charge est court-circuitée : $v$ prend les valeurs $+U$, $0$, $-U$.
+    ref: sec-onduleur-monophase
+    source: officiel
+
+  - id: eaep1-sequences-diodes
+    type: raisonnement
+    question: |
+      Pourquoi les diodes conduisent-elles juste après chaque inversion de $v$ avec une charge R-L ?
+    reponse: |
+      Le courant, en retard sur la tension, garde son signe précédent : il passe par les diodes en antiparallèle jusqu'à son annulation, puis les transistors prennent le relais.
+    ref: sec-onduleur-monophase
+    source: officiel
+
+  - id: eaep1-harmoniques-pleine-onde
+    type: formule
+    question: |
+      Valeur efficace des harmoniques d'un créneau $\pm U$ (pleine onde), et taux de distorsion ?
+    reponse: |
+      $V_k = \frac{2\sqrt2\,U}{k\pi}$ pour $k$ impair ($V_1 = 0{,}90\,U$) ; $d_g \approx 48\ \%$.
+    ref: sec-onduleur-monophase
+    source: complement
+
+  - id: eaep1-commande-decalee-harmoniques
+    type: formule
+    question: |
+      Harmoniques de la commande décalée d'un angle $\alpha$ ? Effet de $\alpha = 60°$ ?
+    reponse: |
+      $V_k = \frac{2\sqrt2\,U}{k\pi}\cos\frac{k\alpha}{2}$ ($k$ impair) ; pour $\alpha = 60°$, l'harmonique 3 et ses multiples s'annulent ; $d_g \approx 31\ \%$.
+    ref: exr-onduleur-a320
+    source: complement
+
+  - id: eaep1-taux-distorsion
+    type: formule
+    question: |
+      Définition du taux de distorsion globale $d_g$ ?
+    reponse: |
+      $$d_g = \frac{\sqrt{\sum_{n \geq 2} V_n^2}}{V_1} = \frac{\sqrt{V^2 - V_1^2}}{V_1}$$
+      (Parseval).
+    ref: exr-onduleur-a320
+    source: officiel
+
+  - id: eaep1-mli-calculee
+    type: definition
+    question: |
+      Principe de la MLI calculée ?
+    reponse: |
+      Placer des « trous » dans les créneaux à des angles pré-calculés sur le quart de période ; chaque angle élimine un harmonique (5 angles : rangs 3, 5, 7, 9, 11).
+    ref: sec-mli-calculee
+    source: officiel
+
+  - id: eaep1-interet-mli-filtre
+    type: raisonnement
+    question: |
+      Pourquoi la MLI calculée réduit-elle la taille du filtre de sortie alors que son $d_g$ brut n'est pas meilleur ?
+    reponse: |
+      Les harmoniques restants sont de rang élevé (13 et plus) et le filtre LC les atténue en $1/n^2$ : $d_g$ filtré ≈ 3 %, contre un produit $LC$ dix fois plus grand nécessaire en pleine onde.
+    ref: sec-mli-calculee
+    source: complement
+
+  - id: eaep1-filtre-onduleur
+    type: formule
+    question: |
+      Transmittance du filtre $L$ série, $C$ // $R$ en sortie d'onduleur ?
+    reponse: |
+      $$\underline{T}(j\omega) = \frac{1}{1 - LC\omega^2 + jL\omega/R}$$
+      Pour $n$ grand, $|T_n| \approx \frac{1}{LCn^2\omega^2}$.
+    ref: exr-onduleur-a320
+    source: complement
+
+  - id: eaep1-courant-rl-onduleur
+    type: exercice
+    question: |
+      Onduleur en commande décalée (60°), charge R-L : quelle équation régit $i$ pendant la séquence où $v = 0$ ?
+    reponse: |
+      $L\,\mathrm{d}i/\mathrm{d}t + Ri = 0$ : décroissance exponentielle de constante $\tau = L/R$ ($i_1 = -I_{Max}e^{-t/\tau}$).
+    ref: exr-onduleur-a320
+    source: complement
+
+  - id: eaep1-tension-neutre
+    type: formule
+    question: |
+      Onduleur triphasé sur charge équilibrée : expression de $v_{NM}$ ?
+    reponse: |
+      $$v_{NM} = \frac13(v_{AM} + v_{BM} + v_{CM})$$
+      car $v_{AN} + v_{BN} + v_{CN} = 0$.
+    ref: eq-tension-neutre
+    source: officiel
+
+  - id: eaep1-commande-180
+    type: propriete
+    question: |
+      Onduleur triphasé, commande 180° : forme des tensions simples et composées ?
+    reponse: |
+      Simples : marches $\pm U_{dc}/3$, $\pm 2U_{dc}/3$ ; composées : créneaux $\pm U_{dc}$ de largeur 120°. Trois interrupteurs fermés à tout instant.
+    ref: sec-onduleur-triphase
+    source: officiel
+
+  - id: eaep1-commande-120
+    type: propriete
+    question: |
+      Onduleur triphasé, commande 120° : forme des tensions simples ?
+    reponse: |
+      Créneaux $\pm U_{dc}/2$ de largeur 120° ; une phase est en l'air à tout instant (« hacheur à topologie variable »).
+    ref: sec-onduleur-triphase
+    source: officiel

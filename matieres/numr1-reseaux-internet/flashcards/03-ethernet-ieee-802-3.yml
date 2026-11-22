@@ -1,0 +1,153 @@
+# Flashcards — NUMR1, chapitre 3 : Les normes Ethernet IEEE 802.3.
+# Générées le 2026-11-21 à partir du cours validé (validation déléguée). Format : conventions.md § 10.
+matiere: numr1
+chapitre: 3
+cours: cours/03-ethernet-ieee-802-3.qmd
+ids-retires: []
+cartes:
+
+  - id: numr1-csma-cd
+    type: definition
+    question: |
+      Que signifie CSMA/CD ?
+    reponse: |
+      *Carrier Sense Multiple Access / Collision Detection* : accès multiple avec écoute de la porteuse, et détection de collision. Méthode d'accès d'Ethernet.
+    ref: def-csma-cd
+    source: officiel
+
+  - id: numr1-ethernet-probabiliste
+    type: propriete
+    question: |
+      Quelles sont les trois caractéristiques d'Ethernet comme réseau, et que ne garantit-il pas en temps ?
+    reponse: |
+      Probabiliste, sans chef, égalitaire. Il n'est pas **déterministe** : on ne peut pas borner en temps les transmissions.
+    ref: sec-principes-ethernet
+    source: officiel
+
+  - id: numr1-emission-ethernet
+    type: methode
+    question: |
+      Comment une station Ethernet émet-elle, et que se passe-t-il si deux stations émettent ensemble ?
+    reponse: |
+      Elle regarde si le câble est libre : si oui elle émet, sinon elle attend. Si deux stations émettent ensemble, il y a collision : les deux trames sont inexploitables, les stations détectent la collision et réémettent plus tard.
+    ref: sec-principes-ethernet
+    source: officiel
+
+  - id: numr1-adresse-mac
+    type: definition
+    question: |
+      Taille et propriété d'une adresse Ethernet (MAC) ?
+    reponse: |
+      48 bits (6 octets), unique au monde, notée en hexadécimal (`08:00:20:05:B3:A7`) ; les premiers octets identifient le constructeur.
+    ref: def-adresse-mac
+    source: officiel
+
+  - id: numr1-champs-trame-8023
+    type: definition
+    question: |
+      Champs d'une trame IEEE 802.3 et leur taille en octets ?
+    reponse: |
+      Préambule 7, SFD 1, adresse destination 6, adresse source 6, longueur 2, données 46 à 1500, FCS 4.
+    ref: tbl-champs-trame-8023
+    source: officiel
+
+  - id: numr1-longueurs-trame
+    type: resultat
+    question: |
+      Longueurs minimale et maximale d'une trame 802.3, préambule et SFD compris ?
+    reponse: |
+      72 octets (64 + 8) et 1526 octets (1518 + 8) ; 26 octets sont réservés au protocole.
+    ref: sec-trame-8023
+    source: officiel
+
+  - id: numr1-padding
+    type: definition
+    question: |
+      À quoi sert le *padding* d'une trame 802.3 ?
+    reponse: |
+      À compléter les données par des octets sans signification quand il y en a moins de 46, pour respecter la longueur minimale de trame (72 octets).
+    ref: sec-longueur-fcs
+    source: officiel
+
+  - id: numr1-preambule-sfd
+    type: definition
+    question: |
+      Contenu et rôle du préambule et du SFD ?
+    reponse: |
+      Préambule : 7 octets `10101010`, synchronisation des PLL. SFD (*Start Frame Delimiter*) : 1 octet `10101011`, début de trame.
+    ref: sec-preambule-sfd
+    source: officiel
+
+  - id: numr1-fcs-crc
+    type: definition
+    question: |
+      Qu'est-ce que le FCS et sur quels champs est-il calculé ?
+    reponse: |
+      *Frame Check Sequence*, 4 octets : CRC calculé sur les champs destination, source, longueur et données ; vérifié à la réception.
+    ref: sec-longueur-fcs
+    source: officiel
+
+  - id: numr1-intertrame
+    type: resultat
+    question: |
+      Durée minimale de l'espace intertrame à 10 Mb/s, et à quoi sert-il ?
+    reponse: |
+      9,6 µs, soit 96 temps bit (12 octets). Il laisse le support revenir au repos et permet aux autres machines de prendre la main.
+    ref: sec-trame-8023
+    source: officiel
+
+  - id: numr1-rtd-slot-time
+    type: resultat
+    question: |
+      Valeurs du RTD et du *Slot Time* d'Ethernet 10 Mb/s ?
+    reponse: |
+      RTD (*Round Trip Delay*) : 50 µs ≈ 63 octets. *Slot Time* : 51,2 µs = 64 octets ; une collision ne peut se produire que pendant le *Slot Time*.
+    ref: def-slot-time
+    source: officiel
+
+  - id: numr1-trame-courte-collision
+    type: piege
+    question: |
+      Que conclut un récepteur Ethernet d'une trame de moins de 72 octets ?
+    reponse: |
+      Qu'il y a eu collision : la trame est rejetée (une trame erronée par collision fait au plus 64 octets).
+    ref: sec-detection-collision
+    source: officiel
+
+  - id: numr1-reemission-collision
+    type: methode
+    question: |
+      Comment une station réémet-elle après une collision ?
+    reponse: |
+      Elle attend $R \times 51{,}2$ µs ($R$ entier, tiré au hasard dans la norme), puis réémet ; 15 réémissions au maximum, après quoi la station est déconnectée.
+    ref: sec-reemission
+    source: officiel
+
+  - id: numr1-ethernet-vs-8023
+    type: relation
+    question: |
+      Différences entre Ethernet et IEEE 802.3 ? Valeurs du champ Type pour IP et ARP ?
+    reponse: |
+      Ethernet n'a pas de sous-couche LLC et porte un champ **Type** (2 octets) à la place de la longueur : `0x0800` IP, `0x0806` ARP.
+    ref: sec-differences-8023-ethernet
+    source: officiel
+
+  - id: numr1-supports-10mbs
+    type: relation
+    question: |
+      Comparer 10Base5, 10Base2 et 10BaseT (support, longueur, topologie, connecteur).
+    reponse: |
+      - 10Base5 : coaxial épais, 500 m, bus, prise vampire (câble AUI)
+      - 10Base2 : coaxial fin, 185 m, bus, BNC
+      - 10BaseT : paires torsadées UTP, 100 m, étoile, RJ45
+    ref: tbl-supports-10mbs
+    source: officiel
+
+  - id: numr1-signal-10base5
+    type: definition
+    question: |
+      Signal sur un segment 10Base5 ?
+    reponse: |
+      Asynchrone en bande de base, code Manchester, deux niveaux +2 V et −2 V ; TEB < $10^{-8}$ ; terminaison 50 Ω.
+    ref: sec-10base5
+    source: officiel

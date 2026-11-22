@@ -1,0 +1,149 @@
+---
+title: "Implantation d'un régulateur numérique"
+matiere: auto1
+chapitre: 6
+enseignants: ["Pierre Melchior"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-21
+sources:
+  - id: cours-v03
+    fichier: support/note-de-cours-melchior-v03.pdf
+    nature: officielle
+    version: "note de cours, version 03 (fichier « 4-AUTO1-AU201-CSLTCD-03-09-29 »)"
+    pages: "10, 12"
+  - id: implantation
+    fichier: support/implantation-correcteurs.pdf
+    nature: officielle
+    version: "« Implantation d'un correcteur numérique » (diapositives, 13 p., sorties Matlab et Simulink)"
+    pages: "1-13"
+---
+
+{{< include /_macros.qmd >}}
+
+Ce chapitre couvre le § 12 du plan de la note de cours, « Implantation d'un régulateur numérique » [cours-v03, p. 12] : la dernière étape de la démarche, l'« établissement de l'équation récurrente qui sera implémentée » [cours-v03, p. 10]. Il s'appuie sur le support « Implantation d'un correcteur numérique » [implantation], qui traite un exemple sous Matlab. Les régulateurs à implanter sont ceux obtenus au [chapitre 5](05-commande-temps-discret-synthese.qmd).
+
+## Pourquoi mettre en forme le régulateur {#sec-mise-en-forme}
+
+Les régulateurs synthétisés étant de type continu ou pseudo-continu, ils doivent être [implantation, p. 1] :
+
+- **transformés ou approximés** pour être implantés dans un cadre de systèmes de commande à temps discret (échantillonné) ;
+- **mis en forme** pour que l'implantation ne pose pas de problèmes d'origine numérique.
+
+## Problèmes d'implantation {#sec-problemes-implantation}
+
+Lors de l'implantation d'un régulateur numérique, on peut observer des problèmes d'origine numérique liés à la **résolution du processeur** utilisé [implantation, p. 2] :
+
+- **mauvais arrondis des paramètres** du régulateur discret, liés à son **conditionnement numérique** :
+    - coefficient $0{,}9999999781$ arrondi à $0{,}99999998$, qui génère un comportement du régulateur totalement différent de celui recherché ;
+    - coefficient $0{,}9999999781$ arrondi à $1{,}0000002$, qui génère un régulateur lui-même **instable** ;
+- **arrondis lors des opérations**, avec **accumulation de l'erreur**.
+
+::: {#prp-conditions-problemes-numeriques}
+## Quand ces problèmes sont-ils fréquents ?
+
+Ces problèmes sont d'autant plus fréquents si [implantation, p. 2] :
+
+- la **résolution** du processeur est **faible** ;
+- le régulateur est d'**ordre élevé** ;
+- la **fréquence d'échantillonnage** est **bien plus grande** que les fréquences transitionnelles du régulateur.
+:::
+
+::: {.complement}
+**Pourquoi** (Claude). Un pôle $z_p$ d'un régulateur discret est l'image d'un pôle continu $p_0$ par $z_p = e^{p_0T}$ (ou par la transformation en W). Si $|p_0|\,T \ll 1$, c'est-à-dire si $f_e$ est très grande devant les fréquences du régulateur, $z_p \approx 1 + p_0T$ est **très proche de 1**, et toute l'information est dans les derniers chiffres : la constante de temps discrète vaut environ $\frac{T}{1 - z_p}$. Pour les coefficients du support : $1 - 0{,}9999999781 = 2{,}19\cdot10^{-8}$ (constante de temps $4{,}57\cdot10^{7}\,T$) ; $1 - 0{,}99999998 = 2\cdot10^{-8}$ ($5{,}0\cdot10^{7}\,T$, soit 9 % d'écart pour une erreur d'arrondi de $2\cdot10^{-9}$) ; $1{,}0000002 > 1$ : pôle hors du cercle unité, régulateur instable. Avec un ordre élevé, les coefficients du polynôme dépendent de **tous** les pôles à la fois, et une petite erreur sur un coefficient déplace fortement les pôles groupés près de 1. C'est le paradoxe de l'échantillonnage : échantillonner « trop vite » dégrade le conditionnement, d'où la borne supérieure de la règle de choix de $f_e$ ([chapitre 4](04-signaux-echantillonnes-transformee-z.qmd#eq-choix-fe)).
+:::
+
+Deux types d'implantation [implantation, p. 3] : **en cascade** et **en parallèle**. Exemple d'étude : le correcteur $C(w)$ obtenu avec la transformation en W et $T = 0{,}005$ s, dont le support montre le diagramme de Bode (gain d'environ 125 dB à $10^{-5}$ rad/s, décroissant jusqu'à environ 35 dB vers $3\cdot10^{2}$ rad/s ; phase comprise entre $-90°$ et $+40°$ environ) relevé dans un outil de réglage interactif [implantation, p. 4] :
+
+$$
+C(w) = \frac{2{,}05\cdot10^{7}\,w^5 + 1{,}371\cdot10^{7}\,w^4 + 7{,}463\cdot10^{6}\,w^3 + 9{,}348\cdot10^{5}\,w^2 + 8568\,w + 39{,}29}{1430\,w^6 + 8181\,w^5 + 1{,}735\cdot10^{4}\,w^4 + 6590\,w^3 + 304{,}6\,w^2 + w}.
+$$ {#eq-cw-implantation}
+
+## Implantation en cascade {#sec-implantation-cascade}
+
+**Méthodologie** [implantation, p. 5] : $C(w)$ → (transformée en W inverse, $w = \frac{z-1}{z+1}$) → $C(z)$ → (transformée en Z inverse) → équation récurrente.
+
+Sur l'exemple [implantation, p. 6] : par transformée en W inverse, on en déduit $C(z)$, avec la commande Matlab `Cz = c2d(RController.sys, 2, 'tustin')` :
+
+$$
+C(z) = \frac{1259z^6 - 3176z^5 + 1935z^4 + 1509z^3 - 2800z^2 + 1667z - 393{,}7}{z^6 - 2{,}227z^5 + 0{,}7365z^4 + 1{,}169z^3 - 0{,}5124z^2 - 0{,}2938z + 0{,}1273},
+$$ {#eq-cz-cascade}
+
+ou plus précisément, en format long (16 chiffres significatifs), les coefficients du numérateur $1{,}258669599545684\cdot10^{3}$, …, $-3{,}937223750753130\cdot10^{2}$ et du dénominateur $1$, $-2{,}226743026137224$, $0{,}7364674721745403$, $1{,}169118755001614$, $-0{,}5123907053189001$, $-0{,}2937844080419222$, $0{,}1273319123218919$.
+
+Ou encore, sous forme de pôles et de zéros [implantation, p. 7] :
+
+$$
+C(z) = \frac{1258{,}6696\,(z+1)(z - 0{,}7394)(z^2 - 1{,}981z + 0{,}9811)(z^2 - 0{,}8026z + 0{,}4312)}{(z - 0{,}4167)(z - 0{,}9058)(z - 0{,}9929)(z - 1)(z^2 + 1{,}089z + 0{,}3398)}.
+$$
+
+En format long (`[Z,P,K] = zpkdata(Cz)`), le pôle unité vaut $1{,}000000000000944$ : il est **supérieur à 1, d'où instabilité** [implantation, p. 7]. Les autres pôles sont $0{,}9929191426111321$, $0{,}9057650113758280$, $-0{,}5443110196430696 \pm 0{,}2085917947342665\,j$ et $0{,}4166809114354597$.
+
+::: {.complement}
+**Lecture de l'exemple** (Claude).
+
+- `c2d(…, 2, 'tustin')` applique Tustin $s = \frac{2}{T}\frac{z-1}{z+1}$ avec $T = 2$, c'est-à-dire $s = \frac{z-1}{z+1}$ : c'est exactement la **transformation en W inverse** ([chapitre 5](05-commande-temps-discret-synthese.qmd#def-transformation-w)), la vraie période (0,005 s) étant déjà contenue dans $C(w)$.
+- Le terme $w$ seul au dénominateur de @eq-cw-implantation est une **intégration** ; son image est le pôle $z = 1$, sur le cercle unité. La somme des coefficients du dénominateur en format long vaut $1{,}1\cdot10^{-16}$ (pôle en 1 à la précision de la machine), et l'erreur de calcul de $10^{-12}$ suffit à le faire passer au-delà de 1.
+- **Les coefficients arrondis affichés suffisent à rendre le régulateur instable** : avec les coefficients à 4 chiffres de @eq-cz-cascade, la somme des coefficients du dénominateur vaut $-0{,}0004$ et ses racines deviennent $1{,}043$ (instable), $0{,}928 \pm 0{,}038\,j$, $-0{,}544 \pm 0{,}209\,j$ et $0{,}416$ : les trois pôles proches de 1 (0,9058, 0,9929, 1) sont totalement déplacés. C'est l'illustration directe du mauvais conditionnement de la forme directe d'ordre élevé (calcul de Claude, numpy).
+- L'image exacte de la paire de pôles complexes de $C(w)$ ($w = -2{,}5484 \pm 1{,}6905\,j$) est $z = -0{,}5406 \pm 0{,}2189\,j$, valeur retrouvée par la décomposition en parallèle ci-dessous ($z^2 + 1{,}081z + 0{,}3402$), alors que le calcul en cascade donne $-0{,}5443 \pm 0{,}2086\,j$ ($z^2 + 1{,}089z + 0{,}3398$) : même calculée en double précision, la forme directe d'ordre 6 perd de la précision.
+:::
+
+## Implantation en parallèle {#sec-implantation-parallele}
+
+Pour éviter [implantation, p. 8] :
+
+- un **mauvais conditionnement** lié à une implantation sous forme directe (fraction rationnelle ou polynômes d'ordres élevés) ;
+- l'**accumulation de l'erreur** de calcul,
+
+une des meilleures structures d'implantation utilise la **décomposition en éléments simples** (premier ou second ordres) du régulateur initial :
+
+- bien meilleur conditionnement des coefficients ($0{,}9972697$ au lieu de $0{,}9999997$) ;
+- utilisation d'**au maximum 2 échantillons précédents**.
+
+**Décomposition de $C(w)$** [implantation, p. 9-10] : $C(w) = \frac{R(1)}{w - P(1)} + \frac{R(2)}{w - P(2)} + \dots + \frac{R(n)}{w - P(n)} + K(w)$, obtenue par `[R,P,K] = residue(RController.num, RController.den)` :
+
+| Résidu $R$ | Pôle $P$ |
+|---|---|
+| $6772{,}56 \pm 10253{,}32\,j$ | $-2{,}548395 \pm 1{,}690518\,j$ |
+| $384{,}938$ | $-0{,}4550687$ |
+| $92{,}4498$ | $-0{,}04751294$ |
+| $-21{,}5578$ | $-0{,}003418430$ |
+| $38{,}5212$ | $0$ |
+
+: Résidus et pôles de $C(w)$ (valeurs du support arrondies à 6-7 chiffres ; $K = [\,]$, pas de partie entière) [implantation, p. 10]. {#tbl-residus-cw}
+
+Par transformée en W inverse ($w = \frac{z-1}{z+1}$) de chaque élément simple de $C(w)$, on en déduit $C(z)$ [implantation, p. 11]. Pour le premier élément, on regroupe les deux termes complexes conjugués en un second ordre réel, `[num, den] = residue([R(1), R(2)], [P(1), P(2)], [])`, soit $\frac{1{,}355\cdot10^{4}\,s - 148{,}6}{s^2 + 5{,}097s + 9{,}352}$, puis `sysz1 = c2d(sys1, 2, 'Tustin')` :
+
+$$
+C_1(z) = \frac{867{,}1z^2 - 19{,}23z - 886{,}4}{z^2 + 1{,}081z + 0{,}3402}.
+$$
+
+Ce qui donne pour les 5 éléments de $C(z)$ [implantation, p. 12] :
+
+$$
+C_2(z) = \frac{264{,}5z + 264{,}5}{z - 0{,}3745}, \quad C_3(z) = \frac{88{,}26z + 88{,}26}{z - 0{,}9093}, \quad C_4(z) = \frac{-21{,}48z - 21{,}48}{z - 0{,}9932}, \quad C_5(z) = \frac{38{,}52z + 38{,}52}{z - 1},
+$$
+
+d'où l'**implantation en parallèle** de $C(z) = C_1(z) + C_2(z) + C_3(z) + C_4(z) + C_5(z)$ : cinq blocs (« LTI » sous Simulink, période 0,005 s) attaqués par la même erreur et dont les sorties sont sommées [implantation, p. 13] (@fig-implantation).
+
+![Implantation en cascade (un seul bloc d'ordre 6 sous forme directe) et en parallèle (somme de cinq éléments simples d'ordre 1 ou 2) du régulateur de l'exemple. D'après le support [implantation, p. 5-7 et 12-13], redessiné.](../figures/06-implantation.svg){#fig-implantation}
+
+::: {.complement}
+**Vérification et équations récurrentes** (Claude).
+
+- Un élément simple $\frac{R}{w - P}$ devient, avec $w = \frac{z-1}{z+1}$, $\frac{R(z+1)}{(1 - P)z - (1 + P)} = \frac{R}{1 - P}\,\frac{z + 1}{z - \frac{1+P}{1-P}}$ : gain $\frac{R}{1-P}$ et pôle $\frac{1+P}{1-P}$. Avec la @tbl-residus-cw : $\frac{384{,}94}{1{,}4551} = 264{,}5$ et $0{,}3745$ ; $\frac{92{,}45}{1{,}0475} = 88{,}26$ et $0{,}9093$ ; $\frac{-21{,}558}{1{,}00342} = -21{,}48$ et $0{,}9932$ ; $38{,}52$ et $1$ : les cinq éléments du support sont confirmés.
+- Chaque élément s'implante par une équation récurrente courte, en divisant par la plus haute puissance de $z$ ; par exemple $C_2$ : $u_2[kT] = 0{,}3745\,u_2[(k-1)T] + 264{,}5\,(\varepsilon[kT] + \varepsilon[(k-1)T])$ ; $C_5$ (intégrateur, méthode des trapèzes) : $u_5[kT] = u_5[(k-1)T] + 38{,}52\,(\varepsilon[kT] + \varepsilon[(k-1)T])$ ; $C_1$ : $u_1[kT] = -1{,}081\,u_1[(k-1)T] - 0{,}3402\,u_1[(k-2)T] + 867{,}1\,\varepsilon[kT] - 19{,}23\,\varepsilon[(k-1)T] - 886{,}4\,\varepsilon[(k-2)T]$. La commande est $u[kT] = \sum_{i=1}^{5} u_i[kT]$.
+- Une erreur d'arrondi sur le pôle d'un élément ne déplace **que ce pôle**, et de la même quantité : c'est l'avantage de la structure parallèle sur la forme directe, où chaque coefficient dépend de tous les pôles.
+:::
+
+## Exemples et TD {#sec-exemples-implantation}
+
+Le § 13 du plan, « Exemples / TD » [cours-v03, p. 12], n'a pas de support d'implantation propre dans les documents reçus. Les partiels de l'ancien module AU205 demandent tous d'établir l'**équation récurrente** du correcteur discret obtenu ([2015-2016](../annales/2015-2016-partiel-temps-discret.qmd), [2016-2017](../annales/2016-2017-partiel-temps-discret.qmd), [2017-2018](../annales/2017-2018-partiel-temps-discret.qmd)) ; les correcteurs y sont d'ordre 1 (avance de phase), donc sans problème de conditionnement.
+
+## À retenir {#sec-retenir-implantation}
+
+- Un régulateur continu ou pseudo-continu doit être transformé (ou approximé) en régulateur discret, puis **mis en forme** pour éviter les problèmes numériques (@sec-mise-en-forme).
+- Problèmes : arrondis des coefficients (conditionnement) et accumulation des erreurs d'arrondi ; d'autant plus fréquents que la résolution est faible, l'ordre élevé et $f_e$ grande devant les fréquences du régulateur (@prp-conditions-problemes-numeriques) ; un pôle proche de 1 arrondi au-delà de 1 rend le régulateur **instable**.
+- Cascade : $C(w) \to C(z)$ par $w = \frac{z-1}{z+1}$ (Matlab `c2d(…, 2, 'tustin')`) → équation récurrente unique d'ordre élevé : mal conditionnée (@sec-implantation-cascade).
+- Parallèle : décomposition en éléments simples d'ordre 1 ou 2 (`residue`), transformation de chaque élément, somme des sorties ; meilleur conditionnement, au plus 2 échantillons précédents par élément (@sec-implantation-parallele).
+- Élément simple : $\frac{R}{w - P} \to \frac{R}{1-P}\,\frac{z+1}{z - \frac{1+P}{1-P}}$.

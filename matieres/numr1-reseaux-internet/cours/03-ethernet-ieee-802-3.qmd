@@ -1,0 +1,264 @@
+---
+title: "Les normes Ethernet IEEE 802.3"
+matiere: numr1
+chapitre: 3
+enseignants: ["Patrice Kadionik"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-21
+sources:
+  - id: tcpip-1
+    fichier: support/tcpip-partie-1-v2-3.pdf
+    nature: officielle
+    version: "pk/enseirb-matmeca/2025 v2.3"
+    pages: "83-133"
+---
+
+{{< include /_macros.qmd >}}
+
+Ethernet est le réseau local de loin le plus répandu. Ce chapitre en présente les bases à partir de la norme de 1985 (10Base5), qui conditionne toutes ses évolutions : la méthode d'accès **CSMA/CD**, le format de la **trame IEEE 802.3**, le traitement des **collisions**, puis les trois supports historiques à 10 Mb/s (coaxial épais, coaxial fin, paires torsadées). Ethernet correspond aux couches 1 et 2 du modèle OSI ([chapitre 1](01-introduction-reseaux-modele-osi.qmd#sec-sept-couches)).
+
+## Historique {#sec-historique-ethernet}
+
+- **Origine** : le système ALOHA exploité à Hawaï en 1970, basé sur la méthode d'accès CSMA (*Carrier Sense Multiple Access*) [tcpip-1, p. 85].
+- **Ethernet V1** (1976), conçu et mis en œuvre par Xerox : débit 3 Mb/s (*Experimental Ethernet*), coaxial de 1000 m, 100 stations au maximum [tcpip-1, p. 85].
+- **Ethernet V2** (1980), dit DIX (Digital, Intel, Xerox) : débit 10 Mb/s ; base de travail de la norme IEEE 802.3 [tcpip-1, p. 85].
+
+| Année | Norme |
+|---|---|
+| 1985 | 10Base5 (802.3) |
+| 1988 | 10Base2 (802.3b) |
+| 1990 | 10BaseT (802.3i) |
+| 1993 | 10BaseF (802.3j) |
+| 1995 | 100BaseX (802.3u), 100BaseVG (802.12) |
+| 1998 | 1000BaseLX, SX et CX (802.3z) |
+| 1999 | 1000BaseT (802.3ab) |
+
+: Historique de la norme IEEE 802.3 [tcpip-1, p. 86]. {#tbl-historique-8023}
+
+## Principes {#sec-principes-ethernet}
+
+Le chapitre s'appuie sur la norme de 1985 (10Base5, câble coaxial épais), qui conditionne les évolutions d'Ethernet. Ethernet est un **réseau local** [tcpip-1, p. 87].
+
+::: {#def-csma-cd}
+## CSMA/CD
+
+Méthode d'accès au support d'Ethernet [tcpip-1, p. 87] :
+
+- **CSMA** : *Carrier Sense Multiple Access*, accès multiple avec écoute de la porteuse ;
+- **CD** : *Collision Detection*, détection de collision.
+:::
+
+**Ce qui est pris en charge** [tcpip-1, p. 88] : simplicité, faible coût ; peu de fonctions optionnelles ; pas de priorité ; on ne peut pas faire taire son voisin ; débit de 10 Mb/s.
+
+**Ce qui n'est pas pris en charge** [tcpip-1, p. 89] : le *full duplex* ; le contrôle d'erreur ; la sécurité et la confidentialité ; la vitesse variable (auto-négociation) ; la priorité ; la protection contre un utilisateur malveillant ; le **déterminisme** (capacité de borner en temps les transmissions de données).
+
+**Support de transmission** [tcpip-1, p. 90] :
+
+- segment = bus = câble coaxial ; bus **passif** ;
+- pas de boucle, pas de sens de circulation ;
+- **diffusion** de l'information, **écoute sélective** ;
+- transmission en **bande de base**.
+
+Un équipement est raccordé au câble par un **transceiver** (*transmitter* + *receiver*). Un équipement Ethernet a une **adresse unique au monde** : l'adresse Ethernet ou **adresse MAC** (*Media Access Control*) [tcpip-1, p. 90].
+
+**Trames** [tcpip-1, p. 91] : sur le câble circulent des trames, suites d'éléments binaires. À un instant donné, une seule trame circule sur le câble : pas de multiplexage en fréquence, pas de *full duplex*. La trame émise par un équipement est reçue par tous les transceivers du segment ; elle contient l'adresse de l'émetteur et celle du destinataire.
+
+**Réception** [tcpip-1, p. 92] : un coupleur écoute la totalité des trames qui circulent sur le câble. Si une trame lui est destinée (adresse destinataire = sa propre adresse physique), il la prend, la traite et la délivre à la couche supérieure ; sinon, il ne fait rien.
+
+**Émission** [tcpip-1, p. 93] : une station qui veut émettre regarde si le câble est libre ; si oui, elle envoie sa trame ; sinon, elle attend que le câble soit libre. Si deux stations émettent ensemble, il y a **collision** : les deux trames sont inexploitables, les deux stations détectent la collision et réémettront leur trame ultérieurement.
+
+Ethernet est donc un réseau **probabiliste**, **sans chef** et **égalitaire** [tcpip-1, p. 94].
+
+## Format de la trame IEEE 802.3 {#sec-trame-8023}
+
+![Format d'une trame IEEE 802.3 ; la trame Ethernet remplace le champ longueur par un champ Type. D'après le support [tcpip-1, p. 95, 102, 114], redessinée ; les longueurs totales sont reportées sous la trame.](../figures/03-trame-8023.svg){#fig-trame-8023}
+
+| Champ | Taille (octets) | Rôle |
+|---|---|---|
+| Préambule | 7 | synchronisation |
+| SFD | 1 | début de trame |
+| @ DEST | 6 | adresse MAC destinataire |
+| @ SRC | 6 | adresse MAC source |
+| Lg DATA | 2 | nombre d'octets de données (≤ 1500) |
+| DATA | 46 à 1500 | données (complétées par du *padding*) |
+| FCS | 4 | contrôle d'erreur (CRC) |
+
+: Champs de la trame IEEE 802.3 [tcpip-1, p. 95-103]. {#tbl-champs-trame-8023}
+
+À 10 Mb/s, on émet **10 bits par µs**. Longueur des trames, préambule et SFD compris [tcpip-1, p. 95] :
+
+- 26 octets réservés au protocole ;
+- longueur minimale : **72 octets** (64 + 8) ;
+- longueur maximale : **1526 octets** (1518 + 8).
+
+::: {.complement}
+Les 26 octets de protocole sont $7 + 1 + 6 + 6 + 2 + 4$. La trame proprement dite (sans préambule ni SFD) fait donc de $6 + 6 + 2 + 46 + 4 = 64$ à $6 + 6 + 2 + 1500 + 4 = 1518$ octets, d'où les « 64 + 8 » et « 1518 + 8 » du support.
+:::
+
+**Espace intertrame** [tcpip-1, p. 96] : il est au minimum de **9,6 µs**, soit 96 temps bit (12 octets). Une machine ne peut pas émettre toutes ses trames en même temps, seulement les unes à la suite des autres : le réseau est utilisé dans un délai relativement faible. Cet espace permet aux circuits électroniques de retrouver l'état de repos du support, et aux autres machines de prendre la main à ce moment-là.
+
+### Préambule et SFD {#sec-preambule-sfd}
+
+- **Préambule** : 7 octets identiques `10101010`, simple suite alternée de bits à 1 et à 0, assez longue pour la synchronisation des PLL. Il n'y a **pas de fin de trame** (pas d'échappement) [tcpip-1, p. 97].
+- **SFD** (*Start Frame Delimiter*) : 1 octet, `10101011`, qui marque le début de la trame [tcpip-1, p. 98].
+
+### Adresses {#sec-adresses-mac}
+
+::: {#def-adresse-mac}
+## Adresse IEEE 802.3 (adresse MAC)
+
+Adresse de **48 bits (6 octets)**, notée en hexadécimal, octets séparés par deux-points, par exemple `08:00:20:05:B3:A7` (détails dans la RFC 1700). Les premiers octets identifient le constructeur : Cisco `00:00:0C:XX:XX:XX`, Sun `08:00:20:XX:XX:XX`, HP `08:00:09:XX:XX:XX` [tcpip-1, p. 99].
+:::
+
+::: {.a-verifier .tranche #av-syntaxe-adresse-mac}
+**Source** [tcpip-1, p. 99] : « Syntaxe : 08:00:20:05:B3:A7 ou 08:00:20:05:B3:A7 ».
+
+**Problème** : les deux syntaxes proposées sont identiques ; la seconde devait sans doute montrer une autre notation, qu'on ne peut pas reconstituer avec certitude.
+
+**Proposition** : ne retenir qu'une syntaxe, `08:00:20:05:B3:A7`.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+:::
+
+L'adresse **destinataire** peut représenter l'adresse physique d'une machine locale, ou toutes les machines du réseau local (**broadcast**). L'adresse **source** représente seulement l'adresse physique de la station émettrice [tcpip-1, p. 100].
+
+::: {.complement}
+L'adresse de broadcast Ethernet est `FF:FF:FF:FF:FF:FF` (tous les bits à 1) : elle est utilisée par ARP ([chapitre 4](04-protocole-ip-arp-icmp.qmd#sec-arp)).
+:::
+
+### Longueur, Type et FCS {#sec-longueur-fcs}
+
+- **Longueur** (IEEE 802.3) : 2 octets, valeur ≤ 1500 ; donne le nombre d'octets de données dans la trame. Pour envoyer moins de 46 octets de données, on ajoute des octets sans signification : c'est le **padding**. La longueur minimale de la trame reste 72 octets (64 + 8) [tcpip-1, p. 101].
+- **Type** (Ethernet) : à la place de la longueur, la trame Ethernet porte le type des données transportées, sur 2 octets [tcpip-1, p. 102].
+- **FCS** (*Frame Check Sequence*) : 4 octets ; contrôle à la réception par calcul d'un **code de redondance cyclique** (CRC) sur les champs destination, source, longueur et données [tcpip-1, p. 103].
+
+## Sous-couche MAC {#sec-sous-couche-mac}
+
+La couche liaison d'IEEE 802.3 comprend deux sous-couches : **LLC** (*Logical Link Control*) au-dessus de **MAC** (*Media Access Control*), elle-même au-dessus de la couche physique [tcpip-1, p. 104].
+
+**Transmission.** La sous-couche MAC [tcpip-1, p. 104] :
+
+- ajoute le préambule, le SFD et le *padding* si nécessaire ;
+- assemble les champs : adresse source, adresse destinataire, taille, données et *padding* ;
+- calcule le FCS et l'ajoute à la trame ;
+- transmet la trame à la couche physique : la transmission s'effectue si le signal « écoute porteuse » est faux depuis au moins 9,6 µs.
+
+**Réception.** La sous-couche MAC [tcpip-1, p. 105-106] :
+
+- reçoit les bits qui circulent sur le câble ; les limites des trames sont indiquées par le signal « écoute porteuse » ;
+- ôte le préambule et le SFD ;
+- analyse l'adresse du destinataire : si elle diffère de l'adresse de la station, la trame part à la poubelle ;
+- sinon, elle découpe la suite de bits en octets, puis en champs, et transmet à la sous-couche LLC les champs destination, source, taille et données ;
+- elle calcule le FCS et indique une erreur à la couche LLC si : le FCS est incorrect ; la trame est trop grande (> 1526 octets) ; la trame est trop petite (< 72 octets) ; la longueur de la trame n'est pas un nombre entier d'octets (erreur d'alignement).
+
+## Couche physique {#sec-couche-physique-ethernet}
+
+La couche physique permet de recevoir et d'émettre des suites d'éléments binaires. Elle détecte la transmission par une autre station [tcpip-1, p. 107] :
+
+- pendant que la station n'émet pas : signal « **écoute porteuse** » ;
+- pendant que la station émet : signal « **détection de collision** ».
+
+## Collisions {#sec-collisions}
+
+### Problématique {#sec-collisions-problematique}
+
+Une station regarde si le câble est libre avant d'émettre (signal « écoute porteuse »). Mais le **délai de propagation** d'une trame n'est pas nul : une station peut émettre alors qu'une autre a déjà commencé. Quand ces deux trames émises presque simultanément se « croisent », il y a collision [tcpip-1, p. 108].
+
+Le support déroule l'exemple suivant [tcpip-1, p. 109-110] (@fig-collision) : A trouve l'écoute porteuse fausse et commence à émettre ; son signal se propage vers B ; avant qu'il n'arrive, B trouve à son tour l'écoute porteuse fausse et commence à émettre ; il y a collision ; le signal en collision se propage jusqu'à A, qui le reçoit et arrête d'émettre. Le temps maximum écoulé est l'aller plus le retour, soit environ **50 µs**, le temps d'émission de **63 octets**.
+
+![Collision entre deux stations A et B : le signal de B, émis avant l'arrivée de celui de A, revient vers A au bout d'un aller-retour. D'après le support [tcpip-1, p. 109-110], reconstruite en diagramme espace-temps (temps vers le bas).](../figures/03-collision.svg){#fig-collision}
+
+### Solutions : RTD et *Slot Time* {#sec-slot-time}
+
+::: {#def-slot-time}
+## RTD et *Slot Time*
+
+Le temps aller-retour **RTD** (*Round Trip Delay*) est fixé à **50 µs**, soit environ 63 octets. On fixe un ***Slot Time*** de **51,2 µs (64 octets)** : une collision ne peut se produire que pendant le *Slot Time* [tcpip-1, p. 111].
+:::
+
+La station émettrice ne peut pas se déconnecter avant la fin du *Slot Time*, pour avoir la certitude que la transmission s'est passée sans collision. Pour respecter la valeur du RTD, on impose des limitations sur la longueur entre les stations les plus distantes et sur le nombre de segments [tcpip-1, p. 111].
+
+::: {.complement}
+Vérification des valeurs : à 10 bits/µs, 50 µs correspondent à 500 bits, soit 62,5 octets (« ≈ 63 octets ») ; 64 octets font 512 bits, soit 51,2 µs. Le *Slot Time* est le temps d'émission de la plus petite trame (64 octets hors préambule) : une station qui émet une trame valide est donc toujours encore en train d'émettre quand une éventuelle collision lui revient.
+:::
+
+### Détection {#sec-detection-collision}
+
+**Émetteur** [tcpip-1, p. 112] :
+
+- il émet au minimum après 9,6 µs d'intertrame ;
+- il écoute le signal « détection de collision » pendant le *Slot Time* de 51,2 µs (64 octets) à partir du début de l'émission ;
+- il s'arrête d'émettre quand il détecte une collision ;
+- la longueur maximale d'une trame erronée est donc de 64 octets (la longueur minimale d'une trame correcte est de 72 octets).
+
+**Récepteur** : la réception d'une trame de moins de 72 octets signale une collision. Toute trame reçue de longueur inférieure à 72 octets est rejetée [tcpip-1, p. 112].
+
+### Réémission {#sec-reemission}
+
+Après une collision, la station attend $R \times 51{,}2\ \mu\mathrm{s} = R \times$ *Slot Time*, $R$ entier, puis émet à nouveau. Il y a **15 réémissions au maximum** : si la 15e réémission échoue, la station est déconnectée [tcpip-1, p. 113].
+
+::: {.complement}
+Le support ne dit pas comment $R$ est choisi. Dans la norme, $R$ est tiré **au hasard** (algorithme de *backoff* exponentiel binaire : après la $k$-ième collision, $R$ est choisi entre 0 et $2^{\min(k,10)} - 1$), afin que deux stations entrées en collision ne réémettent pas au même instant.
+:::
+
+## Différences entre IEEE 802.3 et Ethernet {#sec-differences-8023-ethernet}
+
+Ethernet (DIX) n'a **pas de sous-couche LLC**. Sa trame porte un champ **Type** de 2 octets qui indique le protocole de niveau 3 utilisé [tcpip-1, p. 114] :
+
+- `0x0800` : IP ;
+- `0x0806` : ARP (*Address Resolution Protocol*).
+
+**Conclusion** [tcpip-1, p. 115] : Ethernet/IEEE 802.3 est une technologie éprouvée, le protocole de réseau local de loin le plus répandu. Les problèmes qui restent sont connus : sécurité, confidentialité, priorité.
+
+## Ethernet à 10 Mb/s : les supports {#sec-supports-10mbs}
+
+### 10Base5 : câble coaxial épais {#sec-10base5}
+
+« 10 » comme 10 Mb/s, « Base » pour *baseband* (bande de base), « 5 » pour 500 m. Coaxial 50 Ω de diamètre 10 mm (« gros Ethernet », *thick*) ; longueur maximale 500 m ; topologie bus avec transceivers [tcpip-1, p. 117].
+
+**Plus long chemin** [tcpip-1, p. 118] : 3 segments avec machines, 2 segments de liaison sans machine, 4 répéteurs ; 2,5 km si le réseau est tout en coaxial. Disposition : segment coaxial, répéteur, segment de liaison, répéteur, segment coaxial, répéteur, segment de liaison, répéteur, segment coaxial.
+
+**Segment coaxial** [tcpip-1, p. 119] :
+
+- atténuation maximale de 17 dB/km à 10 MHz ;
+- signal asynchrone en bande de base, **code Manchester**, deux niveaux : +2 V et −2 V ;
+- taux d'erreur binaire TEB < $10^{-8}$ ;
+- longueur ≤ 500 m ; 100 transceivers au maximum par segment ; terminaison de 50 Ω.
+
+**Câble transceiver** : appelé **AUI** (*Attachment Unit Interface*), il relie le transceiver et le coupleur Ethernet de la station [tcpip-1, p. 120].
+
+**Transceiver** : appelé **MAU** (*Medium Attachment Unit*). C'est une **prise vampire** : un boîtier avec deux pointes qui percent le câble, l'une jusqu'à l'âme (qui véhicule les données), l'autre jusqu'à la protection (référence). Avantage : pose sans couper le câble et sans interrompre le trafic. Inconvénient : précautions pour ne pas couper l'âme [tcpip-1, p. 121].
+
+**Bilan** [tcpip-1, p. 122] : très bien normalisé depuis longtemps, pas de perturbation quand on ajoute une station ; mais coût, câble difficilement maniable, longueur des ajouts, transceiver vampire non récupérable quand on enlève une station. Les photographies du support (câble, prise vampire) ne sont pas reproduites [tcpip-1, p. 123-124].
+
+### 10Base2 : câble coaxial fin {#sec-10base2}
+
+Coaxial 50 Ω de diamètre 4,6 mm (Ethernet fin, *thin*) ; longueur maximale 185 m (10Base2 ≈ 200 m) ; topologie en bus avec 30 transceivers au maximum espacés de 0,5 m au minimum ; connecteur **BNC** [tcpip-1, p. 125].
+
+Avantages : moins cher, plus maniable que 10Base5. Inconvénient : si on enlève un transceiver (volontairement ou non), on arrête tout le réseau [tcpip-1, p. 126]. Photographies non reproduites [tcpip-1, p. 127-128].
+
+### 10BaseT : paires torsadées {#sec-10baset}
+
+« T » pour *Twisted*. Câble de 2 paires torsadées de 100 Ω non blindées (**UTP**) ; topologie physique en **étoile** (liaisons point à point) ; longueur maximale station/répéteur 100 m ; connecteur **RJ45** 2 paires (émission/réception) [tcpip-1, p. 129].
+
+Avantages : câble universel utilisé pour les débits Ethernet plus élevés (100BaseT, 1000BaseT) ; insensible aux erreurs de manipulation des utilisateurs. Inconvénient : limitation en distance [tcpip-1, p. 130]. Photographies non reproduites [tcpip-1, p. 131-132].
+
+| Norme | Support | Longueur max. d'un segment | Topologie | Connecteur |
+|---|---|---|---|---|
+| 10Base5 | coaxial épais 50 Ω, Ø 10 mm | 500 m | bus, transceivers vampires | câble AUI vers le transceiver |
+| 10Base2 | coaxial fin 50 Ω, Ø 4,6 mm | 185 m | bus, 30 transceivers | BNC |
+| 10BaseT | 2 paires torsadées 100 Ω UTP | 100 m (station/répéteur) | étoile | RJ45 |
+
+: Comparaison des supports Ethernet à 10 Mb/s [tcpip-1, p. 117-130]. {#tbl-supports-10mbs}
+
+**Bilan** [tcpip-1, p. 133] : les coaxiaux gros et fin sont obsolètes mais sont à la base de la théorie de la technologie Ethernet ; le présent est à la paire torsadée.
+
+## À retenir {#sec-retenir-ethernet}
+
+- Ethernet : réseau local à 10 Mb/s (norme 1985), méthode d'accès CSMA/CD (@def-csma-cd) ; réseau probabiliste, sans chef, égalitaire, non déterministe ; diffusion et écoute sélective.
+- Adresse MAC : 48 bits, unique au monde (@def-adresse-mac) ; broadcast possible en destination seulement.
+- Trame 802.3 (@tbl-champs-trame-8023) : préambule 7, SFD 1, @DEST 6, @SRC 6, longueur 2, données 46 à 1500 (*padding*), FCS 4 (CRC) ; 72 à 1526 octets avec préambule et SFD ; intertrame 9,6 µs (96 bits).
+- Ethernet (DIX) : pas de LLC, champ Type à la place de la longueur (`0x0800` IP, `0x0806` ARP).
+- Collision : RTD = 50 µs ≈ 63 octets ; *Slot Time* = 51,2 µs = 64 octets (@def-slot-time) ; trame < 72 octets = collision, rejetée ; réémission après $R \times$ *Slot Time*, 15 réémissions au maximum.
+- 10Base5 (coaxial épais, 500 m, vampire, Manchester ±2 V), 10Base2 (coaxial fin, 185 m, BNC), 10BaseT (paires torsadées UTP, étoile, 100 m, RJ45) (@tbl-supports-10mbs).

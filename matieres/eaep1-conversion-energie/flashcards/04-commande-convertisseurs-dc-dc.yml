@@ -1,0 +1,153 @@
+# Flashcards — EAEP1, chapitre 4 : Commande des convertisseurs DC/DC.
+# Générées le 2026-11-19 à partir du cours validé (validation déléguée par Armand). Format : conventions.md § 10.
+matiere: eaep1
+chapitre: 4
+cours: cours/04-commande-convertisseurs-dc-dc.qmd
+ids-retires: []
+cartes:
+
+  - id: eaep1-trois-niveaux-commande
+    type: definition
+    question: |
+      Quels sont les trois niveaux de commande d'un convertisseur statique ?
+    reponse: |
+      La commande rapprochée (*driver*), la fabrication du rapport cyclique (MLI), la génération de la tension de commande (asservissement en tension ou en courant).
+    ref: sec-niveaux-commande
+    source: officiel
+
+  - id: eaep1-caracteristiques-driver
+    type: propriete
+    question: |
+      Caractéristiques d'un *driver* de transistor de puissance ?
+    reponse: |
+      Niveau de courant, tension, nombre de voies, voies flottantes ou isolées.
+    ref: sec-niveaux-commande
+    source: officiel
+
+  - id: eaep1-mli-frequence-fixe
+    type: raisonnement
+    question: |
+      Pourquoi préfère-t-on une MLI à fréquence fixe à un comparateur à hystérésis ?
+    reponse: |
+      Pour ne pas étaler les perturbations électromagnétiques sur tout le spectre (l'hystérésis fait commuter à tout moment).
+    ref: sec-niveaux-commande
+    source: officiel
+
+  - id: eaep1-bootstrap
+    type: methode
+    question: |
+      Principe du *driver high side* à capacité de *bootstrap*, et sa contrainte ?
+    reponse: |
+      Une capacité $C_B$, rechargée depuis $V_{CC}$ par une diode quand le point milieu est à la masse, alimente la commande flottante. Le transistor du bas doit conduire périodiquement : butées de rapport cyclique.
+    ref: sec-driver-high-side
+    source: officiel
+
+  - id: eaep1-pompe-charge
+    type: definition
+    question: |
+      Quelle tension élabore une pompe de charge pour commander un MOSFET *high side* ?
+    reponse: |
+      $U_{DC} + V_{CC}$ (plus généralement $U_{DC} + U_{POL}$), au moyen de diodes et de condensateurs.
+    ref: sec-driver-high-side
+    source: officiel
+
+  - id: eaep1-mli-intersective
+    type: definition
+    question: |
+      Principe de la MLI intersective ?
+    reponse: |
+      On compare la tension de commande $U_c$ à une porteuse en dent de scie (ou triangulaire) : sortie haute si $U_c > U_{dds}$ ; le rapport cyclique représente la valeur moyenne de $U_c$ sur la période.
+    ref: sec-mli
+    source: officiel
+
+  - id: eaep1-gain-modulateur
+    type: formule
+    question: |
+      Gain du modulateur MLI pour une dent de scie d'amplitude $V_P$ ?
+    reponse: |
+      $\delta = U_c/V_P$ : gain $1/V_P$.
+    ref: sec-mli
+    source: complement
+
+  - id: eaep1-variantes-mli
+    type: propriete
+    question: |
+      Variantes de la MLI citées par le cours ?
+    reponse: |
+      Porteuse triangulaire, unipolaire, bipolaire ; numérique (microcontrôleur) ; pré-calculée (élimination d'harmoniques) ; vectorielle (variateurs triphasés).
+    ref: sec-mli
+    source: officiel
+
+  - id: eaep1-mode-courant-principe
+    type: definition
+    question: |
+      Commande en mode courant : que compare-t-on à la sortie de l'amplificateur d'erreur ?
+    reponse: |
+      L'image du courant dans l'inductance (mesurée sur une résistance $R_S$) : l'horloge ferme le transistor, le comparateur l'ouvre quand $V_S$ atteint $V_{EA}$.
+    ref: sec-modes-commande
+    source: officiel
+
+  - id: eaep1-mode-courant-avantages
+    type: propriete
+    question: |
+      Avantages et inconvénients du mode courant ?
+    reponse: |
+      Boucle de courant très rapide, limitation de courant facile, compensation simplifiée, multiphase. Mais délicat, mesure sensible au bruit, compensation nécessaire au-delà de 50 % de rapport cyclique.
+    ref: sec-modes-commande
+    source: officiel
+
+  - id: eaep1-mode-tension-avantages
+    type: propriete
+    question: |
+      Avantages et inconvénients du mode tension ?
+    reponse: |
+      Simple, adapté aux sorties multiples, bonne immunité au bruit (grande rampe). Mais filtre LC à 2 pôles (compensateur complexe), pas d'information de courant, réponse lente aux variations d'entrée.
+    ref: sec-modes-commande
+    source: officiel
+
+  - id: eaep1-boucle-fermee
+    type: formule
+    question: |
+      Fonction de transfert en boucle fermée d'une chaîne directe $G$ avec retour $H$ ?
+    reponse: |
+      $$\frac{y}{u} = \frac{G}{1 + GH}$$
+    ref: eq-boucle-fermee
+    source: officiel
+
+  - id: eaep1-gain-boucle-buck
+    type: formule
+    question: |
+      Gain de boucle du buck linéarisé en mode tension ?
+    reponse: |
+      $$G(s)H(s) = \frac{V_iK(s)/(V_PLC)}{s^2 + \frac{s}{RC} + \frac{1}{LC}}$$
+      ($K$ : amplificateur d'erreur, $1/V_P$ : modulateur, $V_i$ : tension d'entrée).
+    ref: eq-gain-boucle-buck
+    source: officiel
+
+  - id: eaep1-correcteur-deux-zeros
+    type: formule
+    question: |
+      Fonction de transfert du correcteur à $R_1$ // $C_1$ en entrée et $R_2$-$C_2$ série en retour ? À quoi sert-il ?
+    reponse: |
+      $$K(s) = \frac{(1 + R_2C_2s)(1 + R_1C_1s)}{R_1C_2s}$$
+      Intégrateur + deux zéros : compense le retard de phase du filtre LC en mode tension.
+    ref: sec-correcteurs
+    source: officiel
+
+  - id: eaep1-correcteur-avance
+    type: formule
+    question: |
+      Correcteur $K(s) = R_2(1 + R_1C_1s)/R_1$ : allure du gain et de la phase ?
+    reponse: |
+      Plateau $20\log(R_2/R_1)$ puis +20 dB/déc après $\omega_Z = 1/(R_1C_1)$ ; phase de 0 à +90°, 45° en $\omega_Z$.
+    ref: sec-correcteurs
+    source: officiel
+
+  - id: eaep1-correcteur-integrateur
+    type: formule
+    question: |
+      Correcteur $K(s) = R_2/(R_1(1 + R_2C_2s))$ : que devient-il si $R_2 \to \infty$ ?
+    reponse: |
+      Un intégrateur $K(s) = \frac{1}{R_1C_2s}$ (appelé PI dans le support).
+    ref: sec-correcteurs
+    source: officiel

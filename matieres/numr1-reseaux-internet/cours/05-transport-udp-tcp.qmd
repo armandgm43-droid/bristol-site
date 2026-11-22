@@ -1,0 +1,298 @@
+---
+title: "La couche transport : UDP et TCP"
+matiere: numr1
+chapitre: 5
+enseignants: ["Patrice Kadionik"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-21
+sources:
+  - id: tcpip-1
+    fichier: support/tcpip-partie-1-v2-3.pdf
+    nature: officielle
+    version: "pk/enseirb-matmeca/2025 v2.3"
+    pages: "188-230, 239-243"
+---
+
+{{< include /_macros.qmd >}}
+
+Au-dessus d'IP ([chapitre 4](04-protocole-ip-arp-icmp.qmd)), la couche transport identifie les **applications** par des numéros de port et offre deux services : **UDP**, non connecté et non fiable, et **TCP**, connecté et fiable. Ce chapitre présente les ports et les *sockets*, les deux protocoles et leurs en-têtes, les mécanismes de fiabilité de TCP (acquittements, fenêtre glissante, connexion), puis les fichiers et commandes de configuration réseau sous UNIX et le bilan de la suite TCP/UDP/IP.
+
+## Ports et sockets {#sec-ports-sockets}
+
+Il existe deux protocoles de transport pour l'échange de données entre deux machines [tcpip-1, p. 188] :
+
+- **TCP** : protocole en **mode connecté et fiable** ;
+- **UDP** (*User Datagram Protocol*) : protocole en **mode non connecté et non fiable**.
+
+::: {.a-verifier .tranche #av-sigle-tcp}
+**Source** [tcpip-1, p. 188] : « TCP : Transport Control Protocol ».
+
+**Problème** : le support écrit ailleurs « TCP pour Transmission Control Protocol (RFC 793) » (p. 198), qui est le développement exact du sigle.
+
+**Proposition** : TCP : *Transmission Control Protocol*.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+:::
+
+::: {#def-port}
+## Port
+
+Dans les deux cas, une application est identifiée par un identificateur unique appelé **port**, entier sur **16 bits**. Un numéro de port identifie l'application locale, un autre l'application distante [tcpip-1, p. 189].
+:::
+
+::: {#def-socket}
+## Socket
+
+On appelle **socket** le couple de valeurs **(adresse IP, numéro de port)**. Par exemple, (147.210.18.10, 23) désigne l'application serveur telnet de la machine distante 147.210.18.10. La **combinaison de deux sockets** identifie complètement l'échange de données UDP ou TCP entre deux applications distantes [tcpip-1, p. 189].
+:::
+
+**Exemple** [tcpip-1, p. 190] : la combinaison (147.210.18.10, 32420) vers (147.210.19.62, 80) désigne un échange de données vers le serveur Web de l'ENSEIRB-MATMECA.
+
+Il existe des **numéros de port réservés** (*well-known ports*) [tcpip-1, p. 190] :
+
+| Port | Service | Description |
+|---|---|---|
+| 7 | ECHO | écho |
+| 13 | DAYTIME | date et heure |
+| 21 | FTP | *File Transfer Protocol* (contrôle) |
+| 22 | SSH | *Secure Shell* |
+| 23 | TELNET | terminal à distance |
+| 69 | TFTP | *Trivial File Transfer Protocol* |
+| 80 | WWW | *World Wide Web* |
+
+: Quelques numéros de port réservés [tcpip-1, p. 190]. {#tbl-ports-reserves}
+
+Le mode d'échange de données est du type **client/serveur** [tcpip-1, p. 191] :
+
+- le **client** se voit attribuer un numéro de port non affecté **élevé** (32000…) ;
+- le **serveur** a un numéro de port **well-known**.
+
+Les numéros de port réservés sont définis dans le fichier `/etc/services`. Sous Windows, la configuration réseau IP est « empruntée » à celle d'UNIX : `C:\Windows\System32\drivers\etc\services` [tcpip-1, p. 191].
+
+::: {#prp-six-valeurs}
+## Ce qu'il faut pour communiquer avec une machine
+
+Pour communiquer avec une machine, il faut **trois couples de valeurs** [tcpip-1, p. 192, 243] :
+
+- adresse physique source, adresse physique destination ;
+- adresse IP source, adresse IP destination ;
+- port source, port destination.
+
+L'adresse physique destination est récupérée automatiquement par la machine source avec le protocole **ARP**. Sur ces six valeurs, seules les **deux valeurs destination** (adresse IP et port destination) sont à renseigner par le programmeur : les trois valeurs source sont renseignées par l'API de programmation réseau ([chapitre 7](07-api-sockets-c.qmd)).
+:::
+
+## UDP {#sec-udp}
+
+::: {#def-udp}
+## UDP
+
+**UDP** (*User Datagram Protocol*, RFC 768) est un mode de transport **sans connexion, non fiable et sans garantie**, qui utilise IP pour le transport [tcpip-1, p. 193]. Il correspond au niveau 4 du modèle OSI ; on parle de **datagramme UDP** [tcpip-1, p. 239].
+:::
+
+![En-têtes UDP et TCP, en mots de 32 bits. D'après le support [tcpip-1, p. 193, 210], redessinée.](../figures/05-entetes-udp-tcp.svg){#fig-entetes-udp-tcp}
+
+Champs de l'en-tête UDP [tcpip-1, p. 194-195] :
+
+- **Source Port** (16 bits) : port source ;
+- **Destination Port** (16 bits) : port destination ;
+- **Length** (16 bits) : longueur totale du datagramme UDP en octets, au plus 64 Ko ;
+- **Checksum** (16 bits) : facultatif, mis à 0 s'il n'est pas utilisé.
+
+L'**en-tête UDP fait 8 octets** (UDP/IP : 28 octets) [tcpip-1, p. 195, 240]. En réception, le **port destination** permet de savoir quelle application réveiller pour traiter les données reçues. Un datagramme UDP est inclus dans le champ données d'un datagramme IP (**encapsulation**) [tcpip-1, p. 195]. UDP n'est pas utilisé dans un routeur IP, mais dans les machines distantes [tcpip-1, p. 239].
+
+::: {#prp-udp-non-fiable}
+## UDP, protocole non fiable
+
+UDP n'assure pas [tcpip-1, p. 196] : un mode connecté ; la retransmission des données en cas d'erreurs ou de pertes ; le séquencement des données ; le contrôle de flux. TCP corrige ces défauts, au détriment d'un protocole plus lourd et moins réactif. Pour transmettre des données **rapidement sur un réseau local**, UDP est préférable à TCP.
+:::
+
+## TCP {#sec-tcp}
+
+::: {#def-tcp}
+## TCP
+
+**TCP** (*Transmission Control Protocol*, RFC 793) est un mode de transport **avec connexion, fiable et avec garantie**, qui utilise IP pour le transport [tcpip-1, p. 198]. Il correspond au niveau 4 du modèle OSI ; on parle de **segment TCP** [tcpip-1, p. 241]. Comme UDP, TCP n'est pas utilisé dans un routeur IP mais dans les machines distantes [tcpip-1, p. 198].
+:::
+
+TCP permet un transport des données [tcpip-1, p. 199] :
+
+- de bout en bout entre applications distantes ;
+- en **mode connecté** : phase de connexion, de transfert de données, de libération ;
+- **sans erreurs** de transmission : contrôle et retransmission si nécessaire ;
+- **sans perte** de données : numérotation des octets émis ;
+- **ordonné** ;
+- avec un système d'**acquittement** des octets bien reçus ;
+- avec un **contrôle de flux** (par fenêtre glissante) ;
+- en ***full duplex***.
+
+TCP traite les données utilisateur du niveau supérieur comme un **flux d'octets non structuré**, qu'il découpe en **segments TCP** : la taille maximale d'un segment est de 64 Ko ; sa taille réelle dépend du support utilisé (MTU) [tcpip-1, p. 200]. Un segment TCP est contenu dans le champ données d'un datagramme IP (encapsulation). Des segments sont définis pour établir la connexion, transférer des données, fermer la connexion et gérer la connexion (contrôle de flux…) [tcpip-1, p. 201].
+
+### Efficacité d'un transfert {#sec-efficacite-transfert}
+
+::: {#def-send-and-wait}
+## Send and Wait
+
+Mécanisme de transfert dans lequel on transmet un segment, puis on **attend son acquittement** avant de transmettre le suivant [tcpip-1, p. 202]. Si aucun acquittement n'est arrivé à l'échéance d'une temporisation (*timer*), on retransmet et on attend de nouveau [tcpip-1, p. 205].
+:::
+
+![Send and Wait : échange normal (à gauche) et perte d'un segment, retransmis à l'échéance de la temporisation (à droite). D'après le support [tcpip-1, p. 203-204], redessinée.](../figures/05-send-and-wait.svg){#fig-send-and-wait}
+
+Avec Send and Wait, le réseau est **très mal exploité** : il n'est utilisé que pendant la transmission. On introduit la notion de **fenêtre d'anticipation** ou **fenêtre glissante** (*sliding window*) pour plus d'efficacité [tcpip-1, p. 205].
+
+::: {#def-fenetre-glissante}
+## Fenêtre glissante
+
+L'émetteur peut envoyer **plusieurs segments** avant de recevoir un acquittement : avec une fenêtre de 3 segments, il émet les segments 1, 2 et 3 ; à l'arrivée de l'acquittement du segment 1, la fenêtre **glisse** d'un segment vers la droite et le segment 4 peut être émis [tcpip-1, p. 206]. Si la taille de la fenêtre est suffisante, il n'y a pas de blocage : l'émetteur émet SEG $i$, SEG $i+1$, SEG $i+2$ et reçoit ACK $i$ avant d'avoir épuisé sa fenêtre [tcpip-1, p. 207].
+:::
+
+::: {.complement}
+Ordre de grandeur : pour ne jamais attendre, la fenêtre doit couvrir au moins les données émises pendant un aller-retour, c'est-à-dire (débit) $\times$ (temps aller-retour). Avec Send and Wait, au contraire, l'émetteur reste inactif pendant tout l'aller-retour de chaque segment.
+:::
+
+### La fenêtre glissante de TCP {#sec-fenetre-tcp}
+
+TCP applique la fenêtre glissante non pas aux segments mais aux **octets** [tcpip-1, p. 208] :
+
+- numérotation des octets ;
+- numérotation séquentielle ;
+- l'émetteur gère **trois pointeurs** sur les octets ;
+- ce mécanisme s'applique aux **deux extrémités** de la connexion.
+
+![Fenêtre glissante de TCP sur les octets : fenêtre de 7 octets (octets 3 à 9) délimitée par les pointeurs. D'après le support [tcpip-1, p. 208], redessinée.](../figures/05-fenetre-glissante.svg){#fig-fenetre-glissante}
+
+Dans l'exemple du support (@fig-fenetre-glissante), les octets 1 et 2 sont émis et acquittés ; à partir de p1, les octets 3 à 5 sont émis et non acquittés ; à partir de p2, les octets 6 à 9 peuvent être émis ; à partir de p3, les octets 10 et suivants ne peuvent pas être émis tout de suite. La fenêtre fait 7 octets.
+
+::: {#prp-fenetre-variable}
+## Taille de fenêtre variable et contrôle de flux
+
+La taille de la fenêtre glissante **n'est pas fixe** : elle varie au cours de la connexion [tcpip-1, p. 209].
+
+- Dans le segment d'acquittement, le destinataire précise le **nombre d'octets qu'il est prêt à accepter** ; la fenêtre de l'émetteur est modifiée en conséquence.
+- On commence avec une petite fenêtre, puis on l'augmente si tout va bien (***slow start***).
+- Pour réduire le débit écoulé, il suffit de réduire la taille de la fenêtre : c'est le **contrôle de flux**.
+:::
+
+### L'en-tête TCP {#sec-entete-tcp}
+
+L'en-tête TCP (@fig-entetes-udp-tcp) fait **20 octets** ; combiné à IP, cela fait $20 + 20 = 40$ octets, « ce qui est beaucoup » [tcpip-1, p. 211, 242]. Il existe des segments TCP pour établir la connexion, transférer les données utilisateur, envoyer des acquittements, ajuster la taille des fenêtres et fermer la connexion [tcpip-1, p. 211].
+
+| Champ | Bits | Rôle |
+|---|---|---|
+| Source Port, Destination Port | 16 + 16 | ports source et destination |
+| Sequence Number | 32 | numéro de séquence, en octets |
+| Acknowledge Number | 32 | numéro du prochain octet attendu |
+| Data Offset | 4 | taille de l'en-tête en multiples de 32 bits (5 ici) |
+| URG, ACK, PSH, RST, SYN, FIN | 6 × 1 | indicateurs |
+| Window | 16 | taille de la fenêtre en octets |
+| Checksum | 16 | somme de contrôle sur l'en-tête **et** les données |
+| Urgent Pointer | 16 | dernier octet urgent quand URG = 1 |
+| Options | variable | facultatif, pas utilisé |
+
+: Champs de l'en-tête TCP [tcpip-1, p. 212-216]. {#tbl-champs-entete-tcp}
+
+Détail des champs [tcpip-1, p. 212-216] :
+
+- **Sequence Number** (32 bits) : valeur en octets, qui assure le bon séquencement (voir le bloc ci-dessous).
+- **Acknowledge Number** (32 bits) : valeur en octets ; numéro du dernier octet reçu + 1, c'est-à-dire **le numéro du prochain octet attendu** ; il acquitte tous les octets reçus précédemment et assure le bon séquencement.
+- **Data Offset** (4 bits) : taille de l'en-tête en multiples de 32 bits, 5 ici.
+- **URG** : segment urgent (par exemple Ctrl-C dans ssh) ; **ACK** : tenir compte de l'*Acknowledge Number* ; **PSH** : délivrer immédiatement les données, l'émetteur ne prévoyant pas d'envoyer d'autres données dans l'immédiat ; **RST** : *reset*, reprendre une connexion au début ; **SYN** : établissement d'une connexion ; **FIN** : fin d'une connexion.
+- **Window** (16 bits) : taille de la fenêtre en octets, nombre maximal d'octets pouvant être émis sans attendre d'acquittement ; il assure le **contrôle de flux**.
+- **Checksum** (16 bits) : somme de contrôle sur l'en-tête **et les données** du segment [tcpip-1, p. 215, 241].
+- **Urgent Pointer** (16 bits) : numéro du dernier octet urgent quand URG = 1.
+- **Options** : champ facultatif, pas utilisé.
+
+::: {.a-verifier .tranche #av-sequence-number}
+**Source** [tcpip-1, p. 212] : « Sequence Number (32 bits) : Valeur en octets. Numérote le numéro du dernier octet émis. Assure le bon séquencement. »
+
+**Problème** : dans TCP (RFC 793), le numéro de séquence d'un segment est celui du **premier** octet de données qu'il transporte. C'est cohérent avec l'*Acknowledge Number*, « numéro du dernier octet reçu + 1 » (p. 213), et avec la poignée de main de la p. 218 (SN = $x$ acquitté par AN = $x + 1$).
+
+**Proposition** : « Sequence Number : numéro (en octets) du premier octet de données du segment ».
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+:::
+
+::: {.complement}
+Le support annonce « Options (32 bits) » (p. 216) : le champ Options est en réalité de **taille variable** (complété à un multiple de 32 bits), comme celui d'IP ; *Data Offset* donne alors une valeur supérieure à 5.
+:::
+
+**Acquittements** [tcpip-1, p. 217] : les accusés de bonne réception des données précédemment reçues peuvent être envoyés **en même temps que des données** (technique du ***piggy backing***) ; ils ne sont pas obligatoires à chaque segment reçu. TCP s'adapte sans paramétrage à tous les débits et à tous les temps de réponse, donc à tous les réseaux (taille de fenêtre dynamique, temporisations dynamiques…).
+
+En résumé [tcpip-1, p. 241] : on numérote les octets émis (numéro de séquence à l'émission) et les octets bien reçus (numéro d'acquittement à la réception, en fait le numéro du prochain octet attendu).
+
+### Connexion et libération {#sec-connexion-tcp}
+
+![Établissement d'une connexion TCP en trois temps (à gauche) et libération (à droite). D'après le support [tcpip-1, p. 218-219], redessinée.](../figures/05-connexion-tcp.svg){#fig-connexion-tcp}
+
+::: {#prp-connexion-tcp}
+## Établissement et libération d'une connexion TCP
+
+**Établissement** [tcpip-1, p. 218] :
+
+1. la source envoie un segment SYN avec SN = $x$ ;
+2. la destination répond par un segment SYN avec SN = $y$, qui porte aussi ACK avec AN = $x + 1$ ;
+3. la source acquitte : ACK, AN = $y + 1$.
+
+**Libération** [tcpip-1, p. 219] :
+
+1. la source envoie FIN, SN = $x$ ;
+2. la destination acquitte : ACK, AN = $x + 1$ ;
+3. à la fin de l'application, la destination envoie FIN, SN = $y$ ;
+4. la source acquitte : ACK, AN = $y + 1$.
+:::
+
+::: {.complement}
+L'établissement est appelé **échange en trois temps** (*three-way handshake*). SYN et FIN « consomment » chacun un numéro de séquence, d'où les acquittements $x + 1$ et $y + 1$. La libération est faite **séparément dans chaque sens** (*full duplex*) : après le premier FIN, la destination peut encore envoyer des données jusqu'à son propre FIN.
+:::
+
+## Configuration réseau sous UNIX {#sec-configuration-unix}
+
+Il s'agit des principaux fichiers et commandes de configuration d'un réseau IP sous UNIX [tcpip-1, p. 221]. Ces fichiers et ces commandes existent aussi sous Windows, dans une « invite de commandes » [tcpip-1, p. 222].
+
+| Fichier | Rôle | Exemple |
+|---|---|---|
+| `/etc/hosts` | association adresse IP – nom symbolique d'une machine | `127.0.0.1 localhost` |
+| `/etc/networks` | association adresse de réseau – nom symbolique du réseau | `147.210.18.0 enseirb.fr` |
+| `/etc/services` | association numéro de port – nom symbolique du service | `ftp 21/tcp` |
+| `/etc/inetd.conf`, `/etc/xinetd.conf` | configuration du serveur de services `inetd` (« serveur de serveurs ») : valider ou non un service Internet sur la machine (ftp, telnet…) | |
+
+: Fichiers de configuration réseau sous UNIX [tcpip-1, p. 223-224]. {#tbl-fichiers-unix}
+
+| Commande | Rôle | Exemple |
+|---|---|---|
+| `ifconfig` | configuration de l'interface réseau | `ifconfig -a` |
+| `netstat` | statistiques réseau : table de routage, échanges UDP, TCP | `netstat -na`, `netstat -nr` |
+| `route` | affichage de la table de routage | `route` |
+| `arp` | affichage du cache ARP | `arp -a` |
+| `ping` | voir si une machine cible est « vivante » | `ping www.enseirb.fr` |
+| `traceroute` | tracer le chemin emprunté par les données vers une machine cible | `traceroute www.enseirb.fr` |
+
+: Commandes de configuration réseau sous UNIX [tcpip-1, p. 225-227]. {#tbl-commandes-unix}
+
+## Les protocoles d'Internet : bilan {#sec-bilan-tcpip}
+
+Les protocoles TCP/IP et, dans une moindre mesure, UDP/IP sont les plus utilisés actuellement, d'autant plus avec l'Internet des objets, où chaque objet intègre une pile TCP/IP pour communiquer. Si l'on intègre dans l'objet un système d'exploitation comme Linux, la pile TCP/IP est là de fait [tcpip-1, p. 228].
+
+**Avantages** de la suite TCP/UDP/IP [tcpip-1, p. 229] : gratuite ; indépendante des constructeurs de matériels ; disponible sur tout type de matériel (systèmes embarqués, objets connectés…) ; facile à mettre en œuvre ; intégrée dans les systèmes d'exploitation modernes ; éprouvée depuis longtemps ; bien documentée ; simple mais efficace.
+
+**Inconvénients** [tcpip-1, p. 230] :
+
+- ce n'est pas une norme internationale : différentes souches implantées, ce qui posait des problèmes d'interopérabilité et de sécurité ;
+- la classe B est épuisée ; la solution est **IPv6**, dont l'adresse fait **128 bits**, soit $2^{128} = 340\,282\,366\,920\,938\,463\,463\,374\,607\,431\,768\,211\,456$ (340 sextillions) adresses, environ 667 millions de milliards ($6{,}67 \times 10^{17}$) d'adresses IPv6 par mm² de surface de la Terre ;
+- la sécurité n'est pas prise en compte au niveau IP mais au niveau de l'application ; aujourd'hui, on l'intègre au niveau réseau : **IPsec** est la solution.
+
+::: {.complement}
+Vérification : la surface de la Terre vaut environ $5{,}1 \times 10^{14}\ \mathrm{m^2} = 5{,}1 \times 10^{20}\ \mathrm{mm^2}$, et $3{,}4 \times 10^{38} / 5{,}1 \times 10^{20} \approx 6{,}7 \times 10^{17}$.
+:::
+
+## À retenir {#sec-retenir-transport}
+
+- Port : entier de 16 bits qui identifie une application (@def-port) ; socket = (adresse IP, port) ; deux sockets identifient complètement un échange (@def-socket). Serveur : port *well-known* (`/etc/services` ; 21 FTP, 22 SSH, 23 TELNET, 80 WWW) ; client : port élevé non affecté.
+- Pour communiquer : 3 couples (physique, IP, port) ; l'adresse physique destination vient d'ARP ; le programmeur ne renseigne que l'IP et le port destination (@prp-six-valeurs).
+- UDP (RFC 768) : non connecté, non fiable ; en-tête de 8 octets (ports, longueur, checksum facultatif) ; ni retransmission, ni séquencement, ni contrôle de flux ; préférable pour transmettre vite sur un réseau local (@def-udp, @prp-udp-non-fiable).
+- TCP (RFC 793) : connecté, fiable, ordonné, *full duplex*, flux d'octets découpé en segments ; en-tête de 20 octets (TCP/IP : 40) ; checksum sur en-tête et données (@def-tcp, @tbl-champs-entete-tcp).
+- Send and Wait : réseau mal exploité ; fenêtre glissante : plusieurs segments en vol (@def-fenetre-glissante) ; TCP l'applique aux octets, avec une taille variable annoncée par le récepteur (Window), *slow start*, contrôle de flux (@prp-fenetre-variable).
+- SN : numéro du premier octet du segment (bloc `av-sequence-number`) ; AN : numéro du prochain octet attendu ; *piggy backing*.
+- Connexion : SYN ($x$) / SYN ($y$) + ACK ($x+1$) / ACK ($y+1$) ; libération : FIN/ACK dans chaque sens (@prp-connexion-tcp).
+- UNIX : `/etc/hosts`, `/etc/services`, `ifconfig`, `netstat`, `route`, `arp -a`, `ping`, `traceroute` (@tbl-fichiers-unix, @tbl-commandes-unix).
+- Bilan : suite gratuite, universelle, éprouvée ; limites : pas de norme internationale, pénurie d'adresses (IPv6, 128 bits), sécurité (IPsec).

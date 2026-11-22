@@ -1,0 +1,218 @@
+# Flashcards — NUMR1, chapitre 4 : Les protocoles d'Internet : IP, ARP, RARP, ICMP.
+# Générées le 2026-11-21 à partir du cours validé (validation déléguée). Format : conventions.md § 10.
+matiere: numr1
+chapitre: 4
+cours: cours/04-protocole-ip-arp-icmp.qmd
+ids-retires: []
+cartes:
+
+  - id: numr1-pile-routeur-extremites
+    type: propriete
+    question: |
+      Qu'implémentent les machines d'extrémité et les routeurs dans la pile Internet ?
+    reponse: |
+      Les extrémités implémentent la pile complète TCP/UDP/IP ; un routeur n'implémente qu'IP et est transparent aux données de l'utilisateur.
+    ref: sec-pile-internet
+    source: officiel
+
+  - id: numr1-routage-reseau-destinataire
+    type: piege
+    question: |
+      Sur quelle base se fait le routage entre réseaux interconnectés ?
+    reponse: |
+      Sur le **réseau** destinataire, pas sur la machine destinataire.
+    ref: sec-interconnexion
+    source: officiel
+
+  - id: numr1-ip-proprietes
+    type: definition
+    question: |
+      Niveau OSI et propriétés du protocole IP ?
+    reponse: |
+      Niveau 3 ; protocole de convergence (fonctionne sur tout réseau) ; sans connexion et non fiable (*best effort*) ; assure adressage, routage et fragmentation.
+    ref: def-ip
+    source: officiel
+
+  - id: numr1-adresse-ip-structure
+    type: definition
+    question: |
+      Structure d'une adresse IP (v4) ?
+    reponse: |
+      32 bits (4 octets), paire (*netid*, *hostid*), notée en décimal pointé A.B.C.D ; unique au monde, associée à l'interface réseau.
+    ref: def-adresse-ip
+    source: officiel
+
+  - id: numr1-classes-ip
+    type: definition
+    question: |
+      Bits de tête et premier octet des classes A, B, C, D, E ?
+    reponse: |
+      - A : `0`, 1 à 126 (N.H.H.H)
+      - B : `10`, 128 à 191 (N.N.H.H)
+      - C : `110`, 192 à 223 (N.N.N.H)
+      - D : `1110`, 224 à 239 (multicast)
+      - E : `1111`, 240 à 255 (réservée)
+    ref: tbl-classes-ip
+    source: officiel
+
+  - id: numr1-machines-classe-c
+    type: piege
+    question: |
+      Combien de machines dans un réseau de classe C, et pourquoi pas 256 ?
+    reponse: |
+      254 : les *hostid* tout à 0 (le réseau) et tout à 1 (broadcast) sont réservés.
+    ref: sec-classes-ip
+    source: complement
+
+  - id: numr1-adresses-particulieres
+    type: definition
+    question: |
+      Que désignent 127.0.0.1, un *hostid* tout à 0, un *hostid* tout à 1 et 0.0.0.0 ?
+    reponse: |
+      *loopback* (soi-même) ; le réseau lui-même ; la diffusion (broadcast) sur ce réseau ; une machine qui ne connaît pas son adresse IP (RARP).
+    ref: sec-adresses-particulieres
+    source: officiel
+
+  - id: numr1-sous-reseau
+    type: definition
+    question: |
+      Qu'est-ce qu'un sous-réseau IP ?
+    reponse: |
+      Découpage d'un réseau décidé par l'administrateur : le *subnetid* est prélevé sur le *hostid* ; invisible de l'extérieur ; sous-réseaux reliés par des routeurs.
+    ref: def-sous-reseau
+    source: officiel
+
+  - id: numr1-masque-sous-reseau
+    type: definition
+    question: |
+      Comment construit-on un masque de sous-réseau ?
+    reponse: |
+      Bits du *netid* à 1, bits du *subnetid* à 1, bits du *hostid* effectif à 0. Ex. : classe B avec le 3e octet en *subnetid* : 255.255.255.0.
+    ref: def-masque-sous-reseau
+    source: officiel
+
+  - id: numr1-masque-enseirb
+    type: exercice
+    question: |
+      Plage 147.210.18.0 à 147.210.19.255 (au plus 512 − 2 machines) : quel masque ?
+    reponse: |
+      *hostid* effectif sur 9 bits ($2^9 = 512$) : 16 bits *netid* + 7 bits *subnetid* à 1, 9 bits à 0, soit 255.255.254.0.
+    ref: eq-masque-enseirb
+    source: officiel
+
+  - id: numr1-table-routage
+    type: definition
+    question: |
+      Que contient une table de routage IP ?
+    reponse: |
+      Des couples (R, P) : adresse IP d'un **réseau** destination et adresse de la passerelle du **prochain saut** ; jamais le chemin complet ni des adresses de machines.
+    ref: def-table-routage
+    source: officiel
+
+  - id: numr1-mtu-fragmentation
+    type: propriete
+    question: |
+      Qu'est-ce que le MTU, quelle est sa valeur pour Ethernet, et qui réassemble les fragments IP ?
+    reponse: |
+      Taille maximale des données transportées par une trame du réseau ; 1500 octets pour Ethernet. C'est la **machine destinataire** qui réassemble.
+    ref: sec-fragmentation-ip
+    source: officiel
+
+  - id: numr1-exemple-fragmentation
+    type: exercice
+    question: |
+      1400 octets de données IP traversent un réseau de MTU 620 : quels fragments (taille, bit M, déplacement) ?
+    reponse: |
+      600 octets (M = 1, dépl. 0), 600 octets (M = 1, dépl. 600), 200 octets (M = 0, dépl. 1200), chacun avec un en-tête de 20 octets ; FO = 0, 75, 150 (unités de 8 octets).
+    ref: exm-fragmentation
+    source: officiel
+
+  - id: numr1-fragment-manquant
+    type: piege
+    question: |
+      Que fait le destinataire si un fragment d'un datagramme IP manque ?
+    reponse: |
+      Il jette tout le datagramme.
+    ref: sec-datagramme-ip
+    source: officiel
+
+  - id: numr1-ip-ne-gere-pas
+    type: propriete
+    question: |
+      Que ne gère pas IP ?
+    reponse: |
+      Multiplexage, vérification du séquencement, détection des pertes, retransmission, contrôle de flux.
+    ref: sec-ip-ne-gere-pas
+    source: officiel
+
+  - id: numr1-entete-ip-0x45
+    type: raisonnement
+    question: |
+      Pourquoi un en-tête IPv4 sans options commence-t-il par `0x45` ?
+    reponse: |
+      Vers = 4 (IPv4) et IHL = 5 (en-tête de 20 octets = 5 mots de 4 octets).
+    ref: tbl-champs-entete-ip
+    source: officiel
+
+  - id: numr1-ttl
+    type: definition
+    question: |
+      Rôle du champ TTL de l'en-tête IP ?
+    reponse: |
+      Durée de vie en nombre de sauts, décrémentée par chaque routeur ; à 0 le datagramme est détruit : évite les datagrammes fantômes dans les boucles de routage.
+    ref: sec-datagramme-ip
+    source: officiel
+
+  - id: numr1-champ-protocol
+    type: definition
+    question: |
+      Valeurs du champ Protocol de l'en-tête IP pour TCP, UDP et ICMP ?
+    reponse: |
+      6 : TCP ; 17 : UDP ; 1 : ICMP. Il sert au démultiplexage en réception.
+    ref: tbl-champs-entete-ip
+    source: officiel
+
+  - id: numr1-checksum-ip-routeur
+    type: raisonnement
+    question: |
+      Sur quoi porte le checksum IP, et pourquoi change-t-il à chaque routeur ?
+    reponse: |
+      Sur l'en-tête seulement ; chaque routeur décrémente le TTL, qui fait partie de l'en-tête, donc la somme doit être recalculée.
+    ref: sec-datagramme-ip
+    source: complement
+
+  - id: numr1-arp
+    type: definition
+    question: |
+      Rôle d'ARP, et comment se déroule une résolution ?
+    reponse: |
+      Trouver l'adresse physique à partir de l'adresse IP. Requête ARP en trame de broadcast (`FF:FF:FF:FF:FF:FF`) avec l'IP cherchée ; seule la machine visée répond avec son adresse Ethernet. Résultat gardé en cache (`arp -a`).
+    ref: exm-requete-arp
+    source: officiel
+
+  - id: numr1-rarp
+    type: definition
+    question: |
+      Rôle de RARP, et qui l'utilise ?
+    reponse: |
+      Récupérer l'adresse IP à partir de l'adresse physique ; au démarrage de stations sans disque ou de systèmes embarqués. Même format qu'ARP (opérations 3 et 4).
+    ref: def-rarp
+    source: officiel
+
+  - id: numr1-icmp
+    type: propriete
+    question: |
+      Principales propriétés d'ICMP ?
+    reponse: |
+      Protocole de gestion du réseau IP, dans tous les équipements ; message dans un datagramme IP (Protocol = 1) ; champs TYPE, CODE, CHECKSUM ; un message ICMP n'engendre jamais un autre message ICMP et n'attend pas de réponse.
+    ref: prp-icmp
+    source: officiel
+
+  - id: numr1-types-icmp-echo
+    type: definition
+    question: |
+      Types ICMP de *Echo Request*, *Echo Reply* et *Time Exceeded* ?
+    reponse: |
+      8, 0 et 11 (utilisés respectivement par `ping` pour les deux premiers, et par `traceroute` pour le dernier).
+    ref: tbl-types-icmp
+    source: officiel

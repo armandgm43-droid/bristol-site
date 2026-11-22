@@ -1,0 +1,160 @@
+---
+title: "Commande des convertisseurs DC/DC"
+matiere: eaep1
+chapitre: 4
+enseignants: ["Jean-Michel Vinassa"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-19
+sources:
+  - id: cours
+    fichier: support/cours-2026-vinassa.pdf
+    nature: officielle
+    version: "P_26_EEL7-EAEP1_exEA207_Cours_JMV (2026-2027)"
+    pages: "77-89"
+---
+
+{{< include /_macros.qmd >}}
+
+Un convertisseur statique ne fonctionne qu'avec sa commande. Ce chapitre décrit ses trois niveaux : la **commande rapprochée** (le *driver* qui ouvre et ferme le transistor), la **modulation de largeur d'impulsion** (MLI) qui fabrique le rapport cyclique, et la **boucle de régulation** (mode tension ou mode courant, correcteurs) qui génère la tension de commande.
+
+## Trois niveaux de commande {#sec-niveaux-commande}
+
+[cours, p. 78]
+
+1. **Commande rapprochée** : le *driver* du transistor de puissance.
+   - Rôle : mettre ON et mettre OFF le ou les transistors de puissance **efficacement** (vitesse, pertes).
+   - Composants à grille isolée (MOSFET, IGBT) : **charge de grille** importante à fournir et à accepter.
+   - Caractéristiques d'un *driver* : niveau de courant, tension, nombre de voies, voies flottantes ou isolées.
+2. **Fabrication du rapport cyclique** : la modulation de largeur d'impulsion.
+   - Rôle : régler le temps à l'état haut (transistor ON) à partir d'une **tension de commande continue**.
+   - **Fréquence de commutation fixe**, pour ne pas étaler les perturbations électromagnétiques sur tout le spectre (contrairement à un comparateur à hystérésis, qui fait commuter à tout moment).
+   - Omniprésence de la MLI (*Pulse Width Modulation*, PWM) dans la gamme 10 kHz – 1 MHz.
+3. **Génération de la tension de commande** : asservissement en tension ou en courant.
+   - Rôle : assurer l'**asservissement** de la grandeur de sortie de manière robuste.
+   - Le résultat souhaité est souvent le réglage d'une tension, obtenu selon la topologie en **mode tension** ou en **mode courant**.
+
+## Commande rapprochée {#sec-commande-rapprochee}
+
+### Driver non isolé (*low side*) {#sec-driver-low-side}
+
+*Push-pull* à transistors bipolaires avec **contrôles séparés des mises ON et OFF** ; exemple de *driver* une voie, non isolé (*low side*, transistor de puissance référencé à la masse) [cours, p. 79].
+
+::: {.complement}
+Le *push-pull* est formé de deux suiveurs d'émetteur complémentaires (NPN côté $V_{CC}$, PNP côté masse) : il fournit et absorbe les forts courants de grille impulsionnels ($\pm V_{CC}/R_G$) que la logique de commande ne peut pas délivrer. Séparer les chemins ON et OFF permet de régler indépendamment les vitesses de fermeture et d'ouverture ([chapitre 3, exercice du TD](03-composants-semiconducteur-puissance.qmd#exr-commande-transistor), question 5). Le fonctionnement détaillé (et l'interdiction d'inverser NPN et PNP) est corrigé dans le [partiel 2016-2017, exercice 3](../annales/2016-2017-partiel.qmd#sec-ann1617-ex3).
+:::
+
+### Drivers à décalage de niveau (*high side*) {#sec-driver-high-side}
+
+Quand la source du MOSFET n'est pas à la masse (transistor du haut d'un bras), la commande doit être **flottante** : sa tension de référence suit le point milieu du bras.
+
+**À capacité de *bootstrap*** [cours, p. 80] : une alimentation flottante est constituée par la capacité $C_B$, rechargée depuis $V_{CC}$ à travers la diode $D_B$ ; un *level shift* transmet l'ordre à la commande *high side*.
+
+- Nécessité de faire conduire le MOSFET du bas **périodiquement** pour assurer la recharge de la capacité de *bootstrap* ;
+- d'où des **butées de rapport cyclique**.
+
+**À pompe de charge** [cours, p. 81] : un circuit de contrôle, des diodes $D_1$, $D_2$ et des condensateurs $C_1$, $C_2$ élaborent une tension $U_{DC} + V_{CC}$ (plus généralement $U_{DC} + U_{POL}$) qui alimente la commande rapprochée du MOSFET *high side*.
+
+**Exemple de *drivers* deux voies dont une flottante** : IR2110 / IR2113 [cours, p. 82] — tension de décalage $V_{OFFSET}$ 500 V max (IR2110) ou 600 V max (IR2113) ; courant de sortie $I_O$ ± 2 A / 2 A ; $V_{OUT}$ 10-20 V ; $t_{on/off}$ typiques 120 et 94 ns ; *delay matching* 10 ns max (IR2110) ou 20 ns max (IR2113). Câblage typique avec la capacité de *bootstrap* entre $V_B$ et $V_S$.
+
+::: {.complement}
+Pourquoi des butées de rapport cyclique : $C_B$ ne se recharge que lorsque le point milieu est à la masse, c'est-à-dire quand le transistor du bas conduit ; si le transistor du haut restait fermé en permanence ($\alpha = 1$), $C_B$ se déchargerait et la commande *high side* cesserait de fonctionner. La pompe de charge lève cette limite.
+:::
+
+## Modulation de largeur d'impulsion {#sec-mli}
+
+**MLI analogique (ou intersective)** [cours, p. 83] :
+
+- signal modulant : tension de commande $U_c$ ;
+- porteuse : signal triangulaire ou dent de scie $U_{dds}$ ;
+- comparateur : si $U_c > U_{dds}$, la sortie est au niveau haut $H$ ;
+- signal modulé : rapport cyclique $\delta$ représentant la valeur moyenne de $U_c$ sur la période de modulation, qui change à chaque nouvelle période.
+
+![MLI intersective : comparaison d'une tension de commande $U_c$ lentement variable à une dent de scie $U_{dds}$ (0-10 V) ; le signal PWM est haut tant que $U_c > U_{dds}$. D'après le support [cours, p. 83], recalculée.](../figures/04-mli-intersective.svg){#fig-mli-intersective}
+
+::: {.complement}
+Avec une dent de scie d'amplitude $V_P$ (de 0 à $V_P$), $\delta = U_c/V_P$ : le modulateur est un gain $1/V_P$, qui apparaît dans le schéma-bloc de la boucle (@sec-boucle-fermee).
+:::
+
+**Variantes de la MLI** [cours, p. 83] :
+
+- porteuse triangulaire (fréquence de modulation moins fixe), unipolaire, bipolaire ;
+- numérique, issue d'un microcontrôleur ;
+- pré-calculée (pour annuler certains harmoniques indésirables, [chapitre 7](07-onduleurs.qmd#sec-mli-calculee)) ;
+- vectorielle (variateurs de vitesse triphasés).
+
+## Circuits intégrés PWM : mode tension et mode courant {#sec-modes-commande}
+
+**Commande en tension** (exemple : boost) [cours, p. 84] : la tension de sortie, divisée par $R_{FB1}$, $R_{FB2}$ ($V_{FB}$), est comparée à $V_{ref}$ par l'amplificateur d'erreur ; sa sortie $V_{EA}$ est comparée à la rampe d'un oscillateur ($V_{OSC}$) par un comparateur rapide, qui commande une bascule RS ; l'horloge (*clock*) déclenche chaque période.
+
+**Commande en courant** (exemple : boost) [cours, p. 85] : la rampe est remplacée par l'image du **courant dans l'inductance**, mesurée sur une résistance $R_S$ ($V_S$) ; l'horloge ferme le transistor, le comparateur l'ouvre quand $V_S$ atteint $V_{EA}$.
+
+Exemple : circuit PWM **UC3823** [cours, p. 86] — oscillateur ($R_T$, $C_T$), amplificateur d'erreur large bande, comparateur PWM et verrou (*PWM latch*), démarrage progressif (*soft start*), limitation de courant ($I_{LIM}$), arrêt (*shutdown*), verrouillage sous-tension (UVLO), référence 5,1 V ; câblage en mode courant (entrée *ramp* reliée à la mesure de courant $R_{SENSE}$) ou en mode tension (rampe élaborée sur $C_T$).
+
+Comparaison [cours, p. 87] :
+
+| | Mode courant (régulation du courant dans $L$ pour satisfaire la charge et maintenir la tension de sortie) | Mode tension (régulation de la tension de sortie par ajustement du rapport cyclique) |
+|---|---|---|
+| Avantages | boucle de courant très rapide ; contrôle du courant limite facilité ; compensation en fréquence simplifiée ; adaptée aux topologies multiphases | simple à implémenter et à analyser ; adaptée aux structures à sorties multiples ; meilleure immunité aux bruits et stabilité liée à la grande amplitude de la rampe |
+| Inconvénients | délicate à mettre en œuvre et à analyser ; lecture du courant sensible aux bruits ; compensation nécessaire pour des rapports cycliques > 50 % | filtre de sortie LC à 2 pôles, donc compensateur plus complexe ; pas d'information sur le courant dans l'inductance ; réponse lente à un changement de la tension d'entrée ; bande passante variable avec la tension d'entrée ; limitation en courant possible de manière séparée |
+
+## Système en boucle fermée {#sec-boucle-fermee}
+
+**Approche générale** [cours, p. 88] : un système reçoit une entrée, une référence, une contre-réaction (*feedback*) prise sur la sortie et éventuellement une anticipation (*feedforward*) prise sur l'entrée. Pour un convertisseur : source, circuit de puissance, charge ; le circuit de commande reçoit la référence, le *feedback* (sortie) et le *feedforward* (source).
+
+**Fonction de transfert générale** : chaîne directe $G$, retour $H$ :
+
+$$
+y = Gu - GHy \;\Rightarrow\; \frac{y}{u} = \frac{G}{1 + GH}.
+$$ {#eq-boucle-fermee}
+
+**Modélisation par linéarisation du convertisseur autour d'un point de fonctionnement** (cas du buck en mode tension) [cours, p. 88] : amplificateur d'erreur $K(s)$, modulateur $1/V_P$ (sortie : rapport cyclique $d(s)$), gain $V_i$ (tension d'entrée), perturbation $V_i(s)$ via $D$, filtre de sortie du second ordre, sortie $V_o(s)$ ramenée sur l'entrée « − ». Gain de boucle :
+
+$$
+G(s)H(s) = \frac{\dfrac{V_i\,K(s)}{V_P\,LC}}{s^2 + \dfrac{s}{RC} + \dfrac{1}{LC}} .
+$$ {#eq-gain-boucle-buck}
+
+::: {.a-verifier .tranche #av-buck-transfert-s2}
+**Source** [cours, p. 88] : dans le schéma-bloc, le filtre de sortie est écrit « $\frac{1/LC}{s_2 + s/RC + 1/LC}$ ».
+
+**Problème** : « $s_2$ » n'a pas de sens ; la formule de $G(s)H(s)$ écrite sous le schéma, sur la même page, contient $s^2$.
+
+**Proposition** : $\frac{1/LC}{s^2 + s/(RC) + 1/(LC)}$.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+::: {.complement}
+Le filtre LC chargé par $R$ est un second ordre de pulsation propre $\omega_0 = 1/\sqrt{LC}$ : sa phase tend vers −180° au-delà de $\omega_0$, d'où la nécessité d'un correcteur qui remonte la phase (deux zéros) pour stabiliser la boucle en mode tension (« filtre LC à 2 pôles, compensateur plus complexe », p. 87). Le support note aussi $F_1(s) = 0$, $F_2(s) = K(s)/V_P$, $Q_1(s) = 0$ (fonctions de transfert intermédiaires du modèle).
+:::
+
+## Circuits de compensation {#sec-correcteurs}
+
+Autour de l'amplificateur d'erreur [cours, p. 89] : la référence continue et le signal de retour donnent la tension d'erreur amplifiée $V_E$, comparée à la dent de scie pour produire la commande PWM. Trois exemples de correcteurs à amplificateur opérationnel (montage inverseur, entrée $V_{IN}$, référence $V_R$ sur l'entrée « + ») :
+
+| Correcteur | Fonction de transfert $K(s) = -V_{OUT}/V_{IN}$ | Gain asymptotique | Phase |
+|---|---|---|---|
+| 1 : $R_1$ // $C_1$ en entrée, $R_2$-$C_2$ série en retour | $\dfrac{(1 + R_2C_2s)(1 + R_1C_1s)}{R_1C_2s}$ | −20 dB/déc jusqu'à $1/(R_2C_2)$, plateau $20\log(R_2/R_1)$, +20 dB/déc après $1/(R_1C_1)$ | de −90° à +90° |
+| 2 : $R_1$ // $C_1$ en entrée, $R_2$ en retour | $\dfrac{R_2(1 + R_1C_1s)}{R_1}$ | plateau $20\log(R_2/R_1)$ puis +20 dB/déc après $\omega_Z = 1/(R_1C_1)$ (valable si $K \ll$ gain de l'AOP) | 0 → +90° (45° en $\omega_Z$) |
+| 3 : $R_1$ en entrée, $R_2$ // $C_2$ en retour | $\dfrac{R_2}{R_1(1 + R_2C_2s)}$ | plateau $20\log(R_2/R_1)$ puis −20 dB/déc après $\omega_P = 1/(R_2C_2)$ ; coupe 0 dB en $1/(R_1C_2)$ | 0 → −90° |
+
+Avec $R_2$ infinie, le correcteur 3 devient un **intégrateur** : correction proportionnelle intégrale (PI) selon le support, $K(s) = \frac{1}{R_1C_2s}$ [cours, p. 89].
+
+![Diagrammes de Bode asymptotiques et réels des trois correcteurs du support, pour des valeurs illustratives. D'après le support [cours, p. 89], recalculés (valeurs des composants choisies par Claude).](../figures/04-correcteurs-bode.svg){#fig-correcteurs-bode}
+
+::: {.complement}
+Le correcteur 1 (deux zéros et un intégrateur) est le compensateur adapté au mode tension : son intégrateur annule l'erreur statique, ses deux zéros compensent le retard de phase du filtre LC. Pour $R_2 \to \infty$, le correcteur 3 est un intégrateur pur ; un vrai PI ($K = \frac{1 + R_2C_2s}{R_1C_2s}$) s'obtient avec $R_2$ et $C_2$ **en série** dans la contre-réaction.
+:::
+
+## Exercices du TD {#sec-exercices-td-ch04}
+
+Pas de TD dédié. Le circuit de commande du transistor (*push-pull*, résistance de grille) est traité au [chapitre 3](03-composants-semiconducteur-puissance.qmd#exr-commande-transistor) ; la question « rôle d'un temps mort, redressement synchrone » est corrigée dans le [partiel 2022-2023, exercice 1](../annales/2022-2023-partiel.qmd#sec-ann2223-ex1).
+
+## À retenir {#sec-retenir-commande}
+
+- Trois niveaux : *driver* (commande rapprochée), MLI (rapport cyclique), boucle de régulation (mode tension ou courant) (@sec-niveaux-commande).
+- *Driver high side* : alimentation flottante par *bootstrap* (nécessite la conduction périodique du transistor du bas : butées de rapport cyclique) ou par pompe de charge (@sec-driver-high-side).
+- MLI intersective : comparaison de $U_c$ à une dent de scie, fréquence fixe (CEM maîtrisée), $\delta$ = image de $U_c$ (@sec-mli).
+- Mode courant : boucle rapide, limitation de courant facile, compensation simple, mais sensible au bruit et instable au-delà de 50 % sans compensation de pente ; mode tension : simple, robuste au bruit, mais compensateur complexe (LC à 2 pôles) (@sec-modes-commande).
+- Boucle fermée : $y/u = G/(1+GH)$ (@eq-boucle-fermee) ; buck linéarisé : $GH = \frac{V_iK/(V_PLC)}{s^2 + s/(RC) + 1/(LC)}$ (@eq-gain-boucle-buck).
+- Correcteurs : $\frac{(1+R_2C_2s)(1+R_1C_1s)}{R_1C_2s}$ (intégrateur + 2 zéros), $\frac{R_2(1+R_1C_1s)}{R_1}$ (avance de phase), $\frac{R_2}{R_1(1+R_2C_2s)}$ (passe-bas), intégrateur si $R_2 \to \infty$ (@sec-correcteurs).

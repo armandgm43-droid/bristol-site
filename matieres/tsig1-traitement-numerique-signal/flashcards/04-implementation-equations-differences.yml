@@ -1,0 +1,238 @@
+# Flashcards — TSIG1, chapitre 4 : Implémentation des SLI et équations aux différences.
+# Générées le 2026-11-21 à partir du cours validé (étape 8, validation déléguée par Armand). Format : conventions.md § 10.
+# Conversion : python scripts/flashcards.py (écrit revision/cartes/tsig1.json).
+matiere: tsig1
+chapitre: 4
+cours: cours/04-implementation-equations-differences.qmd
+ids-retires: []
+cartes:
+
+  # --- RIF, RII, équations aux différences ---
+
+  - id: tsig1-rif-rii-definition
+    type: definition
+    question: |
+      Différence entre un filtre RIF et un filtre RII ? Lequel est toujours stable ?
+    reponse: |
+      RIF : réponse impulsionnelle finie, $y[n] = \sum_{k=0}^{K-1} h[k]\,x[n-k]$ ; **toujours stable** ($\sum_n |h[n]|$ est une somme finie), profil fréquentiel faiblement réjecteur. RII : réponse impulsionnelle infinie, réalisée par récursion (sorties passées) avec un nombre fini d'opérations.
+    ref: sec-contexte-rif-rii
+    source: notes
+    tags: [rif-rii]
+
+  - id: tsig1-derivee-discrete
+    type: relation
+    question: |
+      Approximation discrète de la dérivée donnée en cours ? Est-elle causale ?
+    reponse: |
+      $h[n] = \delta[n+1] - \delta[n]$, soit $x[n+1] - x[n]$ (au facteur $1/T_e$ près) : **non causale** (échantillon futur). Version causale : $y[n] = x[n] - x[n-1]$. Masques : ordre 1 $[1\ \ {-1}]$, ordre 2 $[1\ \ {-2}\ \ 1]$.
+    ref: sec-analogie-continu
+    source: notes
+    tags: [equation-differences]
+
+  - id: tsig1-equation-differences
+    type: formule
+    question: |
+      Forme générale (causale) de l'équation aux différences ?
+    reponse: |
+      $$\sum_{k=0}^{K-1} c_k\, y[n-k] = \sum_{l=0}^{L-1} d_l\, x[n-l]$$
+      Combinaison à coefficients constants d'échantillons décalés, approximation discrète d'une équation différentielle.
+    ref: eq-equation-differences
+    source: notes
+    tags: [equation-differences]
+
+  - id: tsig1-reconnaitre-rif-rii
+    type: piege
+    question: |
+      $y[n] = x[n] + b_1 x[n-1] - a_1 y[n-1] - a_2 y[n-2]$ : RIF ou RII ? « Ne dépend que du présent et du passé » suffit-il à conclure ?
+    reponse: |
+      RII : la récursion sur les sorties passées $y[n-1]$, $y[n-2]$ (pôles non nuls) donne une réponse impulsionnelle infinie. « Ne dépend que du présent et du passé » caractérise un filtre **causal**, pas un RIF (erreur du corrigé 2023 du TD 3).
+    ref: def-equation-differences
+    source: complement
+    tags: [rif-rii, piege]
+
+  - id: tsig1-h-z-fraction
+    type: formule
+    question: |
+      Fonction de transfert $H(z)$ associée à l'équation aux différences $\sum_k c_k\, y[n-k] = \sum_l d_l\, x[n-l]$ ?
+    reponse: |
+      $$H(z) = \frac{\sum_l d_l\, z^{-l}}{\sum_k c_k\, z^{-k}} = \frac{N(z)}{D(z)}$$
+      Sur le cercle unité ($z = e^{j2\pi f}$, $f$ normalisée), on retrouve $H(f)$.
+    ref: eq-h-z-fraction
+    source: notes
+    tags: [transformee-z]
+
+  # --- Transformée en z et stabilité ---
+
+  - id: tsig1-transformee-z-definition
+    type: definition
+    question: |
+      Définition de la transformée en $z$ de $h[n]$, et lien avec la transformée de Fourier ?
+    reponse: |
+      $$H(z) = \sum_{n=-\infty}^{+\infty} h[n]\, z^{-n}, \qquad z \in \mathbb{C}$$
+      Pour $z = e^{j2\pi f}$, on retrouve la TF : le cercle unité est le « lieu de la transformée de Fourier ».
+    ref: eq-transformee-z
+    source: notes
+    tags: [transformee-z]
+
+  - id: tsig1-stabilite-zone-convergence
+    type: condition
+    question: |
+      Condition de stabilité d'un SLI exprimée sur la zone de convergence de $H(z)$ ?
+    reponse: |
+      Stable si et seulement si la zone de convergence **contient le cercle unité** : $\mathcal{C}_1 \subset \mathrm{ROC}(H)$ (et non l'inverse, une zone causale étant l'extérieur d'un disque).
+    ref: thm-stabilite-zone-convergence
+    source: notes
+    tags: [stabilite, transformee-z]
+
+  - id: tsig1-zone-convergence-causal
+    type: propriete
+    question: |
+      Forme de la zone de convergence de $H(z)$ pour un système causal ?
+    reponse: |
+      L'extérieur d'un disque : $|z| > \max_k |p_k|$ (cercle passant par le pôle de plus grand module), car la majoration $\sum_{n \geq 0} |h[n]|\, r^{-n}$ décroît quand $r = |z|$ augmente.
+    ref: thm-stabilite-zone-convergence
+    source: notes
+    tags: [transformee-z]
+
+  - id: tsig1-stabilite-poles
+    type: condition
+    question: |
+      Condition de stabilité d'un système causal exprimée sur ses pôles ?
+    reponse: |
+      $|p_k| < 1$ pour tout $k$ : tous les pôles sont à l'intérieur du cercle unité (disque unité ouvert). Justification : $h[n] = \sum_k A_k\, p_k^n\, u[n]$ est absolument sommable exactement dans ce cas.
+    ref: thm-stabilite-poles
+    source: notes
+    tags: [stabilite, poles-zeros]
+
+  - id: tsig1-retard-transformee-z
+    type: propriete
+    question: |
+      Théorème du retard pour la transformée en $z$ ?
+    reponse: |
+      $$x[n-k] \xrightarrow{\ \mathrm{TZ}\ } z^{-k}\, X(z)$$
+      car $\sum_n x[n-k]\, z^{-n} = \sum_n x[n]\, z^{-n-k}$.
+    ref: prp-retard-transformee-z
+    source: notes-externes
+    tags: [transformee-z]
+
+  - id: tsig1-cellule-ordre-1
+    type: resultat
+    question: |
+      Cellule d'ordre 1 $y[n] = \alpha\, y[n-1] + x[n]$ : $H(z)$, zone de convergence, réponse impulsionnelle, stabilité ?
+    reponse: |
+      $H(z) = \dfrac{1}{1 - \alpha z^{-1}}$, pour $|z| > |\alpha|$ ; $h[n] = \alpha^n u[n]$ (RII) ; stable si et seulement si $|\alpha| < 1$ ($\alpha$ est le pôle).
+    ref: eq-cellule-ordre-1
+    source: notes
+    tags: [transformee-z, stabilite]
+
+  - id: tsig1-tz-exponentielle
+    type: formule
+    question: |
+      Transformée en $z$ de $\alpha^n u[n]$ et zone de convergence ?
+    reponse: |
+      $$\sum_{n=0}^{+\infty} \alpha^n z^{-n} = \frac{1}{1 - \alpha z^{-1}} = \frac{z}{z - \alpha}, \qquad |z| > |\alpha|$$
+    ref: eq-tz-exponentielle
+    source: notes
+    tags: [transformee-z]
+
+  # --- Pôles et zéros ---
+
+  - id: tsig1-factorisation-poles-zeros
+    type: formule
+    question: |
+      Forme factorisée de $H(z) = N(z)/D(z)$ en pôles et zéros ?
+    reponse: |
+      $$H(z) = \frac{d_0}{c_0}\, \frac{\prod_l \bigl(1 - z_l\, z^{-1}\bigr)}{\prod_k \bigl(1 - p_k\, z^{-1}\bigr)}$$
+      $z_l$ : zéros (racines de $N$), $p_k$ : pôles (racines de $D$). $N$ de degré $L-1$ en $z^{-1}$ a $L-1$ zéros (les bornes des notes, de $0$ à $L-1$, en comptaient un de trop).
+    ref: eq-factorisation-poles-zeros
+    source: notes
+    tags: [poles-zeros]
+
+  - id: tsig1-lecture-geometrique-module
+    type: methode
+    question: |
+      Comment lire l'allure de $|H(f)|$ sur un diagramme pôles-zéros ?
+    reponse: |
+      $|1 - p\,e^{-j2\pi f}| = |e^{j2\pi f} - p|$ est la distance entre le point $e^{j2\pi f}$ du cercle unité et $p$ : le gain est **grand près d'un pôle** et **nul sur un zéro** placé sur le cercle unité. On parcourt le cercle de $f = 0$ ($z = 1$) à $f = \frac12$ ($z = -1$).
+    ref: eq-module-poles-zeros
+    source: complement
+    tags: [poles-zeros]
+
+  - id: tsig1-module-facteur-elementaire
+    type: formule
+    question: |
+      Module au carré du facteur $1 - \alpha\, e^{-j\omega}$, avec $\alpha = b\, e^{j\theta}$ ?
+    reponse: |
+      $$\bigl|1 - \alpha\, e^{-j\omega}\bigr|^2 = 1 - 2b\cos(\omega - \theta) + b^2$$
+      minimal, égal à $(1 - b)^2$, pour $\omega = \theta$ : un pôle proche du cercle donne un pic de gain à la fréquence $\omega = \operatorname{Arg}(\alpha)$.
+    ref: eq-module-facteur-elementaire
+    source: notes-externes
+    tags: [poles-zeros]
+
+  - id: tsig1-phase-facteur-elementaire
+    type: formule
+    question: |
+      Phase du facteur $1 - \alpha\, e^{-j\omega}$, avec $\alpha = b\, e^{j\theta}$ et $b < 1$ ?
+    reponse: |
+      $$\operatorname{Arg}\bigl(1 - \alpha\, e^{-j\omega}\bigr) = \operatorname{Arctan}\frac{b\sin(\omega - \theta)}{1 - b\cos(\omega - \theta)}$$
+      (partie réelle $1 - b\cos(\omega - \theta) > 0$, partie imaginaire $+b\sin(\omega - \theta)$ ; les notes 2023 avaient un signe moins, corrigé).
+    ref: eq-phase-facteur-elementaire
+    source: notes-externes
+    tags: [poles-zeros, phase]
+
+  - id: tsig1-pole-origine-rif
+    type: piege
+    question: |
+      $H(z) = 1 + z^{-1}$ a-t-il des pôles ?
+    reponse: |
+      Oui, un pôle simple en $z = 0$ : $1 + z^{-1} = \dfrac{z + 1}{z}$ (et $(1 + z^{-1})^2$ a un pôle double en 0). Ces pôles à l'origine n'influent ni sur la stabilité ni sur $|H(f)|$, mais figurent sur le diagramme pôles-zéros. Zéro en $z = -1$.
+    ref: ../td/td02-transformee-z-equation-differences.qmd#exr-td-rif-somme-deux
+    source: complement
+    tags: [poles-zeros, piege]
+
+  - id: tsig1-discriminant-pas-stabilite
+    type: piege
+    question: |
+      $H(z) = \dfrac{1}{1 - 0{,}94\, z^{-1} + 0{,}5\, z^{-2}}$ : le discriminant $\Delta < 0$ indique-t-il une instabilité ?
+    reponse: |
+      Non : $\Delta \approx -1{,}12 < 0$ signifie seulement que les pôles sont complexes conjugués ($0{,}47 \pm 0{,}53j$). Leur module vérifie $|p|^2 = 0{,}5 < 1$ : le filtre est **stable**.
+    ref: ../td/td02-transformee-z-equation-differences.qmd#exr-td-equation-differences-ordre-2
+    source: complement
+    tags: [stabilite, piege]
+
+  # --- Méthode complète ---
+
+  - id: tsig1-methode-equation-h-n
+    type: methode
+    question: |
+      Méthode pour passer d'une équation aux différences (RII) à la réponse impulsionnelle $h[n]$ ?
+    reponse: |
+      - transformée en $z$ des deux membres (théorème du retard), d'où $H(z) = N(z)/D(z)$ ;
+      - pôles (racines de $D$), stabilité si $|p_k| < 1$ ;
+      - éléments simples $H(z) = \sum_k \frac{A_k\, z}{z - p_k}$ (décomposer $H(z)/z$) ;
+      - $h[n] = \sum_k A_k\, p_k^n\, u[n]$, à contrôler sur $h[0]$, $h[1]$ par la récurrence.
+    ref: sec-exemple-complet-rii
+    source: notes
+    tags: [methode, transformee-z]
+
+  - id: tsig1-exemple-complet-h-n
+    type: exercice
+    question: |
+      $y[n] + \frac14 y[n-1] - \frac38 y[n-2] = x[n]$ : pôles, stabilité et $h[n]$ ?
+    reponse: |
+      $H(z) = \dfrac{z^2}{(z + \frac34)(z - \frac12)}$ : pôles $-\frac34$ et $\frac12$, stable (zéro double en 0).
+      $$h[n] = \left[\frac25 \Bigl(\frac12\Bigr)^n + \frac35 \Bigl(-\frac34\Bigr)^n\right] u[n]$$
+      Contrôle : $h[0] = 1$, $h[1] = -\frac14$.
+    ref: eq-exemple-h-n
+    source: notes
+    tags: [exercice, transformee-z]
+
+  - id: tsig1-changement-z-moins-z
+    type: relation
+    question: |
+      Que deviennent les pôles et $h[n]$ quand on change le signe du coefficient de $y[n-1]$ dans une équation d'ordre 2 (substitution $z \to -z$) ?
+    reponse: |
+      Les pôles changent de signe et $h[n]$ est multipliée par $(-1)^n$. Exemple : pôles $-\frac34$, $\frac12$ deviennent $\frac34$, $-\frac12$, et $h[n] = \bigl[\frac35 (\frac34)^n + \frac25 (-\frac12)^n\bigr] u[n]$.
+    ref: exm-rii-ordre-2-variante
+    source: complement
+    tags: [transformee-z]

@@ -18,7 +18,7 @@ sources:
 {{< include /_macros.qmd >}}
 
 ::: {.complement}
-Énoncé découpé question par question [td, p. 3-6] ; sous chaque question, dans cet ordre : le corrigé manuscrit d'un ancien élève (*Notes externes*, [corrige-2023-td01]), puis les explications et contrôles ajoutés par Claude (*Complément*). Il n'y a pas de notes d'Armand sur ce TD. Les blocs *À vérifier* signalent des erreurs du corrigé de 2023 : ils restent **ouverts** tant qu'Armand ne les a pas tranchés.
+Énoncé découpé question par question [td, p. 3-6] ; sous chaque question, dans cet ordre : le corrigé manuscrit d'un ancien élève (*Notes externes*, [corrige-2023-td01]), puis les explications et contrôles ajoutés par Claude (*Complément*). Il n'y a pas de notes d'Armand sur ce TD. Les blocs *À vérifier* signalent des erreurs du corrigé de 2023 (ou de l'énoncé) ; ils ont tous été tranchés le 21 novembre 2026 (validation déléguée par Armand) et restent visibles avec la mention *Corrigé*.
 
 Les exercices sont numérotés dans l'ordre du recueil ; la partie II-1 (filtre RIF) est scindée en deux exercices (5 et 6), un par question. Le recueil numérote « II » deux parties successives. Les corrections étaient auparavant dans les chapitres [2](../cours/02-systemes-discrets-convolution.qmd#sec-exercices-td-ch02), [3](../cours/03-tfd-interpretation-frequentielle.qmd#sec-exercices-td-ch03) et [5](../cours/05-representation-en-phase.qmd#sec-exercices-td-ch05) ; les sujets d'examen reproduits en fin de recueil sont corrigés dans les [annales](../index.qmd#sec-partiel).
 :::
@@ -257,12 +257,14 @@ Le module, tracé sur $[-\frac12, \frac12]$, est formé de quatre arches de haut
 :::
 ::::
 
-::: {.a-verifier #av-td-retard-quatre-ecriture}
+::: {.a-verifier .tranche #av-td-retard-quatre-ecriture}
 **Source** [corrige-2023-td01, p. 9] : « $Y(f) = X(f) - e^{-8j\pi f} X(f)$ », puis à la ligne suivante « $X(f) = X(f)\,(1 - e^{-j8\pi f})$ ».
 
 **Problème** : le premier membre de la seconde ligne est $Y(f)$ ; telle qu'écrite, l'égalité imposerait $X(f) = 0$ là où $e^{-j8\pi f} \neq 1$.
 
 **Proposition** : $Y(f) = X(f)\,(1 - e^{-j8\pi f})$, d'où $H(f) = 1 - e^{-j8\pi f}$ (forme retenue dans la solution ci-dessus).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
 :::
 
 ::: {.complement}
@@ -354,12 +356,14 @@ Le module est maximal en $f = \pm\frac12$ : **passe-haut** (courbe « PH » du c
 :::
 ::::
 
-::: {.a-verifier #av-td-quadrature-minimum}
+::: {.a-verifier .tranche #av-td-quadrature-minimum}
 **Source** [corrige-2023-td01, p. 12] : graphe de $|H_A(f)|$ (courbe noire « PH ») dont le minimum, en $f = 0$, est nettement au-dessus de l'axe.
 
 **Problème** : $|H_A(0)| = |0{,}5 - 1 + 0{,}5| = 0$ ; le croquis laisse croire qu'un filtre passe-haut laisse passer une part de la composante continue.
 
 **Proposition** : $|H_A(f)| = 1 - \cos(2\pi f) = 2\sin^2(\pi f)$, nul en $f = 0$, égal à 2 en $f = \pm\frac12$.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
 :::
 
 ::: {.complement}
@@ -420,16 +424,18 @@ $$
 :::
 ::::
 
-::: {.a-verifier #av-td-gabarit-signes}
-**Source** [corrige-2023-td01, p. 13] : « $h(1) = 0$, $h(2) = \pm\frac12$, $h(0) = \pm\frac14$ » ; plus haut, « $H(\omega) = h(0)[1 + e^{-j4\omega}] + h(1)[-e^{-j\omega} + e^{-j3\omega}] + h(2)e^{-j2\omega}$ » (signe moins devant $e^{-j\omega}$, lecture probable), suivi de « $= e^{-j2\omega}[2h(0)\cos(2\omega) + h(1)2\cos(\omega) + h(2)]$ ».
+::: {.a-verifier .tranche #av-td-gabarit-signes}
+**Source** [corrige-2023-td01, p. 13] : « $h(1) = 0$, $h(2) = \pm\frac12$, $h(0) = \pm\frac14$ » ; plus haut, « $H(\omega) = h(0)[1 + e^{-j4\omega}] + h(1)[-e^{-j\omega} + e^{-j3\omega}] + h(2)e^{-j2\omega}$ » (signe moins devant $e^{-j\omega}$, lecture probable, revue le 21 novembre 2026), suivi de « $= e^{-j2\omega}[2h(0)\cos(2\omega) + h(1)2\cos(\omega) + h(2)]$ ».
 
-**Problème** : (a) avec $h[1] = h[3]$, le terme est $h[1]\bigl[e^{-j\omega} + e^{-j3\omega}\bigr]$ ; le signe moins est incompatible avec la ligne suivante, qui est juste (la solution ci-dessus écrit le signe $+$). (b) Les deux signes sont liés. (1) $+$ (3) donne $h[2] = -2h[0]$ : $h[0]$ et $h[2]$ sont de **signes opposés**. Avec $h[0] = \frac14$ et $h[2] = \frac12$ (mêmes signes), on aurait $H(e^{j0}) = 1 \neq 0$. De plus, l'énoncé impose $H(e^{j0{,}5\pi}) = 1$ (valeur complexe, sans module) : $e^{-j\pi}\bigl(-2h[0] + h[2]\bigr) = 1$, soit $-2h[0] + h[2] = -1$, ce qui lève l'ambiguïté.
+**Problème** : (a) avec $h[1] = h[3]$, le terme est $h[1]\bigl[e^{-j\omega} + e^{-j3\omega}\bigr]$ ; le signe moins est incompatible avec la ligne suivante, qui est juste (la solution ci-dessus écrit le signe $+$). (b) Les deux signes $\pm$ ne sont pas indépendants : (1) $+$ (3) donne $h[2] = -2h[0]$, donc $h[0]$ et $h[2]$ sont de **signes opposés**. Avec $h[0] = \frac14$ et $h[2] = \frac12$ (mêmes signes), on aurait $H(e^{j0}) = 1 \neq 0$. L'énoncé n'impose que des **modules** (barres de module dans le recueil, voir la remarque ci-dessous) : la condition (2) s'écrit $|-2h[0] + h[2]| = 1$ et ne fixe pas le signe global.
 
-**Proposition** : $h[1]\bigl[e^{-j\omega} + e^{-j3\omega}\bigr]$ ; $h[0] = h[4] = \frac14$, $h[1] = h[3] = 0$, $h[2] = -\frac12$ (solution unique de l'énoncé, vérifiée par calcul symbolique) ; si l'on n'impose que le module, la solution opposée $\bigl(-\frac14, 0, \frac12, 0, -\frac14\bigr)$ convient aussi.
+**Proposition** (modifiée le 21 novembre 2026) : $h[1]\bigl[e^{-j\omega} + e^{-j3\omega}\bigr]$ ; $h[1] = h[3] = 0$ et deux solutions opposées, $h = \bigl(\frac14, 0, -\frac12, 0, \frac14\bigr)$ ou $h = \bigl(-\frac14, 0, \frac12, 0, -\frac14\bigr)$, de même module $|H(\omega)| = \sin^2\omega$. La version précédente de ce bloc retenait une solution unique en lisant la condition (2) sans module ; cette lecture est écartée, l'énoncé portant des barres de module.
+
+**Décision** : proposition modifiée retenue, validation déléguée par Armand (2026-11-21) : la condition sans module avancée au point (b) de la version précédente est contredite par l'énoncé (barres de module) ; seules les deux solutions opposées sont données.
 :::
 
 ::: {.complement}
-Avec $h = \bigl(\frac14, 0, -\frac12, 0, \frac14\bigr)$ : $2h[0]\cos(2\omega) + h[2] = \frac12\cos(2\omega) - \frac12 = -\sin^2\omega$, d'où
+Avec $h = \bigl(\frac14, 0, -\frac12, 0, \frac14\bigr)$ (la solution opposée donne le même module et une phase décalée de $\pi$) : $2h[0]\cos(2\omega) + h[2] = \frac12\cos(2\omega) - \frac12 = -\sin^2\omega$, d'où
 $$
 H(\omega) = -\sin^2(\omega)\, e^{-j2\omega}, \qquad |H(\omega)| = \sin^2\omega = \sin^2(2\pi f).
 $$
@@ -437,5 +443,5 @@ Le module vaut 0 en $f = 0$ et $f = \pm\frac12$, et 1 en $f = \pm\frac14$ ($\pm\
 :::
 
 ::: {.complement}
-Remarque ajoutée au découpage de l'énoncé (31 octobre 2026) : dans le recueil, les trois conditions sont écrites **avec des barres de module**, $|H(e^{j0})| = 0$, $|H(e^{j0{,}5\pi})| = 1$, $|H(e^{j\pi})| = 0$ (image ci-dessus) ; la transcription en texte du recueil les avait perdues. Le point (b) du [bloc sur les signes](#av-td-gabarit-signes), qui s'appuie sur une condition sans module pour lever l'ambiguïté, est donc à relire : si seul le module est imposé, les deux solutions opposées $\bigl(\frac14, 0, -\frac12, 0, \frac14\bigr)$ et $\bigl(-\frac14, 0, \frac12, 0, -\frac14\bigr)$ conviennent, comme l'indique la fin de ce bloc.
+Remarque ajoutée au découpage de l'énoncé (31 octobre 2026) : dans le recueil, les trois conditions sont écrites **avec des barres de module**, $|H(e^{j0})| = 0$, $|H(e^{j0{,}5\pi})| = 1$, $|H(e^{j\pi})| = 0$ (image ci-dessus) ; la transcription en texte du recueil les avait perdues. Le point (b) du [bloc sur les signes](#av-td-gabarit-signes) a été corrigé en conséquence le 21 novembre 2026 : seul le module étant imposé, les deux solutions opposées $\bigl(\frac14, 0, -\frac12, 0, \frac14\bigr)$ et $\bigl(-\frac14, 0, \frac12, 0, -\frac14\bigr)$ conviennent.
 :::

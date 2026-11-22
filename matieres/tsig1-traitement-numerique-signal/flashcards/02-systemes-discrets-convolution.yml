@@ -1,0 +1,186 @@
+# Flashcards — TSIG1, chapitre 2 : Systèmes discrets et convolution.
+# Générées le 2026-11-21 à partir du cours validé (étape 8, validation déléguée par Armand). Format : conventions.md § 10.
+# Conversion : python scripts/flashcards.py (écrit revision/cartes/tsig1.json).
+matiere: tsig1
+chapitre: 2
+cours: cours/02-systemes-discrets-convolution.qmd
+ids-retires: []
+cartes:
+
+  # --- Système discret ---
+
+  - id: tsig1-systeme-recursif
+    type: definition
+    question: |
+      Qu'est-ce qu'un système récursif ? $y[n] = 0{,}5\,x[n] - 0{,}2\,y[n]$ en est-il un ?
+    reponse: |
+      Un système dont la sortie dépend aussi des sorties **passées**, par exemple $y[n] = 0{,}5\,x[n] - 0{,}2\,y[n-1]$. Avec $y[n]$ des deux côtés, l'équation se résout en $y[n] = \frac{0{,}5}{1{,}2}\,x[n]$ : ce n'est pas un système récursif (coquille des notes corrigée).
+    ref: sec-systeme-discret
+    source: notes
+    tags: [systeme, piege]
+
+  # --- Linéarité, invariance ---
+
+  - id: tsig1-linearite-definition
+    type: definition
+    question: |
+      Définition d'un système discret linéaire ?
+    reponse: |
+      Pour toutes entrées $x_1$, $x_2$ et tous scalaires $a_1$, $a_2$ :
+      $$T\bigl[a_1 x_1[n] + a_2 x_2[n]\bigr] = a_1\, T\bigl[x_1[n]\bigr] + a_2\, T\bigl[x_2[n]\bigr]$$
+    ref: def-linearite
+    source: notes
+    tags: [linearite]
+
+  - id: tsig1-affine-non-lineaire
+    type: raisonnement
+    question: |
+      Pourquoi $y[n] = 0{,}5\,x[n] + 10$ n'est-il pas linéaire ?
+    reponse: |
+      Une entrée nulle donne une sortie de 10, alors qu'un système linéaire envoie toujours l'entrée nulle sur la sortie nulle. Plus généralement, $a\,x[n] + b$ n'est linéaire que si $b = 0$.
+    ref: sec-linearite
+    source: complement
+    tags: [linearite]
+
+  - id: tsig1-invariance-definition
+    type: definition
+    question: |
+      Définition d'un système invariant dans le temps ?
+    reponse: |
+      Un retard de l'entrée produit le même retard de la sortie : pour tout entier $k$ constant, $x[n] \to y[n] \Rightarrow x[n-k] \to y[n-k]$.
+    ref: def-invariance
+    source: notes
+    tags: [invariance]
+
+  - id: tsig1-n-fois-x-non-invariant
+    type: raisonnement
+    question: |
+      Le système $y[n] = n\,x[n]$ est-il invariant ? Justifier.
+    reponse: |
+      Non : l'entrée retardée $x[n-k]$ donne $n\,x[n-k]$, alors que la sortie retardée vaut $y[n-k] = (n-k)\,x[n-k]$ ; elles diffèrent dès que $k \neq 0$.
+    ref: sec-invariance
+    source: complement
+    tags: [invariance]
+
+  # --- Convolution ---
+
+  - id: tsig1-convolution-discrete
+    type: formule
+    question: |
+      Sortie d'un SLI discret de réponse impulsionnelle $h[n]$ ?
+    reponse: |
+      $$y[n] = (h \star x)[n] = \sum_{k=-\infty}^{+\infty} h[k]\, x[n-k]$$
+      avec $h[n] = T\bigl[\delta[n]\bigr]$ ; la convolution est commutative.
+    ref: eq-convolution-discrete
+    source: notes
+    tags: [convolution]
+
+  - id: tsig1-convolution-demonstration
+    type: methode
+    question: |
+      Comment démontre-t-on que la sortie d'un SLI est la convolution de l'entrée par $h[n]$ ?
+    reponse: |
+      On décompose l'entrée sur les impulsions, $x[n] = \sum_k x[k]\,\delta[n-k]$, puis la **linéarité** sort la somme et les coefficients de $T$, et l'**invariance** donne $T\bigl[\delta[n-k]\bigr] = h[n-k]$ : $y[n] = \sum_k x[k]\,h[n-k]$.
+    ref: thm-convolution-discrete
+    source: notes
+    tags: [convolution]
+
+  # --- Stabilité ---
+
+  - id: tsig1-stabilite-ebsb
+    type: definition
+    question: |
+      Définition de la stabilité d'un système (au sens entrée bornée, sortie bornée) ?
+    reponse: |
+      Toute entrée bornée produit une sortie bornée : $|x[n]| \leq M_x < \infty$ pour tout $n$ entraîne $|y[n]| \leq M_y < \infty$ pour tout $n$.
+    ref: def-stabilite-ebsb
+    source: notes
+    tags: [stabilite]
+
+  - id: tsig1-cns-stabilite
+    type: condition
+    question: |
+      Condition nécessaire et suffisante de stabilité d'un SLI discret ?
+    reponse: |
+      La réponse impulsionnelle est absolument sommable :
+      $$\sum_{n=-\infty}^{+\infty} \bigl|h[n]\bigr| \leq M_h < \infty$$
+    ref: eq-cns-stabilite
+    source: notes
+    tags: [stabilite]
+
+  - id: tsig1-stabilite-condition-necessaire
+    type: raisonnement
+    question: |
+      Démonstration du sens « nécessaire » de la condition de stabilité : quelle entrée bornée choisir si $\sum_k |h[k]| = \infty$ ?
+    reponse: |
+      $x[n] = \dfrac{h^*[-n]}{|h[-n]|}$ si $h[-n] \neq 0$, $0$ sinon (module au plus 1). Alors $y[0] = \sum_k h[k]\,x[-k] = \sum_k |h[k]| = \infty$ : la sortie n'est pas bornée.
+    ref: thm-stabilite-sli
+    source: notes
+    tags: [stabilite]
+
+  - id: tsig1-rif-trois-points-non-causal
+    type: exercice
+    question: |
+      $h[n] = \delta[n+1] + \delta[n] + \delta[n-1]$ : implémentation, stabilité, causalité ?
+    reponse: |
+      $y[n] = x[n+1] + x[n] + x[n-1]$. Stable (RIF, $\sum_n |h[n]| = 3$) mais **non causal** : il utilise l'échantillon futur $x[n+1]$.
+    ref: sec-stabilite-sli
+    source: notes-externes
+    tags: [stabilite, causalite, rif]
+
+  # --- Causalité ---
+
+  - id: tsig1-causalite-definition
+    type: definition
+    question: |
+      Définition d'un système causal ?
+    reponse: |
+      La sortie ne peut pas être disponible avant l'entrée : $y[n]$ ne dépend que de l'entrée présente et passée et des sorties passées,
+      $$y[n] = T\bigl[x[n], \dots, x[n-P],\ y[n-1], \dots, y[n-K]\bigr]$$
+    ref: def-causalite
+    source: notes
+    tags: [causalite]
+
+  - id: tsig1-causalite-sli
+    type: condition
+    question: |
+      Condition de causalité d'un SLI sur $h[n]$, et forme correspondante de la convolution ?
+    reponse: |
+      $h[n] = 0$ pour $n < 0$, d'où
+      $$y[n] = \sum_{k=0}^{+\infty} h[k]\, x[n-k]$$
+      Attention : la borne $k = 0$ vaut pour cette forme ; dans la forme $\sum_k x[k]\,h[n-k]$, c'est la borne supérieure qui devient $k = n$.
+    ref: eq-convolution-causale
+    source: notes
+    tags: [causalite, convolution]
+
+  - id: tsig1-temps-reel-latence
+    type: condition
+    question: |
+      Condition pour qu'un système de traitement fonctionne en temps réel ?
+    reponse: |
+      Sa latence (temps de calcul d'un échantillon de sortie) doit être inférieure à la période d'échantillonnage : $\tau_\mathrm{lat} < T_e$. Un système temps réel est causal.
+    ref: sec-causalite
+    source: notes
+    tags: [causalite]
+
+  # --- Association ---
+
+  - id: tsig1-association-serie-parallele
+    type: relation
+    question: |
+      Réponse impulsionnelle équivalente à deux SLI $h_1$, $h_2$ en série ? en parallèle ?
+    reponse: |
+      En série : $h[n] = (h_1 \star h_2)[n]$. En parallèle (mêmes entrées, sorties additionnées) : $h[n] = h_1[n] + h_2[n]$.
+    ref: eq-association-serie
+    source: notes
+    tags: [association]
+
+  - id: tsig1-longueur-cascade-rif
+    type: resultat
+    question: |
+      Longueur de la réponse impulsionnelle de deux RIF de longueurs $L_1$ et $L_2$ mis en cascade ?
+    reponse: |
+      $L_1 + L_2 - 1$ (longueur de $h_1 \star h_2$).
+    ref: sec-association-systemes
+    source: complement
+    tags: [association, rif]

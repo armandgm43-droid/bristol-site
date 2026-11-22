@@ -1,0 +1,338 @@
+---
+title: "Signaux échantillonnés et transformée en Z"
+matiere: auto1
+chapitre: 4
+enseignants: ["Pierre Melchior"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-21
+sources:
+  - id: cours-v03
+    fichier: support/note-de-cours-melchior-v03.pdf
+    nature: officielle
+    version: "note de cours, version 03 (fichier « 4-AUTO1-AU201-CSLTCD-03-09-29 »)"
+    pages: "10-12"
+  - id: table-z
+    fichier: support/table-transformees-z.pdf
+    nature: officielle
+    version: "tables de transformées de Laplace, en Z et en Z modifiée (4 p.)"
+    pages: "1-4"
+  - id: notes-2023-cours-ancien
+    fichier: support/note-de-cours-melchior-ancienne-version.pdf
+    nature: externe
+    version: "pages manuscrites ajoutées par un ancien élève (promotion 2023) à la note de cours d'une année antérieure"
+    pages: "71-75"
+  - id: notes-2023-tz
+    fichier: notes/2023-table-transformee-z.pdf
+    nature: externe
+    pages: "1-2"
+  - id: corrige-2023-td2
+    fichier: corriges/2023-td02-transformee-z.pdf
+    nature: externe
+    version: "TD 2 — transformée en z d'une séquence d'échantillons et transformée inverse (corrigé manuscrit d'un ancien élève, sans énoncé)"
+    pages: "1-3"
+---
+
+{{< include /_macros.qmd >}}
+
+Les chapitres 1 à 3 ont traité la commande à temps continu. La note de cours annonce, pour la partie « en discret » [cours-v03, p. 10] : les **outils d'analyse en discret** (transformée en Z), le **choix de la période d'échantillonnage**, le schéma de principe et d'étude d'une commande en temps discret, les méthodologies de synthèse fréquentielle d'un régulateur discret et l'établissement de l'**équation récurrente** qui sera implémentée. Ce chapitre couvre les trois premiers points du plan [cours-v03, p. 12] : § 7 « Rappel sur les signaux échantillonnés » (définition, échantillonneurs, transformée de Laplace des signaux échantillonnés, transformée en Z d'une séquence d'échantillons, propriétés), § 8 « Réponse fréquentielle d'un système échantillonné », § 9 « Choix de la fréquence d'échantillonnage ». La suite (§ 10-11) est au [chapitre 5](05-commande-temps-discret-synthese.qmd).
+
+::: {.complement}
+**Origine du contenu** (Claude). Les trois versions de la note de cours s'arrêtent au § 6 : la partie temps discret n'existe que sous forme de **pages manuscrites** ajoutées à la version d'une année antérieure (p. 71-91). Leur écriture, leur papier quadrillé et leur mise en couleur sont ceux des corrigés de TD de l'ancien élève de la promotion 2023 (`corriges/2023-…`), et le PDF a été produit sur tablette en 2023 : ce sont donc des **notes de cours d'un tiers**, traitées en *Notes externes* (id `notes-2023-cours-ancien`), et non du texte officiel. Le texte officiel de ce chapitre vient du plan de la note de cours et de la table des transformées en Z [table-z].
+:::
+
+## Signal échantillonné et échantillonneur {#sec-signal-echantillonne}
+
+:::: {.notes-externes}
+::: {#def-signal-echantillonne}
+## Signal échantillonné
+
+Soit $s(t)$ un signal à temps continu. On définit le signal **échantillonné** $s^*(t)$ associé à $s(t)$ par [notes-2023-cours-ancien, p. 71] :
+
+$$
+s^*(t) = \sum_{m=-\infty}^{+\infty} s(mT)\,\delta(t - mT) = s(t)\sum_{m=-\infty}^{+\infty} \delta(t - mT),
+$$ {#eq-signal-echantillonne}
+
+avec $T$ la **période d'échantillonnage**.
+:::
+
+Propriétés de $s^*(t)$ : $s^*(t) = 0$ pour $t \neq mT$ ; $s^*(t)$ a une amplitude infinie pour $t = mT$ ; « l'énergie de $s^*(t)$ est finie pour $t = mT$ ».
+
+**Échantillonneur.** Soit $\delta_T(t) = \sum_{m=-\infty}^{+\infty}\delta(t - mT)$ la fonction **peigne de Dirac**. $s^*(t)$ est la multiplication de $s(t)$ par $\delta_T(t)$. L'élément qui fait correspondre $s^*(t)$ à $s(t)$ est l'**échantillonneur de période $T$**. Il se représente de deux façons :
+
+- en automatique : un **interrupteur** (fermé aux instants $mT$), $s(t) \to s^*(t)$ ;
+- en signal : un **multiplieur** de $s(t)$ par $\delta_T(t)$.
+::::
+
+::: {.complement}
+Lecture de la troisième propriété (Claude) : une impulsion de Dirac a une amplitude infinie mais une **aire** (un poids) finie ; « énergie finie » est à comprendre comme : chaque impulsion de $s^*(t)$ a un **poids fini**, égal à $s(mT)$. C'est ce poids qui porte l'information. Pour un signal causal ($s(t) = 0$ pour $t < 0$), les sommes commencent à $m = 0$.
+:::
+
+![Signal continu $s(t)$, peigne de Dirac $\delta_T(t)$ et signal échantillonné $s^*(t)$ : chaque flèche est une impulsion de Dirac de poids $s(mT)$. D'après les notes externes [notes-2023-cours-ancien, p. 71], redessinée ; signal $s(t)$ choisi par Claude, rappel de $s(t)$ ajouté en pointillés gris.](../figures/04-echantillonnage.svg){#fig-echantillonnage}
+
+## Transformée de Laplace d'un signal échantillonné {#sec-laplace-echantillonne}
+
+::: {.notes-externes}
+Soit $S^*(p) = \mathcal{L}[s^*(t)]$. Sachant que $\mathcal{L}[\delta(t - mT)] = e^{-mTp}$, on a [notes-2023-cours-ancien, p. 72] :
+
+$$
+S^*(p) = \mathcal{L}[s^*(t)] = \sum_{m=-\infty}^{+\infty} s(mT)\,e^{-mTp}.
+$$ {#eq-laplace-echantillonne}
+:::
+
+## Transformée en Z d'une séquence d'échantillons {#sec-def-transformee-z}
+
+:::: {.notes-externes}
+::: {#def-transformee-z}
+## Transformée en Z
+
+La transformée en Z, $S(z)$, de la séquence $\{s(mT)\}$ est définie par [notes-2023-cours-ancien, p. 72] :
+
+$$
+S(z) = \mathcal{Z}[s(mT)] = \sum_{m=-\infty}^{+\infty} s(mT)\,z^{-m}.
+$$ {#eq-transformee-z}
+:::
+
+En comparant @eq-laplace-echantillonne et @eq-transformee-z :
+
+$$
+S(z) = S^*(p) = \mathcal{Z}[S(p)] \quad \text{avec} \quad z = e^{Tp}.
+$$ {#eq-z-etp}
+
+La transformée en Z de $\{s(mT)\}$ est la transformée de Laplace du signal échantillonné.
+::::
+
+La table officielle donne la même définition [table-z, p. 2] : la transformée en Z $X_z(z) = \sum_n x(nT_e)\,z^{-n}$ est celle « de la séquence $\{x(nT_e)\}$, déduite de $x(t)$ ». « Par abus de langage, on écrit souvent $X_z(z) = \mathcal{Z}\{x(t)\} = \mathcal{Z}\{X_p(p)\}$. »
+
+::: {.complement}
+Notations (Claude) : la table officielle et le support de synthèse fréquentielle notent $T_e$ la période d'échantillonnage ; les notes et les partiels la notent $T$. Ce chapitre et les suivants écrivent $T$, avec $\omega_e = 2\pi/T$ la pulsation d'échantillonnage. Pour un signal causal, la somme commence à $m = 0$ (transformée « unilatérale ») ; la série converge pour $|z|$ assez grand (par exemple $|z| > 1$ pour l'échelon).
+:::
+
+## Propriétés de la transformée en Z {#sec-proprietes-z}
+
+:::: {.notes-externes}
+::: {#prp-retard-avance-z}
+## Avance et retard
+
+$z = e^{Tp}$ est l'**opérateur avance** (d'une période), $z^{-1} = e^{-Tp}$ l'**opérateur retard** [notes-2023-cours-ancien, p. 72] :
+
+$$
+\mathcal{Z}[s((m+1)T)] = z\,\mathcal{Z}[s(mT)] = z\,S(z), \qquad \mathcal{Z}[s((m-1)T)] = z^{-1}S(z).
+$$ {#eq-retard-z}
+
+Avec $S(z) = \mathcal{Z}[S(p)]$ : $\mathcal{Z}[S(p)\,e^{-Tp}] = z^{-1}S(z)$ et $\mathcal{Z}[S(p)\,e^{Tp}] = z\,S(z)$.
+:::
+
+**Linéarité** [notes-2023-cours-ancien, p. 73] : $\mathcal{Z}[S_1(p) + S_2(p)] = S_1(z) + S_2(z)$ et $\mathcal{Z}[K\,S(p)] = K\,S(z)$.
+::::
+
+::: {.complement}
+Avec la somme bilatérale de @eq-transformee-z, la relation d'avance est exacte. Pour un signal causal et la somme à partir de $m = 0$, elle devient $\mathcal{Z}[s((m+1)T)] = z\,[S(z) - s(0)]$ : elle s'applique telle quelle quand $s(0) = 0$, ce qui est le cas des exemples de TD (@sec-td2-transformee-z).
+:::
+
+::: {.a-verifier .tranche #av-produit-transformees-z}
+**Source** [notes-2023-cours-ancien, p. 73] : « $\mathcal{Z}[S_1(p)S_2(p)] \neq \mathcal{Z}[S_1(p)]\,\mathcal{Z}[S_2(p)] \neq S_1(z)\,S_2(z)$ ».
+
+**Problème** : par définition, $\mathcal{Z}[S_1(p)] = S_1(z)$ et $\mathcal{Z}[S_2(p)] = S_2(z)$ : le second signe ne peut pas être « $\neq$ ». Le sens voulu (la transformée en Z d'un produit n'est pas le produit des transformées) est clair.
+
+**Proposition** : $\mathcal{Z}[S_1(p)S_2(p)] \neq \mathcal{Z}[S_1(p)]\,\mathcal{Z}[S_2(p)] = S_1(z)\,S_2(z)$.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+:::
+
+:::: {.notes-externes}
+::: {#prp-produit-echantillonne}
+## Transformée d'un produit avec un signal échantillonné
+
+« Par contre, ce qui est vrai » [notes-2023-cours-ancien, p. 73-74] :
+
+$$
+\mathcal{Z}[F(p)\,E^*(p)] = F(z)\,E(z).
+$$ {#eq-produit-echantillonne}
+:::
+
+Soit $e(t)$ un signal continu, échantillonné à la période $T$, appliqué à un filtre $F(p)$ pour donner un signal de sortie $s(t)$, lui-même échantillonné à la période $T$ (schéma : $e(t)$ → échantillonneur → $e^*(t)$ → $F(p) = \mathcal{L}[f(t)]$ → $s(t)$ → échantillonneur → $s^*(t)$). Les transformées de Laplace et en Z de la sortie échantillonnée sont $S(z) = S^*(p) = \mathcal{L}[s^*(t)] = \left[F(p)\,E^*(p)\right]^*$. La sortie échantillonnée $s^*(t)$ peut être obtenue en sortie d'un **filtre discret** $F^*(p) = \mathcal{L}\left[\sum_m f(mT)\,\delta(t - mT)\right]$ attaqué par $e^*(t)$, avec $S(z) = S^*(p) = F^*(p)\,E^*(p)$. D'où $\left[F(p)\,E^*(p)\right]^* = F^*(p)\,E^*(p)$, soit @eq-produit-echantillonne.
+
+**Remarque.** Deux blocs $F_1(p)$ et $F_2(p)$ en série **sans échantillonneur entre eux** (schéma $e(t)$ → échantillonneur → $F_1(p)$ → $F_2(p)$ → échantillonneur → $s^*(t)$) :
+
+$$
+\mathcal{Z}[F_1(p)\,F_2(p)\,E^*(p)] = \mathcal{Z}[F_1(p)\,F_2(p)]\,E(z).
+$$ {#eq-blocs-serie-z}
+::::
+
+::: {.complement}
+Conséquence pratique (Claude) : on peut multiplier des transformées en Z seulement entre deux **échantillonneurs**. Pour deux blocs continus sans échantillonneur entre eux, il faut calculer la transformée du **produit** $\mathcal{Z}[F_1F_2]$, qui diffère en général de $F_1(z)\,F_2(z)$. C'est ce qui fait apparaître le terme $\mathcal{Z}[B_0(p)G(p)]$ (bloqueur et procédé, sans échantillonneur entre eux) dans la commande numérique ([chapitre 5](05-commande-temps-discret-synthese.qmd#sec-schema-etude-numerique)).
+:::
+
+## Table des transformées en Z {#sec-table-z}
+
+La table officielle donne, pour un signal $f(t)$ ($t \geq 0$), sa transformée de Laplace $F(p)$, la transformée en Z $\tilde f(z) = \mathcal{Z}[f(kT)]$ de la séquence d'échantillons et les échantillons $f(kT)$ [table-z, p. 1] :
+
+| $f(t)$, $t \geq 0$ | $F(p)$ | $\tilde f(z) = \mathcal{Z}[f(kT)]$ | $f(kT)$, $k \geq 0$ |
+|---|---|---|---|
+| $1$ | $\dfrac{1}{p}$ | $\dfrac{z}{z-1}$ | $1$ |
+| $t$ | $\dfrac{1}{p^2}$ | $\dfrac{Tz}{(z-1)^2}$ | $kT$ |
+| $e^{-at}$ | $\dfrac{1}{p+a}$ | $\dfrac{z}{z - e^{-aT}}$ | $e^{-akT}$ |
+| $t\,e^{-at}$ | $\dfrac{1}{(p+a)^2}$ | $\dfrac{Tz\,e^{-aT}}{(z - e^{-aT})^2}$ (voir `av-table-z-te-at`) | $kT\,e^{-akT}$ |
+| $1 - e^{-at}$ | $\dfrac{a}{p(p+a)}$ | $\dfrac{z(1 - e^{-aT})}{(z-1)(z - e^{-aT})}$ | $1 - e^{-akT}$ |
+| $at - 1 + e^{-at}$ | $\dfrac{a^2}{p^2(p+a)}$ | $\dfrac{z\left[(1 - e^{-aT})(1 - z) + aT(z - e^{-aT})\right]}{(z-1)^2(z - e^{-aT})}$ | $akT - 1 + e^{-akT}$ |
+| $e^{-at} - e^{-bt}$ | $\dfrac{b-a}{(p+a)(p+b)}$ | $\dfrac{z(e^{-aT} - e^{-bT})}{(z - e^{-aT})(z - e^{-bT})}$ | $e^{-akT} - e^{-bkT}$ |
+| $e^{-at}\cos(bt)$ | $\dfrac{p+a}{(p+a)^2 + b^2}$ | $\dfrac{z(z - e^{-aT}\cos bT)}{z^2 - 2z\,e^{-aT}\cos bT + e^{-2aT}}$ | $e^{-akT}\cos(bkT)$ |
+| $e^{-at}\sin(bt)$ | $\dfrac{b}{(p+a)^2 + b^2}$ | $\dfrac{z\,e^{-aT}\sin bT}{z^2 - 2z\,e^{-aT}\cos bT + e^{-2aT}}$ | $e^{-akT}\sin(bkT)$ |
+
+: Tables de correspondance entre transformée en Z et de Laplace [table-z, p. 1] ; la ligne $e^{-at}$ ajoute « [ou $\frac{z}{z + e^{-aT}}$] », correspondant à la séquence « [ou $(-e^{-aT})^k$] ». {#tbl-transformees-z}
+
+::: {.a-verifier .tranche #av-table-z-te-at}
+**Source** [table-z, p. 1] : ligne $t\,e^{-at}$ : « $\dfrac{Tz\,e^{-aT}}{(z - e^{-a})^2}$ ».
+
+**Problème** : il manque $T$ dans l'exposant du dénominateur : la transformée de la séquence $kT\,e^{-akT}$ a un pôle double en $z = e^{-aT}$. La table détaillée du même document donne bien $\dfrac{T_e\,z\,e^{-aT_e}}{(z - e^{-aT_e})^2}$ [table-z, p. 2].
+
+**Proposition** : $\dfrac{Tz\,e^{-aT}}{(z - e^{-aT})^2}$ (forme reprise dans le tableau ci-dessus).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+:::
+
+Les p. 2 à 4 de la table officielle sont une table plus détaillée, « Table des transformées de Laplace, en Z, et en Z modifiée » [table-z, p. 2-4] : colonnes signal $x(t)$, $X_p(p) = \int x(t)e^{-pt}\,\mathrm{d}t$, $X_z(z) = \sum_n x(nT_e)z^{-n}$ et **transformée en Z modifiée** $X_m(z) = \sum_n x(nT_e - [1-m]T_e)\,z^{-n}$, $0 < m < 1$, c'est-à-dire la transformée en Z du signal retardé de $[1-m]T_e$ ; avec ces notations, $X_m(z) = \mathcal{Z}\{x(t - [1-m]T_e)\} = \mathcal{Z}\{e^{-[1-m]T_e p}X_p(p)\}$. Entrées en plus de la p. 1 : l'impulsion de Dirac $\delta(t)$ (transformée de Laplace 1, transformée en Z « non définie ! ») et la fonction valant 1 en $t = 0$ et 0 ailleurs (transformée de Laplace nulle, $X_z(z) = 1$) ; $\frac{t^2}{2}u(t)$, de transformée $\frac{T_e^2\,z(z+1)}{2(z-1)^3}$ ; $\frac{t^2}{2}e^{-at}u(t)$ ; des rampes et paraboles filtrées par un premier ordre ($\frac{a}{p^2(p+a)}$, $\frac{a}{p^3(p+a)}$) ; $\sin\omega_0 t \to \frac{z\sin\omega_0T_e}{z^2 - 2z\cos\omega_0T_e + 1}$ ; $\cos\omega_0 t \to \frac{z(z - \cos\omega_0T_e)}{z^2 - 2z\cos\omega_0T_e + 1}$ ; $1 - \cos\omega_0 t$ ; $\frac{a^2}{p(p+a)^2}$ ; $e^{-at}\sin\omega_0 t$ et $e^{-at}\cos\omega_0 t$.
+
+::: {.complement}
+La transformée en Z modifiée n'est pas utilisée dans la suite du cours ni dans les TD et partiels reçus ; elle sert à traiter un **retard qui n'est pas un multiple entier de** $T$ (ce rôle se lit dans sa définition ci-dessus).
+:::
+
+Démonstrations de quelques transformées (notes de l'ancien élève) :
+
+::: {.notes-externes}
+[notes-2023-tz, p. 1-2] :
+
+- **Échelon** $e(t) = u(t)$, échantillonné : $e(mT) = 0$ pour $m < 0$, $1$ pour $m \geq 0$. $E(z) = \sum_{m=0}^{+\infty} (z^{-1})^m = \dfrac{1}{1 - z^{-1}} = \dfrac{z}{z-1}$.
+- **Dirac** $e(t) = \delta(t)$, échantillonné : $\delta(mT) = 1$ pour $m = 0$, $0$ sinon, d'où $\mathcal{Z}[\delta(mT)] = 1$.
+- **Exponentielle** $s(t) = e^{at}u(t)$ : $S(z) = \sum_{m=0}^{+\infty}(e^{aT}z^{-1})^m = \dfrac{1}{1 - e^{aT}z^{-1}} = \dfrac{z}{z - e^{aT}}$.
+- **Sinus** $s(t) = A\sin(\omega_0 t)\,u(t)$ : en écrivant $\sin = \frac{1}{2j}(e^{j\cdot} - e^{-j\cdot})$ et en sommant les deux séries géométriques, $S(z) = A\,\dfrac{\sin(\omega_0T)\,z}{z^2 - 2\cos(\omega_0T)\,z + 1}$.
+- **Sinus amorti** $s(t) = A\,e^{-at}\sin(\omega_0 t + \varphi)\,u(t)$, $s(mT) = A\,e^{-amT}\sin(m\omega_0T + \varphi)$ pour $m \geq 0$ :
+
+$$
+S(z) = A\,z\,\frac{\sin(\varphi)\,z + e^{-aT}\sin(\omega_0T - \varphi)}{z^2 - 2\,e^{-aT}\cos(\omega_0T)\,z + e^{-2aT}}.
+$$ {#eq-z-sinus-amorti}
+:::
+
+::: {.complement}
+Vérification (Claude) : avec $\varphi = 0$, @eq-z-sinus-amorti redonne la ligne $e^{-at}\sin(bt)$ de la @tbl-transformees-z ($b = \omega_0$) ; avec $a = 0$ et $\varphi = 0$, la ligne sinus. La transformée « non définie » de $\delta(t)$ dans la table détaillée et le $\mathcal{Z}[\delta(mT)] = 1$ des notes ne se contredisent pas : les notes prennent la **séquence** valant 1 en $m = 0$, qui est la fonction « 1 en $t = 0$, 0 ailleurs » de la table ($X_z(z) = 1$) ; l'impulsion de Dirac elle-même, d'amplitude infinie, n'a pas d'échantillon défini en $t = 0$.
+:::
+
+**Transformée en Z inverse** (méthode du corrigé de TD de l'ancien élève) :
+
+::: {.notes-externes}
+[corrige-2023-td2, p. 1] : pour retrouver la séquence $\{s(mT)\}$ à partir de $S(z)$ : **décomposition en éléments simples**, puis **transformée en Z inverse de chaque terme** (à l'aide de la table). Remarque du corrigé : « fonction Matlab : d2c ».
+:::
+
+::: {.complement}
+Méthode pratique (Claude) : on décompose de préférence $S(z)$ en termes de la forme $\frac{z}{z - a}$ (ou on décompose $S(z)/z$), qui sont directement dans la table ; sinon, la relation d'avance @eq-retard-z décale l'indice (c'est ce que fait le corrigé, @sec-td2-transformee-z). La fonction Matlab `d2c` convertit un modèle à temps discret en modèle à temps continu ; elle ne calcule pas une séquence d'échantillons. Pour obtenir directement les premiers échantillons, on peut aussi dérouler l'**équation récurrente** associée à $S(z)$ (division suivant les puissances de $z^{-1}$).
+:::
+
+## Réponse fréquentielle d'un système échantillonné {#sec-reponse-frequentielle-discrete}
+
+:::: {.notes-externes}
+Schéma [notes-2023-cours-ancien, p. 74] : $e(t)$ → CAN (période $T$) → $\{e(mT)\}$ → filtre discret $F(z)$ → $\{s(mT)\}$. On filtre une séquence d'échantillons $\{e(mT)\}$ par un filtre discret $F(z)$ pour obtenir une séquence $\{s(mT)\}$ ; la séquence $\{e(mT)\}$ est obtenue à partir d'un signal continu $e(t)$ échantillonné par un CAN. D'où $S(z) = F(z)\,E(z)$.
+
+Soit $\{e(mT)\}$ une séquence sinusoïdale, $e(mT) = \sin(m\omega T)$. Si $F(z)$ est **stable**, alors en régime permanent ($m \to \infty$), $s(mT)$ converge vers une séquence sinusoïdale $s(mT) = A\sin(m\omega T + \phi)$, avec :
+
+$$
+A = |F(e^{j\omega T})|, \qquad \phi = \operatorname{Arg}[F(e^{j\omega T})].
+$$ {#eq-reponse-frequentielle-discrete}
+
+::: {#def-reponse-frequentielle-discrete}
+## Réponse en fréquences d'un filtre numérique
+
+La fonction $F(e^{j\omega T})$ est la **réponse en fréquences** du filtre numérique $F(z)$ [notes-2023-cours-ancien, p. 75].
+:::
+
+« Voir TD 4 : Boucle de commande » ([chapitre 5](05-commande-temps-discret-synthese.qmd#sec-td4-boucle)).
+::::
+
+::: {.a-verifier .tranche #av-phase-reponse-discrete}
+**Source** [notes-2023-cours-ancien, p. 74] : « $\phi = \arg[F(e^{j\omega T})] = e^{j\omega T}$ » (dans l'encadré).
+
+**Problème** : une phase ne peut pas être égale à $e^{j\omega T}$ ; le « $= e^{j\omega T}$ » se lit comme le rappel de la substitution $z = e^{j\omega T}$ (évaluation de $F(z)$ sur le cercle unité).
+
+**Proposition** : $\phi = \operatorname{Arg}[F(e^{j\omega T})]$, obtenu en posant $z = e^{j\omega T}$.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+:::
+
+::: {.complement}
+Conséquences (Claude) : $z = e^{j\omega T}$ décrit le **cercle unité** quand $\omega$ varie ; $F(e^{j\omega T})$ est donc **périodique** en $\omega$, de période $\omega_e = 2\pi/T$, et (pour des coefficients réels) on l'étudie pour $0 \leq \omega \leq \omega_e/2$. C'est cette particularité qui empêche d'utiliser directement les outils de Bode du temps continu, et qui motive les transformations en W et de Tustin du [chapitre 5](05-commande-temps-discret-synthese.qmd#sec-transformation-w). La condition « $F(z)$ stable » signifie que tous ses pôles sont à l'intérieur du cercle unité.
+:::
+
+## Choix de la période d'échantillonnage {#sec-choix-te}
+
+::: {.notes-externes}
+[notes-2023-cours-ancien, p. 75] : l'échantillonnage **ne doit pas changer les caractéristiques** du système échantillonné. Pour cela, il faut échantillonner **toutes les fréquences significatives**. Sur le diagramme de gain $|F(j\omega)|_\mathrm{dB}$ d'un procédé à deux cassures $\omega_1$ et $\omega_2$, on choisit :
+
+$$
+10 \times (10\,f_{c1}) \leq f_e \leq 100 \times (10\,f_{c1}) \quad \text{ou} \quad 10 \times (10\,f_{c2}) \leq f_e \leq 100 \times (10\,f_{c2}).
+$$ {#eq-choix-fe}
+
+**Exemple.** Soit $f_c = 1{,}6$ Hz ; on choisit $f_e$ tel que $160\ \mathrm{Hz} < f_e < 1600\ \mathrm{Hz}$ ; on choisit $f_e = 1000$ Hz, $T_e = 10^{-3}$ s.
+:::
+
+![Gain asymptotique d'un procédé à deux cassures $f_{c1}$ et $f_{c2}$ et plages de fréquence d'échantillonnage données par la règle @eq-choix-fe. D'après les notes externes [notes-2023-cours-ancien, p. 75], redessinée ; plages de $f_e$ ajoutées par Claude (en gris).](../figures/04-choix-te.svg){#fig-choix-te}
+
+::: {.complement}
+**Lecture et portée de la règle** (Claude).
+
+- La règle place $f_e$ entre **100 et 1000 fois** la fréquence de référence. Lecture des indices : $f_{c1}$ et $f_{c2}$ sont les fréquences des cassures $\omega_1$ et $\omega_2$ du diagramme (indices manuscrits peu lisibles ; dans l'exemple, la valeur « $f_c = 1{,}6$ » est suivie d'une unité peu lisible, mais la plage 160-1600 Hz impose $f_c = 1{,}6$ Hz).
+- Dans les exemples, la fréquence de référence est la fréquence de coupure du système ([TD 4](05-commande-temps-discret-synthese.qmd#sec-td4-boucle), constante de temps 0,1 s, $f_c = 1/(2\pi \times 0{,}1) = 1{,}6$ Hz) ou la fréquence au gain unité $f_u = \omega_u/2\pi$ de la boucle corrigée ([exemple du chapitre 5](05-commande-temps-discret-synthese.qmd#sec-exemple-delta) : $f_u = 0{,}95$ Hz, $95 \leq f_e \leq 950$ Hz, $f_e = 100$ Hz). Pour « échantillonner toutes les fréquences significatives », la plus haute fréquence significative est la référence la plus sûre.
+- Cette règle est bien plus exigeante que le théorème de Shannon ($f_e > 2 f_{\max}$, condition pour pouvoir reconstruire le signal) : en commande, le bloqueur du CNA introduit un retard d'environ $T/2$, donc un déphasage de $\omega T/2$ rad qui s'ajoute dans la boucle ([chapitre 5](05-commande-temps-discret-synthese.qmd#sec-schema-etude-numerique)). Avec $f_e = 100\,f_u$, ce déphasage vaut $\pi f_u/f_e = 1{,}8°$ à $\omega_u$ ; il devient gênant quand $f_e$ n'est que quelques fois $f_u$. L'approximation en $\Delta$ demande aussi $T$ petite.
+:::
+
+## Exercices du TD {#sec-exercices-td-discret}
+
+### TD 2 : transformée en z d'une séquence et transformée inverse {#sec-td2-transformee-z}
+
+L'énoncé du TD 2 n'a pas été fourni ; son intitulé (nom du fichier du corrigé) est « Transformée en z d'un signal connu sous forme d'une séquence d'échantillons et transformée inverse ». Les exercices ci-dessous sont reconstitués à partir du corrigé manuscrit d'un ancien élève.
+
+::: {#exr-td2-sequences}
+## TD 2, transformée en z de séquences [corrige-2023-td2, p. 1]
+
+1. Calculer la transformée en z de la séquence $s_1$ : $s_1(mT) = a$ pour $m = 0, \dots, 4$, nulle ensuite.
+2. Même question pour $s_2$ : $s_2(0) = 3$, $s_2(T) = 2$, $s_2(2T) = 1$, nulle ensuite.
+3. Transformée inverse de $S(z) = \dfrac{z}{(z-a)(z-b)}$.
+4. Transformée inverse de $S(z) = \dfrac{z^2}{(z-1)(z^2 - 0{,}4z + 0{,}1)}$.
+:::
+
+::: {.notes-externes}
+Corrigé de l'ancien élève [corrige-2023-td2, p. 1-3] :
+
+1. $S_1(z) = a\left[1 + z^{-1} + z^{-2} + z^{-3} + z^{-4}\right] = \dfrac{a}{z^4}\left(z^4 + z^3 + z^2 + z + 1\right)$.
+2. $S_2(z) = 3 + 2z^{-1} + z^{-2} = \dfrac{3z^2 + 2z + 1}{z^2}$.
+3. (Partie intitulée « TD 3 : transformée en z inverse » dans le corrigé.) $S(z) = \frac{A}{z-a} + \frac{B}{z-b}$, avec $A + B = 1$ et $-bA - aB = 0$, d'où $A = \frac{a}{a-b}$, $B = \frac{-b}{a-b}$ et $S(z) = \frac{1}{a-b}\left[\frac{a}{z-a} - \frac{b}{z-b}\right]$. Comme $\frac{z}{z-a} \xrightarrow{\mathcal{Z}^{-1}} a^m\,u(mT)$ : $z\,S(z) = \frac{1}{a-b}\left[a\frac{z}{z-a} - b\frac{z}{z-b}\right]$, soit $s((m+1)T) = \frac{1}{a-b}\left[a\,a^m - b\,b^m\right]u(mT)$, et
+$$
+s(mT) = \frac{1}{a-b}\left[a^m - b^m\right]u((m-1)T).
+$$
+4. $S(z) = \dfrac{1{,}43}{z-1} + \dfrac{-0{,}43z + 0{,}143}{z^2 - 0{,}4z + 0{,}1} = 1{,}43\left[\dfrac{1}{z-1} + \dfrac{-0{,}3z + 0{,}1}{z^2 - 0{,}4z + 0{,}1}\right] = 1{,}43\,[S_1(z) + S_2(z)]$, d'où $s(mT) = 1{,}43\,[s_1(mT) + s_2(mT)]$.
+    - $z\,S_1(z) = \frac{z}{z-1}$, donc $s_1((m+1)T) = u(mT)$, soit $s_1(mT) = u((m-1)T)$.
+    - $z\,S_2(z) = z\,\frac{-0{,}3z + 0{,}1}{z^2 - 0{,}4z + 0{,}1}$, identifié au sinus amorti @eq-z-sinus-amorti : $e^{-2aT} = 0{,}1$ et $-2e^{-aT}\cos(\omega_0T) = -0{,}4$, d'où $e^{-aT} = 0{,}316$, $\cos(\omega_0T) = 0{,}63$, $\omega_0T = 0{,}886$ rad et $\sin(\omega_0T) = 0{,}77$ ; puis $A\sin\varphi = -0{,}3$ et $A\,e^{-aT}\sin(\omega_0T - \varphi) = 0{,}1$, d'où $A = 0{,}342$ et $\varphi = -1{,}07$ rad. Donc $s_2((m+1)T) = 0{,}342\,(0{,}316)^m\sin(0{,}886m - 1{,}07)\,u(mT)$, soit $s_2(mT) = 1{,}08\,(0{,}316)^m\sin(0{,}886m - 1{,}956)\,u((m-1)T)$.
+    - D'où :
+$$
+s(mT) = 1{,}43\left[1 + 1{,}08\,(0{,}316)^m\sin(0{,}886\,m - 1{,}956)\right]u((m-1)T).
+$$
+:::
+
+::: {.complement}
+**Vérification** (Claude).
+
+- Question 3 : la division de $S(z) = \frac{z}{z^2 - (a+b)z + ab}$ suivant les puissances de $z^{-1}$ donne $s(T) = 1$, $s(2T) = a + b$ ; la formule donne bien $\frac{a - b}{a - b} = 1$ et $\frac{a^2 - b^2}{a - b} = a + b$.
+- Question 4 : résidu en $z = 1$ : $\frac{1}{1 - 0{,}4 + 0{,}1} = \frac{1}{0{,}7} = 1{,}4286$ ; reste $\frac{-0{,}4286\,z + 0{,}1429}{z^2 - 0{,}4z + 0{,}1}$ ; $e^{-aT} = \sqrt{0{,}1} = 0{,}3162$, $\omega_0T = \arccos(0{,}6325) = 0{,}8861$ rad, $A = 0{,}3416$, $\varphi = -1{,}072$ rad : toutes les valeurs du corrigé sont confirmées ($1{,}08 = 0{,}342/0{,}316$ et $1{,}956 = 0{,}886 + 1{,}07$ viennent du décalage d'indice). L'équation récurrente $s(mT) = 1{,}4\,s((m-1)T) - 0{,}5\,s((m-2)T) + 0{,}1\,s((m-3)T) + \delta((m-1)T)$ donne $0$ ; $1$ ; $1{,}4$ ; $1{,}46$ ; $1{,}444$ ; … $\to 1{,}4286$, en accord avec l'expression (écart inférieur à 0,2 % dû aux arrondis, @fig-td2-inverse). La valeur finale $1/0{,}7$ est aussi celle du théorème de la valeur finale, $\lim_{z\to1}(z-1)S(z)$.
+:::
+
+![Transformée inverse de $S(z) = \frac{z^2}{(z-1)(z^2 - 0{,}4z + 0{,}1)}$ (TD 2, question 4) : séquence calculée par l'équation récurrente et par l'expression du corrigé de l'ancien élève [corrige-2023-td2, p. 2-3]. Calcul de Claude (complément).](../figures/04-td2-inverse.svg){#fig-td2-inverse}
+
+## À retenir {#sec-retenir-echantillonnage}
+
+- Signal échantillonné : $s^*(t) = \sum_m s(mT)\,\delta(t - mT) = s(t)\,\delta_T(t)$, impulsions de poids $s(mT)$ (@eq-signal-echantillonne) ; échantillonneur = interrupteur (automatique) ou multiplieur par le peigne (signal).
+- $S^*(p) = \sum_m s(mT)\,e^{-mTp}$ (@eq-laplace-echantillonne) ; transformée en Z $S(z) = \sum_m s(mT)\,z^{-m}$ (@def-transformee-z) ; $S(z) = S^*(p)$ avec $z = e^{Tp}$ (@eq-z-etp).
+- $z$ avance, $z^{-1}$ retard d'une période : $\mathcal{Z}[s((m-1)T)] = z^{-1}S(z)$ (@eq-retard-z) ; linéarité.
+- $\mathcal{Z}[S_1(p)S_2(p)] \neq S_1(z)S_2(z)$ (`av-produit-transformees-z`), mais $\mathcal{Z}[F(p)E^*(p)] = F(z)E(z)$ si l'entrée est échantillonnée (@eq-produit-echantillonne) ; deux blocs en série sans échantillonneur : $\mathcal{Z}[F_1F_2]\,E(z)$ (@eq-blocs-serie-z).
+- Table : $\frac{1}{p} \to \frac{z}{z-1}$, $\frac{1}{p^2} \to \frac{Tz}{(z-1)^2}$, $\frac{1}{p+a} \to \frac{z}{z - e^{-aT}}$, $\frac{a}{p(p+a)} \to \frac{z(1 - e^{-aT})}{(z-1)(z - e^{-aT})}$ (@tbl-transformees-z) ; sinus amorti (@eq-z-sinus-amorti).
+- Transformée inverse : éléments simples, puis table (ou décalage d'indice par $z$) ; vérifier sur les premiers échantillons.
+- Réponse en fréquences d'un filtre numérique stable : $F(e^{j\omega T})$, gain $|F(e^{j\omega T})|$ et phase $\operatorname{Arg} F(e^{j\omega T})$ (@eq-reponse-frequentielle-discrete), périodique de période $\omega_e$.
+- Choix de $f_e$ : échantillonner toutes les fréquences significatives, $10 \times (10 f_c) \leq f_e \leq 100 \times (10 f_c)$ (@eq-choix-fe), bien au-delà de Shannon (retard du bloqueur $\approx T/2$).

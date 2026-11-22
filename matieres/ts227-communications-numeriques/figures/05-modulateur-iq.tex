@@ -1,0 +1,54 @@
+% Figure — Modulateur I/Q : implémentation pratique de l'étage BDB -> RF (TS227, chapitre 5).
+% D'après le support [poly, p. 153], redessinée.
+% Rendu SVG (dvisvgm absent du poste d'Armand : passage par le PDF) :
+%   pdflatex -output-directory=<dossier temporaire> 05-modulateur-iq.tex
+%   pdftocairo -svg <dossier temporaire>/05-modulateur-iq.pdf 05-modulateur-iq.svg
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{sansmath}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{positioning,arrows.meta,calc,fit}
+\begin{document}
+\sansmath
+\begin{tikzpicture}[
+    >=Latex, font=\small,
+    bloc/.style={draw, thick, rounded corners=1pt, minimum height=9mm, align=center, fill=black!4},
+    filtre/.style={bloc, minimum width=12mm},
+    groupe/.style={draw, dashed, inner sep=2.5mm},
+    sig/.style={font=\footnotesize},
+    mult/.style={draw, circle, inner sep=0pt, minimum size=4.5mm, path picture={
+      \draw (path picture bounding box.south west) -- (path picture bounding box.north east)
+            (path picture bounding box.north west) -- (path picture bounding box.south east);}},
+  ]
+  \node[bloc] (src) {Source};
+  \node[bloc, right=10mm of src] (assoc) {Association\\bits $\to$ symboles};
+  \coordinate[right=10mm of assoc] (b);
+  \node[filtre, above right=6mm and 6mm of b] (re) {Re};
+  \node[filtre, below right=6mm and 6mm of b] (im) {Im};
+  \node[filtre, right=8mm of re] (hp) {$h(t)$};
+  \node[filtre, right=8mm of im] (hq) {$h(t)$};
+  \node[mult, right=14mm of hp] (xp) {};
+  \node[mult, right=14mm of hq] (xq) {};
+  \node[draw, circle, inner sep=1.2pt] (sum) at ($(xp)!0.5!(xq)+(34mm,0)$) {$+$};
+  \node[filtre, minimum width=8mm] (dph) at ($(xp)!0.5!(xq)$) {$\frac{\pi}{2}$};
+  \coordinate (J) at ($(dph.north)+(0,2.5mm)$);
+  \node[draw, circle, minimum size=5mm, right=7mm of J] (osc) {$\sim$};
+  \node[sig, right=0.5mm of osc] {$\cos(2\pi f_c t)$};
+
+  \draw[->] (src) -- node[above, sig] {$B_k$} node[below, sig] {$s_b(t)$} (assoc);
+  \draw (assoc) -- node[above, sig] {$s_s(t)$} (b);
+  \draw[->] (b) |- (re); \draw[->] (b) |- (im);
+  \draw[->] (re) -- (hp); \draw[->] (im) -- (hq);
+  \draw[->] (hp) -- node[above, sig] {$p(t)$} (xp);
+  \draw[->] (hq) -- node[above, sig] {$q(t)$} (xq);
+  \coordinate (n) at (dph |- osc);
+  \draw (osc.west) -- (J); \fill (J) circle (0.8pt);
+  \draw[->] (J) -- (xp.south);
+  \draw[->] (J) -- (dph.north);
+  \draw[->] (dph.south) -- (xq.north);
+  \draw[->] (xp) -| (sum); \draw[->] (xq) -| (sum);
+  \draw[->] (sum) -- ++(10mm,0) node[right, sig] {$s(t)$};
+  \node[groupe, fit=(assoc), label={above:Modulateur numérique}] {};
+\end{tikzpicture}
+\end{document}

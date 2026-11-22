@@ -1,0 +1,240 @@
+---
+title: "Composants de puissance passifs"
+matiere: eaep1
+chapitre: 6
+enseignants: ["Jean-Michel Vinassa"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-19
+sources:
+  - id: cours
+    fichier: support/cours-2026-vinassa.pdf
+    nature: officielle
+    version: "P_26_EEL7-EAEP1_exEA207_Cours_JMV (2026-2027)"
+    pages: "103-131"
+  - id: td
+    fichier: td/poly-td-2022-2023-vinassa.pdf
+    nature: officielle
+    version: "EA207 Enseignement intégré, poly 2022-2023"
+    pages: "15-20"
+  - id: be
+    fichier: td/be-2024-vinassa.pdf
+    nature: officielle
+    version: "S_24_EA207_BE_JMV (2024-2025)"
+    pages: "2-4"
+---
+
+{{< include /_macros.qmd >}}
+
+Condensateurs et inductances occupent une grande part du volume et du prix d'une alimentation à découpage. Ce chapitre explique leur rôle (stocker et déstocker l'énergie à l'échelle de la période de découpage), leurs modèles équivalents et leur comportement en fréquence, compare les technologies de condensateurs, puis présente les inductances de puissance et la méthode de dimensionnement d'un composant magnétique.
+
+## Rôle des composants passifs {#sec-passifs-role}
+
+[cours, p. 104]
+
+- Composants inductifs et capacitifs : **omniprésents** dans les alimentations à découpage (SMPS ; exemple : alimentation Astec 65 W) ; **volume et prix importants**, d'où l'intérêt d'augmenter la fréquence.
+- Résistances : surtout **indésirables** (pertes, par exemple la résistance série équivalente ESR) ; exception : le **shunt** de mesure (résistance non inductive, précise en ppm).
+
+**Caractérisation** : analyseur d'impédance de précision (HP4194A, 100 Hz-40 MHz ; Keysight E4990A, 20 Hz-120 MHz) et détermination des paramètres d'un modèle par schéma électrique équivalent [cours, p. 105]. Même une résistance n'est pas idéale : une résistance CMS 1206 de 10 kΩ a un **comportement capacitif** en haute fréquence (module qui baisse, phase négative), une résistance bobinée de 68 Ω un **comportement inductif** (phase qui monte vers 90°) [cours, p. 106-107].
+
+## Stockage à l'échelle de la période de découpage {#sec-stockage-decoupage}
+
+**Filtrage sans résistance** [cours, p. 108] :
+
+- on veut considérer comme continue une source de tension qui est en fait **hachée** (ou comme continue une source de courant fortement ondulée) ;
+- pour récupérer la valeur moyenne, il faut **filtrer**, c'est-à-dire stocker et déstocker (sans pertes) ;
+- filtre du deuxième ordre LC : $u_e$ hachée entre 0 et $U_{DC}$, $\langle u_e \rangle = \alpha U_{DC}$,
+  $$F(p) = \frac{U_s}{U_e}(p) = \frac{1}{1 + LCp^2}.$$ {#eq-filtre-lc}
+- la **quantité d'énergie maximale à stocker** dans $L$ et $C$ est **proportionnelle à la période de découpage** : d'où la recherche de fréquences élevées.
+
+**Grandeurs dimensionnantes** [cours, p. 108] :
+
+- inductances : $L$, $I_{max}$ (énergie maximale $E_{max} = \frac12 L I_{max}^2$), mais aussi $I_{rms}$ (pertes Joule) et $U_{max}$ (isolement) ;
+- condensateurs : $C$, $U_{max}$ (énergie maximale $E_{max} = \frac12 C U_{max}^2$), mais aussi $I_{rms}$ (échauffement).
+
+::: {.complement}
+Le filtre LC à vide atténue en $1/(LC\omega^2)$ au-delà de $\omega_0 = 1/\sqrt{LC}$ ; pour garder la même atténuation de la composante à $F$, on peut réduire $LC$ comme $1/F^2$ quand $F$ augmente : c'est la même loi que l'ondulation du buck, $\Delta U_s = \frac{\alpha(1-\alpha)U_e}{8LCF^2}$ ([chapitre 2](02-convertisseurs-dc-dc-non-isoles.qmd#eq-buck-delta-u)).
+:::
+
+## Condensateurs de puissance {#sec-condensateurs}
+
+**Familles** [cours, p. 109] : **films** (diélectriques plastiques, papier, mixtes), **céramiques**, **électrolytiques** (aluminium, tantale).
+
+**Grandeurs caractéristiques** : capacité nominale et précision, tension de service, gamme de température d'utilisation, courant de fuite, coefficient de température, tangente de l'angle de pertes $\delta$ (facteur de dissipation).
+
+**Objectifs** : augmenter l'énergie stockée et la capacité volumique, avec une permittivité plus élevée et des couches plus fines [cours, p. 109] :
+
+$$
+E = \frac12 C U^2,\qquad C = \varepsilon\,\frac{S}{e},\qquad \varepsilon = \varepsilon_0\,\varepsilon_r,\quad \varepsilon_0 = \frac{1}{36\pi}\,10^{-9}\ \text{F/m},
+$$
+
+$$
+E_{max} = \frac{\varepsilon_0}{2}\,\varepsilon_r\,E_d^2\,S\,e ,
+$$ {#eq-energie-condensateur}
+
+où $E_d$ est le champ disruptif (claquage) et $S\,e$ le volume de diélectrique.
+
+::: {.complement}
+@eq-energie-condensateur s'obtient avec $U_{max} = E_d\,e$ : $\frac12\,\varepsilon\frac{S}{e}(E_d e)^2 = \frac12\varepsilon E_d^2\,Se$. L'énergie maximale volumique ne dépend que du diélectrique ($\varepsilon_r E_d^2$).
+:::
+
+### Modèle et comportement en fréquence {#sec-condensateur-modele}
+
+**Schéma équivalent de type G** (analyseur HP4194A, E4990A) : $R_s$ (pertes des armatures) et $L_s$ (effets inductifs) en série avec $C$ // $R_p$ (pertes diélectriques). **Simplification : schéma de type D**, $ESR$ (résistance série équivalente, pertes globalisées), $ESL$ et $C$ en série [cours, p. 110], de fréquence de résonance
+
+$$
+F_0 = \frac{1}{2\pi\sqrt{ESL \cdot C}} .
+$$ {#eq-resonance-condensateur}
+
+Au-dessous de $F_0$ le composant est capacitif, au-dessus il est **inductif** ; au minimum, $|Z| = ESR$. Exemples : céramique multicouche (AVX) à **résonance très sélective car faible ESR** ; électrolytique aluminium (Epcos) à large fond plat (ESR élevée) [cours, p. 110].
+
+![Module de l'impédance du modèle ESR-ESL-C pour les trois condensateurs du bureau d'études PSIM : électrolytiques 270 µF et 1500 µF, céramique X7R 1 µF. Recalculée à partir des valeurs de [be, p. 2] ; les fréquences de résonance retrouvent celles du tableau (153, 58 et 3650 kHz).](../figures/06-impedance-condensateurs.svg){#fig-impedance-condensateurs}
+
+::: {.complement}
+Vérification sur le tableau du bureau d'études [be, p. 2] : $\frac{1}{2\pi\sqrt{4\ \text{nH} \times 270\ \mu\text{F}}} = 153$ kHz, $\frac{1}{2\pi\sqrt{5\ \text{nH} \times 1500\ \mu\text{F}}} = 58$ kHz, $\frac{1}{2\pi\sqrt{1{,}9\ \text{nH} \times 1\ \mu\text{F}}} = 3{,}65$ MHz. À la fréquence de découpage de 200 kHz du BE, l'électrolytique de 270 µF a $|Z_C| \approx 3$ mΩ, négligeable devant son ESR de 120 mΩ : **l'ondulation de sortie est fixée par l'ESR** ($\Delta U \approx ESR\cdot\Delta I_L$), pas par $C$ comme dans [l'équation de l'ondulation du buck](02-convertisseurs-dc-dc-non-isoles.qmd#eq-buck-delta-u) ; c'est pourquoi on met plusieurs condensateurs en parallèle (cas 3 et 4 du BE).
+:::
+
+### Technologies {#sec-technologies-condensateurs}
+
+**Condensateurs films** [cours, p. 111-112] : fine feuille de papier et/ou de plastique (polypropylène, polyester…) métallisée par une fine couche d'aluminium ; armatures éventuellement renforcées (*foils*) pour la tenue au courant ; appellations normalisées (exemple : MFP = plastique métallisé polypropylène + *foils*). Diélectriques comparés : Mylar (PET), polycarbonate (PC), Téflon (PTFE), polypropylène (PP) ; rigidités 90 à 300 V/µm ; températures maximales 130 à 260 °C (PTFE).
+
+**Condensateurs céramiques** [cours, p. 113-115] : technologie **multicouche**, très faible ESR, températures élevées possibles ; appellations X7R, Z5U… C0G (NP0).
+
+| | Classe 1 ($\varepsilon_r < 500$, ex. C0G, anciennement NP0) | Classe 2 ($\varepsilon_r > 500$, ferroélectriques BaTiO₃, 1000 à 20 000) |
+|---|---|---|
+| Atouts | $C(T)$ linéaire, $C$ et $\delta$ indépendants de $U$, très grande rigidité diélectrique, très faible fuite, très grande stabilité dans le temps, très faibles pertes, précision 1 à 10 % ; stabilité, linéarité, faibles ESR et ESL | très forte capacité volumique, très faible courant de fuite, faible coût |
+| Limites | plus cher | $C$ varie avec le temps, $C$ et $\delta$ dépendent de $U$ et de $T$, pertes importantes, précision 5 à 20 % |
+| Usage | précision, filtrage | essentiellement le **découplage** |
+
+Comportement fréquentiel céramique contre film : la céramique a une **faible ESL** (découplage) et un meilleur comportement [cours, p. 116].
+
+**Condensateurs électrolytiques** (aluminium, tantale) [cours, p. 117-118] :
+
+- doivent être **polarisés** pour créer l'oxyde isolant (Al₂O₃ ou Ta₂O₅) ;
+- électrolytes liquides, gélifiés ou polymères (compromis durée de vie / conductivité, donc ESR) ;
+- tensions maximales jusqu'à 600 V (aluminium) ou 100 V (tantale) ;
+- à basse température, forte dégradation : $C$ diminue et l'ESR augmente ; à haute température, le courant de fuite croît ;
+- **forte énergie volumique**, surtout en haute tension (produit $C\,U_{max}$ constant à technologie donnée), mais ESR relativement élevée.
+
+Le support termine par une carte des domaines de prédilection des technologies (capacité et tension) [cours, p. 119].
+
+## Inductances de puissance {#sec-inductances}
+
+**Rôle : stocker le maximum d'énergie** [cours, p. 120], dans un milieu de perméabilité $\mu = \mu_0\mu_r$ avec $\mu_0 = 4\pi \cdot 10^{-7}$ H/m ; l'énergie maximale est limitée par la **saturation** des matériaux, c'est-à-dire l'induction maximale $B_{max}$ (T).
+
+$$
+E = \frac12 L I^2 = \frac12\,\frac{\Phi^2}{L},\qquad
+L = \frac{n\varphi}{I} = \frac{n^2}{\mathcal{R}} = n^2\mu\,\frac{S}{l},\qquad
+E_{max} = \frac12\,\frac{(n B_{max} S)^2}{L} = \frac{B_{max}^2}{2\mu}\,S\,l .
+$$ {#eq-energie-inductance}
+
+- À induction maximale donnée, l'énergie stockée est **proportionnelle à l'inverse de $\mu$** et au volume $V = S\,l$.
+- Paradoxalement, à volume donné, il faut une **réluctance élevée**, c'est-à-dire une **perméabilité faible**.
+
+**Familles** [cours, p. 120] : à air (sans circuit magnétique) ; à circuit magnétique avec **entrefer** (la partie ferromagnétique canalise le champ, la zone d'entrefer, dans l'air, **stocke l'énergie**) ; à entrefer réparti (matériau à basse perméabilité, poudre).
+
+::: {.complement}
+Dans un circuit avec entrefer d'épaisseur $e$ et de longueur magnétique $l_e$, $\mathcal{R} = \frac{1}{\mu_0 A_e}\left(e + \frac{l_e - e}{\mu_r}\right) \approx \frac{e}{\mu_0 A_e}$ si $\mu_r$ est grand : presque toute l'énergie $\frac{B^2}{2\mu_0}A_e e$ est stockée dans l'entrefer.
+:::
+
+### Transformateur {#sec-transformateur}
+
+**Transformateur parfait** [cours, p. 121] : perméabilité du matériau infinie ($\mathcal{R} \to 0$), couplage parfait, pas de pertes Joule : $n_1 i_1 = n_2 i_2$. **Un transformateur parfait ne stocke pas d'énergie** : son circuit magnétique est sans entrefer et son inductance propre est infinie. Modèles plus réalistes : avec stockage d'énergie, volontaire ou non (inductance magnétisante, $n_1 i_1 - n_2 i_2 = n_1 i_\mu$) ; avec pertes Joule et inductances de fuite.
+
+::: {.complement}
+Le *flyback* ([chapitre 2](02-convertisseurs-dc-dc-non-isoles.qmd#sec-flyback)) est un cas de stockage volontaire : ce sont des inductances couplées (avec entrefer) et non un transformateur parfait.
+:::
+
+### Inductances à air {#sec-inductances-air}
+
+**Formules empiriques de Nagaoka** : $L$ fonction du carré du nombre de spires $n$ selon le format de la bobine (longueur $l$, diamètre $d$, épaisseur d'enroulement $e$) [cours, p. 122] :
+
+$$
+L = \frac{0{,}1\,d^2 n^2}{4d + 11\,l}\ \text{(une couche)},\qquad
+L = \frac{0{,}08\,d^2 n^2}{3d + 9\,l + 10\,e}\ \text{(plusieurs couches)} .
+$$ {#eq-nagaoka}
+
+Pas de saturation, mais **beaucoup de volume et de rayonnement**.
+
+::: {.complement}
+Le support ne précise pas les unités. Ces formules (de type Wheeler) donnent $L$ en µH avec les longueurs en **cm** ; en pouces, les coefficients usuels sont 1 au lieu de 0,1 pour un solénoïde ($L = \frac{r^2 n^2}{9r + 10l}$, $r$ rayon en pouces), d'où la prudence sur ce point.
+:::
+
+**Caractérisation** d'une inductance à air : module de l'impédance et phase en fonction de la fréquence ; modèle électrique équivalent de type B (analyseur HP4194A, E4990A) avec pertes globalisées : **effet de peau et effet de proximité en HF** ; une résonance avec la capacité parasite entre spires limite l'usage en haute fréquence [cours, p. 123].
+
+### Inductances à noyau magnétique {#sec-inductances-noyau}
+
+Le **circuit magnétique** (fer, acier, ferrite, poudre enrobée) réduit le rayonnement [cours, p. 124]. Constituants : noyau de section effective $A_e$ (mm²) et de longueur effective $l_e$ (mm) ; bobinage sur carcasse de section bobinable $A_w$ (mm²) et de longueur moyenne de spire $l_w$ (mm). Du matériau au composant : matériau ($B(H)$, soit $\mu$) ; circuit magnétique ($\varphi(nI)$, soit $\mathcal{R}$) ; composant ($\Phi(I)$, soit $L$, constante avec entrefer).
+
+**Choix du matériau** [cours, p. 125] : comportement non linéaire $B(H)$ (hystérésis, saturation) ; **pertes par hystérésis** ($\propto F\,B_{max}^2\,V$) et **pertes par courants de Foucault** ($\propto F^2 B_{max}^2\,V$) ; évacuation de la chaleur difficile (pertes fer + Joule), risque de température excessive ; tableau de choix des ferrites (Ferroxcube : application, gamme de fréquence, matériau, $\mu_i$, $B_{sat}$, température de Curie $T_C$, résistivité, type MnZn ou NiZn, formes disponibles ; par exemple 3C81, $\mu_i = 2700$, $B_{sat} \approx 450$ mT, transformateurs de puissance sous 0,2 MHz). Formes de noyaux ferrite : E, ETD, EFD, EP, PQ, PM, RM, U, planar… [cours, p. 126].
+
+### Dimensionnement d'un composant magnétique {#sec-dimensionnement-magnetique}
+
+**Considérations initiales** [cours, p. 127] : température maximale du matériau (échauffement par pertes Joule et fer) ; induction à saturation, contrainte secondaire car rarement limitante en haute fréquence ; le circuit magnétique est vu comme un **tore équivalent avec entrefer**.
+
+**Présélection du noyau : méthode du produit des aires** $A_e A_w$ [cours, p. 127] :
+
+$$
+\text{inductance :}\quad E_{max} = \frac12\,k_w\,k_i\,B_{max}\,J_{max}\,(A_e A_w),
+\qquad
+\text{transformateur :}\quad P = K\,k_w\,F\,B_{max}\,J\,(A_e A_w),
+$$ {#eq-produit-aires}
+
+avec $k_w$ le coefficient de remplissage en cuivre de la fenêtre bobinable (section de cuivre $/A_w$), $k_i = I_{max}/I_{rms}$ le facteur de forme du courant, $B_{max}$ l'induction maximale (limitée par les pertes fer ou la saturation), $J$ la densité de courant, $F$ la fréquence de découpage et $K$ un coefficient fonction de la structure de conversion.
+
+::: {.a-verifier .tranche #av-produit-aires-induction}
+**Source** [cours, p. 127] : la flèche qui désigne $B_{max}$ dans les formules du produit des aires porte « inductance maximale limitée par les pertes fer ou la saturation ».
+
+**Problème** : $B_{max}$ est une **induction** (en T), pas une inductance ; ce sont les pertes fer et la saturation qui limitent l'induction.
+
+**Proposition** : « induction maximale limitée par les pertes fer ou la saturation ».
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+**Procédure simplifiée** [cours, p. 128-131] :
+
+1. **Choix du noyau** : connaissant $L$ et $I_{max}$, on calcule $L I_{max}^2$, image de l'énergie maximale stockable ; les **abaques des fabricants** donnent le type de noyau et la valeur d'entrefer (exemple : noyau E, entrefer de 3 mm). La plupart du temps, les lignes de champ rencontrent **deux fois** l'entrefer : la largeur $e$ lue sur l'abaque est la **somme des entrefers** rencontrés.
+2. **Nombre de spires** : si l'on connaît l'inductance spécifique $A_L$ (aussi appelée perméance, inverse de la réluctance), $n^2 = L/A_L$ ; sinon
+   $$n = \sqrt{\frac{L\left(e + \dfrac{l_e - e}{\mu_r}\right)}{\mu_0 A_e}} .$$ {#eq-nombre-spires}
+3. **Diamètre du fil** : règle de métier, densité de courant entre **4 et 8 A/mm²** ; vérifier que l'enroulement loge dans la fenêtre de bobinage.
+
+::: {.a-verifier .tranche #av-al-definition}
+**Source** [cours, p. 128] : « On connait l'inductance spécifique $A_L = \frac{n^2}{L}$ (également perméance, inverse de $\mu$) : $n^2 = L\,A_L$ ».
+
+**Problème** : l'inductance spécifique est l'inductance par spire au carré, $A_L = \frac{L}{n^2}$ (en nH/spire²) ; c'est l'inverse de la **réluctance** $\mathcal{R}$, pas de $\mu$. Avec la définition écrite, $n^2 = L\,A_L$ serait cohérent, mais $A_L$ aurait la dimension inverse de celle des catalogues.
+
+**Proposition** : $A_L = \frac{L}{n^2} = \frac{1}{\mathcal{R}}$ (perméance), d'où $n = \sqrt{L/A_L}$.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+## Exercices du TD {#sec-exercices-td-ch06}
+
+::: {#exr-dimensionnement-inductance}
+## Dimensionnement d'une inductance (TD, exercice 2)
+
+[td, p. 15-20] Réaliser $L = 80$ µH parcourue par un courant triangulaire entre 40 et 50 A, de période 10 µs. Noyaux 3F3 ($\mu_r = 1800$, $B_{sat} = 0{,}4$ T à 25 °C) E20/10/5, E42/21/15, E65/32/27. (1) Choix du circuit, nombre de spires, entrefer ; (2) fil de 3,88 mm de diamètre extérieur, section 11,28 mm² : bobinage réalisable, $R_{DC}$ ($\rho = 1{,}8 \cdot 10^{-8}$ Ω·m) ; (3) $R_{AC}$ à 100 kHz, en assimilant la composante alternative à une sinusoïde de même amplitude ; épaisseur de peau $\delta = 70\,f^{-0{,}5}$ mm ; (4) pertes cuivre ; (5) pertes ferrite.
+:::
+
+:::: {.complement}
+::: {.solution}
+Solution rédigée par Claude (pas de corrigé), vérifiée par le calcul ; les lectures d'abaques et la longueur moyenne de spire sont des estimations.
+
+1. $L I_{max}^2 = 80\ \mu\text{H} \times 50^2 = 0{,}2$ J. L'abaque d'énergie stockable (annexe 4) ne dépasse pas ≈ 0,1-0,2 J pour E65/32/27 avec un entrefer de quelques mm : **seul le E65/32/27** convient. Contrôle par le calcul avec $B_{max} = B_{sat} = 0{,}4$ T à $I_{max}$ : $n A_e B_{max} = L I_{max}$ donne $n = \frac{80 \cdot 10^{-6}\times 50}{540 \cdot 10^{-6}\times 0{,}4} = 18{,}5$, soit **19 spires** ; entrefer total $e \approx \frac{\mu_0 n^2 A_e}{L} = \frac{\mu_0 L I_{max}^2}{B_{max}^2 A_e} \approx 2{,}9$ mm (@eq-nombre-spires avec $l_e = 147$ mm donne $n = 18{,}8$). Les mêmes calculs donnent 56 spires et 8,8 mm pour E42/21/15, 320 spires et 50 mm pour E20/10/5 : irréalisables.
+2. Fenêtre : 19 spires de 3,88 mm tiennent en deux couches (≈ 10 spires par couche sur la largeur de carcasse d'environ 39 mm, annexe 3) : réalisable. Avec une longueur moyenne de spire estimée à 150 mm : $R_{DC} = \rho\frac{n\,l_w}{S} = 1{,}8 \cdot 10^{-8} \times \frac{19 \times 0{,}15}{11{,}28 \cdot 10^{-6}} \approx 4{,}5$ mΩ.
+3. $f = 1/10\ \mu\text{s} = 100$ kHz ; $\delta = 70/\sqrt{10^5} = 0{,}22$ mm. Fil de cuivre de diamètre $d = \sqrt{4 \times 11{,}28/\pi} = 3{,}79$ mm : le courant alternatif n'utilise qu'une couronne de section $\pi[r^2 - (r - \delta)^2] \approx 2{,}48$ mm², donc $R_{AC} \approx R_{DC}\times\frac{11{,}28}{2{,}48} \approx 4{,}5\,R_{DC} \approx 21$ mΩ.
+4. Composante continue 45 A ; composante alternative d'amplitude 5 A, soit 3,54 A efficaces : $P_{cu} = R_{DC}\,45^2 + R_{AC}\,3{,}54^2 \approx 9{,}2 + 0{,}26 \approx 9{,}5$ W, dominées par la composante continue.
+5. Induction alternative crête : $\hat B = B_{max}\times\frac{5}{50} = 40$ mT à 100 kHz ; les pertes volumiques se lisent sur l'annexe 5 (3F3, 100 °C) et se multiplient par $V_e = 79\,000$ mm³ ; avec une lecture de l'ordre de 10 kW/m³ (mW/cm³), on obtient environ 1 W. Commentaire : les pertes cuivre dominent, car l'ondulation est faible devant le courant continu ; on pourrait réduire $n$ et donc $R_{DC}$ en acceptant un noyau plus gros.
+:::
+::::
+
+Le bureau d'études PSIM, partie 1 (condensateurs de sortie d'un VRM : ESR, ESL, appel de courant de 0 à 9,5 A) illustre @sec-condensateur-modele [be, p. 2-4].
+
+## À retenir {#sec-retenir-passifs}
+
+- Les passifs filtrent en stockant et déstockant sans pertes à l'échelle de $T$ ; l'énergie à stocker est ∝ $T$, d'où l'intérêt de monter en fréquence (@sec-stockage-decoupage). Dimensionnement : $L$, $I_{max}$, $I_{rms}$, $U_{max}$ ; $C$, $U_{max}$, $I_{rms}$.
+- Condensateur : $C = \varepsilon S/e$, $E_{max} = \frac{\varepsilon_0}{2}\varepsilon_r E_d^2 Se$ (@eq-energie-condensateur) ; modèle ESR-ESL-C, résonance $F_0 = 1/(2\pi\sqrt{ESL\,C})$, inductif au-delà (@eq-resonance-condensateur).
+- Films (stables, forte rigidité), céramiques classe 1 (C0G : précises, stables) et classe 2 (X7R : forte capacité volumique, découplage, $C(U, T)$), électrolytiques (polarisés, forte énergie volumique, ESR élevée, sensibles à la température) (@sec-technologies-condensateurs).
+- Inductance : $L = n^2/\mathcal{R}$, $E_{max} = \frac{B_{max}^2}{2\mu}V$ : à volume donné, perméabilité faible (entrefer, qui stocke l'énergie) (@eq-energie-inductance). Transformateur parfait : ne stocke pas d'énergie.
+- Dimensionnement : produit des aires $A_eA_w$ (@eq-produit-aires), abaque $LI_{max}^2$ → noyau et entrefer (somme des entrefers), $n = \sqrt{L/A_L}$ ou @eq-nombre-spires, $J$ = 4 à 8 A/mm² (@sec-dimensionnement-magnetique).

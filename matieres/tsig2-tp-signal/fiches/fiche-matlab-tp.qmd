@@ -20,9 +20,9 @@ resources:
 {{< include /_macros.qmd >}}
 
 ::: {.complement}
-**Fiche rédigée par Claude** pour le TP noté du lundi 16 novembre 2026 (codes des TP autorisés). Elle couvre les **parties 1 à 3** du poly de TP [tp, p. 4-15] ; le réjecteur à pôles (partie 4.1, bonus) est ajouté en fin de page parce qu'il revient dans les partiels 2016 et 2017. Tout le code a été **exécuté sous GNU Octave 8.4** avec les signaux de `signaux.zip` ; les valeurs numériques citées viennent de ces exécutions. Différence Octave/Matlab connue : `spectrogram` n'existe pas dans Octave (utiliser `specgram`), il existe dans Matlab.
+**Fiche rédigée par Claude** pour le TP noté du lundi 16 novembre 2026, 10 h 30-12 h 30. Documents autorisés (message de R. Giraud) : **codes faits en TP, sujet de TP avec ses annexes, mémo Matlab, notes manuscrites**. Elle couvre les **parties 1 à 3** du poly de TP [tp, p. 4-15] ; le réjecteur à pôles (partie 4.1, bonus) est ajouté en fin de page parce qu'il revient dans les partiels 2016 et 2017. Tout le code a été **exécuté sous GNU Octave 8.4** avec les signaux de `signaux.zip` ; les valeurs numériques citées viennent de ces exécutions. Différence Octave/Matlab connue : `spectrogram` n'existe pas dans Octave (utiliser `specgram`), il existe dans Matlab.
 
-**Codes de référence** (un script par section du poly, plus des fonctions utilitaires) : [télécharger l'archive](code/tsig2-codes-tp.zip). À dézipper dans le même dossier que les signaux (`note.wav`, `parole.wav`…), puis lancer les scripts section par section (Ctrl + Entrée). Relis-les et adapte-les avant lundi : ce sont eux qui te feront gagner du temps.
+**Codes de référence** (un script par TP, découpé en sections `%%` par question, plus des fonctions utilitaires) : [télécharger l'archive](code/tsig2-codes-tp.zip). À dézipper dans le même dossier que les signaux (`note.wav`, `parole.wav`…), puis lancer les scripts section par section (Ctrl + Entrée). Relis-les et adapte-les avant lundi : ce sont eux qui te feront gagner du temps.
 :::
 
 ## Les fichiers de l'archive {#sec-fm-fichiers}
@@ -36,8 +36,11 @@ resources:
 | `gain_pour_rsb.m` | amplitude $G$ du bruit pour obtenir un RSB donné |
 | `analyse_filtre.m` | `analyse_filtre(b, a, fe)` : `zplane`, `impz`, `freqz` (module et phase), pôles, zéros, stabilité |
 | `create_note.m` | note n° `note` de durée `d` (vecteur **ligne**), silence si `note = -1` |
-| `tp21_…` à `tp33_…` | un script par section : 2.1.1, 2.1.2, 2.2.2, 2.2.3, 2.2.4, 3.2, 3.3 |
-| `tp41_rejecteur_poles.m` | réjecteur à pôles $H_2 = B/A$ (bonus, mais fréquent aux partiels) |
+| `TP1_TFD_fenetrage.m` | partie 2.1 : TFD d'une sinusoïde, effet du fenêtrage (+ fenêtre de Hann) |
+| `TP2_signaux_sonores.m` | partie 2.2 : note, mélodie, spectrogramme |
+| `TP3_filtrage.m` | partie 3 : filtres $T_1$ et $T_2$, parole bruitée, réjecteur $H_1$ |
+| `TP4_bonus.m` | partie 4 : réjecteur à pôles $H_2$ (4.1, fréquent aux partiels), débruitage direct sur la TFD (4.2), ECG `biomed.mat` : parasite à 50 Hz, réjecteur RII et RIF à phase linéaire (4.3) |
+| `Annale_2014_2015_partiel.m`, `Annale_2016_2017_partiel.m`, `Annale_2017_2018_partiel.m` | corrigés des [annales](../index.qmd#sec-annales) au même format : une section par question, énoncé et correction en commentaires (fichiers sonores des sujets non fournis) |
 :::
 
 ## Squelette d'un script {#sec-fm-squelette}

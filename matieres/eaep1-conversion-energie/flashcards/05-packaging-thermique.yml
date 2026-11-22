@@ -1,0 +1,153 @@
+# Flashcards — EAEP1, chapitre 5 : Packaging et thermique.
+# Générées le 2026-11-19 à partir du cours validé (validation déléguée par Armand). Format : conventions.md § 10.
+matiere: eaep1
+chapitre: 5
+cours: cours/05-packaging-thermique.qmd
+ids-retires: []
+cartes:
+
+  - id: eaep1-discrets-modules
+    type: relation
+    question: |
+      Composants discrets et modules de puissance : différences principales ?
+    reponse: |
+      Discrets : une puce, pas d'isolation avec la semelle en général, < 100 A et < 1200 V, bas coût. Modules : plusieurs puces, isolation électrique nécessaire, jusqu'à 3600 A et 6500 V.
+    ref: sec-boitiers
+    source: officiel
+
+  - id: eaep1-dbc-ims
+    type: relation
+    question: |
+      Substrats DBC et IMS : constitution et compromis ?
+    reponse: |
+      DBC : cuivre de part et d'autre d'une céramique (Al₂O₃, AlN), bonnes performances thermiques et électriques, cher. IMS : cuivre sur isolant polymère sur métal, moins performant, peu cher.
+    ref: sec-boitiers
+    source: officiel
+
+  - id: eaep1-tmax-transistor-si
+    type: resultat
+    question: |
+      Température maximale de fonctionnement d'un transistor de puissance silicium ? d'un condensateur électrolytique ? du FR4 ?
+    reponse: |
+      165-185 °C ; 85 °C ; 130 °C.
+    ref: sec-limites-thermiques
+    source: officiel
+
+  - id: eaep1-temperature-fiabilite
+    type: propriete
+    question: |
+      Deux conclusions du cours sur la température des composants de puissance ?
+    reponse: |
+      La plupart ont des performances moindres quand $T$ augmente ; les fortes variations de température posent des problèmes de fiabilité.
+    ref: sec-limites-thermiques
+    source: officiel
+
+  - id: eaep1-pertes-moyennes-interrupteur
+    type: formule
+    question: |
+      Pertes moyennes d'un interrupteur dans une cellule de commutation idéalisée ?
+    reponse: |
+      $$\overline{p_K} = f\,(E_{swON} + E_{swOFF}) + \alpha\,v_{KON}\,I_0$$
+      commutation + conduction ; hypothèses : $U_{dc}$ et $I_0$ constants sur la période, formes idéalisées.
+    ref: eq-pertes-commutation-conduction
+    source: officiel
+
+  - id: eaep1-energie-commutation
+    type: formule
+    question: |
+      Énergie dissipée lors d'une commutation de durée $t_{sw}$ (commutation linéaire) ?
+    reponse: |
+      $E_{sw} \approx \frac12\,U_{dc}\,I_0\,t_{sw}$.
+    ref: sec-pertes-composants
+    source: officiel
+
+  - id: eaep1-pertes-frequence
+    type: relation
+    question: |
+      Quelle composante des pertes limite la montée en fréquence ?
+    reponse: |
+      Les pertes par commutation, proportionnelles à $f$ (les pertes par conduction n'en dépendent pas).
+    ref: sec-pertes-composants
+    source: complement
+
+  - id: eaep1-transport-chaleur
+    type: propriete
+    question: |
+      Trois mécanismes de transport de la chaleur, et lequel est négligeable pour une puce ?
+    reponse: |
+      Rayonnement (négligeable aux dimensions et températures des puces), conduction, convection (pas d'expression simple).
+    ref: sec-transport-chaleur
+    source: officiel
+
+  - id: eaep1-conduction-thermique
+    type: formule
+    question: |
+      Puissance conduite à travers une épaisseur $e$ de section $S$ ?
+    reponse: |
+      $$P = \frac{\lambda S}{e}\,\Delta T$$
+      $\lambda$ = 20 à 400 W·m⁻¹·K⁻¹ (cuivre : ≈ 400).
+    ref: eq-conduction-thermique
+    source: officiel
+
+  - id: eaep1-analogie-thermique
+    type: relation
+    question: |
+      Analogie thermique-électrique : à quoi correspondent la température et la puissance ?
+    reponse: |
+      Température ↔ tension (potentiel) ; puissance (flux de chaleur) ↔ courant ; $R_{th}$ (K/W) ↔ $R$ ; $C_{th}$ (J/K) ↔ $C$.
+    ref: sec-analogie-thermique
+    source: officiel
+
+  - id: eaep1-rth-cth
+    type: formule
+    question: |
+      Expressions de la résistance et de la capacité thermiques d'une couche ?
+    reponse: |
+      $$R_{th} = \frac{e}{\lambda S},\qquad C_{th} = c\,\rho\,e\,S = c\,M$$
+    ref: eq-rth-cth
+    source: officiel
+
+  - id: eaep1-equation-noeud-thermique
+    type: formule
+    question: |
+      Équation d'une cellule $R_{th}$ // $C_{th}$ entre les températures $T_A$ et $T_B$ ?
+    reponse: |
+      $$p(t) = \frac{T_A - T_B}{R_{th}} + C_{th}\frac{\mathrm{d}(T_A - T_B)}{\mathrm{d}t}$$
+    ref: eq-analogie-thermique
+    source: officiel
+
+  - id: eaep1-temperature-jonction
+    type: formule
+    question: |
+      Température de jonction en régime permanent d'un composant sur dissipateur ?
+    reponse: |
+      $$T_j = T_a + P\,(R_{th\,j\text{-}c} + R_{th\,c\text{-}s} + R_{th\,s\text{-}a})$$
+    ref: eq-temperature-jonction
+    source: officiel
+
+  - id: eaep1-exercice-tc-diode
+    type: exercice
+    question: |
+      Diode : $P = 5{,}06$ W, $T_J = 100$ °C, $T_A = 50$ °C, $R_{thJC} = 2{,}6$ K/W. Température de boîtier et $R_{thCA}$ ?
+    reponse: |
+      $T_C = 100 - 5{,}06 \times 2{,}6 = 86{,}8$ °C ; $R_{thCA} = 36{,}8/5{,}06 \approx 7{,}3$ K/W.
+    ref: exr-pertes-radiateur
+    source: complement
+
+  - id: eaep1-impulsion-zth
+    type: raisonnement
+    question: |
+      Pourquoi l'échauffement dû à une impulsion de puissance courte est-il inférieur à $P\,R_{th}$ ?
+    reponse: |
+      Les capacités thermiques absorbent l'énergie : l'échauffement vaut $P\,Z_{th}(t_p)$ avec $Z_{th}(t_p) < R_{th}$ (réseaux de cellules $R_{th}C_{th}$).
+    ref: sec-reseau-cauer-foster
+    source: complement
+
+  - id: eaep1-emballement-thermique
+    type: piege
+    question: |
+      Pourquoi un MOSFET mal refroidi peut-il s'emballer thermiquement ?
+    reponse: |
+      $R_{DS(on)}$, donc les pertes, croissent avec $T_J$ ; si la résistance thermique est trop grande, la droite thermique ne coupe plus la courbe $P(T_J)$ : pas de point d'équilibre.
+    ref: exr-pertes-radiateur
+    source: complement

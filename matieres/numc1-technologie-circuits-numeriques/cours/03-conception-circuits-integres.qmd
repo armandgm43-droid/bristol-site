@@ -1,0 +1,187 @@
+---
+title: "Conception de circuits intégrés numériques"
+matiere: numc1
+chapitre: 3
+enseignants: ["Sylvie Renaud"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-19
+sources:
+  - id: conception
+    fichier: support/conception-circuits-integres-2024.pdf
+    nature: officielle
+    version: "EN208, « Conception de circuits intégrés numériques », 2024 (1 diapositive par page)"
+    pages: "1-35"
+---
+
+{{< include /_macros.qmd >}}
+
+Ce chapitre définit le circuit intégré, l'ASIC et ses catégories (*full-custom*, *standard cells*, circuits programmables), décrit le **flot de conception** (*design flow*) de chaque catégorie et les critères de choix entre elles, puis s'arrête sur les FPGA : principe, technologies de programmation des interconnexions (SRAM, EEPROM/flash, antifusibles) et flot de conception FPGA, du VHDL au *bitstream*. L'architecture interne des FPGA est détaillée au [chapitre 5](05-circuits-fpga.qmd).
+
+## Définitions {#sec-definitions-conception}
+
+::: {#def-circuit-integre}
+## Circuit intégré
+
+Un circuit intégré se définit **par opposition à un circuit discret** [conception, p. 2] :
+
+- dans un **circuit discret**, chaque composant (« élément de circuit ») possède son propre substrat, et l'interconnexion est réalisée par des fils externes ;
+- un **circuit intégré** correspond à un **unique substrat** (monolithique) de matériau semi-conducteur, souvent du silicium, sur lequel sont implantés les composants électroniques élémentaires et les fils d'interconnexion.
+:::
+
+La conductivité électrique d'un semi-conducteur est intermédiaire entre celle des métaux et celle des isolants [conception, p. 2].
+
+La **technologie** est le procédé de fabrication du circuit intégré [conception, p. 2]. Elle dépend du type de substrat (généralement du silicium), du type de semi-conducteur implanté (transistors MOS, bipolaires…) et des caractéristiques du procédé : taille minimale des transistors, fréquence maximale, tension maximale, etc. Chaque fabricant propose un **catalogue de technologies**.
+
+::: {#def-conception-ci}
+## Conception (*design*) d'un circuit intégré
+
+Réalisation des nombreuses étapes de développement — le **flot de conception** (*design flow*) — nécessaires pour concevoir correctement et sans erreurs une puce [conception, p. 3].
+
+- **Point d'entrée** : une **spécification fonctionnelle** (fonctionnement voulu), avec des contraintes non fonctionnelles (surface, coût, consommation…).
+- **Point de sortie** : un fichier décrivant les **dessins des masques** (*layout*) de la puce, qui permet de fabriquer les masques utilisés dans l'unité de fabrication (*fab*, fonderie).
+:::
+
+::: {#def-asic}
+## ASIC (*Application Specific Integrated Circuit*)
+
+Circuit qui intègre, sur une même puce, l'ensemble des éléments actifs nécessaires à la réalisation d'une fonction ou d'un ensemble électronique répondant à un **besoin spécifique** [conception, p. 3]. Les ASIC s'opposent aux circuits intégrés à **usage général** (microprocesseurs, mémoires…). Le résultat de la conception d'un ASIC est son *layout* et/ou la description des données stockées dans sa mémoire embarquée.
+:::
+
+Le **layout** est l'ensemble des masques nécessaires à la fabrication du circuit : masques de dépôt ou de lithographie, un pour chaque étape de fabrication. Une technologie CMOS classique compte **une vingtaine de masques** [conception, p. 4] (exemple du support : *layout* d'un inverseur CMOS).
+
+## Catégories d'ASIC {#sec-asic-categories}
+
+| Catégorie | Principe | Quand l'utiliser |
+|---|---|---|
+| **Full-custom** | composant à fabriquer, à partir d'une bibliothèque de composants (transistors) | le besoin (fonction, performances, **technologie**) ne peut pas être couvert par un CI existant |
+| **Semi-custom : standard cells** | composant à fabriquer, à partir d'une bibliothèque de composants et de fonctions | le besoin (fonction, performances) ne peut pas être couvert par un CI existant **ou un FPGA** |
+| **Semi-custom : programmables** (FPGA, PLD, CPLD…) | composant **déjà fabriqué** ; on configure les fonctions disponibles | le besoin (fonction, performances) ne peut pas être couvert par un CI existant |
+
+: Catégories d'ASIC [conception, p. 5-6]. FPGA : *Field Programmable Gate Array*. {#tbl-categories-asic}
+
+::: {.complement}
+Lecture du tableau : on descend d'un niveau de liberté (et de coût de développement) à chaque ligne. Le *full-custom* permet de choisir la technologie elle-même ; les *standard cells* imposent une technologie existante et sa bibliothèque ; le FPGA impose même le circuit, que l'on se contente de configurer. Les FPGA restent en moyenne 5 fois plus gros, 3 fois plus lents et 15 fois plus consommateurs que les ASIC *standard cells* (estimation de 2020, [conception, p. 27] ; voir aussi le [chapitre 1](01-technologies-familles-logiques.qmd#sec-contexte-integration)).
+:::
+
+## Flot de conception d'un ASIC {#sec-flot-asic}
+
+Le flot générique comporte cinq étapes [conception, p. 7] : **spécification fonctionnelle → architecture → description fonctionnelle → génération du *layout* → fabrication**. Il se décline selon la catégorie [conception, p. 8-10] :
+
+| Étape | Full-custom | Standard cells | FPGA |
+|---|---|---|---|
+| Spécification fonctionnelle | analogique et/ou numérique (méca, bio…) | analogique et/ou numérique | numérique |
+| Description fonctionnelle | schématique et/ou langage de description | à partir d'une bibliothèque : schématique et/ou langage de description | langage de description |
+| Génération du *layout* | **dessin** des masques de fabrication, à partir des paramètres du procédé | **synthèse** des masques, sur une technologie existante | **synthèse d'un programme binaire**, pour une technologie et un circuit cible |
+| Fabrication | laboratoire ou fondeur | fondeur propriétaire de la technologie | **programmation sur site** |
+
+: Flot de conception selon la catégorie d'ASIC [conception, p. 8-10]. {#tbl-flot-asic}
+
+::: {#def-rtl}
+## Description RTL
+
+Toute architecture de système numérique peut être décrite sous forme de **portes logiques, de bascules D et de mémoires**, organisées dans une *netlist* : c'est la **description RTL** [conception, p. 18].
+:::
+
+::: {.a-verifier .tranche #av-rtl-sigle}
+**Source** [conception, p. 18] : « c'est la description RTL (*Register Transfer Logic*) ».
+
+**Problème** : le sigle RTL désigne usuellement le *Register Transfer Level* (niveau transfert de registres), niveau d'abstraction d'une description matérielle.
+
+**Proposition** : RTL = *Register Transfer Level*.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+À partir de la description RTL [conception, p. 18] :
+
+- **ASIC full-custom** : les portes, bascules et mémoires sont créées et agencées par l'utilisateur, en respectant les règles de fabrication de la technologie ; le CI est fabriqué à partir des masques ainsi créés ;
+- **ASIC standard cells** : la description RTL est **synthétisée** à partir d'une bibliothèque fournie par le fabricant de la technologie ciblée ; le CI est fabriqué à partir des masques ainsi créés ;
+- **FPGA** : la description RTL est synthétisée — « placement » (choix des composants) et **routage** de leurs connexions — sur un circuit **préfabriqué**.
+
+## Choisir son mode de conception {#sec-choix-mode-conception}
+
+| Critère | Circuit discret | ASIC semi-custom (FPGA) | ASIC full-custom |
+|---|---|---|---|
+| Taille du circuit | − | + | ++ |
+| Fréquence maximale | − | + | ++ |
+| Consommation | − | ○ | ++ |
+| Multi-physique | ++ | − | ○ |
+| Coût de développement | ++ | + | − |
+| Coût de fabrication, petite série | + | ○ | − |
+| Coût de fabrication, grande série | − | − | ++ |
+| Propriété intellectuelle (PI) | − | ○ | ++ |
+
+: Choix du mode de conception [conception, p. 11]. Le support utilise des pictogrammes, transcrits ici : ++ très favorable, + favorable, ○ moyen, − défavorable. {#tbl-choix-mode-conception}
+
+::: {.complement}
+Lecture : le *full-custom* gagne sur toutes les performances (taille, fréquence, consommation) et en grande série, mais son coût de développement et de fabrication en petite série est prohibitif ; le FPGA est un compromis, peu coûteux à développer mais peu performant en consommation et inadapté à la grande série ; le circuit discret reste le plus simple à développer et le seul à mêler facilement plusieurs physiques (multi-physique). La transcription des pictogrammes est une lecture de leurs couleurs et de leurs expressions (vert souriant, bleu souriant, jaune neutre, rouge mécontent).
+:::
+
+## Industrie et feuille de route {#sec-industrie-roadmap}
+
+Le support renvoie à la feuille de route internationale des circuits intégrés (IRDS, `irds.ieee.org`), y compris son volet *Beyond CMOS* (édition 2020) [conception, p. 12-13], et présente l'industrie des CI [conception, p. 14-16] ; annonce de 2023 : *joint venture* TSMC-Infineon-NXP-Bosch pour une usine en Europe (28/22/16/12 nm) [conception, p. 15].
+
+Les CI numériques sont majoritairement à base de portes CMOS, et leurs technologies sont définies par la **largeur minimale de grille $L$** [conception, p. 19-20] (voir le [chapitre 1](01-technologies-familles-logiques.qmd#sec-evolution-technologies)). Exemples de CI fabriqués par TSMC : Apple A14 Bionic (2020, 5 nm, 15 milliards de transistors), Huawei Mate 40 (2021, 5 nm), Apple A17 Bionic (2023, 3 nm, concurrent Samsung) ; **rendement à 3 nm : 60 à 70 % du *wafer*** [conception, p. 20].
+
+## Focus sur les FPGA {#sec-focus-fpga}
+
+::: {#def-fpga-conception}
+## FPGA (*Field Programmable Gate Array*)
+
+Circuit intégré pouvant être personnalisé pour une application spécifique, **configuré par l'utilisateur après la fabrication** [conception, p. 22]. Il contient :
+
+- des **matrices d'éléments** constitutifs d'un circuit numérique : portes logiques, bascules, mémoires (ainsi que des blocs plus complexes : multiplieurs, DSP…) ;
+- des **pistes d'interconnexion** qui traversent les matrices et donnent accès à tous les éléments.
+
+Les portes, mémoires et interconnexions sont programmées par une **chaîne binaire**, le **fichier de configuration** du FPGA, généré à partir de la description du circuit écrite dans un langage normalisé : le **VHDL**.
+:::
+
+On dit « programmation » au lieu de « configuration » par abus de langage [conception, p. 22].
+
+**Programmation des interconnexions** [conception, p. 23] : par des **interrupteurs CMOS contrôlés numériquement** entre les blocs logiques. Le contrôle des interrupteurs est stocké :
+
+- sur la puce, dans des **SRAM** (mémoire volatile, réinscriptible) ;
+- sur la puce ou en dehors, dans des **EEPROM/flash** (non volatile, réinscriptible) ;
+- sur la puce, par des **antifusibles** (non volatile, non réinscriptible).
+
+| | Antifusible | EEPROM/flash | RAM |
+|---|---|---|---|
+| Élément | interrupteur ouvert par défaut, fermé (connecté) une fois « claqué » | transistor à grille flottante, programmé passant ou bloqué en permanence | interrupteur CMOS + cellule mémoire 1 bit CMOS (6T) qui stocke le bit de contrôle |
+| Principe | diélectrique isolant fin (10 nm) entre deux conducteurs, qui « fond » sous un courant de quelques mA | programmation et effacement par application de fortes tensions | programmation par accès mémoire |
+| Fabrication | plus complexe que CMOS | plus complexe que CMOS | CMOS |
+| Bilan | extrêmement intégré ; irréversible, non reprogrammable | très intégré ; réversible, reprogrammable, non volatile | moyennement intégré ; réversible, reprogrammable, **volatile** (donnée perdue hors tension) |
+
+: Technologies de programmation des interconnexions d'un FPGA [conception, p. 24-25]. Exemple de fabricant à antifusibles : Actel. {#tbl-programmation-interconnexions}
+
+::: {.complement}
+Les cellules EEPROM/flash et SRAM sont celles du [chapitre 2](02-memoires.qmd) (@tbl-programmation-interconnexions reprend la [grille flottante](02-memoires.qmd#def-grille-flottante) et la [cellule 6T](02-memoires.qmd#def-sram-6t)). Conséquence pratique de la volatilité : un FPGA à SRAM doit être reconfiguré à chaque mise sous tension, à partir d'une mémoire non volatile externe (modes de configuration : [chapitre 5](05-circuits-fpga.qmd#sec-modes-configuration)).
+:::
+
+**Industrie des FPGA** [conception, p. 26-27] : croissance mondiale de 7 à 8 % par an (prévision 2021-2026, hors COVID) ; tendances : FPGA à SRAM, marché *low-end*, internet des objets, télécommunications ; principaux fabricants : Xilinx, Intel, Microchip Technology, Lattice, QuickLogic (États-Unis). Exemple : Virtex UltraScale+ VU19P (Xilinx, 2019), 16 nm, 35 milliards de transistors, 9 millions de cellules logiques, 2 000 E/S.
+
+## Flot de conception FPGA {#sec-flot-fpga}
+
+Le support construit le flot pas à pas, en regard du flot « officiel » de Xilinx (*Design Entry*, *Design Synthesis*, *Design Implementation*, *Xilinx Device Programming*, et en parallèle *Design Verification*) [conception, p. 28-35] :
+
+![Flot de conception FPGA : à gauche les étapes de conception, à droite (tirets) les étapes de vérification. D'après le support [conception, p. 35], redessiné.](../figures/03-flot-conception-fpga.svg){#fig-flot-fpga}
+
+1. **Description VHDL** et **contraintes** (*design entry*), vérifiée par **simulation comportementale** ;
+2. **Synthèse** (Vivado) : produit une **description RTL** ;
+3. **Implémentation** : **placement/routage**, vérifiée par **simulation avec *timing*** (*back annotation*) ; produit le **fichier *bitstream*** ;
+4. **Programmation du FPGA** (exemple : carte de développement Xilinx), suivie du **test électrique et fonctionnel** (*in-circuit verification*).
+
+::: {.complement}
+Les deux simulations n'ont pas le même rôle : la simulation **comportementale** vérifie la fonction décrite en VHDL, sans aucun délai matériel ; la simulation **avec *timing*** utilise les délais réels des ressources choisies au placement-routage et vérifie que le circuit fonctionne à la fréquence visée. Les contraintes (affectation des broches, fréquence d'horloge…) sont saisies avec la description et exploitées à l'implémentation. Les étapes de synthèse, de placement et de routage sont faites à la main dans les TD du [chapitre 5](05-circuits-fpga.qmd#sec-exercices-td-fpga).
+:::
+
+## À retenir {#sec-retenir-conception}
+
+- Circuit intégré : un substrat monolithique unique, par opposition au circuit discret (@def-circuit-integre) ; technologie = procédé de fabrication.
+- Conception : de la spécification fonctionnelle (+ contraintes non fonctionnelles) au *layout* (dessins des masques, une vingtaine en CMOS) (@def-conception-ci).
+- ASIC : circuit pour un besoin spécifique (@def-asic) ; catégories *full-custom*, *standard cells*, programmables (FPGA, PLD, CPLD) (@tbl-categories-asic).
+- Flot : spécification → architecture → description fonctionnelle → *layout* → fabrication ; le *layout* est dessiné (*full-custom*), synthétisé sur une bibliothèque (*standard cells*) ou remplacé par un programme binaire (FPGA) (@tbl-flot-asic).
+- Description RTL : portes, bascules D et mémoires en *netlist* (@def-rtl).
+- Choix : *full-custom* le plus performant et rentable en grande série ; FPGA bon marché à développer ; discret pour le multi-physique (@tbl-choix-mode-conception).
+- FPGA : matrices d'éléments + interconnexions, configurés par un fichier binaire généré depuis le VHDL ; interrupteurs commandés par SRAM (volatile), EEPROM/flash ou antifusibles (non reprogrammables) (@def-fpga-conception, @tbl-programmation-interconnexions).
+- Flot FPGA : VHDL + contraintes → simulation comportementale → synthèse (RTL) → placement/routage → simulation avec *timing* → *bitstream* → programmation → test (@fig-flot-fpga).

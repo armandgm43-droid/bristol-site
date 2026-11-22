@@ -1,5 +1,840 @@
 {
   "deck": "EAEP1 — Électronique pour la conversion d'énergie 1",
   "color": "#FFF0A6",
-  "items": []
+  "items": [
+    {
+      "key": "eaep1-definition-electronique-puissance",
+      "chap": "Ch. 01 — Enjeux de l'électronique de puissance",
+      "front": "Qu'est-ce que l'électronique de puissance, et quelle gamme de puissance couvre-t-elle ?",
+      "back": "Les méthodes et techniques permettant de traiter l'énergie électrique de petite et de forte puissance : de 100 µW à 100 MW (quelques A à quelques kA, quelques V à quelques kV)."
+    },
+    {
+      "key": "eaep1-definition-convertisseur-statique",
+      "chap": "Ch. 01 — Enjeux de l'électronique de puissance",
+      "front": "Définition d'un convertisseur statique ?",
+      "back": "Dispositif destiné à modifier la nature de l'énergie électrique, inséré entre deux sources (générateur, récepteur) de natures différentes (continu, alternatif mono ou triphasé, réversible ou non)."
+    },
+    {
+      "key": "eaep1-familles-convertisseurs",
+      "chap": "Ch. 01 — Enjeux de l'électronique de puissance",
+      "front": "Noms usuels des quatre familles de convertisseurs statiques (DC/DC, DC/AC, AC/DC, AC/AC) ?",
+      "back": "Hacheur (DC/DC), onduleur (DC/AC), redresseur (AC/DC), gradateur ou cycloconvertisseur (AC/AC)."
+    },
+    {
+      "key": "eaep1-roles-ep-renouvelables",
+      "chap": "Ch. 01 — Enjeux de l'électronique de puissance",
+      "front": "Quels sont les deux rôles de l'électronique de puissance pour les énergies renouvelables ?",
+      "back": "Adapter les sources au réseau (tensions différentes, DC vers AC ou variation de fréquence) et optimiser la source (point de fonctionnement optimal)."
+    },
+    {
+      "key": "eaep1-bus-325v",
+      "chap": "Ch. 01 — Enjeux de l'électronique de puissance",
+      "front": "D'où vient la valeur d'environ 325 V du bus continu des alimentations secteur ?",
+      "back": "C'est la valeur crête du réseau 230 V efficace redressé : $230\\sqrt2 \\approx 325$ V."
+    },
+    {
+      "key": "eaep1-rendement-ballast",
+      "chap": "Ch. 01 — Enjeux de l'électronique de puissance",
+      "front": "Alimentation linéaire à transistor ballast : $U_e = 20$ V, charge $R = 1\\ \\Omega$ sous 10 V. Puissance dissipée dans le transistor et rendement ?",
+      "back": "$I = 10$ A, $V_{CE} = 10$ V : $P_{Tr} = 100$ W, $P_s = 100$ W, $P_e = 200$ W, donc $\\eta = 50\\ \\%$."
+    },
+    {
+      "key": "eaep1-rendement-decoupage",
+      "chap": "Ch. 01 — Enjeux de l'électronique de puissance",
+      "front": "Pourquoi le rendement d'une alimentation à découpage est-il idéalement de 100 % ?",
+      "back": "Le transistor est soit saturé ($v_{CE} \\approx 0$), soit bloqué ($i_C = 0$) : le produit $v_{CE}\\,i_C$ est nul, il ne dissipe rien."
+    },
+    {
+      "key": "eaep1-interets-commutation",
+      "chap": "Ch. 01 — Enjeux de l'électronique de puissance",
+      "front": "Quatre intérêts du fonctionnement en commutation ?",
+      "back": "Rendement bien meilleur ; grande possibilité de réglage (le ballast ne limite plus) ; grande compacité ; coût réduit."
+    },
+    {
+      "key": "eaep1-inconvenients-decoupage",
+      "chap": "Ch. 01 — Enjeux de l'électronique de puissance",
+      "front": "Trois inconvénients du découpage ?",
+      "back": "Contrôle parfois plus complexe ; durée de vie parfois limitée ; perturbations électromagnétiques (CEM)."
+    },
+    {
+      "key": "eaep1-limites-interrupteur-reel",
+      "chap": "Ch. 01 — Enjeux de l'électronique de puissance",
+      "front": "Quelles pertes sont associées aux contraintes statiques et aux contraintes dynamiques d'un interrupteur réel ?",
+      "back": "Statiques (résistances $R_{ON}$, $R_{OFF}$) : pertes par conduction. Dynamiques (fréquence d'utilisation) : pertes par commutation."
+    },
+    {
+      "key": "eaep1-interrupteur-parfait",
+      "chap": "Ch. 01 — Enjeux de l'électronique de puissance",
+      "front": "Trois propriétés de l'interrupteur parfait, et conséquence ?",
+      "back": "Passant : $v_K = 0$ ; bloqué : $i_K = 0$ ; commutation instantanée ($v_K$ et $i_K$ ne se croisent pas). Donc ni pertes par conduction, ni pertes par commutation."
+    },
+    {
+      "key": "eaep1-commutation-diode-thyristor",
+      "chap": "Ch. 01 — Enjeux de l'électronique de puissance",
+      "front": "Amorçage et blocage : spontanés ou commandés pour la diode, le thyristor classique et le GTO ?",
+      "back": "Diode : amorçage et blocage spontanés. Thyristor : amorçage commandé, blocage spontané. GTO : amorçage et blocage commandés."
+    },
+    {
+      "key": "eaep1-mosfet-diode-structure",
+      "chap": "Ch. 01 — Enjeux de l'électronique de puissance",
+      "front": "Quelle particularité de la caractéristique idéalisée du MOSFET, et quelle est son électrode de commande ?",
+      "back": "Il conduit aussi en inverse, par sa diode de structure (segment vertical dans les courants négatifs) ; commande par $v_{GS}$."
+    },
+    {
+      "key": "eaep1-associations-interdites",
+      "chap": "Ch. 01 — Enjeux de l'électronique de puissance",
+      "front": "Quelles associations de sources sont interdites ?",
+      "back": "Deux sources de tension en parallèle, et deux sources de courant en série."
+    },
+    {
+      "key": "eaep1-echange-energie",
+      "chap": "Ch. 01 — Enjeux de l'électronique de puissance",
+      "front": "Entre quels types de sources y a-t-il échange d'énergie ?",
+      "back": "Entre une source de tension et une source de courant."
+    },
+    {
+      "key": "eaep1-direct-indirect",
+      "chap": "Ch. 01 — Enjeux de l'électronique de puissance",
+      "front": "Différence entre convertisseur direct et convertisseur indirect ?",
+      "back": "Direct : relie une source de tension à une source de courant. Indirect : relie deux sources de même nature par un dipôle intermédiaire de stockage, de nature différente."
+    },
+    {
+      "key": "eaep1-classification-composants",
+      "chap": "Ch. 01 — Enjeux de l'électronique de puissance",
+      "front": "Classer MOSFET, IGBT, GTO/thyristor selon la puissance et la fréquence d'utilisation.",
+      "back": "Thyristors et GTO : plus fortes puissances, plus basses fréquences ; IGBT : puissances intermédiaires ; MOSFET : plus hautes fréquences, plus faibles puissances."
+    },
+    {
+      "key": "eaep1-regime-permanent-inductance",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "En régime permanent périodique, que vaut la valeur moyenne de la tension aux bornes d'une inductance ? du courant dans un condensateur ? Pourquoi ?",
+      "back": "Toutes deux nulles : $i_L$ et $u_C$ sont périodiques, donc $\\int_T u_L\\,\\mathrm{d}t = L[i_L(T) - i_L(0)] = 0$ (de même pour $i_C$)."
+    },
+    {
+      "key": "eaep1-modes-conduction",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Sur quel critère distingue-t-on conduction continue, critique et discontinue ?",
+      "back": "L'annulation du courant $i_L$ dans l'inductance : jamais nul (continue), nul en un seul instant en fin de période (critique), nul sur un intervalle (discontinue)."
+    },
+    {
+      "key": "eaep1-renforcer-source",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Comment renforcer le caractère de source de tension ou de source de courant d'une source imparfaite ?",
+      "back": "Source de tension : condensateur en parallèle. Source de courant : inductance en série."
+    },
+    {
+      "key": "eaep1-buck-m-continu",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Rapport de conversion du buck en conduction continue, et comment l'obtenir ?",
+      "back": "$M = U_s/U_e = \\alpha$, par $\\langle u_L \\rangle = 0$ : $(U_e - U_s)\\alpha T = U_s(1-\\alpha)T$. Abaisseur, sortie indépendante de la charge."
+    },
+    {
+      "key": "eaep1-buck-sequences",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Buck, conduction continue : nom des deux phases et pente de $i_L$ dans chacune ?",
+      "back": "$0 < t < \\alpha T$ : phase active ($T_r$ ON), pente $(U_e - U_s)/L$. $\\alpha T < t < T$ : roue libre ($D$ ON), pente $-U_s/L$."
+    },
+    {
+      "key": "eaep1-buck-lc",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Inductance critique du buck (charge $C$ // $R$) ? Condition de conduction continue ?",
+      "back": "$$L_c = \\frac{R(1-\\alpha)}{2F}$$\nConduction continue si $L > L_c$."
+    },
+    {
+      "key": "eaep1-buck-m-discontinu",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Rapport de conversion du buck en conduction discontinue ($i_L$ s'annule en $\\beta T$) ?",
+      "back": "$M = \\alpha/\\beta$ ; $\\langle u \\rangle = \\alpha U_e + (1-\\beta)U_s$. La sortie dépend de la charge à travers $\\beta$."
+    },
+    {
+      "key": "eaep1-phase-passive",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Qu'est-ce que la « phase passive » en conduction discontinue ?",
+      "back": "L'intervalle $\\beta T < t < T$ où $T_r$ et $D$ sont bloqués : $i_L = 0$, $u_L = 0$, sans énergie ni débit."
+    },
+    {
+      "key": "eaep1-buck-delta-i",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Ondulation du courant d'inductance du buck en conduction continue, et sa valeur maximale ?",
+      "back": "$$\\Delta I = \\frac{\\alpha(1-\\alpha)U_e}{LF}$$\nMaximale pour $\\alpha = 0{,}5$ : $\\frac{U_e T}{4L}$."
+    },
+    {
+      "key": "eaep1-buck-delta-u",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Ondulation de la tension de sortie du buck, et hypothèse nécessaire ?",
+      "back": "$$\\Delta U_s = \\frac{\\Delta I_L}{8CF} = \\frac{\\alpha(1-\\alpha)U_e}{8LCF^2}$$\nCourant constant dans la charge : l'ondulation $\\delta i_L$ passe entièrement dans $C$."
+    },
+    {
+      "key": "eaep1-buck-delta-u-demo",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "D'où vient le facteur 8 dans $\\Delta U_s = \\Delta I_L/(8CF)$ du buck ?",
+      "back": "Entre les deux annulations de $\\delta i_L$, la charge apportée est l'aire d'un triangle de base $T/2$ et de hauteur $\\Delta I_L/2$ : $\\frac{\\Delta I_L T}{8}$, divisée par $C$."
+    },
+    {
+      "key": "eaep1-boost-m-continu",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Rapport de conversion du boost en conduction continue ?",
+      "back": "$M = \\frac{1}{1-\\alpha}$ (élévateur), d'après $U_e\\alpha T = (U_s - U_e)(1-\\alpha)T$."
+    },
+    {
+      "key": "eaep1-boost-sequences",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Boost : que se passe-t-il pendant $\\alpha T$ et pendant $(1-\\alpha)T$ ?",
+      "back": "$\\alpha T$ : stockage dans $L$ ($T_r$ ON), $U_e + L$ en court-circuit, $U_s$ en circuit ouvert. $(1-\\alpha)T$ : phase active, $U_e$ et $L$ débitent ensemble dans $U_s$ ($D$ ON)."
+    },
+    {
+      "key": "eaep1-boost-lc",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Inductance critique du boost (charge $C$ // $R$) ?",
+      "back": "$$L_c = \\frac{\\alpha(1-\\alpha)^2 R}{2F}$$"
+    },
+    {
+      "key": "eaep1-boost-m-discontinu",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Rapport de conversion du boost en conduction discontinue ?",
+      "back": "$M = \\frac{\\beta}{\\beta - \\alpha}$ ; $\\langle u \\rangle = (\\beta - \\alpha)U_s + (1-\\beta)U_e$."
+    },
+    {
+      "key": "eaep1-boost-vide",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Que devient la tension de sortie d'un boost en conduction discontinue quand la charge tend vers zéro ?",
+      "back": "Elle diverge ($M = 1 + \\frac{\\alpha^2}{2x}$, $x = LFI_s/U_e \\to 0$) : ne jamais faire fonctionner un boost à vide sans régulation."
+    },
+    {
+      "key": "eaep1-boost-resistance-inductance",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Quel est l'effet de la résistance $R_L$ de l'inductance sur le boost ?",
+      "back": "Elle limite le rapport d'élévation : $U_s/U_e$ passe par un maximum (≈ 5 pour $R/R_L = 100$) puis retombe vers 0 quand $\\alpha \\to 1$."
+    },
+    {
+      "key": "eaep1-boost-ondulations",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Ondulations du boost : $\\Delta I$ et $\\Delta U_s$ ?",
+      "back": "$$\\Delta I = \\frac{\\alpha U_e}{LF},\\qquad \\Delta U_s = \\frac{I_s\\alpha T}{C} = \\frac{\\alpha U_s}{RCF}$$\nPendant $\\alpha T$, $C$ fournit seul le courant de charge."
+    },
+    {
+      "key": "eaep1-boost-graphe-parabole",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Le support trace $\\Delta I_L(\\alpha)$ du boost en parabole de maximum $U_eT/(4L)$. Pourquoi est-ce à corriger ?",
+      "back": "À $U_e$ fixée, $\\Delta I = \\alpha U_e/(LF)$ est linéaire en $\\alpha$ ; la parabole correspond à $U_s$ fixée, $\\Delta I = \\alpha(1-\\alpha)U_s/(LF)$, de maximum $U_sT/(4L)$."
+    },
+    {
+      "key": "eaep1-commande-complementaire",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Hacheur réversible en courant : effet de la commande complémentaire, et problème pratique associé ?",
+      "back": "Le courant d'inductance franchit continûment zéro : plus de conduction discontinue. La complémentarité n'est pas idéale : il faut des temps morts."
+    },
+    {
+      "key": "eaep1-redressement-synchrone",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Qu'est-ce que le redressement synchrone ?",
+      "back": "Remplacer une diode par un MOSFET qui conduit en inverse à sa place (commande complémentaire), pour réduire la chute de tension."
+    },
+    {
+      "key": "eaep1-buck-boost-m",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Rapport de conversion du buck-boost, en continu et en discontinu ? Particularité de la sortie ?",
+      "back": "Continu : $M = \\frac{\\alpha}{1-\\alpha}$ ; discontinu : $M = \\frac{\\alpha}{\\beta - \\alpha}$. Sortie de polarité opposée à l'entrée."
+    },
+    {
+      "key": "eaep1-buck-boost-ondulation-us",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Ondulation de la tension de sortie du buck-boost ?",
+      "back": "$$\\Delta U_s = \\frac{\\alpha^2 U_e}{(1-\\alpha)RCF}$$"
+    },
+    {
+      "key": "eaep1-buck-boost-contraintes",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Quelle tension supportent $T_r$ et $D$ dans un buck-boost ?",
+      "back": "$U_e + U_s$ (somme des modules)."
+    },
+    {
+      "key": "eaep1-plan-sortie-critique",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Dans le plan de sortie en grandeurs réduites ($x = LFI_s/U_e$), que vaut le maximum de la courbe critique du buck, et pour quel $\\alpha$ ?",
+      "back": "$x = 0{,}125$ pour $\\alpha = 0{,}5$ (critique : $x = \\alpha(1-\\alpha)/2$)."
+    },
+    {
+      "key": "eaep1-cuk-proprietes",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Convertisseur Ćuk : relation avec le buck-boost et deux propriétés ?",
+      "back": "Dual du buck-boost (stockage capacitif, sortie inversée) ; liaison capacitive sécuritaire (sortie en court-circuit supportée) ; inductances couplables."
+    },
+    {
+      "key": "eaep1-sepic-proprietes",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "SEPIC : rapport de conversion et deux atouts cités par le cours ?",
+      "back": "$M = \\frac{\\alpha}{1-\\alpha}$ sans inversion de polarité ; arrêt (*shutdown*) véritable par l'ouverture du transistor ; adapté à la charge de cellules Li-ion (2,5-4,2 V)."
+    },
+    {
+      "key": "eaep1-sepic-zeta-condensateur",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Pendant $\\alpha T$, que fait le condensateur de liaison $C$ dans un SEPIC ? dans un Zeta ?",
+      "back": "SEPIC : il se décharge (recharge pendant $(1-\\alpha)T$). Zeta : il se recharge (décharge pendant $(1-\\alpha)T$)."
+    },
+    {
+      "key": "eaep1-flyback-principe",
+      "chap": "Ch. 02 — Convertisseurs DC/DC non isolés",
+      "front": "Comment passe-t-on du buck-boost au flyback ?",
+      "back": "En remplaçant l'inductance par deux inductances couplées $n_1 : n_2$ (couplage 1:1 = buck-boost) ; on gagne l'isolation galvanique ; conservation des ampère-tours $n_1 i_1 = n_2 i_2$ à la commutation."
+    },
+    {
+      "key": "eaep1-structure-verticale",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Structure verticale d'un composant de puissance : à quoi sont proportionnelles la surface et l'épaisseur de la puce ?",
+      "back": "Surface (1 à 10 000 mm²) ∝ courant direct ; épaisseur (50 à 400 µm) ∝ tension tenue. Courant vertical, environ 100 A/cm²."
+    },
+    {
+      "key": "eaep1-zone-moins-dopee-tension",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Dans une jonction PN à dopages asymétriques polarisée en inverse, quelle zone supporte la tension ?",
+      "back": "La zone la moins dopée (la zone désertée s'y étend) ; un matériau moins dopé tient une plus forte tension au champ de claquage."
+    },
+    {
+      "key": "eaep1-unipolaire-bipolaire",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Différence de mécanisme de conduction entre composants unipolaires et bipolaires ?",
+      "back": "Unipolaires (porteurs majoritaires) : résistivité fixée par le dopage. Bipolaires (porteurs minoritaires) : résistivité modulée par injection de charges (électrons et trous), temporaire et réversible."
+    },
+    {
+      "key": "eaep1-diode-pin-couche-nu",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Rôle de la couche $\\nu$ (N⁻) d'une diode PiN ?",
+      "back": "Elle assure la tenue en tension ; à fort courant, elle est inondée de porteurs injectés (modulation), ce qui abaisse sa résistivité."
+    },
+    {
+      "key": "eaep1-compromis-pin",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Quel compromis régit la conception des diodes PiN ?",
+      "back": "Diode rapide (faible recouvrement) contre faibles pertes en conduction (forte modulation) : réduire le recouvrement dégrade la conduction."
+    },
+    {
+      "key": "eaep1-pertes-conduction-diode",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Modèle direct de la diode et pertes par conduction ?",
+      "back": "$v_F = V_0 + r_d i_F$ ;\n$$p_\\text{cond} = V_0\\,\\overline{i_F} + r_d\\,I_{F\\,rms}^2$$\n(courant moyen pour $V_0$, courant efficace pour $r_d$)."
+    },
+    {
+      "key": "eaep1-fuite-temperature",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Comment évolue le courant de fuite d'une diode avec la température ?",
+      "back": "Il double environ tous les 10 °C."
+    },
+    {
+      "key": "eaep1-pertes-recouvrement",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Pertes par commutation (recouvrement) d'une diode ?",
+      "back": "$$p_\\text{com} = Q_{rr}\\,E_c\\,f$$\ncharge recouvrée × tension bloquée × fréquence."
+    },
+    {
+      "key": "eaep1-recouvrement-origine",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Pourquoi une diode PiN présente-t-elle un courant inverse au blocage ?",
+      "back": "Les charges injectées pendant la conduction doivent être évacuées : le courant devient négatif (pic $-I_{RM}$) pendant $t_{rr}$."
+    },
+    {
+      "key": "eaep1-schottky",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Structure et deux avantages de la diode Schottky ?",
+      "back": "Contact métal-semiconducteur, sans modulation de conductivité : chute directe très faible et recouvrement inverse inexistant."
+    },
+    {
+      "key": "eaep1-mosfet-conduction-inverse",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Par où passe le courant inverse (quadrant 3) d'un MOSFET de puissance ?",
+      "back": "Par la diode de structure, ou par le canal qui conduit en inverse si $v_{GS}$ est suffisant (> 2,5 V dans l'exemple) : base du redressement synchrone."
+    },
+    {
+      "key": "eaep1-rdson-tension",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Qu'est-ce qui domine $R_{DS(on)}$ d'un MOSFET en basse tension ? en haute tension ?",
+      "back": "Basse tension : connectique et canal. Haute tension : la zone N⁻ (épaisse, peu dopée)."
+    },
+    {
+      "key": "eaep1-compromis-qg-rdson",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Compromis entre charge de grille et résistance à l'état passant ?",
+      "back": "Une puce plus grande abaisse $R_{DS(on)}$ mais augmente $Q_G$."
+    },
+    {
+      "key": "eaep1-capacites-mosfet",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Expressions de $C_{iss}$, $C_{oss}$, $C_{rss}$ ?",
+      "back": "$C_{iss} = C_{gd} + C_{gs}$ ; $C_{oss} = C_{gd} + C_{ds}$ ; $C_{rss} = C_{gd}$. Non linéaires, décroissantes avec $v_{DS}$."
+    },
+    {
+      "key": "eaep1-reenclenchement-dvdt",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Pourquoi un MOSFET bloqué peut-il se rallumer tout seul ?",
+      "back": "Un $\\mathrm{d}v/\\mathrm{d}t$ élevé sur le drain injecte un courant dans la grille via $C_{GD}$ (réenclenchement par les capacités parasites)."
+    },
+    {
+      "key": "eaep1-phases-mise-on",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Mise en conduction d'un MOSFET sur charge inductive : les quatre phases ?",
+      "back": "1. $v_{GS}$ monte jusqu'à $V_T$ ; 2. $i_D$ monte jusqu'à $I_0$ à $v_{DS} = U_{DC}$ ; 3. plateau de $v_{GS}$ pendant la chute de $v_{DS}$ ; 4. $v_{GS}$ monte jusqu'à $V_{GM}$."
+    },
+    {
+      "key": "eaep1-plateau-miller",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Que se passe-t-il pendant le plateau de Miller ?",
+      "back": "$v_{DS}$ chute et le courant de grille sert à charger $C_{GD}$ ; vue de l'entrée, $C_{gd}$ est multipliée par $(1 - A_v)$ (effet Miller), d'où $v_{GS}$ constant."
+    },
+    {
+      "key": "eaep1-temps-commutation-igm",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Comment les temps de commutation d'un MOSFET dépendent-ils du courant de grille $I_{GM}$ ?",
+      "back": "Ils sont à peu près inversement proportionnels à $I_{GM}$, et les pertes par commutation aussi."
+    },
+    {
+      "key": "eaep1-puissance-grille",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Énergie et puissance consommées par la commande de grille ?",
+      "back": "$$E_G = V_{CC}\\,Q_G,\\qquad P_G = f\\,V_{CC}\\,Q_G$$"
+    },
+    {
+      "key": "eaep1-role-rg",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Double rôle de la résistance de grille $R_G$ ?",
+      "back": "Elle fixe la constante de temps $\\tau = R_G C_{iss}$ (vitesse de commutation) et limite les pics de courant d'appel $\\pm V_{CC}/R_G$ ; valeurs typiques 4,7 à 47 Ω."
+    },
+    {
+      "key": "eaep1-push-pull-ordre",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Dans le *push-pull* de commande de grille, pourquoi faut-il le NPN en haut et le PNP en bas ?",
+      "back": "Dans l'ordre inverse, les jonctions base-collecteur mettent l'alimentation en court-circuit."
+    },
+    {
+      "key": "eaep1-inductance-cablage",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Ordre de grandeur : 10 cm de connexion parcourus par 10 A établis en 100 ns. Surtension ?",
+      "back": "≈ 10 nH/cm, soit 100 nH : $v = L\\,\\mathrm{d}i/\\mathrm{d}t = 100\\ \\text{nH} \\times 10/100\\ \\text{ns} = 10$ V ; d'où les condensateurs de découplage au plus près."
+    },
+    {
+      "key": "eaep1-datasheet-id25",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Pourquoi le courant $I_D$ « à $T_C = 25$ °C » d'une fiche technique est-il peu utile ?",
+      "back": "Maintenir le boîtier à 25 °C en fonctionnement exigerait un refroidisseur irréaliste ; le courant admissible décroît vite avec $T_C$."
+    },
+    {
+      "key": "eaep1-rdson-temperature",
+      "chap": "Ch. 03 — Composants à semiconducteur de puissance",
+      "front": "Comment varie $R_{DS(on)}$ avec la température de jonction ?",
+      "back": "Elle augmente fortement (environ ×2 entre 25 et 150 °C), ce qui augmente les pertes par conduction."
+    },
+    {
+      "key": "eaep1-trois-niveaux-commande",
+      "chap": "Ch. 04 — Commande des convertisseurs DC/DC",
+      "front": "Quels sont les trois niveaux de commande d'un convertisseur statique ?",
+      "back": "La commande rapprochée (*driver*), la fabrication du rapport cyclique (MLI), la génération de la tension de commande (asservissement en tension ou en courant)."
+    },
+    {
+      "key": "eaep1-caracteristiques-driver",
+      "chap": "Ch. 04 — Commande des convertisseurs DC/DC",
+      "front": "Caractéristiques d'un *driver* de transistor de puissance ?",
+      "back": "Niveau de courant, tension, nombre de voies, voies flottantes ou isolées."
+    },
+    {
+      "key": "eaep1-mli-frequence-fixe",
+      "chap": "Ch. 04 — Commande des convertisseurs DC/DC",
+      "front": "Pourquoi préfère-t-on une MLI à fréquence fixe à un comparateur à hystérésis ?",
+      "back": "Pour ne pas étaler les perturbations électromagnétiques sur tout le spectre (l'hystérésis fait commuter à tout moment)."
+    },
+    {
+      "key": "eaep1-bootstrap",
+      "chap": "Ch. 04 — Commande des convertisseurs DC/DC",
+      "front": "Principe du *driver high side* à capacité de *bootstrap*, et sa contrainte ?",
+      "back": "Une capacité $C_B$, rechargée depuis $V_{CC}$ par une diode quand le point milieu est à la masse, alimente la commande flottante. Le transistor du bas doit conduire périodiquement : butées de rapport cyclique."
+    },
+    {
+      "key": "eaep1-pompe-charge",
+      "chap": "Ch. 04 — Commande des convertisseurs DC/DC",
+      "front": "Quelle tension élabore une pompe de charge pour commander un MOSFET *high side* ?",
+      "back": "$U_{DC} + V_{CC}$ (plus généralement $U_{DC} + U_{POL}$), au moyen de diodes et de condensateurs."
+    },
+    {
+      "key": "eaep1-mli-intersective",
+      "chap": "Ch. 04 — Commande des convertisseurs DC/DC",
+      "front": "Principe de la MLI intersective ?",
+      "back": "On compare la tension de commande $U_c$ à une porteuse en dent de scie (ou triangulaire) : sortie haute si $U_c > U_{dds}$ ; le rapport cyclique représente la valeur moyenne de $U_c$ sur la période."
+    },
+    {
+      "key": "eaep1-gain-modulateur",
+      "chap": "Ch. 04 — Commande des convertisseurs DC/DC",
+      "front": "Gain du modulateur MLI pour une dent de scie d'amplitude $V_P$ ?",
+      "back": "$\\delta = U_c/V_P$ : gain $1/V_P$."
+    },
+    {
+      "key": "eaep1-variantes-mli",
+      "chap": "Ch. 04 — Commande des convertisseurs DC/DC",
+      "front": "Variantes de la MLI citées par le cours ?",
+      "back": "Porteuse triangulaire, unipolaire, bipolaire ; numérique (microcontrôleur) ; pré-calculée (élimination d'harmoniques) ; vectorielle (variateurs triphasés)."
+    },
+    {
+      "key": "eaep1-mode-courant-principe",
+      "chap": "Ch. 04 — Commande des convertisseurs DC/DC",
+      "front": "Commande en mode courant : que compare-t-on à la sortie de l'amplificateur d'erreur ?",
+      "back": "L'image du courant dans l'inductance (mesurée sur une résistance $R_S$) : l'horloge ferme le transistor, le comparateur l'ouvre quand $V_S$ atteint $V_{EA}$."
+    },
+    {
+      "key": "eaep1-mode-courant-avantages",
+      "chap": "Ch. 04 — Commande des convertisseurs DC/DC",
+      "front": "Avantages et inconvénients du mode courant ?",
+      "back": "Boucle de courant très rapide, limitation de courant facile, compensation simplifiée, multiphase. Mais délicat, mesure sensible au bruit, compensation nécessaire au-delà de 50 % de rapport cyclique."
+    },
+    {
+      "key": "eaep1-mode-tension-avantages",
+      "chap": "Ch. 04 — Commande des convertisseurs DC/DC",
+      "front": "Avantages et inconvénients du mode tension ?",
+      "back": "Simple, adapté aux sorties multiples, bonne immunité au bruit (grande rampe). Mais filtre LC à 2 pôles (compensateur complexe), pas d'information de courant, réponse lente aux variations d'entrée."
+    },
+    {
+      "key": "eaep1-boucle-fermee",
+      "chap": "Ch. 04 — Commande des convertisseurs DC/DC",
+      "front": "Fonction de transfert en boucle fermée d'une chaîne directe $G$ avec retour $H$ ?",
+      "back": "$$\\frac{y}{u} = \\frac{G}{1 + GH}$$"
+    },
+    {
+      "key": "eaep1-gain-boucle-buck",
+      "chap": "Ch. 04 — Commande des convertisseurs DC/DC",
+      "front": "Gain de boucle du buck linéarisé en mode tension ?",
+      "back": "$$G(s)H(s) = \\frac{V_iK(s)/(V_PLC)}{s^2 + \\frac{s}{RC} + \\frac{1}{LC}}$$\n($K$ : amplificateur d'erreur, $1/V_P$ : modulateur, $V_i$ : tension d'entrée)."
+    },
+    {
+      "key": "eaep1-correcteur-deux-zeros",
+      "chap": "Ch. 04 — Commande des convertisseurs DC/DC",
+      "front": "Fonction de transfert du correcteur à $R_1$ // $C_1$ en entrée et $R_2$-$C_2$ série en retour ? À quoi sert-il ?",
+      "back": "$$K(s) = \\frac{(1 + R_2C_2s)(1 + R_1C_1s)}{R_1C_2s}$$\nIntégrateur + deux zéros : compense le retard de phase du filtre LC en mode tension."
+    },
+    {
+      "key": "eaep1-correcteur-avance",
+      "chap": "Ch. 04 — Commande des convertisseurs DC/DC",
+      "front": "Correcteur $K(s) = R_2(1 + R_1C_1s)/R_1$ : allure du gain et de la phase ?",
+      "back": "Plateau $20\\log(R_2/R_1)$ puis +20 dB/déc après $\\omega_Z = 1/(R_1C_1)$ ; phase de 0 à +90°, 45° en $\\omega_Z$."
+    },
+    {
+      "key": "eaep1-correcteur-integrateur",
+      "chap": "Ch. 04 — Commande des convertisseurs DC/DC",
+      "front": "Correcteur $K(s) = R_2/(R_1(1 + R_2C_2s))$ : que devient-il si $R_2 \\to \\infty$ ?",
+      "back": "Un intégrateur $K(s) = \\frac{1}{R_1C_2s}$ (appelé PI dans le support)."
+    },
+    {
+      "key": "eaep1-discrets-modules",
+      "chap": "Ch. 05 — Packaging et thermique",
+      "front": "Composants discrets et modules de puissance : différences principales ?",
+      "back": "Discrets : une puce, pas d'isolation avec la semelle en général, < 100 A et < 1200 V, bas coût. Modules : plusieurs puces, isolation électrique nécessaire, jusqu'à 3600 A et 6500 V."
+    },
+    {
+      "key": "eaep1-dbc-ims",
+      "chap": "Ch. 05 — Packaging et thermique",
+      "front": "Substrats DBC et IMS : constitution et compromis ?",
+      "back": "DBC : cuivre de part et d'autre d'une céramique (Al₂O₃, AlN), bonnes performances thermiques et électriques, cher. IMS : cuivre sur isolant polymère sur métal, moins performant, peu cher."
+    },
+    {
+      "key": "eaep1-tmax-transistor-si",
+      "chap": "Ch. 05 — Packaging et thermique",
+      "front": "Température maximale de fonctionnement d'un transistor de puissance silicium ? d'un condensateur électrolytique ? du FR4 ?",
+      "back": "165-185 °C ; 85 °C ; 130 °C."
+    },
+    {
+      "key": "eaep1-temperature-fiabilite",
+      "chap": "Ch. 05 — Packaging et thermique",
+      "front": "Deux conclusions du cours sur la température des composants de puissance ?",
+      "back": "La plupart ont des performances moindres quand $T$ augmente ; les fortes variations de température posent des problèmes de fiabilité."
+    },
+    {
+      "key": "eaep1-pertes-moyennes-interrupteur",
+      "chap": "Ch. 05 — Packaging et thermique",
+      "front": "Pertes moyennes d'un interrupteur dans une cellule de commutation idéalisée ?",
+      "back": "$$\\overline{p_K} = f\\,(E_{swON} + E_{swOFF}) + \\alpha\\,v_{KON}\\,I_0$$\ncommutation + conduction ; hypothèses : $U_{dc}$ et $I_0$ constants sur la période, formes idéalisées."
+    },
+    {
+      "key": "eaep1-energie-commutation",
+      "chap": "Ch. 05 — Packaging et thermique",
+      "front": "Énergie dissipée lors d'une commutation de durée $t_{sw}$ (commutation linéaire) ?",
+      "back": "$E_{sw} \\approx \\frac12\\,U_{dc}\\,I_0\\,t_{sw}$."
+    },
+    {
+      "key": "eaep1-pertes-frequence",
+      "chap": "Ch. 05 — Packaging et thermique",
+      "front": "Quelle composante des pertes limite la montée en fréquence ?",
+      "back": "Les pertes par commutation, proportionnelles à $f$ (les pertes par conduction n'en dépendent pas)."
+    },
+    {
+      "key": "eaep1-transport-chaleur",
+      "chap": "Ch. 05 — Packaging et thermique",
+      "front": "Trois mécanismes de transport de la chaleur, et lequel est négligeable pour une puce ?",
+      "back": "Rayonnement (négligeable aux dimensions et températures des puces), conduction, convection (pas d'expression simple)."
+    },
+    {
+      "key": "eaep1-conduction-thermique",
+      "chap": "Ch. 05 — Packaging et thermique",
+      "front": "Puissance conduite à travers une épaisseur $e$ de section $S$ ?",
+      "back": "$$P = \\frac{\\lambda S}{e}\\,\\Delta T$$\n$\\lambda$ = 20 à 400 W·m⁻¹·K⁻¹ (cuivre : ≈ 400)."
+    },
+    {
+      "key": "eaep1-analogie-thermique",
+      "chap": "Ch. 05 — Packaging et thermique",
+      "front": "Analogie thermique-électrique : à quoi correspondent la température et la puissance ?",
+      "back": "Température ↔ tension (potentiel) ; puissance (flux de chaleur) ↔ courant ; $R_{th}$ (K/W) ↔ $R$ ; $C_{th}$ (J/K) ↔ $C$."
+    },
+    {
+      "key": "eaep1-rth-cth",
+      "chap": "Ch. 05 — Packaging et thermique",
+      "front": "Expressions de la résistance et de la capacité thermiques d'une couche ?",
+      "back": "$$R_{th} = \\frac{e}{\\lambda S},\\qquad C_{th} = c\\,\\rho\\,e\\,S = c\\,M$$"
+    },
+    {
+      "key": "eaep1-equation-noeud-thermique",
+      "chap": "Ch. 05 — Packaging et thermique",
+      "front": "Équation d'une cellule $R_{th}$ // $C_{th}$ entre les températures $T_A$ et $T_B$ ?",
+      "back": "$$p(t) = \\frac{T_A - T_B}{R_{th}} + C_{th}\\frac{\\mathrm{d}(T_A - T_B)}{\\mathrm{d}t}$$"
+    },
+    {
+      "key": "eaep1-temperature-jonction",
+      "chap": "Ch. 05 — Packaging et thermique",
+      "front": "Température de jonction en régime permanent d'un composant sur dissipateur ?",
+      "back": "$$T_j = T_a + P\\,(R_{th\\,j\\text{-}c} + R_{th\\,c\\text{-}s} + R_{th\\,s\\text{-}a})$$"
+    },
+    {
+      "key": "eaep1-exercice-tc-diode",
+      "chap": "Ch. 05 — Packaging et thermique",
+      "front": "Diode : $P = 5{,}06$ W, $T_J = 100$ °C, $T_A = 50$ °C, $R_{thJC} = 2{,}6$ K/W. Température de boîtier et $R_{thCA}$ ?",
+      "back": "$T_C = 100 - 5{,}06 \\times 2{,}6 = 86{,}8$ °C ; $R_{thCA} = 36{,}8/5{,}06 \\approx 7{,}3$ K/W."
+    },
+    {
+      "key": "eaep1-impulsion-zth",
+      "chap": "Ch. 05 — Packaging et thermique",
+      "front": "Pourquoi l'échauffement dû à une impulsion de puissance courte est-il inférieur à $P\\,R_{th}$ ?",
+      "back": "Les capacités thermiques absorbent l'énergie : l'échauffement vaut $P\\,Z_{th}(t_p)$ avec $Z_{th}(t_p) < R_{th}$ (réseaux de cellules $R_{th}C_{th}$)."
+    },
+    {
+      "key": "eaep1-emballement-thermique",
+      "chap": "Ch. 05 — Packaging et thermique",
+      "front": "Pourquoi un MOSFET mal refroidi peut-il s'emballer thermiquement ?",
+      "back": "$R_{DS(on)}$, donc les pertes, croissent avec $T_J$ ; si la résistance thermique est trop grande, la droite thermique ne coupe plus la courbe $P(T_J)$ : pas de point d'équilibre."
+    },
+    {
+      "key": "eaep1-passifs-frequence",
+      "chap": "Ch. 06 — Composants de puissance passifs",
+      "front": "Pourquoi cherche-t-on des fréquences de découpage élevées du point de vue des composants passifs ?",
+      "back": "L'énergie maximale à stocker dans $L$ et $C$ (filtrage sans résistance) est proportionnelle à la période de découpage : composants plus petits et moins chers."
+    },
+    {
+      "key": "eaep1-filtre-lc",
+      "chap": "Ch. 06 — Composants de puissance passifs",
+      "front": "Fonction de transfert du filtre LC de sortie (à vide) et valeur moyenne transmise ?",
+      "back": "$$F(p) = \\frac{1}{1 + LCp^2}$$\n$\\langle u_e \\rangle = \\alpha U_{DC}$ est transmise intégralement."
+    },
+    {
+      "key": "eaep1-grandeurs-dimensionnantes",
+      "chap": "Ch. 06 — Composants de puissance passifs",
+      "front": "Grandeurs dimensionnantes d'une inductance et d'un condensateur ?",
+      "back": "Inductance : $L$, $I_{max}$ ($\\frac12 LI_{max}^2$), $I_{rms}$ (Joule), $U_{max}$ (isolement). Condensateur : $C$, $U_{max}$ ($\\frac12 CU_{max}^2$), $I_{rms}$ (échauffement)."
+    },
+    {
+      "key": "eaep1-energie-max-condensateur",
+      "chap": "Ch. 06 — Composants de puissance passifs",
+      "front": "Énergie maximale stockable dans un condensateur en fonction du diélectrique ?",
+      "back": "$$E_{max} = \\frac{\\varepsilon_0}{2}\\,\\varepsilon_r\\,E_d^2\\,S\\,e$$\n$E_d$ : champ disruptif ; $Se$ : volume de diélectrique."
+    },
+    {
+      "key": "eaep1-modele-condensateur",
+      "chap": "Ch. 06 — Composants de puissance passifs",
+      "front": "Modèle simplifié (type D) d'un condensateur et sa fréquence de résonance ?",
+      "back": "$ESR$, $ESL$ et $C$ en série ;\n$$F_0 = \\frac{1}{2\\pi\\sqrt{ESL \\cdot C}}$$\ninductif au-delà de $F_0$, $|Z| = ESR$ à la résonance."
+    },
+    {
+      "key": "eaep1-ondulation-esr",
+      "chap": "Ch. 06 — Composants de puissance passifs",
+      "front": "Électrolytique de 270 µF (ESR 120 mΩ) à 200 kHz : qui fixe l'ondulation de sortie ?",
+      "back": "L'ESR : $|Z_C| \\approx 3$ mΩ ≪ 120 mΩ, donc $\\Delta U \\approx ESR \\cdot \\Delta I_L$, et non $\\Delta I_L/(8CF)$."
+    },
+    {
+      "key": "eaep1-ceramique-classes",
+      "chap": "Ch. 06 — Composants de puissance passifs",
+      "front": "Céramiques classe 1 (C0G) et classe 2 (X7R) : différences et usages ?",
+      "back": "Classe 1 ($\\varepsilon_r < 500$) : stables, précises, linéaires, faibles pertes, plus chères. Classe 2 ($\\varepsilon_r > 500$, BaTiO₃) : forte capacité volumique, bon marché, mais $C$ dépend de $U$ et $T$ : surtout découplage."
+    },
+    {
+      "key": "eaep1-electrolytiques",
+      "chap": "Ch. 06 — Composants de puissance passifs",
+      "front": "Trois caractéristiques des condensateurs électrolytiques ?",
+      "back": "Polarisés (oxyde isolant) ; forte énergie volumique mais ESR relativement élevée ; sensibles à la température (à froid $C$ baisse et ESR augmente, à chaud la fuite augmente)."
+    },
+    {
+      "key": "eaep1-energie-inductance",
+      "chap": "Ch. 06 — Composants de puissance passifs",
+      "front": "Énergie maximale stockable dans une inductance à induction maximale donnée ?",
+      "back": "$$E_{max} = \\frac{B_{max}^2}{2\\mu}\\,S\\,l$$\nproportionnelle au volume et à l'inverse de la perméabilité."
+    },
+    {
+      "key": "eaep1-role-entrefer",
+      "chap": "Ch. 06 — Composants de puissance passifs",
+      "front": "Pourquoi les inductances de puissance ont-elles un entrefer ?",
+      "back": "À volume donné, il faut une réluctance élevée (perméabilité faible) pour stocker de l'énergie : le ferromagnétique canalise le champ, l'entrefer stocke l'énergie."
+    },
+    {
+      "key": "eaep1-transformateur-parfait",
+      "chap": "Ch. 06 — Composants de puissance passifs",
+      "front": "Un transformateur parfait stocke-t-il de l'énergie ?",
+      "back": "Non : réluctance nulle, circuit sans entrefer, inductance propre infinie ; $n_1 i_1 = n_2 i_2$."
+    },
+    {
+      "key": "eaep1-inductance-air",
+      "chap": "Ch. 06 — Composants de puissance passifs",
+      "front": "Avantage et inconvénients d'une inductance à air ?",
+      "back": "Pas de saturation ; mais beaucoup de volume et de rayonnement. $L \\propto n^2$ (formules de Nagaoka)."
+    },
+    {
+      "key": "eaep1-pertes-fer",
+      "chap": "Ch. 06 — Composants de puissance passifs",
+      "front": "Dépendance des pertes par hystérésis et par courants de Foucault en $F$ et $B_{max}$ ?",
+      "back": "Hystérésis : $\\propto F\\,B_{max}^2\\,V$. Foucault : $\\propto F^2 B_{max}^2\\,V$."
+    },
+    {
+      "key": "eaep1-produit-aires",
+      "chap": "Ch. 06 — Composants de puissance passifs",
+      "front": "Méthode du produit des aires pour une inductance ?",
+      "back": "$$E_{max} = \\frac12\\,k_w k_i B_{max} J_{max}\\,(A_eA_w)$$\n$k_w$ : remplissage en cuivre, $k_i = I_{max}/I_{rms}$, $J$ : densité de courant."
+    },
+    {
+      "key": "eaep1-abaque-entrefer",
+      "chap": "Ch. 06 — Composants de puissance passifs",
+      "front": "Abaque fabricant $LI^2$ / entrefer : que représente l'entrefer lu ?",
+      "back": "La somme des entrefers rencontrés par les lignes de champ (le plus souvent deux entrefers dans un noyau E)."
+    },
+    {
+      "key": "eaep1-nombre-spires-al",
+      "chap": "Ch. 06 — Composants de puissance passifs",
+      "front": "Nombre de spires à partir de l'inductance spécifique $A_L$ ?",
+      "back": "$A_L = L/n^2$ (perméance, inverse de la réluctance), donc $n = \\sqrt{L/A_L}$."
+    },
+    {
+      "key": "eaep1-densite-courant",
+      "chap": "Ch. 06 — Composants de puissance passifs",
+      "front": "Règle de métier pour la densité de courant dans un bobinage ?",
+      "back": "Entre 4 et 8 A/mm², puis vérifier que l'enroulement loge dans la fenêtre de bobinage."
+    },
+    {
+      "key": "eaep1-effet-peau",
+      "chap": "Ch. 06 — Composants de puissance passifs",
+      "front": "Épaisseur de peau à 100 kHz avec $\\delta = 70 f^{-0{,}5}$ mm ? Conséquence pour un fil de 3,8 mm ?",
+      "back": "$\\delta = 0{,}22$ mm : seule une couronne d'environ 2,5 mm² sur 11,3 mm² conduit l'alternatif, $R_{AC} \\approx 4{,}5\\,R_{DC}$."
+    },
+    {
+      "key": "eaep1-definition-onduleur",
+      "chap": "Ch. 07 — Conversion DC/AC : onduleurs",
+      "front": "Qu'est-ce qu'un onduleur de tension, et pourquoi ses interrupteurs sont-ils bidirectionnels en courant ?",
+      "back": "Une source de tension contrôlable en amplitude, fréquence et contenu harmonique ; le courant de sortie est alternatif (transistor + diode en antiparallèle)."
+    },
+    {
+      "key": "eaep1-structures-onduleurs",
+      "chap": "Ch. 07 — Conversion DC/AC : onduleurs",
+      "front": "Structures élémentaires d'onduleurs citées par le cours ?",
+      "back": "Cellule élémentaire (un bras) ; monophasé à point milieu capacitif ; monophasé à deux cellules (pont en H) ; triphasé (trois bras)."
+    },
+    {
+      "key": "eaep1-applications-onduleurs",
+      "chap": "Ch. 07 — Conversion DC/AC : onduleurs",
+      "front": "Trois applications des onduleurs ?",
+      "back": "Variation de vitesse des machines alternatives ; absorption sinusoïdale et correction du facteur de puissance ; reconstitution d'un réseau (UPS, APU)."
+    },
+    {
+      "key": "eaep1-bras-complementaire",
+      "chap": "Ch. 07 — Conversion DC/AC : onduleurs",
+      "front": "Comment doivent être les deux interrupteurs d'un même bras d'onduleur, et pourquoi ?",
+      "back": "Complémentaires : jamais fermés ensemble (court-circuit de la source de tension), jamais ouverts ensemble avec une charge inductive (hors temps morts, où les diodes conduisent)."
+    },
+    {
+      "key": "eaep1-symetries-fourier",
+      "chap": "Ch. 07 — Conversion DC/AC : onduleurs",
+      "front": "Conséquences d'une fonction paire, impaire, et d'une symétrie de glissement sur la série de Fourier ?",
+      "back": "Paire : pas de sinus ($B_k = 0$). Impaire : $S_0 = 0$, pas de cosinus. Glissement $s(t + T/2) = -s(t)$ : $S_0 = 0$ et pas d'harmoniques pairs."
+    },
+    {
+      "key": "eaep1-fourier-quart-periode",
+      "chap": "Ch. 07 — Conversion DC/AC : onduleurs",
+      "front": "Coefficients d'un signal impair à symétrie de glissement, calculés sur un quart de période ?",
+      "back": "$$B_{2p+1} = \\frac8T\\int_0^{T/4} s(t)\\sin(2p+1)\\omega t\\,\\mathrm{d}t$$\nles autres coefficients sont nuls."
+    },
+    {
+      "key": "eaep1-commande-bipolaire",
+      "chap": "Ch. 07 — Conversion DC/AC : onduleurs",
+      "front": "Commande bipolaire d'un pont en H : états des interrupteurs et tension $v$ ?",
+      "back": "$K_1$, $K_4$ fermés sur une demi-période, $K_2$, $K_3$ sur l'autre : $v = +U_{DC}$ puis $-U_{DC}$."
+    },
+    {
+      "key": "eaep1-commande-unipolaire",
+      "chap": "Ch. 07 — Conversion DC/AC : onduleurs",
+      "front": "Commande unipolaire (décalée) d'un pont en H : principe ?",
+      "back": "La commande du bras 2 est décalée par rapport au bras 1 ; quand $K_1$, $K_3$ (ou $K_2$, $K_4$) sont fermés, la charge est court-circuitée : $v$ prend les valeurs $+U$, $0$, $-U$."
+    },
+    {
+      "key": "eaep1-sequences-diodes",
+      "chap": "Ch. 07 — Conversion DC/AC : onduleurs",
+      "front": "Pourquoi les diodes conduisent-elles juste après chaque inversion de $v$ avec une charge R-L ?",
+      "back": "Le courant, en retard sur la tension, garde son signe précédent : il passe par les diodes en antiparallèle jusqu'à son annulation, puis les transistors prennent le relais."
+    },
+    {
+      "key": "eaep1-harmoniques-pleine-onde",
+      "chap": "Ch. 07 — Conversion DC/AC : onduleurs",
+      "front": "Valeur efficace des harmoniques d'un créneau $\\pm U$ (pleine onde), et taux de distorsion ?",
+      "back": "$V_k = \\frac{2\\sqrt2\\,U}{k\\pi}$ pour $k$ impair ($V_1 = 0{,}90\\,U$) ; $d_g \\approx 48\\ \\%$."
+    },
+    {
+      "key": "eaep1-commande-decalee-harmoniques",
+      "chap": "Ch. 07 — Conversion DC/AC : onduleurs",
+      "front": "Harmoniques de la commande décalée d'un angle $\\alpha$ ? Effet de $\\alpha = 60°$ ?",
+      "back": "$V_k = \\frac{2\\sqrt2\\,U}{k\\pi}\\cos\\frac{k\\alpha}{2}$ ($k$ impair) ; pour $\\alpha = 60°$, l'harmonique 3 et ses multiples s'annulent ; $d_g \\approx 31\\ \\%$."
+    },
+    {
+      "key": "eaep1-taux-distorsion",
+      "chap": "Ch. 07 — Conversion DC/AC : onduleurs",
+      "front": "Définition du taux de distorsion globale $d_g$ ?",
+      "back": "$$d_g = \\frac{\\sqrt{\\sum_{n \\geq 2} V_n^2}}{V_1} = \\frac{\\sqrt{V^2 - V_1^2}}{V_1}$$\n(Parseval)."
+    },
+    {
+      "key": "eaep1-mli-calculee",
+      "chap": "Ch. 07 — Conversion DC/AC : onduleurs",
+      "front": "Principe de la MLI calculée ?",
+      "back": "Placer des « trous » dans les créneaux à des angles pré-calculés sur le quart de période ; chaque angle élimine un harmonique (5 angles : rangs 3, 5, 7, 9, 11)."
+    },
+    {
+      "key": "eaep1-interet-mli-filtre",
+      "chap": "Ch. 07 — Conversion DC/AC : onduleurs",
+      "front": "Pourquoi la MLI calculée réduit-elle la taille du filtre de sortie alors que son $d_g$ brut n'est pas meilleur ?",
+      "back": "Les harmoniques restants sont de rang élevé (13 et plus) et le filtre LC les atténue en $1/n^2$ : $d_g$ filtré ≈ 3 %, contre un produit $LC$ dix fois plus grand nécessaire en pleine onde."
+    },
+    {
+      "key": "eaep1-filtre-onduleur",
+      "chap": "Ch. 07 — Conversion DC/AC : onduleurs",
+      "front": "Transmittance du filtre $L$ série, $C$ // $R$ en sortie d'onduleur ?",
+      "back": "$$\\underline{T}(j\\omega) = \\frac{1}{1 - LC\\omega^2 + jL\\omega/R}$$\nPour $n$ grand, $|T_n| \\approx \\frac{1}{LCn^2\\omega^2}$."
+    },
+    {
+      "key": "eaep1-courant-rl-onduleur",
+      "chap": "Ch. 07 — Conversion DC/AC : onduleurs",
+      "front": "Onduleur en commande décalée (60°), charge R-L : quelle équation régit $i$ pendant la séquence où $v = 0$ ?",
+      "back": "$L\\,\\mathrm{d}i/\\mathrm{d}t + Ri = 0$ : décroissance exponentielle de constante $\\tau = L/R$ ($i_1 = -I_{Max}e^{-t/\\tau}$)."
+    },
+    {
+      "key": "eaep1-tension-neutre",
+      "chap": "Ch. 07 — Conversion DC/AC : onduleurs",
+      "front": "Onduleur triphasé sur charge équilibrée : expression de $v_{NM}$ ?",
+      "back": "$$v_{NM} = \\frac13(v_{AM} + v_{BM} + v_{CM})$$\ncar $v_{AN} + v_{BN} + v_{CN} = 0$."
+    },
+    {
+      "key": "eaep1-commande-180",
+      "chap": "Ch. 07 — Conversion DC/AC : onduleurs",
+      "front": "Onduleur triphasé, commande 180° : forme des tensions simples et composées ?",
+      "back": "Simples : marches $\\pm U_{dc}/3$, $\\pm 2U_{dc}/3$ ; composées : créneaux $\\pm U_{dc}$ de largeur 120°. Trois interrupteurs fermés à tout instant."
+    },
+    {
+      "key": "eaep1-commande-120",
+      "chap": "Ch. 07 — Conversion DC/AC : onduleurs",
+      "front": "Onduleur triphasé, commande 120° : forme des tensions simples ?",
+      "back": "Créneaux $\\pm U_{dc}/2$ de largeur 120° ; une phase est en l'air à tout instant (« hacheur à topologie variable »)."
+    }
+  ]
 }

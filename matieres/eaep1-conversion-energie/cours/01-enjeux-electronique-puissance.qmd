@@ -1,0 +1,199 @@
+---
+title: "Enjeux de l'électronique de puissance"
+matiere: eaep1
+chapitre: 1
+enseignants: ["Jean-Michel Vinassa"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-19
+sources:
+  - id: cours
+    fichier: support/cours-2026-vinassa.pdf
+    nature: officielle
+    version: "P_26_EEL7-EAEP1_exEA207_Cours_JMV (2026-2027)"
+    pages: "2-17"
+  - id: notes-2023
+    fichier: notes/2023-notes-cours.pdf
+    nature: externe
+    pages: "1"
+---
+
+{{< include /_macros.qmd >}}
+
+Ce chapitre situe l'électronique de puissance : ce qu'elle traite, où on la rencontre, pourquoi elle fonctionne **en commutation**, avec quels interrupteurs et selon quelles règles d'association des sources. Il fixe le vocabulaire utilisé dans tout le cours (convertisseur statique, interrupteur parfait, convertisseur direct ou indirect).
+
+## Organisation du module {#sec-organisation-eaep1}
+
+Le module EAEP1 (ancien code EA207) comprend [cours, p. 2] :
+
+- un **cours en amphi** en sept parties : enjeux de l'électronique de puissance ; convertisseurs DC/DC non isolés ; composants à semiconducteur de puissance ; commande des convertisseurs DC/DC ; packaging et thermique ; composants de puissance passifs ; conversion DC/AC (onduleurs) ; plus des références bibliographiques ;
+- cinq **TD / enseignements intégrés** : convertisseurs non isolés ; circuit de commande du transistor de puissance ; commutation de la diode et du transistor de puissance ; dissipation de puissance et température de jonction ; onduleur de tension ;
+- un **bureau d'études** sur le logiciel PSIM (partie 1 « éléments parasites des convertisseurs statiques », partie 2 « étude d'un convertisseur non isolé »).
+
+## Définitions {#sec-definitions-ep}
+
+::: {#def-electronique-puissance}
+## Électronique de puissance (EP)
+
+Méthodes et techniques permettant de **traiter l'énergie électrique** de petite et de forte puissance [cours, p. 4]. La gamme couverte va de 100 µW à 100 MW (courants de quelques A à quelques kA, tensions de quelques V à quelques kV) :
+
+| Domaine | Puissance |
+|---|---|
+| Récupération d'énergie (*energy harvesting*) | µW |
+| Alimentations | W – kW |
+| Transport | kW – MW |
+| Réseau HVDC | GW |
+:::
+
+::: {#def-convertisseur-statique}
+## Convertisseur statique (CS)
+
+Dispositif destiné à **modifier la nature de l'énergie électrique**, qui s'insère entre deux sources (générateur, récepteur) de natures différentes : continu, alternatif monophasé ou triphasé, réversible ou non ; charge ou récepteur passif, actif, réversible ou non [cours, p. 4].
+:::
+
+Le support présente les familles de convertisseurs statiques sur un schéma (DC/DC, DC/AC, AC/DC, AC/AC) et entoure le périmètre du module EA207 [cours, p. 4].
+
+::: {.complement}
+Noms usuels des quatre familles : **hacheur** (DC/DC), **onduleur** (DC/AC), **redresseur** (AC/DC), **gradateur ou cycloconvertisseur** (AC/AC). D'après le plan du cours (p. 2), le module traite les hacheurs (chapitres 2 et 4) et les onduleurs (chapitre 7) ; les redresseurs n'apparaissent qu'à l'intérieur des exemples d'alimentations.
+:::
+
+::: {.notes-externes}
+[notes-2023, p. 1] *Drive* : variateur de vitesse de machine. Il existe différents types de familles de CS. Ordres de grandeur donnés oralement : consommation française d'électricité ≈ 500 TW·h ; à Cestas, ferme photovoltaïque de 300 MW crête ; puissance d'une éolienne 5-7 MW (ou 5,7 MW : le signe entre les deux chiffres est peu lisible), d'où ≈ 100 MW pour une ferme ; énergie embarquée : batterie de voiture 50 kW·h, tramway 500 kW·h, train 20 MW·h. MEA : *More Electrical Aircraft*.
+:::
+
+## Applications en fort essor {#sec-applications-ep}
+
+**Énergies renouvelables** [cours, p. 5]. Éolien : turbine, générateur synchrone ou asynchrone, onduleurs dos à dos, transformateur, réseau. Photovoltaïque. Rôles de l'électronique de puissance :
+
+- **adapter les sources au réseau** : tensions différentes, passage DC vers AC ou variation de fréquence ;
+- **optimiser la source** : la faire travailler à son point de fonctionnement optimal.
+
+**Transports** [cours, p. 6] :
+
+- automobile : véhicule hybride ou électrique (HEV), électrification ; exigences de haut rendement et de bas coût (exemple : Renault Zoe) ;
+- ferroviaire : automotrice à grande vitesse, tramway en autonomie ;
+- aéronautique : avion plus électrique (MEA), puissance embarquée de 1 MW, haute fiabilité, environnement sévère (exemple : système d'inversion de poussée ETRAS).
+
+**Grand public** [cours, p. 7-10]. Trois chaînes de conversion typiques :
+
+| Application | Chaîne | Étages |
+|---|---|---|
+| Lampe fluo-compacte (p. 8) | AC / DC / AC | filtrage, redressement vers un bus DC ≈ 325 V, onduleur commandé, charge |
+| Éclairage à LED de puissance (p. 9) | AC / DC (ou DC/DC) | redressement, filtrage, stabilisation vers ≈ 15 V DC, charge |
+| Chargeur de téléphone ou de PC (p. 10) | AC / DC / DC : alimentation *flyback* | redressement et filtrage (≈ 325 V), étage isolé commandé et régulé, filtrage DC, charge |
+
+L'alimentation *flyback* est abordée dans le module libre EA214 [cours, p. 10] ; son principe est esquissé au [chapitre 2](02-convertisseurs-dc-dc-non-isoles.qmd#sec-flyback).
+
+::: {.complement}
+La valeur ≈ 325 V du bus continu correspond à la valeur crête du réseau 230 V efficace : $230\sqrt{2} \approx 325$ V.
+:::
+
+## Linéaire ou découpage {#sec-lineaire-decoupage}
+
+Le support compare deux façons d'alimenter une charge $R = 1\ \Omega$ sous 10 V en moyenne à partir d'une source $U_e = 20$ V [cours, p. 11].
+
+**Alimentation linéaire (transistor ballast).** Le transistor travaille dans sa **zone linéaire** et absorbe la différence de tension : $V_{CE} = 10$ V, $i_e = I_C = i_s = 10$ A. Puissances : $P_e = 200$ W, $P_{Tr} = 100$ W, $P_s = 100$ W, d'où
+
+$$
+\eta = \frac{P_s}{P_e} = 50\ \%.
+$$
+
+**Alimentation à découpage (transistor en interrupteur).** Le transistor est alternativement **saturé** (fermé) pendant $\alpha T$ et **bloqué** (ouvert) : $u_s$ vaut 20 V puis 0, $i_s$ vaut 20 A puis 0 ; les valeurs moyennes sont $\langle u_s \rangle = 10$ V et $\langle i_s \rangle = 10$ A, la puissance instantanée vaut 400 W puis 0, soit $\langle p_s \rangle = 200$ W. Le transistor ne dissipe rien ($P_{Tr} = 0$ W, en négligeant $v_{CE\,sat}$), donc $P_s = P_e = 200$ W et $\eta = 100\ \%$ (@fig-lineaire-decoupage).
+
+![Alimentation à découpage de l'exemple : commande, tension et courant de sortie, puissance instantanée ($\alpha = 0{,}5$). En pointillés gris : valeurs moyennes. D'après le support [cours, p. 11], redessinée.](../figures/01-lineaire-decoupage.svg){#fig-lineaire-decoupage}
+
+::: {.complement}
+Les deux montages ne délivrent pas la même chose : le linéaire fournit une tension **continue** de 10 V (100 W), le découpage une tension **hachée** de valeur moyenne 10 V (200 W, car $\langle u_s i_s \rangle = \langle u_s^2 \rangle / R = \alpha U_e^2/R \neq \langle u_s \rangle^2/R$). Pour obtenir une tension continue, il faut ajouter un **filtre** LC sans pertes (stockage à l'échelle de la période de découpage, [chapitre 6](06-composants-passifs-puissance.qmd#sec-stockage-decoupage)) : c'est l'objet des hacheurs du chapitre 2.
+:::
+
+### Intérêts et limites de la commutation {#sec-interet-commutation}
+
+Intérêt du fonctionnement « en commutation » [cours, p. 12] :
+
+- rendement considérablement meilleur ;
+- grande possibilité de réglage, puisque la puissance dissipée dans le ballast ne limite plus ;
+- grande compacité ;
+- coût réduit.
+
+Inconvénients du découpage :
+
+- contrôle parfois plus complexe ;
+- durée de vie parfois limitée ;
+- perturbations électromagnétiques (CEM).
+
+Limites liées à l'**interrupteur réel** :
+
+- contraintes **statiques**, liées aux résistances $R_{ON}$ et $R_{OFF}$ : **pertes par conduction** ;
+- contraintes **dynamiques**, liées à la fréquence d'utilisation : **pertes par commutation**.
+
+Ces pertes sont calculées au [chapitre 5](05-packaging-thermique.qmd#sec-pertes-composants).
+
+## Interrupteurs de puissance idéalisés {#sec-interrupteurs-ideaux}
+
+::: {#def-interrupteur-parfait}
+## Interrupteur parfait K
+
+[cours, p. 13]
+
+- état passant : chute de tension nulle, $v_K = 0$ ;
+- état bloqué : courant de fuite nul, $i_K = 0$ ;
+- commutation instantanée ($v_K$ et $i_K$ ne se croisent pas).
+
+Il n'y a donc **ni pertes par conduction, ni pertes par commutation**.
+:::
+
+Chaque composant est représenté par sa caractéristique $i_K(v_K)$ idéalisée **par segments** ; une commutation est dite **spontanée** (imposée par le circuit) ou **commandée** (par l'électrode de commande) [cours, p. 13] :
+
+| Composant | Segments | Amorçage (A) | Blocage (B) | Commande |
+|---|---|---|---|---|
+| Diode | $i_D > 0$ à $v_D = 0$ ; $v_D < 0$ à $i_D = 0$ | spontané | spontané | — |
+| Thyristor classique | $i > 0$ ; tension bidirectionnelle bloquée | commandé | spontané | $i_\text{gâchette}$ |
+| GTO | idem | commandé | commandé | $i_\text{gâchette}$ |
+| Transistor bipolaire | $i_C > 0$ ; $v_{CE} > 0$ | commandé | commandé | $i_B$ |
+| MOSFET | $i_D > 0$ ; $v_{DS} > 0$ ; conduction inverse par la **diode de structure** | commandé | commandé | $v_{GS}$ |
+| IGBT | $i_C > 0$ ; $v_{CE} > 0$ | commandé | commandé | $v_{GE}$ |
+
+::: {.complement}
+Le tableau traduit les caractéristiques dessinées en segments sur la p. 13 : un trait épais vertical (état ON) et un trait horizontal (état OFF) dans le quadrant indiqué ; pour le MOSFET, le segment vertical se prolonge dans les courants négatifs (diode de structure en antiparallèle). La « cellule de commutation » transistor + diode du chapitre 2 associe un interrupteur à amorçage et blocage commandés et une diode à commutations spontanées.
+:::
+
+## Association des sources {#sec-association-sources}
+
+Deux règles gouvernent la connexion d'un générateur et d'un récepteur par des interrupteurs [cours, p. 14] :
+
+- **associations interdites** : deux sources de **tension** en parallèle (court-circuit si leurs tensions diffèrent), deux sources de **courant** en série (circuit ouvert imposé à un courant) ;
+- **associations autorisées** : une source de tension avec une source de courant ; c'est seulement dans ce cas qu'il y a **échange d'énergie**.
+
+Le support en déduit deux familles de convertisseurs :
+
+::: {#def-convertisseurs-directs-indirects}
+## Convertisseurs directs et indirects
+
+- **Convertisseur direct** : relie directement une source de tension à une source de courant (de nature différente), avec échange d'énergie.
+- **Convertisseur indirect** : relie deux sources de **même nature** (tension–tension ou courant–courant) en passant par un **dipôle intermédiaire** de nature différente (élément de stockage), avec échange d'énergie par ce dipôle [cours, p. 14].
+:::
+
+::: {.complement}
+Une inductance en série se comporte comme une source de courant à l'échelle de la période de découpage, un condensateur en parallèle comme une source de tension ([chapitre 2](02-convertisseurs-dc-dc-non-isoles.qmd#sec-hypotheses-etude) : « renforcement du caractère source »). Le buck et le boost sont des convertisseurs directs ; le buck-boost (stockage inductif) et le Ćuk ou le SEPIC (stockage capacitif) sont indirects.
+:::
+
+## Composants actifs de puissance {#sec-composants-actifs-classification}
+
+Le support classe les composants à semiconducteur de puissance dans un plan tension (kV) – courant (A) – fréquence (kHz) [cours, p. 15] : **thyristors SCR** (*Silicon Controlled Rectifier*) et **GTO** (*Gate Turn-Off thyristor*) aux plus fortes puissances et plus basses fréquences, **IGCT** (*Insulated Gate Commutated Thyristor*), **IGBT** (*Insulated Gate Bipolar Transistor*, exemple 3,3 kV 1200 A) aux puissances intermédiaires, **MOSFET** (*Metal Oxide Semiconductor Field Effect Transistor*) aux plus hautes fréquences et plus faibles puissances.
+
+L'historique des composants actifs [cours, p. 16-17] distingue deux verrous successifs : un **verrou technologique lié aux composants de puissance** (diode au silicium en 1956, transistor MOSFET en 1962…) puis un **verrou lié à la structure des convertisseurs**.
+
+::: {.complement}
+Les p. 15 à 17 sont des graphiques sans commentaire écrit ; seules les étiquettes lisibles sont reprises. Le classement retenu (puissance décroissante, fréquence croissante : thyristor, GTO, IGCT, IGBT, MOSFET) est l'ordre usuel de ce type de diagramme.
+:::
+
+## Exercices du TD {#sec-exercices-td-ch01}
+
+Pas de TD propre à ce chapitre. La question de cours « avantages et inconvénients d'une fréquence de découpage élevée » est corrigée dans le [partiel 2022-2023](../annales/2022-2023-partiel.qmd#sec-ann2223-ex1).
+
+## À retenir {#sec-retenir-enjeux}
+
+- Électronique de puissance : traitement de l'énergie électrique de 100 µW à 100 MW (@def-electronique-puissance) ; convertisseur statique : modifie la nature de l'énergie entre deux sources (@def-convertisseur-statique).
+- Découpage : transistor en interrupteur (saturé/bloqué), rendement idéal 100 % contre 50 % pour le ballast linéaire de l'exemple (@sec-lineaire-decoupage) ; prix à payer : commande plus complexe, CEM, pertes par conduction ($R_{ON}$) et par commutation (fréquence).
+- Interrupteur parfait : $v_K = 0$ passant, $i_K = 0$ bloqué, commutation instantanée, donc aucune perte (@def-interrupteur-parfait). Diode : commutations spontanées ; transistors : amorçage et blocage commandés ; MOSFET : conduction inverse par la diode de structure.
+- Interdits : deux sources de tension en parallèle, deux sources de courant en série ; l'énergie s'échange entre source de tension et source de courant (@sec-association-sources). Direct : tension ↔ courant ; indirect : même nature, via un élément de stockage (@def-convertisseurs-directs-indirects).

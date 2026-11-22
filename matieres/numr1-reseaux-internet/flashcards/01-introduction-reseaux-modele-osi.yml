@@ -1,0 +1,172 @@
+# Flashcards — NUMR1, chapitre 1 : Introduction aux réseaux et modèle OSI.
+# Générées le 2026-11-21 à partir du cours validé (validation déléguée). Format : conventions.md § 10.
+matiere: numr1
+chapitre: 1
+cours: cours/01-introduction-reseaux-modele-osi.qmd
+ids-retires: []
+cartes:
+
+  - id: numr1-etendue-pan-lan-man-wan
+    type: definition
+    question: |
+      Que désignent PAN, LAN, MAN et WAN, et quelle est l'étendue de chacun ?
+    reponse: |
+      - PAN (*Personal Area Network*) : moins de 10-100 m (Bluetooth)
+      - LAN (*Local Area Network*) : 100 m à quelques km (Ethernet)
+      - MAN (*Metropolitan Area Network*) : 10 à 100 km (fibre optique)
+      - WAN (*Wide Area Network*) : 100 km à la terre entière (Internet, RTC, ADSL)
+    ref: tbl-etendue-reseaux
+    source: officiel
+
+  - id: numr1-familles-topologies
+    type: definition
+    question: |
+      Quelles sont les deux grandes familles de topologie, et leurs topologies types ?
+    reponse: |
+      Point à point (téléphone filaire) : étoile, maillage régulier, arbre.
+      Diffusion, réseaux multipoint (radio, télévision) : bus, anneau, satellite.
+    ref: sec-topologie
+    source: officiel
+
+  - id: numr1-baud-bit-par-seconde
+    type: piege
+    question: |
+      Que mesurent le baud et le bit par seconde ? Que valent 1 K et 1 k ?
+    reponse: |
+      Baud (Bd) : rapidité de modulation ; b/s : débit de source.
+      1 K = 1024 ($2^{10}$), 1 k = 1000 ; en télécoms, on préfère les puissances de 10. 1 octet = 8 bits.
+    ref: sec-quelques-chiffres
+    source: officiel
+
+  - id: numr1-but-normalisation
+    type: propriete
+    question: |
+      Pourquoi normaliser les protocoles réseau ? Citer quatre organismes.
+    reponse: |
+      Pour assurer l'**interopérabilité** (seule l'implémentation peut changer).
+      ISO, ITU, IEEE, AFNOR.
+    ref: sec-besoin-normalisation
+    source: officiel
+
+  - id: numr1-modele-osi-definition
+    type: definition
+    question: |
+      Que signifie OSI, qui l'a défini et quand ? Sur quels trois concepts repose-t-il ?
+    reponse: |
+      *Open System Interconnection*, défini par l'ISO en 1984 (réflexion lancée en 1977).
+      Couches, protocoles, interfaces.
+    ref: def-modele-osi
+    source: officiel
+
+  - id: numr1-systeme-ouvert
+    type: definition
+    question: |
+      Quelles sont les deux caractéristiques d'un système ouvert ?
+    reponse: |
+      Portabilité et interopérabilité (par opposition aux systèmes propriétaires).
+    ref: sec-iso-genese-osi
+    source: officiel
+
+  - id: numr1-sept-couches-osi
+    type: definition
+    question: |
+      Citer les sept couches du modèle OSI, de 1 à 7.
+    reponse: |
+      1 Physique, 2 Liaison, 3 Réseau, 4 Transport, 5 Session, 6 Présentation, 7 Application.
+    ref: tbl-sept-couches-osi
+    source: officiel
+
+  - id: numr1-couches-basses-hautes
+    type: propriete
+    question: |
+      Quelle différence entre couches basses et couches hautes du modèle OSI ?
+    reponse: |
+      Couches 1 à 3 : basses, orientées **transmission** des données.
+      Couches 4 à 7 : hautes, orientées **traitement** des données.
+    ref: sec-terminologie-osi
+    source: officiel
+
+  - id: numr1-unites-donnees-couches
+    type: definition
+    question: |
+      Quelle est l'unité de données des couches 1, 2 et 3 ?
+    reponse: |
+      Couche 1 (physique) : le bit ; couche 2 (liaison) : la trame ; couche 3 (réseau) : le paquet.
+    ref: sec-role-couches
+    source: officiel
+
+  - id: numr1-protocole-couche-n
+    type: definition
+    question: |
+      Qu'est-ce qu'un protocole de communication de couche $n$ ? Et une interface ?
+    reponse: |
+      Protocole : règles du dialogue entre couches **de même niveau** $n$ de deux systèmes différents.
+      Interface : ensemble de services proposés par une couche aux autres couches.
+    ref: def-protocole-communication
+    source: officiel
+
+  - id: numr1-routeur-couches
+    type: propriete
+    question: |
+      Quelles couches OSI un routeur implémente-t-il ?
+    reponse: |
+      Seulement les couches 1 à 3 (physique, liaison, réseau) ; les couches 4 à 7 ne sont traitées qu'aux extrémités.
+    ref: fig-osi-routeur
+    source: officiel
+
+  - id: numr1-role-couche-transport
+    type: definition
+    question: |
+      Rôle de la couche 4 (transport) ?
+    reponse: |
+      Contrôle du transport de bout en bout : adressage, découpage (fragmentation) et réassemblage dans le bon ordre, multiplexage de flux ; souvent décrite par la qualité de service (QoS).
+    ref: sec-role-couches
+    source: officiel
+
+  - id: numr1-fonctions-presentation
+    type: definition
+    question: |
+      Quelles sont les trois fonctions de la couche présentation ?
+    reponse: |
+      Formatage des données, chiffrement, compression.
+    ref: sec-role-couches
+    source: officiel
+
+  - id: numr1-quatre-primitives
+    type: definition
+    question: |
+      Quelles sont les quatre primitives de service du modèle OSI ?
+    reponse: |
+      Émission : `REQUEST` (demande), `CONFIRM` (confirmation d'émission).
+      Réception : `INDICATION` (indication de réception), `RESPONSE` (confirmation de traitement).
+    ref: def-primitive-service
+    source: officiel
+
+  - id: numr1-sap
+    type: definition
+    question: |
+      Qu'est-ce qu'un SAP ?
+    reponse: |
+      *Service Access Point* : identificateur unique par lequel une entité de couche $n$ désigne le service de la couche $n-1$ qu'elle utilise.
+    ref: def-sap
+    source: officiel
+
+  - id: numr1-relations-pdu-sdu-pci
+    type: formule
+    question: |
+      Relations entre $n$-PDU, $n$-PCI, $n$-SDU et les couches voisines ?
+    reponse: |
+      $n$-PDU = $n$-PCI + $n$-SDU ; $(n+1)$-PDU = $n$-SDU ; $n$-PDU = $(n-1)$-SDU.
+      (PDU : *Protocol Data Unit* ; PCI : *Protocol Control Information* ; SDU : *Service Data Unit*.)
+    ref: eq-pdu-sdu-pci
+    source: officiel
+
+  - id: numr1-encapsulation
+    type: methode
+    question: |
+      En quoi consistent l'encapsulation et la désencapsulation ?
+    reponse: |
+      À l'émission, chaque couche ajoute sa PCI (en-tête, parfois fin de trame) à la SDU reçue d'en haut ; à la réception, chaque couche retire sa PCI et remonte la SDU.
+      Les données de contrôle doivent rester petites devant les données utiles : rendement du protocole.
+    ref: def-encapsulation
+    source: officiel

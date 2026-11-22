@@ -1,0 +1,556 @@
+---
+title: "Synthèse d'un régulateur PIDF en temps continu"
+matiere: auto1
+chapitre: 3
+enseignants: ["Pierre Melchior"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-19
+sources:
+  - id: cours-v03
+    fichier: support/note-de-cours-melchior-v03.pdf
+    nature: officielle
+    version: "note de cours, version 03 (fichier « 4-AUTO1-AU201-CSLTCD-03-09-29 »)"
+    pages: "34-72"
+  - id: cours-ancien
+    fichier: support/note-de-cours-melchior-ancienne-version.pdf
+    nature: officielle
+    version: "note de cours d'une année antérieure"
+    pages: "61, 68"
+  - id: td1-1
+    fichier: td/td01-1-synthese-pi.pdf
+    nature: officielle
+    version: "TD 1-1 — synthèse PI (avec éléments de correction)"
+    pages: "1-7"
+  - id: td1-2
+    fichier: td/td01-2-synthese-pd.pdf
+    nature: officielle
+    version: "TD 1-2 — synthèse PD (avec éléments de correction)"
+    pages: "1-3"
+  - id: td3
+    fichier: td/td03-suite-cdc-pi-pid.pdf
+    nature: officielle
+    version: "TD 3 — suite cahier des charges, PI, PID (exercice 3, avec éléments de correction)"
+    pages: "1-4"
+  - id: notes-2023-fiche
+    fichier: notes/2023-fiche-synthese.pdf
+    nature: externe
+    pages: "6-11"
+  - id: notes-2023-pd
+    fichier: notes/2023-notes-synthese-pd.pdf
+    nature: externe
+    pages: "1"
+  - id: corrige-2023-pidf-moteur
+    fichier: corriges/2023-td-commande-pidf-moteur.pdf
+    nature: externe
+    pages: "4"
+---
+
+{{< include /_macros.qmd >}}
+
+Le [chapitre 2](02-analyse-boucle-fermee.qmd#tbl-specifications-actions) a associé une action du régulateur à chaque spécification du cahier des charges. Ce chapitre construit le régulateur **PIDF** qui réunit ces quatre actions sous une forme **produit**, étudie chaque action (proportionnelle, intégrale, dérivée, filtrage), donne les méthodes de synthèse fréquentielle des régulateurs P, PI, PD et PIDF, puis les applique aux exemples et aux TD. Toute la synthèse repose sur deux conditions à la pulsation au gain unité désirée $\omega_u$ :
+
+$$
+|C(j\omega_u)\,G(j\omega_u)| = 1 \quad (0\ \mathrm{dB}), \qquad \operatorname{Arg}[C(j\omega_u)\,G(j\omega_u)] = -180° + M_\varphi.
+$$ {#eq-conditions-wu}
+
+## Principe : la structure du PIDF {#sec-principe-pidf}
+
+L'étude de la commande a montré que **quatre actions** sont nécessaires [cours-v03, p. 34] :
+
+- **P** proportionnelle : fixer $\omega_u$, donc la **rapidité** ;
+- **I** intégrale : fixer la **précision** et le **rejet des perturbations** ;
+- **D** dérivée : fixer le **degré de stabilité** $M_\varphi$ et le premier dépassement ;
+- **F** filtrage : filtrer le **bruit** sur le signal de commande.
+
+Le support justifie la forme retenue [cours-v03, p. 35] :
+
+- **Forme somme écartée.** On pourrait écrire directement la commande $u(t) = C_P\,\varepsilon(t) + C_I\int\varepsilon(t)\,\mathrm{d}t + C_D\frac{\mathrm{d}\varepsilon(t)}{\mathrm{d}t} + \dots$, soit $C(p) = C_P + \frac{C_I}{p} + C_D\,p + \dots$ Mais on a une **somme** des actions, ce qui ne permet pas un réglage **découplé** des actions.
+- **Il faut tronquer l'action intégrale en hautes fréquences.** L'intégrateur $\frac{1}{p} = \frac{1}{j\omega}$ apporte un déphasage de $-90°$ à toutes les fréquences, notamment à $\omega_u$. On le tronque en HF, par exemple en le multipliant par $1 + p$ : $\frac{1}{p}(1 + p)$. Dans le cas général, $C_I(p) = \dfrac{1 + p/\omega_i}{p/\omega_i}$, qui apporte à $\omega_u$ le déphasage $\operatorname{Arg}[C_I(j\omega_u)] = -90° + \arctan(\omega_u/\omega_i)$.
+- **Il faut tronquer l'action dérivée en basses et hautes fréquences.** Le dérivateur $p = j\omega$ doit être tronqué en HF et en BF. Dans le cas général, on utilise $C_D(p) = \dfrac{1 + p/\omega_b}{1 + p/\omega_h}$. « Ce dérivateur annule l'action intégrale en basses fréquences, et amplifie le bruit en hautes fréquences. De plus, il n'apporte que $+90°$. »
+
+::: {.complement}
+Lecture de la dernière phrase (Claude) : ces trois défauts sont ceux du dérivateur **pur** $p$ (gain nul en BF, qui compenserait une intégration ; gain croissant sans limite en HF ; phase constante de $+90°$), et justifient la troncature. Le dérivateur tronqué $C_D$ a un gain BF de 1 et un gain HF fini, égal à $\omega_h/\omega_b$ (@sec-action-d).
+:::
+
+::: {#def-pidf}
+## Régulateur PIDF
+
+Pour synthétiser un correcteur PIDF, la synthèse s'effectue dans le **domaine fréquentiel**, ce qui permet un **réglage découplé** de chaque action ; on utilise la structure **produit** [cours-v03, p. 36] :
+
+$$
+C(p) = \underbrace{C_0}_{\text{P}} \cdot \underbrace{\frac{1 + \frac{p}{\omega_i}}{\frac{p}{\omega_i}}}_{\text{I}} \cdot \underbrace{\frac{1 + \frac{p}{\omega_b}}{1 + \frac{p}{\omega_h}}}_{\text{D}} \cdot \underbrace{\frac{1}{1 + \frac{p}{\omega_f}}}_{\text{F}} = C_0\,C_I(p)\,C_D(p)\,C_F(p).
+$$ {#eq-pidf}
+:::
+
+Différentes possibilités en découlent, selon les actions retenues : P, PI, PD, PF, PID, PIF, PDF, PIDF [cours-v03, p. 36].
+
+## Action proportionnelle (P) {#sec-action-p}
+
+$C(p) = C_0$ : un seul degré de liberté. Le support compte 5 possibilités, dont 3 principales [cours-v03, p. 37-38] ; le gain n'affecte pas la phase.
+
+::: {#prp-synthese-p}
+## Synthèse d'un régulateur P
+
+**1. On fixe la rapidité**, donc $t_r$, donc $\omega_u = 3/t_r$ [cours-v03, p. 37]. On veut $|\beta(j\omega_u)| = 1$, c'est-à-dire $C_0\,|G(j\omega_u)| = 1$ :
+
+$$
+C_0 = \frac{1}{|G(j\omega_u)|}, \quad \text{ou} \quad C_{0\,\mathrm{dB}} = -|G(j\omega_u)|_\mathrm{dB}, \quad C_0 = 10^{C_{0\,\mathrm{dB}}/20}.
+$$ {#eq-c0-p}
+
+On en déduit la précision $\varepsilon_s$ et le degré de stabilité : $M_\varphi = \operatorname{Arg}[G(j\omega_u)] - (-180°)$.
+
+**2. On fixe le degré de stabilité**, donc $M_\varphi$ [cours-v03, p. 38]. On cherche $\omega_u$ tel que $\operatorname{Arg}[\beta(j\omega_u)] = \operatorname{Arg}[G(j\omega_u)] = -180° + M_\varphi$, on mesure $|G(j\omega_u)|$, d'où $C_0$ par @eq-c0-p ; on en déduit la précision et la rapidité ($t_r = 3/\omega_u$).
+
+**3. On fixe la précision** (erreur statique), dans le cas où $G(p)$ n'a pas d'action intégrale : $\varepsilon_s$ donne $C_0$ ; on trace $|\beta(j\omega)|_\mathrm{dB}$ et $\operatorname{Arg}[\beta(j\omega)]$ et on en déduit $\omega_u$, la rapidité $t_r$ et la marge de phase [cours-v03, p. 38].
+:::
+
+::: {.a-verifier .tranche #av-erreur-statique-p}
+**Source** [cours-v03, p. 38] : « On a $\varepsilon_s = \frac{C_0G_0}{1 + C_0G_0}$, d'où $C_0$ ».
+
+**Problème** : contredit le tableau des erreurs [cours-v03, p. 20], $\varepsilon_s = \frac{e_0}{1 + \beta_0}$ avec $\beta_0 = C_0G_0$ ([chapitre 2](02-analyse-boucle-fermee.qmd#prp-erreurs-permanentes)). Avec la formule de la p. 38, l'erreur tendrait vers 1 quand le gain augmente, à l'inverse du comportement attendu ; $\frac{C_0G_0}{1 + C_0G_0}$ est la **valeur finale de la sortie** pour un échelon unité, pas l'erreur.
+
+**Proposition** : $\varepsilon_s = \dfrac{e_0}{1 + C_0G_0}$ (erreur relative $\dfrac{1}{1 + C_0G_0}$), d'où $C_0 = \dfrac{1}{G_0}\left(\dfrac{e_0}{\varepsilon_s} - 1\right)$.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19). Tranche aussi le bloc `av-fiche-auto1-erreur-statique-p38` de la fiche de révision.
+:::
+
+Exemples d'application : [TD 1-1, questions 2 et 5](#sec-td1-pi) [cours-v03, p. 39].
+
+## Action intégrale (I) {#sec-action-i}
+
+### Pas d'action intégrale pure {#sec-integrale-pure}
+
+Une action intégrale pure, $C(p) = C_0/p$ [cours-v03, p. 40] :
+
+- modifie le gain autour de $\omega_u$ et en hautes fréquences ;
+- apporte un déphasage de $-90°$ à **toutes** les fréquences, notamment à $\omega_u$.
+
+### Intégrateur tronqué en hautes fréquences {#sec-integrateur-tronque}
+
+::: {#def-action-integrale}
+## Action intégrale tronquée
+
+$$
+C(p) = C_0\,\frac{1 + \dfrac{p}{\omega_i}}{\dfrac{p}{\omega_i}}, \qquad \omega_i = \frac{1}{\tau_i},
+$$ {#eq-action-integrale}
+
+avec deux paramètres, $C_0$ et $\omega_i$ [cours-v03, p. 41]. Le gain décroît de $-20$ dB/décade jusqu'à $\omega_i$ puis devient constant ; l'argument passe de $-90°$ à $0°$ ($-45°$ à $\omega_i$).
+:::
+
+Réponse en fréquences [cours-v03, p. 42-43] :
+
+$$
+|C(j\omega)| = C_0\,\frac{\sqrt{1 + \left(\frac{\omega}{\omega_i}\right)^2}}{\frac{\omega}{\omega_i}}, \qquad \operatorname{Arg}[C(j\omega)] = -90° + \arctan\left(\frac{\omega}{\omega_i}\right),
+$$ {#eq-integrale-frequence}
+
+en particulier à $\omega_u$ : $|C(j\omega_u)| = C_0\sqrt{1 + (\omega_u/\omega_i)^2}\,/\,(\omega_u/\omega_i)$ et $\operatorname{Arg}[C(j\omega_u)] = -90° + \arctan(\omega_u/\omega_i)$.
+
+::: {.notes-externes}
+Valeurs de l'intégrateur à $\omega_u$ selon le choix de $\omega_i$ [notes-2023-fiche, p. 6] :
+
+| $\omega_i$ | module (dB) | argument (°) |
+|---|---|---|
+| $\omega_u/10$ | 0 | $-5{,}7$ |
+| $\omega_u/5$ | 0 | $-11{,}3$ |
+| $\omega_u/2$ | +1 | $-26{,}6$ |
+| $\omega_u$ | +3 | $-45$ |
+:::
+
+![Diagrammes de Bode de l'intégrateur tronqué $C_I$ (gauche, $\omega_i = \omega_u/10$, $\omega_u/5$, $\omega_u/2$) et du filtre $C_F$ (droite, $\omega_f = 10\,\omega_u$, $5\,\omega_u$, $2\,\omega_u$), pulsation normalisée par $\omega_u$. À $\omega_u$ : $+0{,}04$, $+0{,}17$, $+0{,}97$ dB et $-5{,}7°$, $-11{,}3°$, $-26{,}6°$ pour $C_I$ (valeurs opposées pour $C_F$). D'après le support [cours-v03, p. 41-43 et 61-63], recalculée.](../figures/03-actions-i-f.svg){#fig-actions-i-f}
+
+## Synthèse d'un régulateur PI {#sec-synthese-pi}
+
+On veut, à la pulsation $\omega_u$ connue, les conditions @eq-conditions-wu ; trois possibilités [cours-v03, p. 44-47].
+
+::: {#prp-synthese-pi}
+## Trois méthodes de synthèse d'un PI
+
+**1re méthode : on choisit $\omega_i$** [cours-v03, p. 45]. On en déduit le déphasage apporté par l'intégrateur à $\omega_u$, $\operatorname{Arg}[C(j\omega_u)] = -90° + \arctan(\omega_u/\omega_i)$, puis $\operatorname{Arg}[\beta(j\omega_u)] = -90° + \arctan(\omega_u/\omega_i) + \operatorname{Arg}[G(j\omega_u)]$, puis la marge de phase $M_\varphi = \operatorname{Arg}[\beta(j\omega_u)] - (-180°)$. Enfin $C_0$ est tel que $|C(j\omega_u)G(j\omega_u)| = 1$ :
+
+$$
+C_0\,\frac{\sqrt{1 + \left(\frac{\omega_u}{\omega_i}\right)^2}}{\frac{\omega_u}{\omega_i}}\,|G(j\omega_u)| = 1.
+$$ {#eq-c0-pi}
+
+**2e méthode : on fixe le déphasage $\operatorname{Arg}[C(j\omega_u)]$ apporté à $\omega_u$** [cours-v03, p. 46]. On en déduit $\omega_i$ par $\operatorname{Arg}[C(j\omega_u)] = -90° + \arctan(\omega_u/\omega_i)$, puis $C_0$ par @eq-c0-pi.
+
+**3e méthode : on fixe la marge de phase** [cours-v03, p. 47]. On en déduit $\operatorname{Arg}[C(j\omega_u)G(j\omega_u)] = -180° + M_\varphi$, on calcule $\operatorname{Arg}[G(j\omega_u)]$, on en déduit $\operatorname{Arg}[C(j\omega_u)]$, puis $\omega_i$ tel que $\operatorname{Arg}[C(j\omega_u)] = -90° + \arctan(\omega_u/\omega_i)$, puis $C_0$ par @eq-c0-pi.
+:::
+
+::: {.complement}
+Conditions et ordres de grandeur (Claude). Le PI ne peut que **retarder** la phase à $\omega_u$ ($-90° < \operatorname{Arg}[C_I] < 0$) : la 3e méthode n'a de solution que si $\operatorname{Arg}[G(j\omega_u)] > -180° + M_\varphi$. Sinon, il faut une avance de phase (action D, @sec-action-d). Choisir $\omega_i$ loin sous $\omega_u$ ($\omega_u/10$) coûte peu de phase mais rend la convergence finale lente (pôle de la boucle fermée près de $\omega_i$) ; $\omega_i = \omega_u/5$ ou $\omega_u/2$ accélère l'intégration au prix de $11°$ ou $27°$ de phase.
+:::
+
+Exemples d'application : [TD 1-1, questions 6 à 8](#sec-td1-pi) et [TD 3](#sec-td3-synthese) [cours-v03, p. 48].
+
+## Action dérivée (D) {#sec-action-d}
+
+::: {#def-action-derivee}
+## Action dérivée (avance de phase)
+
+$$
+C(p) = C_0\,C_D(p) = C_0\,\frac{1 + \dfrac{p}{\omega_b}}{1 + \dfrac{p}{\omega_h}}, \qquad \omega_b < \omega_h,
+$$ {#eq-action-derivee}
+
+avec trois paramètres, $C_0$, $\omega_b$ et $\omega_h$ [cours-v03, p. 49].
+:::
+
+### Caractérisation {#sec-caracterisation-d}
+
+On pose $\omega_h/\omega_b = a$ et on choisit $\omega_u$, pulsation au gain unité en boucle ouverte, comme **pulsation centrale** du régulateur. Dans l'échelle logarithmique, on a un écart $\sqrt{a}$ entre les différentes pulsations [cours-v03, p. 50] :
+
+$$
+\frac{\omega_h}{\omega_u} = \frac{\omega_u}{\omega_b} = \sqrt{a}, \qquad \text{d'où} \qquad \omega_b = \frac{\omega_u}{\sqrt{a}}, \quad \omega_h = \omega_u\sqrt{a}.
+$$ {#eq-pulsations-d}
+
+L'avance de phase apportée à $\omega_u$ vaut [cours-v03, p. 50] :
+
+$$
+\phi_m = \operatorname{Arg}[C(j\omega_u)] = \arctan\left(\frac{\omega_u}{\omega_b}\right) - \arctan\left(\frac{\omega_u}{\omega_h}\right) = \arctan\sqrt{a} - \arctan\frac{1}{\sqrt{a}},
+$$
+
+d'où
+
+$$
+a = \frac{1 + \sin\phi_m}{1 - \sin\phi_m}.
+$$ {#eq-a-phim}
+
+::: {.complement}
+Étape omise par le support (« … ») : avec $\tan\phi_m = \dfrac{\sqrt{a} - 1/\sqrt{a}}{1 + 1} = \dfrac{a - 1}{2\sqrt{a}}$, on obtient $\sin\phi_m = \dfrac{a - 1}{a + 1}$, que l'on inverse en $a = \dfrac{1 + \sin\phi_m}{1 - \sin\phi_m}$ (Claude). L'avance de phase est **maximale** à $\omega_u$, moyenne géométrique de $\omega_b$ et $\omega_h$.
+:::
+
+Concernant le module, à $\omega_u$ et en hautes fréquences [cours-v03, p. 51-52] :
+
+$$
+|C_D(j\omega_u)| = \frac{\sqrt{1 + (\omega_u/\omega_b)^2}}{\sqrt{1 + (\omega_u/\omega_h)^2}} = \frac{\sqrt{1 + (\sqrt{a})^2}}{\sqrt{1 + (1/\sqrt{a})^2}} = \sqrt{a}, \qquad \lim_{\omega \to \infty}|C_D(j\omega)| = \frac{\omega_h}{\omega_b} = a.
+$$ {#eq-module-d}
+
+::: {.notes-externes}
+Bode du PD tracé par l'ancien élève [notes-2023-pd, p. 1] : gain de $C_0$ en BF à $C_0\,a$ en HF, $10\log a$ au-dessus du gain BF à $\omega_u$ ; bosse de phase centrée sur $\omega_u$, de hauteur $\phi_m$. En marge : « plus on monte $\phi_m$, plus on monte le pic de commande, qui se lit à la fréquence la plus haute » ; et un rappel de calculer $\sin\phi_m$ avec $\phi_m$ en degrés.
+:::
+
+![Diagramme de Bode de l'action dérivée $C_D$ centrée sur $\omega_u$, pour $\phi_m = 45°$ ($a = 5{,}83$) : gain $\sqrt{a}$ (soit $10\log a = 7{,}7$ dB) à $\omega_u$ et $a$ ($15{,}3$ dB) en HF, asymptotes en pointillés gris. D'après le support [cours-v03, p. 49-52] et les notes externes [notes-2023-pd, p. 1], recalculée.](../figures/03-avance-phase.svg){#fig-avance-phase}
+
+## Synthèse d'un régulateur PD {#sec-synthese-pd}
+
+On veut $\omega_u$, pulsation au gain unité désirée en boucle ouverte, et la marge de phase $M_\varphi$, donc les conditions @eq-conditions-wu. On a à $\omega_u$, par calcul ou mesure, $|G(j\omega_u)|$ et $\operatorname{Arg}[G(j\omega_u)]$ ; le régulateur $C(j\omega)$ apporte la **différence** à $\omega_u$ [cours-v03, p. 53].
+
+::: {#prp-synthese-pd}
+## Synthèse d'un régulateur PD
+
+[cours-v03, p. 54]
+
+1. Avance de phase à apporter : $\phi_m = \operatorname{Arg}[C(j\omega_u)G(j\omega_u)] - \operatorname{Arg}[G(j\omega_u)] = -180° + M_\varphi - \operatorname{Arg}[G(j\omega_u)]$.
+2. $a = \dfrac{1 + \sin\phi_m}{1 - \sin\phi_m}$, puis $\omega_b = \omega_u/\sqrt{a}$ et $\omega_h = \omega_u\sqrt{a}$.
+3. Le gain $C_0$ règle le module de la boucle ouverte corrigée à 0 dB pour la pulsation $\omega_u$ désirée : $|C(j\omega_u)G(j\omega_u)|_\mathrm{dB} = 20\log C_0 + 10\log a + |G(j\omega_u)|_\mathrm{dB} = 0$ dB ; ou, pas en dB, $C_0\sqrt{a}\,|G(j\omega_u)| = 1$ :
+$$
+C_0 = \frac{1}{\sqrt{a}\,|G(j\omega_u)|}.
+$$ {#eq-c0-pd}
+:::
+
+::: {.a-verifier .tranche #av-notation-pulsations-pd}
+**Source** [cours-v03, p. 54] : la diapositive de méthode note « $\omega_a = \frac{1}{\tau_a} = \frac{\omega_u}{\sqrt{a}}$ » et « $\omega_b = \frac{1}{\tau_b} = \omega_u\sqrt{a}$ », puis, plus bas, « $\omega_b = \omega_u/\sqrt{a}$, $\omega_h = \omega_u\sqrt{a}$ ».
+
+**Problème** : la première paire (extrait d'un autre document) appelle $\omega_b$ la pulsation **haute**, alors que partout ailleurs (p. 49-53, TD) $\omega_b$ est la pulsation **basse** : risque de confusion entre les deux pulsations du PD.
+
+**Proposition** : harmoniser avec la structure @eq-action-derivee : $\omega_b = \omega_u/\sqrt{a}$ (basse), $\omega_h = \omega_u\sqrt{a}$ (haute) ; $\omega_a$ n'est pas utilisée.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+Exemple d'application : [TD 1-2, question 9](#sec-td1-pd) [cours-v03, p. 55].
+
+## Limitations du PD et pic de commande ; PIDnF {#sec-limitations-pd}
+
+Le maximum théorique d'avance de phase apportée par cette structure est $+90°$. En pratique, on se limite à **$+70°$**, à cause de l'amplification HF du correcteur, $C_0\,a$ : plus l'avance de phase est grande, plus $a$ est grand et plus le gain HF du régulateur est important, d'où [cours-v03, p. 56] :
+
+- l'amplification du bruit ;
+- l'augmentation du pic de commande, avec un risque de saturation.
+
+Le pic de commande à $0^+$, pour un échelon de consigne d'amplitude $e_0$, vaut l'amplitude de la consigne fois le gain HF du régulateur ([chapitre 2](02-analyse-boucle-fermee.qmd#prp-pic-commande)), soit ici [cours-v03, p. 57] :
+
+$$
+u(0^+) = C_0\,a\,e_0.
+$$ {#eq-pic-pd}
+
+C'est le critère qui permet de vérifier la **validité** de la commande et son **optimalité** (choix de $\omega_u$…) [cours-v03, p. 58].
+
+**Solutions** : pour obtenir des avances de phase plus importantes et/ou limiter le gain HF du régulateur, on fait **$n$ avances de phase identiques**, qui apportent chacune l'avance de phase totale divisée par $n$ [cours-v03, p. 58] :
+
+$$
+C(p) = C_0\left(\frac{1 + \frac{p}{\omega_b}}{1 + \frac{p}{\omega_h}}\right)^{n}.
+$$
+
+::: {#prp-n-avances}
+## Généralisation à $n$ avances de phase
+
+On veut l'avance de phase totale [cours-v03, p. 59]
+
+$$
+\phi'_m = \operatorname{Arg}[C(j\omega_u)G(j\omega_u)] - \operatorname{Arg}[G(j\omega_u)] = -180° + M_\varphi - \operatorname{Arg}[G(j\omega_u)].
+$$
+
+On cherche $n$ tel que $\phi_m = \phi'_m/n < 70°$, d'où $a = \dfrac{1 + \sin\phi_m}{1 - \sin\phi_m}$, $\omega_b = \omega_u/\sqrt{a}$, $\omega_h = \omega_u\sqrt{a}$, et
+
+$$
+C_0\left(\sqrt{a}\right)^n|G(j\omega_u)| = 1 \;\Longrightarrow\; C_0 = \frac{1}{\left(\sqrt{a}\right)^n|G(j\omega_u)|}, \qquad u(0^+) = C_0\,a^n\,e_0.
+$$ {#eq-n-avances}
+:::
+
+Avec les actions I et F, la structure s'appelle **PID$^n$F** [cours-ancien, p. 61] :
+
+$$
+C(p) = C_0\,\frac{1 + \frac{p}{\omega_i}}{\frac{p}{\omega_i}}\left(\frac{1 + \frac{p}{\omega_b}}{1 + \frac{p}{\omega_h}}\right)^{n}\frac{1}{1 + \frac{p}{\omega_f}}.
+$$ {#eq-pidnf}
+
+::: {.complement}
+Pourquoi $n$ avances réduisent le pic (Claude) : pour une même avance totale $\phi'_m$, $C_0\,a^n = a^{n/2}/|G(j\omega_u)|$ ; or $a^{n/2}$, gain HF relatif à $\omega_u$, décroît quand $n$ augmente (pour $\phi'_m = 52°$ : $\sqrt{8{,}43} = 2{,}90$ pour $n = 1$, $2{,}56$ pour $n = 2$, $2{,}50$ pour $n = 4$). Le gain ne diminue presque plus au-delà de $n = 2$ (@tbl-solutions-pidf).
+:::
+
+## Action de filtrage (F) {#sec-action-f}
+
+::: {#def-action-filtrage}
+## Action de filtrage
+
+$$
+C(p) = \frac{1}{1 + \dfrac{p}{\omega_f}}, \qquad |C(j\omega)| = \frac{1}{\sqrt{1 + \left(\frac{\omega}{\omega_f}\right)^2}}, \qquad \operatorname{Arg}[C(j\omega)] = -\arctan\left(\frac{\omega}{\omega_f}\right),
+$$ {#eq-action-filtrage}
+
+en particulier à $\omega_u$ : $|C(j\omega_u)| = 1/\sqrt{1 + (\omega_u/\omega_f)^2}$ et $\operatorname{Arg}[C(j\omega_u)] = -\arctan(\omega_u/\omega_f)$ [cours-v03, p. 61-63].
+:::
+
+::: {.notes-externes}
+Valeurs du filtre à $\omega_u$ [notes-2023-fiche, p. 7] : $\omega_f = 10\,\omega_u$ : 0 dB, $-5{,}7°$ ; $5\,\omega_u$ : 0 dB, $-11{,}3°$ ; $2\,\omega_u$ : $-1$ dB, $-26{,}6°$ ; $\omega_u$ : $-3$ dB, $-45°$ (voir aussi la @fig-actions-i-f).
+:::
+
+## Méthodologie de synthèse d'un PIDF {#sec-methodologie-pidf}
+
+La synthèse utilise [cours-v03, p. 64] :
+
+- $\omega_u$, la pulsation au gain unité désirée (en rad/s) ;
+- $\operatorname{Arg}[C(j\omega_u)G(j\omega_u)]$, l'argument désiré de la boucle ouverte à $\omega_u$, qui dépend de la marge de phase désirée $M_\varphi$ ;
+- sachant que $|C(j\omega_u)G(j\omega_u)|_\mathrm{dB} = 0$ dB par définition ;
+- et deux grandeurs à **mesurer** : $|G(j\omega_u)|_\mathrm{dB}$ et $\operatorname{Arg}[G(j\omega_u)]$, module et argument du procédé à $\omega_u$ ;
+
+avec le régulateur @eq-pidf, $C = C_0\,C_I\,C_D\,C_F$.
+
+::: {.complement}
+**Étapes**, telles qu'elles sont suivies dans l'exemple du support (@sec-exemple-pidf) et dans les TD (synthèse de Claude) :
+
+1. Traduire le cahier des charges : $\omega_u = 3/t_r$ ; $M_\varphi$ d'après $D_1$ ([chapitre 2](02-analyse-boucle-fermee.qmd#prp-depassement-marge)) ; besoin d'intégration (précision, rejet).
+2. Mesurer ou calculer $|G(j\omega_u)|$ et $\operatorname{Arg}[G(j\omega_u)]$.
+3. Placer les actions I et F loin de $\omega_u$ pour qu'elles déphasent peu : $\omega_i = \omega_u/10$, $\omega_f = 10\,\omega_u$ ($-5{,}7°$ chacune).
+4. Avance de phase totale : $\phi'_m = -180° + M_\varphi - (\operatorname{Arg}[G(j\omega_u)] + \operatorname{Arg}[C_I(j\omega_u)] + \operatorname{Arg}[C_F(j\omega_u)])$ ; si $\phi'_m \leq 0$, pas d'action D.
+5. Choisir $n$ tel que $\phi'_m/n < 70°$ ; calculer $a$, $\omega_b$, $\omega_h$ (@eq-n-avances).
+6. $C_0 = 1/\left((\sqrt{a})^n|G(j\omega_u)|\right)$ ; le support néglige les modules de $C_I$ et $C_F$ à $\omega_u$ (0 dB à $\pm 0{,}04$ dB près pour $\omega_u/10$ et $10\,\omega_u$).
+7. Vérifier le pic de commande $u(0^+) = C_0\,a^n\,e_0 < U_{\max}$ ; sinon, reprendre (@sec-exemple-pidf).
+:::
+
+## Exemple d'application du support {#sec-exemple-pidf}
+
+L'exemple est présenté comme la « suite TD 3 » [cours-v03, p. 66] ; ses données sont celles de l'exemple 2 du TD 1-2 : on veut $t_r = 0{,}15$ s, une marge de phase de 60° et une précision statique parfaite ; les mesures sur le procédé à $\omega_u$ donnent $\operatorname{Arg}[G(j\omega_u)] = -160°$ et $|G(j\omega_u)|_\mathrm{dB} = -8$ dB [td1-2, p. 3].
+
+### Régulateur initial {#sec-exemple-pidf-initial}
+
+Avec $t_r = 0{,}15$ s et $D_1 = 10\ \%$ : $\omega_u = 20$ rad/s et $M_\varphi = 60°$ ; $\omega_i = \omega_u/10 = 2$ rad/s, $\omega_f = 10\,\omega_u = 200$ rad/s ; $\phi'_m = 52°$, $\omega_b = 6{,}90$ rad/s, $\omega_h = 58{,}82$ rad/s, $C_0 = 0{,}87$ [cours-v03, p. 66] :
+
+$$
+C(p) = 0{,}87\,\frac{1 + \frac{p}{2}}{\frac{p}{2}}\cdot\frac{1 + \frac{p}{6{,}90}}{1 + \frac{p}{58{,}82}}\cdot\frac{1}{1 + \frac{p}{200}}.
+$$
+
+::: {.complement}
+Recalcul (Claude) : $\phi'_m = -120° - (-160° - 5{,}7° - 5{,}7°) = 51{,}4° \approx 52°$ ; $a = (1 + \sin 52°)/(1 - \sin 52°) = 8{,}43$, $\sqrt{a} = 2{,}904$ ; $\omega_b = 20/2{,}904 = 6{,}89$ rad/s ; $C_0 = 1/(2{,}904 \times 10^{-8/20}) = 0{,}865$.
+:::
+
+::: {.a-verifier .tranche #av-omega-h-exemple}
+**Source** [cours-v03, p. 66] : « $\omega_h = 58{,}82$ rad/s » (avec $a = 8{,}43$, $\omega_u = 20$ rad/s).
+
+**Problème** : $\omega_h = \omega_u\sqrt{a} = 20\sqrt{8{,}43} = 58{,}1$ rad/s. Écart de calcul sans effet sur la méthode (la valeur 58,82 est reprise dans le régulateur et dans l'ancienne version [cours-ancien, p. 68]).
+
+**Proposition** : $\omega_h \approx 58{,}1$ rad/s.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19). Tranche, avec `av-avance-4e-solution`, le bloc `av-fiche-auto1-arrondis-pidf` de la fiche de révision.
+:::
+
+**Pic de commande** [cours-v03, p. 66] : $u(0^+) = C_0\,a\,e_0 = 0{,}87 \times 8{,}43\,e_0 = 7{,}3\,e_0$. Il faut $u(0^+) < U_{\max}$. Avec $U_{\max} = 10$ V :
+
+- $e_0 = 0{,}1$ V : la commande ne sature pas, $u(0^+) = 0{,}73$ V : **sous-optimal** ;
+- $e_0 = 1$ V : la commande ne sature pas, $u(0^+) = 7{,}3$ V : **bien** ;
+- $e_0 = 2$ V : la commande **sature**, $u(0^+) = 14{,}6$ V ; il faut synthétiser un nouveau régulateur.
+
+::: {.complement}
+Avec l'action F, $C(p)$ est strictement propre : la limite de la [formule du pic de commande](02-analyse-boucle-fermee.qmd#eq-pic-commande) vaut 0 et le pic ne se produit pas exactement à $0^+$ mais juste après, une fois le filtre établi (Claude). $C_0\,a$ est le gain du régulateur sur le palier entre $\omega_h$ et $\omega_f$ : c'est une **majoration** du pic. Ici, $\omega_f/\omega_h \approx 3{,}4$ seulement, et le gain réel du régulateur ne dépasse pas 5,7 (@fig-pidf-exemple) : l'estimation $7{,}3\,e_0$ est prudente.
+:::
+
+### Optimisation du régulateur {#sec-exemple-pidf-optimisation}
+
+Pour essayer d'optimiser le régulateur, il faut **diminuer $C_0\,a$** [cours-v03, p. 67]. On peut aussi rendre la commande plus performante :
+
+- action intégrale plus rapide, mais elle apportera plus de déphasage à $\omega_u$ ;
+- action de filtrage plus tôt, mais elle apportera plus de déphasage à $\omega_u$ ;
+- premier dépassement plus faible, donc meilleur degré de stabilité, donc marge de phase plus grande ;
+- temps de réponse plus faible, donc $\omega_u$ plus grande, mais $|\operatorname{Arg}[G(j\omega_u)]|$ plus grand.
+
+Tous ces points conduisent à une **avance de phase plus grande** [cours-v03, p. 67]. Le support essaie cinq solutions [cours-v03, p. 68-72] :
+
+| Solution | Changement | $\omega_i$ (rad/s) | $\phi'_m$ | $n$ | $\phi_m$ | $a$ | $\omega_b$ ; $\omega_h$ (rad/s) | $C_0$ | $C_0\,a^n$ |
+|---|---|---|---|---|---|---|---|---|---|
+| initiale | — | 2 | 52° | 1 | 52° | 8,43 | 6,90 ; 58,82 | 0,87 | 7,3 |
+| 1re | $n = 2$ | 2 | 52° | 2 | 26° | 2,56 | 12,5 ; 32 | 0,98 | 6,41 |
+| 2e | $n = 4$ | 2 | 52° | 4 | 13° | 1,58 | 15,9 ; 25,14 | 1 | 6,23 |
+| 3e | $M_\varphi = 50°$ | 2 | 42° | 2 | 21° | 2,11 | 13,76 ; 29,05 | 1,19 | 5,3 |
+| 4e | $\omega_i = \omega_u/5$ | 4 | 57,3° | 1 | 57,3° | 11,6 | 5,86 ; 68,2 | 0,74 | 8,58 |
+| 5e | $\omega_i = \omega_u/5$, $n = 2$ | 4 | 57,3° | 2 | 28,65° | 2,84 | 11,90 ; 33,6 | 0,88 | 7,09 |
+
+: Solutions du support pour l'exemple ($\omega_u = 20$ rad/s, $\omega_f = 200$ rad/s, $M_\varphi = 60°$ sauf 3e solution) ; $u(0^+) = C_0\,a^n\,e_0$ [cours-v03, p. 66-72]. {#tbl-solutions-pidf}
+
+Remarques du support :
+
+- 3e solution : diminuer $\omega_u$ ou la marge de phase, ou écarter les actions I et F pour apporter moins de déphasage à $\omega_u$ ; on réduit la marge de phase souhaitée à $M_\varphi = 50°$, d'où $\phi'_m = -130° - (-160° - 6° - 6°) = 42°$. Avec $5{,}3\,e_0$, la commande « dépasse encore un peu pour $e_0 = 2$ V ; refaire avec $M_\varphi = 45°$ ou plus petite » [cours-v03, p. 70].
+- 4e solution : $\omega_i = \omega_u/5 = 4$ rad/s (intégration deux fois plus rapide), mais le déphasage apporté à $\omega_u$ sera de $-11{,}3°$ : $\phi'_m = -120° - (-160° - 11{,}3° - 5{,}7°) = 57{,}3°$ [cours-v03, p. 71].
+- 5e solution : même $\phi'_m$ répartie sur $n = 2$ avances ; $C_0 = 1/(1{,}68^2 \times 10^{-8/20}) = 0{,}88$ [cours-v03, p. 72].
+
+::: {.a-verifier .tranche #av-avance-4e-solution}
+**Source** [cours-v03, p. 71] : « $\phi'_m = -120° - (-160° - 11{,}3° - 5{,}7°) = 57{,}3°$ ».
+
+**Problème** : le calcul donne $-120° + 177° = 57{,}0°$. La suite (4e et 5e solutions : $a = 11{,}6$ et $2{,}84$) est calculée avec 57,3°.
+
+**Proposition** : $\phi'_m = 57{,}0°$ ; avec cette valeur, $a = 11{,}4$ ($n = 1$) et $2{,}82$ ($n = 2$), et les pics $8{,}5\,e_0$ et $7{,}1\,e_0$ : conclusions inchangées.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19) ; le tableau garde les valeurs du support.
+:::
+
+![Gain des régulateurs de l'exemple : régulateur initial ($n = 1$), 1re solution ($n = 2$) et 2e solution ($n = 4$) ; en pointillés, les estimations $C_0\,a^n$ du gain HF (7,3, 6,4 et 6,2). Le filtre ($\omega_f = 200$ rad/s) fait redescendre le gain avant que le palier soit atteint. Valeurs du support [cours-v03, p. 66, 68, 69], recalculée.](../figures/03-pidf-exemple.svg){#fig-pidf-exemple}
+
+::: {.complement}
+Bilan (Claude) : répartir l'avance de phase sur plusieurs cellules ($n = 2$) gagne environ 12 % sur le pic, au-delà presque rien ; réduire la marge de phase (3e solution) est le levier le plus efficace mais dégrade le premier dépassement ; accélérer l'intégration (4e) augmente l'avance nécessaire, donc le pic, ce que $n = 2$ (5e) compense en partie.
+:::
+
+## Exercices du TD {#sec-exercices-td-pidf}
+
+### TD 1-1 : synthèse P et PI {#sec-td1-pi}
+
+Procédé de l'exemple 1 [td1-1, p. 1] :
+
+$$
+G(p) = \frac{150\left(1 + \frac{p}{400}\right)}{\left(1 + \frac{p}{10}\right)\left(1 + \frac{p}{40}\right)\left(1 + \frac{p}{60}\right)}.
+$$ {#eq-g-td1}
+
+::: {#exr-td1-pi}
+## TD 1-1 [td1-1, p. 1-7]
+
+1. Tracer les diagrammes de Bode et de Nichols de $G(j\omega)$.
+2. Déterminer le gain $C_0$ pour avoir une marge de phase de 60°.
+3. Vérifier en boucle ouverte et en boucle fermée. 4. Étude temporelle.
+5. Déterminer la pulsation $\omega_0$ pour laquelle l'argument du procédé est de $-100°$.
+6. On veut fixer la rapidité, $\omega_u = 18{,}4$ rad/s, et assurer la précision statique : déterminer $C(p)$.
+7. On veut une marge de phase de 60° à $\omega_0$ et la précision statique : déterminer $C(p)$.
+8. On veut fixer la rapidité $\omega_u = 70$ rad/s et assurer la précision statique : déterminer $C(p)$.
+:::
+
+Éléments de correction du TD [td1-1, p. 1-7] :
+
+- **Q2** (régulateur P, 2e possibilité de la @prp-synthese-p) : $\operatorname{Arg}[G(j\omega_u)] = -180° + 60° = -120°$, d'où graphiquement $\omega_u = 25{,}3$ rad/s ; on mesure $|G(j\omega_u)|_\mathrm{dB} = +32{,}7$ dB, $|G(j\omega_u)| = 10^{32{,}7/20} = 43{,}15$, d'où $C_0 = 1/43{,}15 = 0{,}023$.
+- **Q3-Q4** : vérification par simulation ; « les résultats peuvent être retrouvés théoriquement ».
+- **Q5** : $\omega_0 = 18{,}4$ rad/s, $|G(j\omega_0)|_\mathrm{dB} = +35{,}9$ dB.
+- **Q6** (PI, 1re méthode) : $|G(j\omega_u)| = 10^{35{,}9/20} = 62{,}37$, $\operatorname{Arg}[G(j\omega_u)] = -100°$. Avec $\omega_i = \omega_u/10$ : $\operatorname{Arg}[C(j\omega_u)] = -5{,}7°$, $\operatorname{Arg}[\beta(j\omega_u)] = -105{,}7°$, $M_\varphi = 74{,}3°$, $C_0 \times 1 \times 62{,}37 = 1$, $C_0 = 0{,}016$. Avec $\omega_i = \omega_u/2$ : $-26{,}6°$, $-126{,}6°$, $M_\varphi = 53{,}4°$, $C_0 \times 1{,}12 \times 62{,}37 = 1$, « $C_0 = 0{,}013$ : plus optimal ».
+- **Q7** (PI, 3e méthode) : $\operatorname{Arg}[C(j\omega_u)] = -120° - (-100°) = -20°$, d'où $\omega_i = \omega_u/\tan 70° = 6{,}7$ rad/s ; $C_0 \times 1{,}06 \times 62{,}37 = 1$, $C_0 = 0{,}015$.
+- **Q8** : à $\omega_u = 70$ rad/s, le TD donne $\operatorname{Arg}[G(j\omega_u)] = -160°$ et $|G(j\omega_u)|_\mathrm{dB} = +10$ dB. Avec $\omega_i = \omega_u/10$ : $M_\varphi = 14{,}3°$, stabilité assurée mais marge faible ; avec $\omega_i = \omega_u/2$ : $\operatorname{Arg}[\beta(j\omega_u)] = -186{,}6°$, la marge de phase n'existe pas, la boucle est instable. Dans les deux cas, il faut ajouter un terme d'avance de phase.
+
+::: {.complement}
+Vérification analytique (Claude), avec $\operatorname{Arg}[G(j\omega)] = \arctan\frac{\omega}{400} - \arctan\frac{\omega}{10} - \arctan\frac{\omega}{40} - \arctan\frac{\omega}{60}$ : à 25,3 rad/s, $-120{,}0°$ et $+32{,}7$ dB ; à 18,4 rad/s, $-100{,}6°$ et $+35{,}9$ dB : les valeurs des questions 2, 5, 6 et 7 sont confirmées. Avec $C_0 = 0{,}023$ (Q2), $\beta_0 = 0{,}023 \times 150 = 3{,}45$ : erreur statique relative $1/(1 + 3{,}45) = 22\ \%$, ce que la 3e possibilité du régulateur P aurait permis de régler ; marge de gain 15,3 dB ([chapitre 2](02-analyse-boucle-fermee.qmd#fig-marges-bode)).
+:::
+
+::: {.a-verifier .tranche #av-c0-pi-td1}
+**Source** [td1-1, p. 3] : question 6, $\omega_i = \omega_u/2$ : « $C_0 \cdot 1{,}12 \cdot 62{,}37 = 1$, d'où $C_0 = 0{,}013$ ».
+
+**Problème** : $1/(1{,}118 \times 62{,}37) = 0{,}0143$.
+
+**Proposition** : $C_0 = 0{,}014$ (la conclusion « plus optimal », c'est-à-dire intégration plus rapide pour une marge encore correcte, est inchangée).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+::: {.a-verifier .tranche #av-valeurs-td1-70rads}
+**Source** [td1-1, p. 4 ; td1-2, p. 1] : pour le procédé @eq-g-td1, « à $\omega_u = 70$ rad/s : $|G(j\omega_u)|_\mathrm{dB} = +10$ dB, $\operatorname{Arg}[G(j\omega_u)] = -160°$ » (questions 8 et 9).
+
+**Problème** : le calcul direct donne $+16{,}8$ dB et $-181{,}6°$ à 70 rad/s ; l'argument $-160°$ est atteint vers 47,8 rad/s (avec $+23{,}8$ dB). Les valeurs du TD ne correspondent pas à $G(p)$, alors que celles des questions 2 à 7 sont exactes. Avec les vraies valeurs, la question 8 donne $M_\varphi = -7{,}3°$ dès $\omega_i = \omega_u/10$ (boucle instable), et la question 9 demande $\phi_m = 46{,}6°$, $a = 6{,}31$, $\omega_b = 27{,}9$ rad/s, $\omega_h = 175{,}9$ rad/s, $C_0 = 0{,}057$.
+
+**Proposition** : traiter les valeurs à 70 rad/s comme des **données d'énoncé** (mesures supposées) pour appliquer la méthode, comme le fait le TD ; les résultats numériques des questions 8 et 9 ne décrivent pas le procédé @eq-g-td1. La conclusion de la question 8 (il faut une avance de phase) reste vraie.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19). Tranche le bloc `av-fiche-auto1-valeurs-td1` de la fiche de révision.
+:::
+
+### TD 1-2 : synthèse PD {#sec-td1-pd}
+
+::: {#exr-td1-pd}
+## TD 1-2, question 9 [td1-2, p. 1]
+
+Pour le procédé @eq-g-td1, déterminer $C(p)$ tel que $\omega_u = 70$ rad/s et $M_\varphi = 45°$.
+:::
+
+Éléments de correction [td1-2, p. 1-2] : on veut $|C(j\omega_u)G(j\omega_u)| = 1$ et $\operatorname{Arg}[C(j\omega_u)G(j\omega_u)] = -180° + 45° = -135°$, avec $|G(j\omega_u)|_\mathrm{dB} = +10$ dB (soit 3,16) et $\operatorname{Arg}[G(j\omega_u)] = -160°$ (voir `av-valeurs-td1-70rads`). Il faut un correcteur PD : $\phi_m = -135° - (-160°) = +25°$, $a = 2{,}46$, $\omega_b = \omega_u/\sqrt{a} = 44{,}6$ rad/s, $\omega_h = \omega_u\sqrt{a} = 109{,}8$ rad/s, et $C_0 = 1/(\sqrt{a}\,|G(j\omega_u)|) = 0{,}20$.
+
+::: {.complement}
+Vérification (Claude) avec les données du TD : $a = (1 + \sin 25°)/(1 - \sin 25°) = 2{,}464$, $\omega_b = 44{,}6$ rad/s, $\omega_h = 109{,}9$ rad/s, $C_0 = 0{,}201$ : exacts. Pic de commande : $u(0^+) = C_0\,a\,e_0 = 0{,}50\,e_0$. Le PD seul ne contient pas d'intégration : le procédé n'en ayant pas non plus, l'erreur statique vaut $e_0/(1 + C_0 \times 150) = 3{,}2\ \%$ de $e_0$ ; la précision parfaite demanderait d'ajouter une action I (PID).
+:::
+
+L'exemple 2 du TD 1-2 est traité dans le support : voir @sec-exemple-pidf.
+
+### TD 3, exercice 3 : synthèse PI puis PID {#sec-td3-synthese}
+
+Procédé $G(p) = \dfrac{4}{p(1 + p/10)(1 + 10^{-2}p)}$ et cahier des charges de la 1re partie (temps de réponse 0,4 s, rejet des perturbations, premier dépassement de l'ordre de 20 %, précision statique parfaite) : voir le [chapitre 2](02-analyse-boucle-fermee.qmd#sec-td3-analyse), qui traite aussi les questions 1.1 à 1.3. Entrée du procédé limitée à $\pm 10$ V [td3, p. 1-2].
+
+::: {#exr-td3-synthese}
+## TD 3, questions 1.4 à 2.3 [td3, p. 1-2]
+
+1. (1.4) Déterminer $\omega_u$ ; tracer les diagrammes asymptotiques de Bode et le lieu de Nichols asymptotique de $G(j\omega)$ ; déterminer $|G(j\omega_u)|_\mathrm{dB}$ et $\operatorname{Arg}[G(j\omega_u)]$ ; donner la structure du correcteur minimal nécessaire et déterminer $C(p)$.
+2. (1.5) Établir $U(p)/V_e(p)$ ; vérifier si la commande sature pour un échelon de consigne de 0,1 V puis de 1 V.
+3. (1.6) Conclure sur la loi de commande ; proposer des améliorations.
+4. (2.1) On veut un temps de réponse deux fois plus petit, $t_{r2} = 0{,}2$ s : déterminer $\omega_{u2}$, $|G(j\omega_{u2})|_\mathrm{dB}$, $\operatorname{Arg}[G(j\omega_{u2})]$, la structure du correcteur le plus optimal et $C_2(p)$.
+5. (2.2) Vérifier la saturation pour 0,1 V et 1 V. (2.3) Conclure.
+:::
+
+Éléments de correction du TD [td3, p. 3-4] :
+
+- **1.4** : $|G(j\omega)|_\mathrm{dB} = 20\log 4 - 20\log\omega - 10\log\left[1 + \left(\frac{\omega}{10}\right)^2\right] - 10\log\left[1 + \left(\frac{\omega}{100}\right)^2\right]$, $\operatorname{Arg}[G(j\omega)] = -90° - \arctan\frac{\omega}{10} - \arctan\frac{\omega}{100}$. À $\omega_u = 7{,}5$ rad/s : $|G(j\omega_u)|_\mathrm{dB} = -7{,}42$ dB ($|G(j\omega_u)| = 0{,}43$), $\operatorname{Arg}[G(j\omega_u)] = -131°$. On veut une marge de phase de 45°, donc $\operatorname{Arg}[C(j\omega_u)G(j\omega_u)] = -135°$ : correcteur minimal PI, qui suffit. $\operatorname{Arg}[C(j\omega_u)] = -135° - (-131°) = -4°$, d'où $\omega_i = 0{,}52$ rad/s ; $C_0 = 2{,}33$ :
+$$
+C(p) = 2{,}33\,\frac{1 + \frac{p}{0{,}52}}{\frac{p}{0{,}52}}.
+$$
+- **2.1** : à $\omega_u = 15$ rad/s, $|G(j\omega_u)|_\mathrm{dB} = -16{,}7$ dB ($0{,}14$), $\operatorname{Arg}[G(j\omega_u)] = -155°$. Il faut une action intégrale, et un correcteur PD en plus du PI : PID. $\omega_i = \omega_u/5 = 3$ rad/s, d'où $-11{,}3°$ ; $\phi_m = -135° - (-155° - 11{,}3°) = +31{,}3°$, $a = 3{,}16$, $\omega_b = 8{,}43$ rad/s, $\omega_h = 26{,}7$ rad/s, $C_0 = 1/(\sqrt{a} \times 1 \times |G(j\omega_u)|) = 4{,}01$ :
+$$
+C_2(p) = 4{,}01\,\frac{1 + \frac{p}{3}}{\frac{p}{3}}\cdot\frac{1 + \frac{p}{8{,}43}}{1 + \frac{p}{26{,}7}}.
+$$
+- **2.2** : $u_0 = e_0\lim_{p \to \infty} C(p) = C_0\,a\,e_0 = 12{,}75\,e_0$.
+
+::: {.complement}
+**Vérifications et questions sans corrigé** (Claude).
+
+- 1.4 : $\omega_u = 3/t_r = 3/0{,}4 = 7{,}5$ rad/s ; $M_\varphi = 45°$ correspond à $D_1 \approx 25\ \%$, choix cohérent avec « de l'ordre de 20 % ». Recalcul : $|G(j7{,}5)| = 0{,}426$ ($-7{,}42$ dB), $\operatorname{Arg} = -131{,}2°$ ; $\omega_i = 7{,}5/\tan 86° = 0{,}524$ rad/s ; $C_0 = 1/(1{,}002 \times 0{,}426) = 2{,}34$ : confirmés.
+- 1.5 : $U/V_e = C/(1 + CG)$ ; le gain HF du PI vaut $C_0$, donc $u(0^+) = 2{,}33\,v_{e0}$ : 0,23 V pour 0,1 V et 2,33 V pour 1 V, **pas de saturation**.
+- 1.6 : la commande est loin de la limite de 10 V : le régulateur est sous-exploité ; on peut demander plus de rapidité (2e partie). Le PI rejette les deux perturbations et assure la précision (deux intégrations dans la boucle).
+- 2.1 : recalcul $|G(j15)| = 0{,}146$ ($-16{,}7$ dB), $\operatorname{Arg} = -154{,}8°$ ; $a = 3{,}162$, $\omega_b = 8{,}43$ rad/s, $\omega_h = 26{,}7$ rad/s : confirmés. Le TD prend le module de l'intégrateur égal à 1 et $|G| = 0{,}14$ ; avec $|C_I(j\omega_u)| = 1{,}02$ et $|G| = 0{,}146$, on trouverait $C_0 = 3{,}77$.
+- 2.2 : $C_0\,a = 4{,}01 \times 3{,}162 = 12{,}7$ (12,75 dans le TD, arrondi). Pour 0,1 V : $u(0^+) = 1{,}27$ V, pas de saturation ; pour 1 V : 12,7 V > 10 V, **la commande sature**.
+- 2.3 : rapidité doublée au prix d'un pic de commande multiplié par 5,5 ; pour les grands déplacements, il faut réduire le pic : répartir l'avance de phase sur $n = 2$ cellules, réduire la marge de phase ou $\omega_u$ (@sec-exemple-pidf-optimisation), et ajouter une action F contre le bruit.
+:::
+
+::: {.notes-externes}
+Corrigé d'un ancien élève [corrige-2023-pidf-moteur, p. 4] : 1.5, $u(0^+) = v_{e0}\lim_{p\to\infty} C(p) = 2{,}33\,v_{e0}$, soit 0,233 V pour $v_{e0} = 0{,}1$ V et 2,33 V pour 1 V ; 1.6, « ne sature pas, ≪ 10 V, donc on n'utilise pas beaucoup notre régulateur ; on pourrait gagner en performance, par exemple en diminuant le temps de réponse ».
+:::
+
+![Réponses indicielles simulées (échelon de 1 V, sans saturation) avec le PI de la 1re partie et le PID de la 2e partie : premier dépassement d'environ 27 % et 32 %, entrée dans la bande ±5 % vers 0,62 s et 0,54 s (lente convergence due aux intégrateurs), pic de commande 2,33 V et 12,7 V. Régulateurs du TD [td3, p. 3-4] ; simulation de Claude (complément).](../figures/03-td3-reponses.svg){#fig-td3-reponses}
+
+::: {.complement}
+Lecture de la simulation (Claude) : les temps de réponse obtenus sont plus longs que $3/\omega_u$ (0,4 s et 0,2 s visés) : la relation $t_r = 3/\omega_u$ vaut pour un second ordre, et l'action intégrale ajoute un pôle lent (près de $\omega_i$) qui allonge la convergence finale. Les dépassements restent de l'ordre de grandeur attendu pour $M_\varphi = 45°$ ; dans la 2e partie, le $C_0$ arrondi par excès (4,01 au lieu de 3,77) augmente un peu $\omega_u$ et réduit la marge, d'où 32 %.
+:::
+
+## À retenir {#sec-retenir-pidf}
+
+- Conditions de synthèse à $\omega_u$ : $|C(j\omega_u)G(j\omega_u)| = 1$ et $\operatorname{Arg}[C(j\omega_u)G(j\omega_u)] = -180° + M_\varphi$ (@eq-conditions-wu).
+- Structure produit, réglage découplé : $C = C_0\,\frac{1 + p/\omega_i}{p/\omega_i}\,\frac{1 + p/\omega_b}{1 + p/\omega_h}\,\frac{1}{1 + p/\omega_f}$ (@eq-pidf) ; P → rapidité, I → précision et rejet, D → marge de phase, F → bruit.
+- P : $C_0 = 1/|G(j\omega_u)|$ (@eq-c0-p) ; erreur statique d'un P sans intégration : $\varepsilon_s = e_0/(1 + C_0G_0)$ (`av-erreur-statique-p`).
+- I tronquée : $\operatorname{Arg}[C_I(j\omega_u)] = -90° + \arctan(\omega_u/\omega_i)$ : $-5{,}7°$, $-11{,}3°$, $-26{,}6°$ pour $\omega_i = \omega_u/10$, $/5$, $/2$ (@eq-integrale-frequence) ; PI : $C_0\,\frac{\sqrt{1 + (\omega_u/\omega_i)^2}}{\omega_u/\omega_i}\,|G(j\omega_u)| = 1$ (@eq-c0-pi), trois méthodes (@prp-synthese-pi).
+- D : $\omega_b = \omega_u/\sqrt{a}$, $\omega_h = \omega_u\sqrt{a}$, $a = \frac{1 + \sin\phi_m}{1 - \sin\phi_m}$, $|C_D(j\omega_u)| = \sqrt{a}$, gain HF $a$ (@eq-a-phim, @eq-module-d) ; PD : $C_0 = 1/(\sqrt{a}\,|G(j\omega_u)|)$ (@eq-c0-pd).
+- Avance par cellule limitée à 70° en pratique (90° en théorie) ; $u(0^+) = C_0\,a\,e_0$ (@eq-pic-pd) ; $n$ cellules : $\phi_m = \phi'_m/n$, $C_0 = 1/((\sqrt{a})^n|G(j\omega_u)|)$, $u(0^+) = C_0\,a^n\,e_0$ (@eq-n-avances), structure PID$^n$F (@eq-pidnf).
+- F : $\operatorname{Arg}[C_F(j\omega_u)] = -\arctan(\omega_u/\omega_f)$, $-5{,}7°$ pour $\omega_f = 10\,\omega_u$ (@eq-action-filtrage).
+- Méthode PIDF : $\omega_i = \omega_u/10$, $\omega_f = 10\,\omega_u$, $\phi'_m = -180° + M_\varphi - (\operatorname{Arg} G + \operatorname{Arg} C_I + \operatorname{Arg} C_F)$, puis $n$, $a$, $C_0$ et vérification du pic (@sec-methodologie-pidf) ; pour réduire le pic : $n$ plus grand, $M_\varphi$ ou $\omega_u$ plus faibles (@tbl-solutions-pidf).

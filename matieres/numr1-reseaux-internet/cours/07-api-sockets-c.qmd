@@ -1,0 +1,573 @@
+---
+title: "Programmation réseau en C : processus et API sockets"
+matiere: numr1
+chapitre: 7
+enseignants: ["Patrice Kadionik", "Olivier Villain"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-21
+sources:
+  - id: tcpip-2
+    fichier: support/tcpip-partie-2-v2-5.pdf
+    nature: officielle
+    version: "pk/enseirb-matmeca/2025 v2.3 (partie 2, v2.5)"
+    pages: "61-104"
+  - id: tp-sockets
+    fichier: tp/tp-sockets-v6-7.pdf
+    nature: officielle
+    version: "© OV 2026 v6.7"
+    pages: "4, 9-11"
+---
+
+{{< include /_macros.qmd >}}
+
+Ce chapitre donne les outils de programmation des clients et des serveurs vus au [chapitre 6](06-architecture-client-serveur.qmd) : la création de processus avec `fork()`, la place de l'API *sockets* dans le système, les descripteurs de fichier sous UNIX, puis les structures et fonctions de la bibliothèque C (création de *socket*, conversions, `sendto`/`recvfrom`, `bind`, `connect`, `listen`, `accept`, `read`/`write`) et trois exemples complets. Le support emploie le C K&R et les fonctions historiques (`gethostbyname`, `bcopy`) : le code est reproduit tel quel.
+
+## L'API de parallélisation : fork() {#sec-fork}
+
+::: {#def-fork}
+## fork()
+
+`pid_t fork()` **duplique le processus** appelant pour créer un **processus enfant** à partir du processus parent. La valeur de retour permet de savoir dans quel processus on se trouve [tcpip-2, p. 62] :
+
+- $-1$ : erreur ;
+- $0$ : on est dans le **processus enfant** ;
+- valeur non nulle (positive) : on est dans le **processus parent** ; la valeur est le *pid* du processus enfant.
+:::
+
+Fonctions connexes : `getpid()`, `getppid()`, `exit()`, `kill()`, `wait()` [tcpip-2, p. 62]. Le serveur parallèle du [chapitre 6](06-architecture-client-serveur.qmd#sec-serveur-sequentiel-parallele) appelle `fork()` après chaque `accept()`.
+
+::: {#exm-fork}
+## Exemple 3 du support : fork.c
+
+Code du support [tcpip-2, p. 102] :
+
+```c
+#include <signal.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <unistd.h>
+
+int main(void)
+{
+    pid_t pid = fork();
+    switch (pid)
+    {
+        case -1: perror("fork");
+                 exit(EXIT_FAILURE);
+        case 0:  printf("Child process\n");
+                 exit(EXIT_SUCCESS);
+        default: printf("Parent process (Child PID %jd)\n", (intmax_t)pid);
+                 exit(EXIT_SUCCESS);
+    }
+}
+```
+:::
+
+::: {.complement}
+Après `fork()`, les deux processus exécutent la suite du même code : seule la valeur de retour les distingue. Le processus enfant hérite des descripteurs ouverts du parent, en particulier de la *socket* renvoyée par `accept()` : c'est ce qui lui permet de traiter la connexion pendant que le parent retourne à `accept()`. Dans un serveur réel, l'enfant ferme la *socket* d'écoute et le parent ferme la *socket* de la connexion, et le parent récupère ses enfants terminés (`wait()`).
+:::
+
+## L'API sockets dans le système {#sec-api-sockets-systeme}
+
+![Place de l'API sockets : les applications de l'espace utilisateur accèdent par appels système à TCP (stream socket), à UDP (datagram socket) ou directement à IP (raw socket). D'après le support [tcpip-2, p. 64, 66], redessinée.](../figures/07-pile-sockets.svg){#fig-pile-sockets}
+
+L'application échange des **flux d'octets non structurés** avec une *socket*, en mode connecté (TCP) ou non connecté (UDP). La *socket* est la frontière entre l'**espace utilisateur** et l'**espace système** (OS), franchie par des **appels système** ; TCP et UDP (couche 4), IP (couche 3), LLC et MAC (couche 2) sont dans le système [tcpip-2, p. 64].
+
+::: {#def-attributs-socket}
+## Attributs d'une socket
+
+Une *socket* possède [tcpip-2, p. 65] :
+
+- un **nom** : un descripteur de fichier ;
+- un **type** : `SOCK_STREAM` (mode connecté fiable, TCP/IP), `SOCK_DGRAM` (mode non connecté non fiable, UDP/IP), `SOCK_RAW` (mode brut pour un accès direct aux couches inférieures ; seul le superutilisateur peut l'utiliser) ;
+- un **processus** auquel elle est associée ;
+- une **adresse** : adresse IP + numéro de port.
+:::
+
+| Client UDP | Serveur UDP | Client TCP | Serveur TCP |
+|---|---|---|---|
+| `socket()` | `socket()` | `socket()` | `socket()` |
+| | `bind()` | | `bind()` |
+| | | | `listen()` |
+| | | `connect()` | `accept()` |
+| `recvfrom()` | `recvfrom()` | `read()` | `read()` |
+| `sendto()` | `sendto()` | `write()` | `write()` |
+| `close()` | `close()` | `close()` | `close()` |
+
+: Principaux appels système de l'API sockets [tcpip-2, p. 67]. {#tbl-appels-sockets}
+
+Un processus, le **serveur**, est en attente (à l'écoute) sur un numéro de port : tous les processus clients qui connaissent l'adresse IP du serveur et ce numéro de port peuvent lui envoyer des messages (requêtes). Le serveur traite les messages entrants puis renvoie une réponse au client en utilisant le **numéro de port source** contenu dans l'en-tête du message. En mode connecté, une connexion est établie au préalable (service fiable) [tcpip-2, p. 68].
+
+## \*NIX et les descripteurs de fichier {#sec-descripteurs-fichier}
+
+Sous \*NIX (Unix, Linux…), **tout est fichier** : fichier ASCII ou binaire (fichiers normaux), répertoire, périphérique matériel sous `/dev`, tube nommé (*fifo*) (fichiers spéciaux) [tcpip-2, p. 69]. Tout revient alors à manipuler **cinq appels système universels** de bas niveau [tcpip-2, p. 70] :
+
+| Opération | Appel système |
+|---|---|
+| ouverture | `open()` |
+| fermeture | `close()` |
+| lecture | `read()` |
+| écriture | `write()` |
+| configuration | `ioctl()` |
+
+: Les cinq appels système universels [tcpip-2, p. 70]. {#tbl-appels-universels}
+
+::: {#def-descripteur-fichier}
+## Descripteur de fichier
+
+L'ouverture d'un fichier renvoie un **descripteur de fichier**, qui identifie le flux d'octets non structurés (*stream*) échangé [tcpip-2, p. 70]. Il est unique pour chaque processus et identifie de façon dynamique un flux échangé ; il est du type `int fd;` (il existe aussi le descripteur pour des entrées/sorties formatées, du type `FILE *fd;`). C'est une valeur **positive ou nulle** quand tout va bien [tcpip-2, p. 71].
+:::
+
+À sa création, un processus possède par défaut **trois descripteurs** [tcpip-2, p. 72] :
+
+- 0 (STDIN) : entrée standard = clavier ;
+- 1 (STDOUT) : sortie standard = écran ;
+- 2 (STDERR) : erreur standard = écran par défaut.
+
+L'appel `open()` renvoie un descripteur qui sert de premier argument aux quatre autres appels système ; d'autres appels système créent aussi des descripteurs (dont `socket()`).
+
+::: {#prp-regle-or}
+## « Règle d'or » des descripteurs
+
+Lors de la création d'un descripteur de fichier, l'appel système (`open()`…) renvoie **la plus petite valeur positive ou nulle libre** [tcpip-2, p. 73].
+:::
+
+::: {#exm-regle-or}
+## Application de la règle d'or
+
+**Exemple 1** [tcpip-2, p. 73] : les descripteurs 0, 1 et 2 sont pris ; `open()` renvoie donc 3.
+
+```c
+int fd;
+. . .
+if((fd = open("toto.txt", O_RDWR)) == -1) {
+   printf("Erreur d'ouverture\n");
+   exit(-1);
+}
+. . .
+/* fd vaut 3. */
+```
+
+**Exemple 2** [tcpip-2, p. 74] : après `close(1)`, le descripteur 1 est libre ; `open()` renvoie donc 1. Le support pose la question : que se passe-t-il lorsqu'on exécute un `printf()` ?
+
+```c
+int fd;
+. . .
+close(1);
+if((fd = open("toto.txt", O_RDWR)) == -1) {
+   printf("Erreur d'ouverture\n");
+   exit(-1);
+}
+. . .
+printf("coucou");
+/* fd vaut 1. */
+```
+:::
+
+::: {.complement}
+Réponse : `printf()` écrit sur la sortie standard, c'est-à-dire sur le descripteur 1, qui désigne désormais `toto.txt`. « coucou » est donc écrit **dans le fichier** et non à l'écran. C'est le principe de la redirection de la sortie standard par le *shell* (`commande > fichier`).
+:::
+
+## Les bibliothèques C {#sec-bibliotheques-c}
+
+### Convertir un nom de domaine en adresse IP {#sec-gethostbyname}
+
+Le client doit d'abord convertir un nom en adresse IP, par exemple `www.enseirb.fr` en 147.210.19.63 [tcpip-2, p. 76]. La fonction `struct hostent *gethostbyname(char *name)` traduit un nom de domaine en adresse IP sur 32 bits :
+
+```c
+struct hostent *h;
+h = gethostbyname("www.enseirb-matmeca.fr");
+printf("adresse IP: %s\n",
+       inet_ntoa(*((struct in_addr *)h->h_addr)));
+```
+
+### Structures de données {#sec-structures-sockaddr}
+
+Définitions du support [tcpip-2, p. 77] :
+
+```c
+#include <sys/types.h>        // Bibliothèques requises
+#include <sys/socket.h>
+
+struct sockaddr {
+   unsigned short sa_family;  // Famille de protocole pour cette adresse
+   char sa_data[14];          // 14 octets d'adresse
+};
+
+struct sockaddr_in {          // _in pour Internet
+   short sin_family;          // Famille de protocole pour cette adresse
+   u_short sin_port;          // Numéro de port
+   struct in_addr sin_addr;   // Adresse IP
+   char sin_zero[8];          // Non utilisé
+};
+
+struct in_addr {
+   u_long s_addr;             // Soit 4 octets
+};
+```
+
+::: {.complement}
+`struct sockaddr` est la structure générique attendue par `bind()`, `connect()`, `sendto()`… ; `struct sockaddr_in` est sa version pour Internet (même taille, 16 octets), d'où le transtypage `(struct sockaddr *)&sa` dans les exemples. Le champ `sin_zero` complète la structure à la taille de `sockaddr`.
+:::
+
+### Création et fermeture d'une socket {#sec-socket-close}
+
+::: {#def-appel-socket}
+## socket() et close()
+
+`int socket(int af, int type, int protocole)` crée la structure de données permettant la communication [tcpip-2, p. 78] :
+
+- `af` : famille de protocole : `AF_INET` (ou `PF_INET`) pour le domaine Internet, `AF_UNIX` pour le domaine UNIX (communications locales IPC) ;
+- `type` : `SOCK_STREAM`, `SOCK_DGRAM`, `SOCK_RAW` ;
+- `protocole` : 0 pour le protocole par défaut.
+
+`socket()` retourne un **descripteur de socket** suivant la « règle d'or », ou $-1$ en cas d'erreur (voir `errno`).
+
+`close(int socket)` ferme la connexion (`SOCK_STREAM`) et supprime la structure de données associée au descripteur.
+:::
+
+### Fonctions utilitaires {#sec-fonctions-utilitaires}
+
+- `getservbyname(const char *name, const char *proto)` traduit en numéro de port le nom d'un service [tcpip-2, p. 79]. Pour `getservbyname("http", "tcp")`, le support affiche : nom du service `http`, port 80, protocole `tcp`, alias `www www-http`.
+- `inet_ntoa()` convertit une adresse IP de 32 bits en chaîne ASCII en notation décimale pointée [tcpip-2, p. 80] ; le support l'illustre avec l'adresse `0xC0A80164`, affichée `192.168.1.100`.
+
+::: {.a-verifier .tranche #av-type-getservbyname}
+**Source** [tcpip-2, p. 79] :
+
+```c
+char *service_info;
+service_info = getservbyname("http","tcp");
+```
+
+**Problème** : `getservbyname()` ne renvoie pas une chaîne mais un pointeur sur une structure `struct servent` (champs `s_name`, `s_aliases`, `s_port`, `s_proto`), dont le port est en ordre réseau ; l'affichage montré (nom, port, protocole, alias) correspond aux champs de cette structure.
+
+**Proposition** :
+
+```c
+struct servent *service_info;
+service_info = getservbyname("http", "tcp");
+printf("Port: %d\n", ntohs(service_info->s_port));   /* 80 */
+```
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+:::
+
+::: {.a-verifier .tranche #av-inet-ntoa-sin-addr}
+**Source** [tcpip-2, p. 80] : « char * inet_ntoa(int in_addr) » et
+
+```c
+char *ad1_ascii;
+sa.sin_addr=htonl(0xC0A80164); //192.168.1.100 en Hexa
+ad1_ascii=inet_ntoa(sa.sin_addr);
+```
+
+**Problème** : `inet_ntoa()` prend une `struct in_addr` (et non un `int`) ; `sa.sin_addr` est une structure, à laquelle on ne peut pas affecter l'entier renvoyé par `htonl()` : c'est son champ `s_addr` qu'il faut affecter (définitions de la p. 77).
+
+**Proposition** : `char *inet_ntoa(struct in_addr in)` et
+
+```c
+sa.sin_addr.s_addr = htonl(0xC0A80164);   /* 192.168.1.100 */
+ad1_ascii = inet_ntoa(sa.sin_addr);
+```
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+:::
+
+::: {#def-ordre-octets-reseau}
+## Ordre des octets : réseau et hôte
+
+Les fonctions de conversion **Network Byte Order** / **Host Byte Order** règlent le problème de représentation des types simples en ***big endian*** ou ***little endian*** [tcpip-2, p. 81] :
+
+- `htons()` : *Host to Network Short* ;
+- `htonl()` : *Host to Network Long* ;
+- `ntohs()` : *Network to Host Short* ;
+- `ntohl()` : *Network to Host Long*.
+:::
+
+::: {.complement}
+L'ordre réseau est le **big endian** (octet de poids fort en premier). Sur un processeur *little endian* (x86, la plupart des ARM), `htons(21)` échange les deux octets de 21 ; sur un processeur *big endian*, ces fonctions ne font rien. Les ports (`sin_port`, 16 bits : `htons`) et les adresses (`s_addr`, 32 bits : `htonl`) placés dans `sockaddr_in` doivent être en ordre réseau ; dans l'autre sens, `ntohs(newsa.sin_port)` sert à afficher un port reçu.
+:::
+
+### Lecture et écriture en mode UDP {#sec-sendto-recvfrom}
+
+En UDP, client et serveur utilisent `sendto()` et `recvfrom()` [tcpip-2, p. 82-84] :
+
+- `sendto()` envoie un datagramme UDP ; il contient les coordonnées (structure `sockaddr`) du **destinataire** et renvoie le nombre d'octets réellement émis ;
+- `recvfrom()` effectue une **réception bloquante** d'un datagramme UDP ; il fournit les coordonnées (structure `sockaddr`) de l'**expéditeur** et renvoie le nombre d'octets réellement reçus.
+
+```c
+int sendto(
+    int sd,                   // Descripteur de socket
+    void *buffer,             // Buffer à envoyer
+    int longueur,             // Taille du buffer
+    int option,               // 0
+    struct sockaddr *coord,   // Coordonnées destinataire
+    int longueur_coord        // Longueur structure coordonnées
+);
+
+int recvfrom(
+    int sd,                   // Descripteur de socket
+    void *buffer,             // Buffer de réception
+    int longueur,             // Taille zone réservée
+    int option,               // 0
+    struct sockaddr *coord,   // Coordonnées expéditeur
+    int *longueur_coord       // Longueur structure coordonnées
+);
+```
+
+### Déclaration comme serveur : bind() {#sec-bind}
+
+::: {#def-bind}
+## bind()
+
+`int bind(int socket, struct sockaddr *coord_serveur, int longueur_coord)`, côté **serveur** (UDP ou TCP), associe à la *socket* un **numéro de port et l'adresse locale** ; retourne $-1$ en cas d'erreur [tcpip-2, p. 85, 89].
+
+- `socket` : descripteur de *socket* ;
+- `coord_serveur` : structure qui contient l'adresse IP et le numéro de port, de type `struct sockaddr *` (une `sockaddr_in` si `AF_INET`) ;
+- `longueur_coord` : taille de cette structure ;
+- si `sin_addr.s_addr = INADDR_ANY`, le serveur utilise l'adresse IP de la machine qui l'héberge.
+:::
+
+::: {.a-verifier .tranche #av-prototypes-sockets}
+**Source** [tcpip-2, p. 77, 84, 85, 89] : les définitions de `struct sockaddr` et `struct sockaddr_in` se terminent par « } » sans point-virgule ; les prototypes de `sendto()` et `recvfrom()` se terminent par « }; » ; ceux de `bind()` décrivent les paramètres sous d'autres noms (« adresse-locale », « longueur-adresse ») que ceux du prototype (`coord_serveur`, `longueur_coord`), avec « longueur-adresse : sizeof(struct sock_addr) ».
+
+**Problème** : une définition de structure se termine par « }; » et un prototype par « ); » ; le type `struct sock_addr` n'existe pas (la structure s'appelle `sockaddr`, et l'exemple 2 passe `sizeof(sa)`, taille d'une `sockaddr_in`).
+
+**Proposition** : structures fermées par « }; » et prototypes par « ); » (ainsi reproduits ci-dessus) ; paramètres nommés comme dans le prototype ; longueur `sizeof(struct sockaddr_in)` (ou `sizeof(sa)`).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+:::
+
+### Connexion en mode TCP côté client : connect() {#sec-connect}
+
+::: {#def-connect}
+## connect()
+
+`connect(int socket, struct sockaddr *coord_serveur, int longueur_coord)`, côté **client TCP**, établit une connexion TCP avec le processus serveur, dont les coordonnées sont spécifiées. L'appel est **bloquant** jusqu'à ce que la connexion soit établie [tcpip-2, p. 87].
+:::
+
+### Lecture et écriture en mode TCP : read() et write() {#sec-read-write}
+
+- `write(int newsock, void *buffer, int longueur)` envoie des données sur la connexion TCP établie et renvoie le nombre d'octets réellement émis ;
+- `read(int newsock, void *buffer, int longueur)` reçoit des données sur la connexion établie et renvoie le nombre d'octets réellement reçus.
+
+Côté client comme côté serveur, il n'y a **plus besoin des adresses** de l'émetteur et du destinataire : elles sont fixées par la connexion. L'usage de ces deux appels est le même que sur un fichier ; `read()` est **bloquant** (comme `write()` si la pile réseau est saturée) [tcpip-2, p. 88].
+
+### File d'attente : listen() {#sec-listen}
+
+::: {#def-listen}
+## listen()
+
+`listen(int socket, int taille_file)`, côté **serveur TCP**, crée une **file d'attente** pour les demandes de connexion ; `taille_file` indique le nombre maximal de demandes de connexion autorisées dans la file (5, 10 ou 20). Cette file est exploitée par l'appel `accept()` [tcpip-2, p. 90]. Voir le bloc `av-sens-listen` du [chapitre 6](06-architecture-client-serveur.qmd#sec-sockets-tcp).
+:::
+
+### Acceptation d'une connexion : accept() {#sec-accept}
+
+::: {#def-accept}
+## accept()
+
+`newsock = accept(int socket, struct sockaddr *coord_client, int *longueur_coord)`, côté **serveur TCP**, prend en compte une demande de connexion entrante sur une *socket*. L'appel est **bloquant**. `newsock` est un **nouveau descripteur de socket**, celui de la connexion établie, sur lequel s'effectue l'échange de données ; `coord_client` reçoit les coordonnées du client TCP [tcpip-2, p. 91].
+:::
+
+Le processus peut traiter lui-même la nouvelle connexion, puis revenir à `accept()` (serveur itératif), ou bien se répliquer avec `fork()` pour la traiter, le processus père se remettant à l'écoute d'une nouvelle connexion (serveur parallèle) [tcpip-2, p. 91].
+
+## Exemples complets {#sec-exemples-complets}
+
+### Exemple 1 : client TCP (myclientftp.c) {#sec-exemple-client-ftp}
+
+Le client se connecte au port 21 d'un serveur ftp dont le nom est passé en argument, affiche la bannière d'accueil, envoie la commande `USER TOTO` et affiche la réponse [tcpip-2, p. 92-96].
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <strings.h>
+#include <string.h>
+#include <sys/types.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <netdb.h>
+
+#define FTPPORT 21                   /* Numero du port du serveur ftp */
+
+int main(argc,argv)
+int argc ;
+char *argv[] ;
+{
+int sd;
+struct sockaddr_in sa;               /* Structure Internet sockaddr_in */
+struct hostent *hptr ;               /* Infos sur le serveur */
+char *serveur ;                      /* Nom du serveur distant */
+char msg[] = "USER TOTO\n";          /* Buffer */
+char buf[256];                       /* Buffer */
+int n;
+
+/* verification du nombre d'arguments de la ligne de commande */
+if (argc != 2) {
+   printf("myftp. Erreur d'arguments\n");
+   printf("Syntaxe : %% myftp nom_serveur_ftp\n");
+   exit(1);
+}
+
+/* Recuperation nom du serveur */
+serveur = argv[1];
+
+/* Recuperation des infos sur le serveur dans /etc/hosts ou par DNS */
+if((hptr = gethostbyname(serveur)) == NULL) {
+   printf("Probleme de recuperation d'infos sur le serveur\n");
+   exit(1);
+}
+
+/* Initialisation la structure sockaddr sa avec les infos formattees : */
+/* bcopy(void *source, void *destination, size_t taille);           */
+bcopy((char *)hptr->h_addr, (char*)&sa.sin_addr, hptr->h_length);
+
+/* Famille d'adresse : AF_INET = PF_INET */
+sa.sin_family = AF_INET;
+
+/* Initialisation du numero du port */
+sa.sin_port = htons(FTPPORT);
+
+/* Creation de la socket TCP */
+if((sd = socket(AF_INET, SOCK_STREAM, 0)) < 0) {
+   printf("Probleme lors de la creation de socket\n");
+   exit(1);
+}
+
+/* Etablissement de la connexion avec le serveur ftp */
+if((connect(sd, (struct sockaddr *)&sa, sizeof(sa))) < 0 ) {
+   printf("Probleme de connexion avec le serveur\n");
+   exit(1);
+}
+
+/* Lecture de la banniere d'accueil du serveur ftp */
+n = read(sd, buf, sizeof(buf));
+
+/* Ecriture sur stdout */
+write(1, buf, n);
+
+/* Envoi de la commande ftp vers serveur ftp */
+write(sd, msg, sizeof(msg));
+
+/* Lecture de la reponse du serveur ftp */
+n = read(sd, buf, sizeof(buf));
+write(1, buf, n);
+
+/* Fermeture de la socket */
+close(sd);
+printf("Fin de connexion. Bye...\n");
+exit(0);
+}
+```
+
+::: {.complement}
+Points à remarquer : seules l'adresse IP et le port **destination** sont renseignés (le système choisit l'adresse et le port source, [chapitre 5](05-transport-udp-tcp.qmd#prp-six-valeurs)) ; le port est converti en ordre réseau (`htons`) ; `write(1, buf, n)` écrit sur la sortie standard grâce au descripteur 1. `sizeof(msg)` vaut 11 et inclut le caractère nul final de la chaîne, qui est donc envoyé aussi ; `strlen(msg)` (10) l'éviterait. Les fonctions `read`, `write` et `close` sont déclarées dans `<unistd.h>`, que l'exemple n'inclut pas.
+:::
+
+### Exemple 2 : serveur TCP (myserverTcp.c) {#sec-exemple-serveur-tcp}
+
+Le serveur écoute sur le port passé en argument, accepte les connexions en boucle, affiche le numéro de connexion et le port du client, attend 10 s (pour laisser le temps d'observer la connexion avec `netstat`) puis ferme la connexion [tcpip-2, p. 97-101].
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <netdb.h>
+
+main(argc,argv)
+int argc ;
+char *argv[] ;
+{
+int sd;
+int port;                   /* Numero de port du serveur */
+struct sockaddr_in sa;      /* Structure Internet sockaddr_in */
+int newsd;                  /* Id de la socket entrante */
+struct sockaddr_in newsa;   /* sockaddr_in de la connection entrante */
+int newsalength;
+int i;
+
+/* verification du nombre d'arguments de la ligne de commande */
+if (argc != 2) {
+   printf("pingserveurTCP. Erreur d'arguments\n");
+   printf("Syntaxe : %% pingserveurTCP numero_port\n");
+   exit(1);
+}
+
+/* Recuperation numero port passe en argument */
+port = atoi(argv[1]);
+
+/* Initialisation la structure sockaddr sa */
+/* Famille d'adresse : AF_INET = PF_INET */
+sa.sin_family = AF_INET;
+
+/* Initialisation du numero du port */
+sa.sin_port = htons(port);
+sa.sin_addr.s_addr = INADDR_ANY;
+
+/* Creation de la socket TCP */
+if((sd = socket(AF_INET, SOCK_STREAM, 0)) < 0) {
+   printf("Probleme lors de la creation de socket\n");
+   exit(1);
+}
+
+/* Bind sur la socket */
+if(bind(sd, (struct sockaddr *)&sa, sizeof(sa)) == -1) {
+   printf("Probleme avec le bind\n");
+   exit(1);
+}
+
+/* Initialisation de la queue d'ecoute des requetes (5 max) */
+listen(sd, 5);
+printf("Serveur pingTCP en ecoute...\n");
+
+i = 0;
+while(1) {
+/* newsalength contient la taille de la structure sa attendue */
+   newsalength = sizeof(newsa) ;
+   if((newsd = accept(sd, (struct sockaddr *)&newsa, &newsalength)) < 0 ) {
+      printf("Erreur sur accept\n");
+      exit(1);
+   }
+/* Compteur nombre connexions */
+   i++;
+/* nom du client */
+   printf("Connection No %d sur le port %d...\n", i, ntohs(newsa.sin_port));
+/* Tempo pour pouvoir faire un netstat... */
+   sleep(10);
+   close(newsd);
+}
+
+/* Fermeture du serveur. Never reached */
+close(sd);
+printf("Fin du serveur. Bye...\n");
+exit(0);
+}
+```
+
+::: {.complement}
+C'est un **serveur itératif** : pendant le `sleep(10)`, les demandes de connexion suivantes attendent dans la file de `listen(sd, 5)`. Le port affiché est le port **source du client** (attribué par son système), converti en ordre hôte par `ntohs`. Pour en faire un serveur parallèle, on placerait le traitement dans le processus enfant créé par `fork()` après `accept()` (@sec-fork).
+:::
+
+### Les exemples dans le TP {#sec-exemples-tp}
+
+Le TP sockets part de ces deux exemples (« le point de départ de notre projet se trouve dans les exemples de cours ») pour construire un client/serveur TCP d'écho, puis un service de calcul, le protocole HTTP et la parallélisation du serveur [tp-sockets, p. 9-11]. Il rappelle des outils utiles pour observer les échanges [tp-sockets, p. 4] : `netstat -pl` (processus à l'écoute), `netstat -apt` (processus ayant une *socket* TCP), `netstat -pu` (*sockets* UDP), filtrés par `grep` (`netstat -pl | grep 22222`) ; `telnet`, client TCP générique qui peut se connecter à tout serveur TCP (`telnet 127.0.0.1 80`) ; `curl`, qui envoie des requêtes à un serveur Web.
+
+## Conclusion du cours {#sec-conclusion-cours}
+
+Le cours a présenté [tcpip-2, p. 104] : une introduction aux réseaux ; le modèle OSI ; la technologie Ethernet ; Internet et ses principaux protocoles, Internet embarqué et l'Internet des objets ; l'API *sockets* et des exemples complets de clients et de serveurs.
+
+## À retenir {#sec-retenir-sockets}
+
+- `fork()` duplique le processus : $-1$ erreur, $0$ dans l'enfant, *pid* de l'enfant dans le parent (@def-fork).
+- *Socket* : descripteur, type (`SOCK_STREAM` TCP, `SOCK_DGRAM` UDP, `SOCK_RAW` superutilisateur), processus, adresse IP + port (@def-attributs-socket) ; appels par mode (@tbl-appels-sockets).
+- Sous \*NIX tout est fichier : `open`, `close`, `read`, `write`, `ioctl` ; descripteurs 0, 1, 2 = STDIN, STDOUT, STDERR (@def-descripteur-fichier) ; règle d'or : plus petite valeur libre (@prp-regle-or).
+- `gethostbyname()` : nom → adresse IP ; `struct sockaddr_in` (famille, port, adresse) transtypée en `struct sockaddr *`.
+- `socket(AF_INET, SOCK_STREAM | SOCK_DGRAM, 0)` renvoie un descripteur ou $-1$ (@def-appel-socket).
+- Ordre réseau = *big endian* : `htons`, `htonl`, `ntohs`, `ntohl` (@def-ordre-octets-reseau).
+- UDP : `sendto` (coordonnées du destinataire), `recvfrom` (bloquant, coordonnées de l'expéditeur).
+- Serveur : `bind` (port + adresse locale, `INADDR_ANY`) (@def-bind) ; TCP : `listen` (file des demandes) (@def-listen), `accept` bloquant qui renvoie une nouvelle *socket* (@def-accept). Client TCP : `connect` bloquant (@def-connect). Puis `read`/`write` sans adresses.
+- Exemples : client ftp (`connect`, `read`, `write`), serveur TCP itératif (`bind`, `listen`, boucle `accept`), `fork.c`.

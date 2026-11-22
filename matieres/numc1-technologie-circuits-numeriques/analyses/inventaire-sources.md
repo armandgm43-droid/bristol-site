@@ -118,3 +118,9 @@ Chemin dans `2A.zip` (sans le préfixe `2A/`) → chemin dans `sources/numc1/`.
 | `EEL7FE-UEB Electronique Numérique/EEL7-NUMC1 Technologie des circuits numériques/EN208-TD1-VHDL.pdf` | `td/td01-vhdl-machine-etats.pdf` |
 | `EEL7FE-UEB Electronique Numérique/EEL7-NUMC1 Technologie des circuits numériques/EN208_TD2_VHDL.pdf` | `td/td03-vhdl-placement-routage.pdf` |
 | `EEL7FE-UEB Electronique Numérique/EEL7-NUMC1 Technologie des circuits numériques/EN208_TD3_VHDL.pdf` | `td/td04-vhdl-synthese-additionneur-fpga.pdf` |
+
+## 7. Mise à jour du 19 novembre 2026 (analyse des chapitres)
+
+- Plan adopté par Armand (19 novembre 2026) ; le TD `td/tcin-td01-propagation-cmos-eeprom.pdf` porte sur les mémoires non volatiles et est traité au chapitre 2.
+- `notes/2023-notes-cours-vhdl.pdf` n'est pas une prise de notes : c'est le diaporama de B. Le Gal « EN201 : Le VHDL pour la synthèse » (2022-2023), sans annotation. Il est cité comme source **officielle** (id `vhdl`, chapitre 6), comme le support FPGA fourni par le même ancien élève. Fichier ni renommé ni déplacé (choix par défaut, à confirmer par Armand).
+

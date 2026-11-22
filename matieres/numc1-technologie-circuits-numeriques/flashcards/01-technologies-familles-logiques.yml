@@ -1,0 +1,334 @@
+# Flashcards — NUMC1, chapitre 1 : Technologies et familles logiques.
+# Générées le 2026-11-19 à partir du cours validé (étape 8, validation déléguée par Armand). Format : conventions.md § 10.
+matiere: numc1
+chapitre: 1
+cours: cours/01-technologies-familles-logiques.qmd
+ids-retires: []
+cartes:
+
+  - id: numc1-fpga-vs-asic-ordres
+    type: resultat
+    question: |
+      En moyenne, par rapport aux ASIC *standard cells*, un FPGA est combien de fois plus gros, plus lent et plus consommateur ?
+    reponse: |
+      Environ 5 fois plus gros, 3 fois plus lent, 15 fois plus consommateur en énergie.
+    ref: sec-contexte-integration
+    source: officiel
+
+  - id: numc1-famille-plus-rapide
+    type: propriete
+    question: |
+      Dans le tableau des familles du commerce, quelle famille est la plus rapide, et à quel prix ?
+    reponse: |
+      L'ECL (100k) : $t_{pLH} = 0{,}75$ ns, mais 50 mW/porte et un prix relatif de 10.
+    ref: tbl-familles-commerce
+    source: officiel
+
+  - id: numc1-mos-zones
+    type: formule
+    question: |
+      Courant de drain d'un NMOS ($V_{BS} = 0$) dans les zones linéaire et saturée, et conditions de chaque zone ?
+    reponse: |
+      Linéaire ($V_{GS} > V_T$, $V_{DS} < V_{GS} - V_T$) : $I_D = K_N\bigl(2(V_{GS}-V_T)V_{DS} - V_{DS}^2\bigr)$.
+      Saturée ($V_{DS} > V_{GS} - V_T$) : $I_D = K_N(V_{GS}-V_T)^2$. Bloqué si $V_{GS} < V_T$.
+    ref: def-modele-nmos
+    source: officiel
+
+  - id: numc1-kn-expression
+    type: formule
+    question: |
+      Expression du paramètre de transconductance $K_N$ du modèle simplifié du MOS ?
+    reponse: |
+      $$K_N = \frac12\,\mu_N\,C_{ox}\,\frac{W}{L}$$
+      $\mu_N$ : mobilité ; $C_{ox}$ : capacité surfacique de l'oxyde de grille.
+    ref: eq-kn
+    source: officiel
+
+  - id: numc1-rds-lineaire
+    type: formule
+    question: |
+      Résistance équivalente d'un MOS en régime linéaire (notation $K_n = \mu_n C_{ox}$) ?
+    reponse: |
+      $$R_{DS} = \left(K_n\frac{W}{L}(V_{GS} - V_T)\right)^{-1}$$
+    ref: sec-regimes-mos
+    source: officiel
+
+  - id: numc1-cmos-caracteristiques
+    type: propriete
+    question: |
+      Quatre caractéristiques de la famille CMOS (niveaux, courants, temps de propagation) ?
+    reponse: |
+      $V_{OL} = \text{gnd}$, $V_{OH} = V_{DD}$ ; $I_{stat} = 0$, $I_{dyn} \neq 0$ ; $t_{pLH} = t_{pHL} = f(C_L)$.
+    ref: def-cmos
+    source: officiel
+
+  - id: numc1-charge-cl
+    type: definition
+    question: |
+      Que représente la capacité $C_L$ qui modélise la charge d'une porte logique ?
+    reponse: |
+      Les grilles des entrées des portes logiques en charge (en aval).
+    ref: sec-cmos-principe
+    source: officiel
+
+  - id: numc1-nand-cmos
+    type: propriete
+    question: |
+      Structure d'une porte NAND CMOS à deux entrées ?
+    reponse: |
+      Deux PMOS en parallèle (pull-up) et deux NMOS en série (pull-down).
+    ref: fig-cmos-nand-nor
+    source: officiel
+
+  - id: numc1-nor-cmos
+    type: propriete
+    question: |
+      Structure d'une porte NOR CMOS à deux entrées ?
+    reponse: |
+      Deux PMOS en série (pull-up) et deux NMOS en parallèle (pull-down).
+    ref: fig-cmos-nand-nor
+    source: officiel
+
+  - id: numc1-construction-porte-complexe
+    type: methode
+    question: |
+      Méthode pour construire la porte CMOS $S = \overline{f}$ à partir de $f$ ?
+    reponse: |
+      Pull-down NMOS : ET → série, OU → parallèle (réalise $f$). Pull-up PMOS : réseau dual (série et parallèle échangés). Une opération = 1 NMOS + 1 PMOS ; la porte est inverseuse.
+    ref: sec-cmos-construction
+    source: complement
+
+  - id: numc1-transistors-serie-degradation
+    type: piege
+    question: |
+      Quels effets réels le schéma idéal d'une porte CMOS ignore-t-il ?
+    reponse: |
+      Le dimensionnement des transistors, l'effet substrat ($V_{BS} \neq 0$) et les $V_{DS} \neq 0$ des transistors en série, qui dégradent $V_{OL}$ et $V_{OH}$.
+    ref: sec-cmos-construction
+    source: officiel
+
+  - id: numc1-tphl-dependances
+    type: relation
+    question: |
+      De quelles grandeurs dépend $t_{pHL}$ d'un inverseur CMOS, et dans quel sens ?
+    reponse: |
+      $t_{pHL}$ est proportionnel à $C_L$, à $1/V_{DD}$ et à $1/K_N$ (décharge de $C_L$ par le NMOS, saturé puis linéaire).
+    ref: eq-tphl-proportionnalite
+    source: officiel
+
+  - id: numc1-phases-decharge
+    type: raisonnement
+    question: |
+      Entrée d'un inverseur CMOS de 0 à 1 : dans quels régimes passe le NMOS pendant la décharge de $C_L$ ?
+    reponse: |
+      Saturé tant que $V_s$ va de $V_{DD}$ à $V_{DD} - V_T$, puis linéaire de $V_{DD} - V_T$ à 0 (car $V_{DS} = V_s$).
+    ref: sec-cmos-propagation
+    source: officiel
+
+  - id: numc1-elmore-largeur
+    type: definition
+    question: |
+      Dans le modèle d'Elmore, par quoi remplace-t-on un NMOS et un PMOS de largeur normalisée $k$ ?
+    reponse: |
+      NMOS : résistance $R/k$ ; PMOS : $2R/k$ (mobilité deux fois plus faible) ; capacités $kC$ sur grille, drain et source.
+    ref: def-elmore
+    source: officiel
+
+  - id: numc1-elmore-inverseur-fo1
+    type: exercice
+    question: |
+      Inverseur unitaire (NMOS 1, PMOS 2) chargé par un inverseur identique : capacité de sortie et $t_{pHL}$ d'Elmore ?
+    reponse: |
+      $6C$ ($2C + C$ de drains, $2C + C$ de grilles) ; $t_{pHL} = R \cdot 6C = 6RC$ (et $t_{pLH}$ identique).
+    ref: def-elmore
+    source: complement
+
+  - id: numc1-pstat-sources
+    type: propriete
+    question: |
+      Quelles sont les deux sources de puissance statique d'une porte CMOS ?
+    reponse: |
+      Le courant de fuite sous le seuil (croît quand $V_T$ diminue avec la taille) et le courant tunnel à travers l'oxyde de grille. $P_{stat} = I_{stat}V_{DD}$.
+    ref: sec-cmos-consommation
+    source: officiel
+
+  - id: numc1-fuite-sous-seuil-piege
+    type: piege
+    question: |
+      Quelle coquille contient l'expression du courant de fuite sous le seuil du support ?
+    reponse: |
+      Le support écrit $(1 - e^{V_{DS}q/kT})$ ; l'exposant est négatif : $I_D = K e^{(V_{GS}-V_T)q/nkT}(1 - e^{-qV_{DS}/kT})$.
+    ref: av-fuite-sous-seuil-signe
+    source: complement
+
+  - id: numc1-pdyn-formule
+    type: formule
+    question: |
+      Puissance dynamique d'une porte CMOS avec un facteur d'activité $\alpha$, et de quoi ne dépend-elle pas ?
+    reponse: |
+      $$P_{dyn} = \alpha\,C_L\,V_{DD}^2\,F$$
+      Elle ne dépend pas du $W/L$ des transistors.
+    ref: eq-pdyn
+    source: officiel
+
+  - id: numc1-energie-commutation
+    type: raisonnement
+    question: |
+      Commutation 0 → 1 de la sortie : énergie fournie par l'alimentation, stockée dans $C_L$, dissipée ?
+    reponse: |
+      Fournie $C_L V_{DD}^2$, stockée $\frac12 C_L V_{DD}^2$, dissipée $\frac12 C_L V_{DD}^2$ (idem pour 1 → 0).
+    ref: sec-cmos-consommation
+    source: officiel
+
+  - id: numc1-trois-etats-usage
+    type: definition
+    question: |
+      À quoi sert la logique trois états, et quels sont ses états ?
+    reponse: |
+      0, 1 et haute impédance (HZ) ; gestion de bus partagés et logique câblée (une seule sortie validée à la fois par EN).
+    ref: sec-trois-etats
+    source: officiel
+
+  - id: numc1-porte-transmission
+    type: definition
+    question: |
+      Qu'est-ce qu'une porte de transmission, et pourquoi associe-t-elle un NMOS et un PMOS ?
+    reponse: |
+      Un interrupteur contrôlé, $out = in \cdot C$. Le NMOS transmet mal un 1 ($V_{DD} - V_T$), le PMOS mal un 0 ($|V_T|$) : ensemble, ils couvrent 0 – $V_{DD}$.
+    ref: def-porte-transmission
+    source: complement
+
+  - id: numc1-pseudo-nmos
+    type: propriete
+    question: |
+      Pseudo-NMOS : structure, et principal défaut par rapport au CMOS ?
+    reponse: |
+      Un seul PMOS toujours passant (grille à la masse) en pull-up. $V_{OL} > 0$ (logique à ratio) et $I_{stat} \neq 0$ quand la sortie est basse.
+    ref: sec-pseudo-nmos
+    source: complement
+
+  - id: numc1-dynamic-mos-phases
+    type: definition
+    question: |
+      Décrire les deux phases d'une porte Dynamic-MOS.
+    reponse: |
+      Précharge : $C_L$ chargée à $V_{DD}$. Évaluation : $C_L$ conservée à $V_{DD}$ ou déchargée vers gnd selon le réseau pull-down NMOS.
+    ref: sec-dynamic-mos
+    source: officiel
+
+  - id: numc1-dynamic-mos-tplh
+    type: propriete
+    question: |
+      Pourquoi $t_{pLH} = 0$ pour une porte Dynamic-MOS ?
+    reponse: |
+      La sortie est déjà à 1 (précharge) au début de l'évaluation : seule une transition 1 → 0 est possible, avec $t_{pHL} = f(C_L)$.
+    ref: sec-dynamic-mos
+    source: complement
+
+  - id: numc1-storage-time
+    type: definition
+    question: |
+      Qu'est-ce que le *storage time* $t_s$ d'un transistor bipolaire en commutation ?
+    reponse: |
+      Le temps de désaturation de la base (évacuation des charges par courant inverse ou recombinaison).
+    ref: sec-bipolaire-commutation
+    source: officiel
+
+  - id: numc1-ttl-entree-haute
+    type: propriete
+    question: |
+      TTL, entrée au niveau haut : état de $Q_1$ et de $Q_2$ ?
+    reponse: |
+      $Q_1$ en mode actif inverse ($\beta_r \approx 0{,}01$), $Q_2$ saturé ; $I_{stat} \neq 0$.
+    ref: sec-ttl
+    source: officiel
+
+  - id: numc1-totem-pole
+    type: propriete
+    question: |
+      Rôle de $Q_3$ et $Q_4$ dans l'étage de sortie *totem-pole* TTL ?
+    reponse: |
+      $Q_3$ (émetteur commun) décharge rapidement $C_L$ (sortie 1 → 0) ; $Q_4$ (collecteur commun) la charge rapidement (sortie 0 → 1).
+    ref: sec-ttl
+    source: officiel
+
+  - id: numc1-ttl-diode-q4
+    type: raisonnement
+    question: |
+      Inverseur TTL, entrée haute : pourquoi $Q_4$ est-il bloqué grâce à la diode D ?
+    reponse: |
+      $V_{BEQ4} + V_D = V_{BEQ3} + V_{CEQ2} - V_{CEQ3} \approx 0{,}7$ V $< 2 \times 0{,}7$ V : les deux jonctions ne peuvent conduire. Sans D, $Q_4$ seul ne serait pas bloqué.
+    ref: sec-ttl
+    source: officiel
+
+  - id: numc1-ttl-multi-emetteur
+    type: propriete
+    question: |
+      Quelle fonction réalise le transistor multi-émetteur $Q_1$ d'une porte TTL ?
+    reponse: |
+      La fonction NAND : si une entrée est basse, $Q_1$ saturé bloque $Q_2$ et la sortie est haute.
+    ref: sec-ttl
+    source: officiel
+
+  - id: numc1-ttl-schottky
+    type: relation
+    question: |
+      TTL Schottky (TTL-S) contre TTL faible consommation : quelle différence de vitesse et pourquoi ?
+    reponse: |
+      TTL-S : transistors Schottky, faible saturation ($U_{CE} = 0{,}35$ V), commutation plus rapide. Faible consommation : fortes résistances, commutation plus lente.
+    ref: sec-ttl
+    source: officiel
+
+  - id: numc1-ecl-principe
+    type: definition
+    question: |
+      Principe de l'ECL et ses deux avantages ?
+    reponse: |
+      Paire différentielle à émetteurs couplés (logique non saturée, en courant) : courant constant dans $R_e$. Excursion plus faible et commutation plus rapide ; consommation stable.
+    ref: def-ecl
+    source: officiel
+
+  - id: numc1-bicmos-limite
+    type: piege
+    question: |
+      Quelle est la limite de l'inverseur BiCMOS (Intel) ?
+    reponse: |
+      L'excursion de sortie est limitée par les NPN, de $V_{BE}$ à $V_{DD} - V_{BE}$ : gênant pour baisser les tensions d'alimentation.
+    ref: sec-bicmos
+    source: officiel
+
+  - id: numc1-bicmos-roles
+    type: propriete
+    question: |
+      Rôles de $P_1/N_1$, $Q_P/Q_O$ et $N_2/N_3$ dans l'inverseur BiCMOS Intel ?
+    reponse: |
+      $P_1$, $N_1$ : fonction logique CMOS ; $Q_P$, $Q_O$ : étage de sortie basse impédance ; $N_2$, $N_3$ : désaturation rapide des NPN.
+    ref: sec-bicmos
+    source: officiel
+
+  - id: numc1-fdsoi-finfet
+    type: relation
+    question: |
+      FD-SOI et FinFET : laquelle est planaire, laquelle est une technologie de rupture ?
+    reponse: |
+      FD-SOI : planaire (2D), à coût raisonnable (More Moore). FinFET : grille 3D autour du canal, technologie de rupture (Beyond CMOS).
+    ref: sec-evolution-technologies
+    source: officiel
+
+  - id: numc1-soi-definition
+    type: definition
+    question: |
+      Qu'est-ce que la technologie SOI et quel est son intérêt ?
+    reponse: |
+      *Silicon on Insulator* : un isolant entre la couche active et le substrat ; transistors isolés, effets parasites de substrat éliminés.
+    ref: sec-evolution-technologies
+    source: officiel
+
+  - id: numc1-bicmos-td-excursion
+    type: exercice
+    question: |
+      TD BiCMOS : comment l'inverseur E obtient-il une excursion pleine 0 – $V_{DD}$ ?
+    reponse: |
+      $R_P$ relie la base de $Q_{NP}$ à la sortie et $R_N$ celle de $Q_{NN}$ à la masse : en fin de transition, $P$ (via $R_P$) ou $N$ (via $R_N$) tire la sortie jusqu'au rail.
+    ref: exr-td-bicmos
+    source: complement

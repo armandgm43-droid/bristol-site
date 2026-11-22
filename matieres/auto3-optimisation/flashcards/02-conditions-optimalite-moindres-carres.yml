@@ -1,0 +1,243 @@
+# Flashcards — AUTO3, chapitre 2 : Optimisation sans contrainte : conditions d'optimalité et moindres carrés.
+# Générées le 2026-11-19 à partir du cours validé (étape 8). Format : conventions.md § 10.
+matiere: auto3
+chapitre: 2
+cours: cours/02-conditions-optimalite-moindres-carres.qmd
+ids-retires: []
+cartes:
+
+  - id: auto3-minimum-local-global
+    type: definition
+    question: |
+      Différence entre minimum global et minimum local $x^*$ de $J$ ?
+    reponse: |
+      Global : $J(x^*) \leq J(x)$ pour tout $x \in \operatorname{dom} J$. Local : seulement pour $x$ dans un voisinage $\lVert x - x^* \rVert < R$. Strict si l'inégalité est stricte pour $x \neq x^*$.
+    ref: def-minimum-global-local
+    source: officiel
+
+  - id: auto3-existence-coercive
+    type: resultat
+    question: |
+      Condition suffisante d'existence d'une solution au problème sans contrainte ?
+    reponse: |
+      $J$ continue et coercive (et $\operatorname{dom} J \neq \emptyset$).
+    ref: thm-existence-solution
+    source: officiel
+
+  - id: auto3-unicite-stricte
+    type: resultat
+    question: |
+      Que garantit la stricte convexité de $J$ quant aux solutions ?
+    reponse: |
+      **Au plus une** solution, pas forcément une : $e^x$ est strictement convexe sans minimum.
+    ref: thm-unicite-stricte-convexite
+    source: officiel
+
+  - id: auto3-unicite-demonstration
+    type: raisonnement
+    question: |
+      Idée de la démonstration de l'unicité du minimum d'une fonction strictement convexe ?
+    reponse: |
+      Si $x \neq y$ sont deux minima avec $J(x) \leq J(y)$, la stricte convexité donne $J(\theta x + (1 - \theta)y) < J(y)$ pour $0 < \theta < 1$ : des points aussi proches de $y$ qu'on veut font mieux que $y$, contradiction.
+    ref: thm-unicite-stricte-convexite
+    source: officiel
+
+  - id: auto3-existence-unicite-forte
+    type: condition
+    question: |
+      Hypothèses donnant existence **et** unicité de la solution du problème sans contrainte ?
+    reponse: |
+      $J$ de classe $C^1$ et $\alpha$-fortement convexe : $\langle \nabla J(y) - \nabla J(x) | y - x \rangle \geq \alpha\lVert x - y \rVert^2$. La forte convexité seule ne suffit pas (contre-exemple discontinu en 0).
+    ref: thm-existence-unicite-forte
+    source: officiel
+
+  - id: auto3-cn-ordre-1
+    type: condition
+    question: |
+      Condition nécessaire du premier ordre pour un minimum local $x^*$ (problème sans contrainte) ?
+    reponse: |
+      Si $J$ est différentiable : $\nabla J(x^*) = 0$ ($x^*$ est un point stationnaire).
+    ref: eq-cn-ordre-1
+    source: officiel
+
+  - id: auto3-cn-ordre-1-preuve
+    type: raisonnement
+    question: |
+      Étape clé de la preuve de $\nabla J(x^*) = 0$ ?
+    reponse: |
+      On pose $g(\alpha) = J(x^* + \alpha d)$ ; si $g'(0) \neq 0$, un petit $\alpha$ de signe opposé à $g'(0)$ donne $g(\alpha) < g(0)$. Donc $g'(0) = \nabla J(x^*)^T d = 0$ pour tout $d$.
+    ref: thm-cn-ordre-1
+    source: officiel
+
+  - id: auto3-point-selle
+    type: definition
+    question: |
+      Qu'est-ce qu'un point selle ? Exemple.
+    reponse: |
+      Un point stationnaire ($\nabla J = 0$) qui n'est pas un extremum local. Exemples : $(0, 0)$ pour $x^2 - y^2$ ou $x^3 + y^2$.
+    ref: def-point-stationnaire
+    source: officiel
+
+  - id: auto3-cns-convexe
+    type: resultat
+    question: |
+      Quand la condition $\nabla J(x^*) = 0$ est-elle nécessaire **et suffisante** pour un minimum global ?
+    reponse: |
+      Quand $J$ est convexe et différentiable sur un domaine convexe. Preuve : $J(x) \geq J(x^*) + \nabla J(x^*)^T(x - x^*) = J(x^*)$.
+    ref: thm-cns-convexe
+    source: officiel
+
+  - id: auto3-cn-ordre-2
+    type: condition
+    question: |
+      Condition nécessaire du second ordre en un minimum local ?
+    reponse: |
+      $\nabla J(x^*) = 0$ et $\nabla^2 J(x^*) \succeq 0$ (semi-définie positive), si $J$ est deux fois différentiable en $x^*$.
+    ref: thm-cn-ordre-2
+    source: officiel
+
+  - id: auto3-cs-ordre-2
+    type: condition
+    question: |
+      Condition suffisante du second ordre pour un minimum local ?
+    reponse: |
+      $\nabla J(x^*) = 0$ et soit $\nabla^2 J(x^*) \succ 0$, soit $\nabla^2 J(x) \succeq 0$ dans un voisinage de $x^*$.
+    ref: thm-cs-ordre-2
+    source: officiel
+
+  - id: auto3-contre-exemples-x3-x4
+    type: piege
+    question: |
+      Quels contre-exemples montrent les limites des conditions du second ordre ?
+    reponse: |
+      $x^3$ : $J'(0) = 0$, $J''(0) = 0 \succeq 0$, mais $0$ n'est pas un minimum (la condition nécessaire n'est pas suffisante). $x^4$ : minimum en $0$ avec $J''(0) = 0$ ($\succ 0$ n'est pas nécessaire).
+    ref: thm-cs-ordre-2
+    source: officiel
+
+  - id: auto3-classement-point-critique
+    type: methode
+    question: |
+      Comment classer un point critique à l'aide de la hessienne ?
+    reponse: |
+      $\nabla^2 J(x^*) \succ 0$ : minimum local ; $\prec 0$ : maximum local ; indéfinie : point selle ; une valeur propre nulle : étude plus poussée nécessaire.
+    ref: thm-cs-ordre-2
+    source: notes-externes
+
+  - id: auto3-weierstrass
+    type: resultat
+    question: |
+      Théorème de Weierstrass ?
+    reponse: |
+      $J$ continue sur un compact $D$ (fermé et borné dans $\mathbb{R}^n$) admet un minimum global sur $D$, éventuellement sur la frontière.
+    ref: thm-weierstrass
+    source: officiel
+
+  - id: auto3-domaine-ferme-condition
+    type: condition
+    question: |
+      Condition du premier ordre en un minimum sur un domaine fermé (minimum éventuellement sur la frontière) ?
+    reponse: |
+      $\nabla J(x^*)^T d \geq 0$ pour toute direction admissible $d$ ($x^* + \alpha d \in D$ pour $\alpha > 0$ petit) ; le gradient n'est pas forcément nul.
+    ref: def-direction-admissible
+    source: officiel
+
+  - id: auto3-moindres-carres-critere
+    type: definition
+    question: |
+      Critère des moindres carrés et résidu pour des données $(u_i, y_i)$ et un modèle $\hat y(u_i, x)$ ?
+    reponse: |
+      Résidu $r_i = y_i - \hat y(u_i, x)$ ; critère $J(x) = \sum_{i=1}^N r_i^2$.
+    ref: sec-moindres-carres-lineaires
+    source: officiel
+
+  - id: auto3-moindres-carres-lineaires-hypothese
+    type: definition
+    question: |
+      Qu'appelle-t-on moindres carrés **linéaires** ?
+    reponse: |
+      Le modèle est linéaire en les **paramètres** (pas forcément en $u$) : $\hat y(u_i, x) = \phi(u_i)^T x$. Une parabole $aY^2 + bY + c$ en fait partie.
+    ref: eq-moindres-carres-lineaires
+    source: officiel
+
+  - id: auto3-moindres-carres-gradient
+    type: formule
+    question: |
+      Gradient et hessienne de $J(x) = (Y - \Phi x)^T(Y - \Phi x)$ ?
+    reponse: |
+      $\nabla J = -2\Phi^TY + 2\Phi^T\Phi x$, $\nabla^2 J = 2\Phi^T\Phi$ (constante, $\succeq 0$).
+    ref: eq-gradient-moindres-carres
+    source: officiel
+
+  - id: auto3-moindres-carres-solution
+    type: formule
+    question: |
+      Solution des moindres carrés linéaires, et condition d'unicité ?
+    reponse: |
+      $$x^* = (\Phi^T\Phi)^{-1}\Phi^TY$$
+      unique minimum si les colonnes de la matrice de régression $\Phi$ sont linéairement indépendantes ($\Phi^T\Phi \succ 0$).
+    ref: eq-moindres-carres-solution
+    source: officiel
+
+  - id: auto3-moindres-carres-ponderes
+    type: formule
+    question: |
+      Solution des moindres carrés pondérés $J = E^TQE$, $Q = \operatorname{diag}(q_i)$ ?
+    reponse: |
+      $$x^* = (\Phi^TQ\Phi)^{-1}\Phi^TQY$$
+      Équivalent à multiplier chaque ligne de $\Phi$ et de $Y$ par $\sqrt{q_i}$.
+    ref: eq-moindres-carres-ponderes
+    source: notes-externes
+
+  - id: auto3-parabole-contrainte
+    type: methode
+    question: |
+      Comment trouver la parabole des moindres carrés passant par un point imposé $(Y_0, R_0)$ ?
+    reponse: |
+      Éliminer $c$ par la contrainte, $c = R_0 - aY_0^2 - bY_0$, puis résoudre les moindres carrés linéaires en $(a, b)$ sur $R_i - R_0 = a(Y_i^2 - Y_0^2) + b(Y_i - Y_0)$.
+    ref: exm-parabole-contrainte
+    source: complement
+
+  - id: auto3-modele-exponentiel-log
+    type: methode
+    question: |
+      Comment ajuster $R = ae^{bY}$ par moindres carrés linéaires ?
+    reponse: |
+      Passer au logarithme : $\log R = \log a + bY$, linéaire en $(\log a, b)$ ; on minimise $\sum(\log R_i - \log a - bY_i)^2$.
+    ref: eq-moindres-carres-log
+    source: officiel
+
+  - id: auto3-modele-exponentiel-piege
+    type: piege
+    question: |
+      Quel biais introduit le critère en log pour le modèle exponentiel ?
+    reponse: |
+      Il donne plus de poids aux petites valeurs de $R_i$ (il minimise des erreurs relatives) et ne minimise pas exactement $\sum(R_i - ae^{bY_i})^2$. Une pondération par $R_i$ atténue ce biais.
+    ref: exm-modele-exponentiel
+    source: officiel
+
+  - id: auto3-pourquoi-carre
+    type: raisonnement
+    question: |
+      Pourquoi minimiser la somme des carrés plutôt que des puissances 4 de l'erreur ?
+    reponse: |
+      Avec le carré, les conditions $\nabla J = 0$ sont **linéaires** en les paramètres (équations normales, solution explicite) ; avec la puissance 4, elles sont cubiques.
+    ref: sec-moindres-carres-lineaires
+    source: notes-externes
+
+  - id: auto3-exercice-x3-3xy2
+    type: exercice
+    question: |
+      Nature des points critiques de $f(x, y) = x^3 + 3xy^2 - 15x - 12y$ ?
+    reponse: |
+      $(2, 1)$ : minimum local ($f = -28$) ; $(-2, -1)$ : maximum local ($f = 28$) ; $(1, 2)$ et $(-1, -2)$ : points selles ($\det \nabla^2 f = -108$).
+    ref: exr-points-critiques-x3
+    source: complement
+
+  - id: auto3-exercice-parametre-alpha
+    type: exercice
+    question: |
+      Pour quelles valeurs de $\alpha$ le problème $\inf x^2 + y^2 + 2\alpha xy - x - y + 1$ a-t-il une solution unique ?
+    reponse: |
+      $|\alpha| < 1$ (hessienne $\begin{pmatrix} 2 & 2\alpha \\ 2\alpha & 2 \end{pmatrix} \succ 0$) : $x^* = y^* = \frac{1}{2(1 + \alpha)}$. Pour $\alpha = 1$, infinité de solutions ; pour $\alpha = -1$ ou $|\alpha| > 1$, pas de solution.
+    ref: exr-existence-parametre
+    source: complement

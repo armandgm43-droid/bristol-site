@@ -20,27 +20,53 @@ number-sections: false
 
 ## Chapitres
 
-Plan tiré du sommaire de la note de cours (`cours-v03`), commun aux trois versions reçues. Proposition à valider : un chapitre Bristol par bloc cohérent du sommaire.
+Plan tiré du sommaire de la note de cours (`cours-v03`), **adopté par Armand le 19 novembre 2026** (ajustement : le chapitre 1 s'intitule « Introduction, objectifs de la commande et rappels de modélisation », la note de cours renvoyant au cours AU103 pour la modélisation et les représentations fréquentielles).
 
-| N° | Chapitre (proposé) | Contenu et sources | Statut |
+| N° | Chapitre | Contenu et sources | Statut |
 |---|---|---|---|
-| 1 | Introduction, modélisation et représentations fréquentielles | § 1 à 3 | [Brouillon]{.statut .brouillon} |
-| 2 | Analyse de la commande en boucle fermée | § 4 : précision, rejet de perturbation, stabilité, rapidité, sensibilité, filtrage | [Brouillon]{.statut .brouillon} |
-| 3 | Synthèse d'un régulateur PIDF en temps continu | § 5 et 6 : P, PI, PD, PIDF ; TD 1 et TD 3 | [Brouillon]{.statut .brouillon} |
-| 4 | Signaux échantillonnés et transformée en Z | § 7 à 9 ; table des transformées en Z | [Brouillon]{.statut .brouillon} |
-| 5 | Commande à temps discret et synthèse fréquentielle d'un régulateur discret | § 10 et 11 : transformations en W (bilinéaire) et de Tustin ; support « Synthèse fréquentielle » | [Brouillon]{.statut .brouillon} |
-| 6 | Implantation d'un régulateur numérique | § 12 et 13 ; support « Implantation d'un correcteur numérique » | [Brouillon]{.statut .brouillon} |
+| 1 | [Introduction, objectifs de la commande et rappels de modélisation](cours/01-introduction-modelisation.qmd) | § 1 à 3 : boucle ouverte et fermée, six spécifications, démarche ; rappels du second ordre (notes externes) | [Flashcards générées]{.statut .flashcards} |
+| 2 | [Analyse de la commande en boucle fermée](cours/02-analyse-boucle-fermee.qmd) | § 4 : fonctions de transfert, précision, rejet de perturbation, stabilité, rapidité, sensibilité, filtrage ; TD 2, TD 3 (1.1-1.3) | [Flashcards générées]{.statut .flashcards} |
+| 3 | [Synthèse d'un régulateur PIDF en temps continu](cours/03-synthese-pidf-temps-continu.qmd) | § 5 et 6 : P, PI, PD, PID$^n$F, exemple du support ; TD 1-1, TD 1-2, TD 3 | [Flashcards générées]{.statut .flashcards} |
+| 4 | [Signaux échantillonnés et transformée en Z](cours/04-signaux-echantillonnes-transformee-z.qmd) | § 7 à 9 : signal échantillonné, transformée en Z et propriétés, table, réponse fréquentielle, choix de la période ; TD 2 (corrigé externe) | [Flashcards générées]{.statut .flashcards} |
+| 5 | [Commande à temps discret et synthèse fréquentielle d'un régulateur discret](cours/05-commande-temps-discret-synthese.qmd) | § 10 et 11 : schéma d'étude, bloqueur, $G_0(z)$, approximation en $\Delta$, transformations en W et de Tustin, exemples ; support « Synthèse fréquentielle » ; TD 4 (corrigé externe) | [Flashcards générées]{.statut .flashcards} |
+| 6 | [Implantation d'un régulateur numérique](cours/06-implantation-regulateur-numerique.qmd) | § 12 et 13 : problèmes numériques, implantation en cascade et en parallèle ; support « Implantation d'un correcteur numérique » | [Flashcards générées]{.statut .flashcards} |
 
-Plan **proposé à l'inventaire** du 19 octobre 2026 : à valider avant l'analyse du chapitre 1.
+Chapitres 4 à 6 (21 novembre 2026) : la note de cours v03 (75 p.) s'arrête au § 6. Le temps discret est rédigé à partir du plan officiel, des supports `synthese-freq`, `implantation` et `table-z` (texte officiel) et des pages manuscrites ajoutées à la version ancienne (p. 71-91), identifiées comme les **notes de l'ancien élève** de la promotion 2023 (même écriture que ses corrigés) : nature externe, id `notes-2023-cours-ancien`, blocs *Notes externes* (à confirmer par Armand).
 
 ## Table des notations
 
-À compléter lors de l'analyse du premier chapitre.
+Notations de la note de cours (P. Melchior), suivies par les chapitres.
+
+| Symbole | Signification | Remarques |
+|---|---|---|
+| $G(p)$ | procédé (interface de puissance + actionneur + capteur) | $G_0$ gain statique, $j$ intégrations |
+| $C(p)$ | régulateur (correcteur) | $C_0$ gain statique, $k$ intégrations |
+| $\beta(p) = C(p)G(p)$ | boucle ouverte | $\beta_0 = C_0G_0$, $i = j + k$ intégrations |
+| $H(p) = \beta/(1+\beta)$ | boucle fermée | |
+| $e$, $\varepsilon = e - s$, $u$, $s$ | consigne, erreur, commande, sortie (mesure) | TD 3 : $v_e$, $v_s$ |
+| $p_u$, $p_s$ | perturbations de commande et de sortie | recueil ancien : $d(t)$ ; $u' = u + p_u$ |
+| $\omega_u$ | pulsation au gain unité de la boucle ouverte | rad/s |
+| $\omega_{-180}$ | pulsation où $\operatorname{Arg}\beta = -180°$ | |
+| $M_\varphi$, $M_G$ | marges de phase et de gain | |
+| $D_1$, $t_r$ | premier dépassement, temps de réponse à ±5 % | $t_r \approx 3/\omega_u$ |
+| $\varepsilon_s$, $\varepsilon_t$, $T$ | erreur statique, erreur de traînage, retard | |
+| $\omega_i$, $\omega_b$, $\omega_h$, $\omega_f$ | pulsations des actions I, D (basse, haute) et F | une diapositive (p. 54) note $\omega_a$, $\omega_b$ : harmonisé |
+| $a = \omega_h/\omega_b$, $\phi_m$, $\phi'_m$, $n$ | paramètre de l'avance de phase, avance par cellule, avance totale, nombre de cellules | |
+| $z$, $\omega_n$, $Q$, $\omega_r$ | amortissement, pulsation propre, facteur et pulsation de résonance | |
+| $T$, $\omega_e = 2\pi/T$, $f_e$ | période, pulsation et fréquence d'échantillonnage | ch. 4-6 ; supports `synthese-freq`, `table-z` : $T_e$ |
+| $s^*(t)$, $S^*(p)$ | signal échantillonné et sa transformée de Laplace | |
+| $z$, $S(z) = \mathcal{Z}[s(mT)]$ | variable et transformée en Z | à ne pas confondre avec l'amortissement $z$ (ch. 1-3) |
+| $s[mT]$, $u[kT]$, $\varepsilon[kT]$ | séquences d'échantillons | notes : $s(mT)$ |
+| $B_0(p)$, $G_0(p) = B_0G$, $G_0(z)$ | bloqueur d'ordre zéro, procédé vu du calculateur | |
+| $\Delta(z)$, $w$, $\nu$, $w'$, $\nu'$ | transformation en $\Delta$ ; variable et pseudo-pulsation de la transformation en W (sans unité) ; variable et pulsation de Tustin (rad/s) | |
 
 ## Conventions de la matière
 
 - **Numéros de page** cités : pages du PDF.
-- Autres conventions (signe de la TF, notations…) : à fixer à l'analyse.
+- Angles en degrés ; pulsations en rad/s ; « $\operatorname{Actg}$ » du support est écrit $\arctan$.
+- Le support appelle indifféremment le régulateur « correcteur » ou « régulateur » ; les deux termes sont gardés.
+- Temps discret (ch. 4-6) : période d'échantillonnage notée $T$ comme dans les notes et les partiels (le support de synthèse fréquentielle et la table écrivent $T_e$) ; consigne $e$ et sortie $s$ (support : $r$ et $y$).
+- Pic de commande : $u(0^+) = e_0\lim_{p\to\infty}C(p)$, estimé par $C_0\,a^n\,e_0$ (gain du palier HF, majoration quand une action F est présente).
 
 ## Sources
 
@@ -48,9 +74,10 @@ Inventaire complet : `analyses/inventaire-sources.md` (non publié). Sources bru
 
 | id | Source | Nature | Remarque |
 |---|---|---|---|
-| `cours-v03` | `support/note-de-cours-melchior-v03.pdf` | officielle | note de cours la plus récente, 75 p. (référence) |
+| `cours-v03` | `support/note-de-cours-melchior-v03.pdf` | officielle | note de cours la plus récente, 75 p. (référence) ; couvre seulement les § 1 à 6 (temps continu) |
 | `cours-v01` | `support/note-de-cours-melchior-v01.pdf` | officielle | version précédente, 75 p. |
-| `cours-ancien` | `support/note-de-cours-melchior-ancienne-version.pdf` | officielle | version d'une année antérieure, 91 p. |
+| `cours-ancien` | `support/note-de-cours-melchior-ancienne-version.pdf` | officielle | version d'une année antérieure, p. 1-70 tapées |
+| `notes-2023-cours-ancien` | même fichier, p. 71-91 | externe | pages manuscrites de l'ancien élève (§ 7 à 11), ch. 4-5 |
 | `synthese-freq` | `support/synthese-frequentielle-correcteurs.pdf` | officielle | 9 p., **scan sans texte** (lecture sur image) |
 | `implantation` | `support/implantation-correcteurs.pdf` | officielle | 13 p. |
 | `table-z` | `support/table-transformees-z.pdf` | officielle | 4 p. |
@@ -60,6 +87,10 @@ Inventaire complet : `analyses/inventaire-sources.md` (non publié). Sources bru
 | — | `annales/` | officielle | partiels AU201 (commande linéaire) et AU205 (temps discret), 2013-2018 |
 
 La nature `externe` désigne des documents qui ne viennent ni des enseignants ni d'Armand (notes et corrigés manuscrits d'un ancien élève, promotion 2023). Dans les chapitres, leur contenu ira en bloc *Notes externes* (`conventions.md` § 5.1).
+
+## Fiches de révision {#sec-auto1-fiches}
+
+- [Commande en temps continu](fiches/fiche-commande-temps-continu.qmd) : cahier des charges, fonctions de transfert de la boucle, précision, rejet des perturbations, marges, synthèse P, PI, PD et PIDF, pic de commande ; résumé direct de la note de cours, rédigé avant les chapitres (18 novembre 2026, partiel) ; ses 3 blocs *À vérifier* sont tranchés dans le [chapitre 3](cours/03-synthese-pidf-temps-continu.qmd) (blocs `av-erreur-statique-p`, `av-valeurs-td1-70rads`, `av-omega-h-exemple` et `av-avance-4e-solution`, 19 novembre 2026) et passés en blocs tranchés dans la fiche (21 novembre 2026).
 
 ## Annales corrigées {#sec-auto1-annales}
 
@@ -78,6 +109,6 @@ Partiels de l'ancien module AU205 « Commande à temps discret » : le même pro
 
 ## Remarques
 
-- Les trois versions de la note de cours ont le même sommaire ; les écarts de texte restent à relever à l'analyse de chaque chapitre (la v03 sert de référence).
+- Les trois versions de la note de cours ont le même sommaire ; v01 et v03 ne diffèrent que par des intitulés (p. 15) ; l'ancienne version ajoute le nom « PID$^n$F » et une variante de l'exemple (p. 61-70), puis 21 pages manuscrites sur le temps discret (p. 71-91), qui sont les notes de l'ancien élève (même écriture et même papier que ses corrigés de TD 2 et 4 ; PDF produit sur tablette en 2023).
 - La note de cours renvoie au cours AU103 de 1re année pour les rappels de commande en boucle fermée (§ 4).
 - Les TP associés sont dans la matière AUTO2.

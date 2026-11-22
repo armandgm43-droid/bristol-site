@@ -1,5 +1,96 @@
 {
   "deck": "EANA1 — Composants et circuits de commutation",
   "color": "#FFF0A6",
-  "items": []
+  "items": [
+    {
+      "key": "eana1-quatre-regimes",
+      "chap": "Ch. 01 — Régimes de commutation et schéma aux variations",
+      "front": "Quels sont, dans l'ordre, les quatre états d'un circuit commuté à $t = 0$, et à quels instants correspondent-ils ?",
+      "back": "Repos (régime permanent, $t < 0$) ; régime impulsionnel ($t = 0^+$) ; régime transitoire ($t > 0$) ; régime permanent ($t \\to +\\infty$)."
+    },
+    {
+      "key": "eana1-regime-impulsionnel",
+      "chap": "Ch. 01 — Régimes de commutation et schéma aux variations",
+      "front": "Qu'appelle-t-on régime impulsionnel ?",
+      "back": "Le régime des **transitions instantanées** : l'état du circuit à $t = 0^+$, juste après la commutation."
+    },
+    {
+      "key": "eana1-continuite-grandeurs",
+      "chap": "Ch. 01 — Régimes de commutation et schéma aux variations",
+      "front": "Quelles grandeurs d'un condensateur et d'une inductance sont continues à la commutation, et pourquoi ?",
+      "back": "La **tension** du condensateur et le **courant** de l'inductance : un saut demanderait un courant $C\\,\\mathrm{d}v/\\mathrm{d}t$ (ou une tension $L\\,\\mathrm{d}i/\\mathrm{d}t$) infini, c'est-à-dire un transfert instantané d'énergie."
+    },
+    {
+      "key": "eana1-potentiels-sautent",
+      "chap": "Ch. 01 — Régimes de commutation et schéma aux variations",
+      "front": "Le potentiel d'une armature d'un condensateur de liaison (aucune armature à la masse) est-il continu à la commutation ?",
+      "back": "Non, pas forcément : seule la **différence** de potentiel $\\Delta V_C$ est continue. Les deux armatures peuvent sauter ensemble de la même quantité."
+    },
+    {
+      "key": "eana1-capacite-fuite",
+      "chap": "Ch. 01 — Régimes de commutation et schéma aux variations",
+      "front": "Que devient un condensateur laissé longtemps sans source, et quelle hypothèse en tire-t-on au repos ?",
+      "back": "Il se décharge à travers sa résistance de fuite ; on le suppose donc **entièrement déchargé** au repos."
+    },
+    {
+      "key": "eana1-transitoire-premier-ordre",
+      "chap": "Ch. 01 — Régimes de commutation et schéma aux variations",
+      "front": "Expression d'une grandeur $x(t)$ d'un circuit du premier ordre pendant le régime transitoire, et données nécessaires ?",
+      "back": "$$x(t) = x(\\infty) + \\big[x(0^+) - x(\\infty)\\big]\\,e^{-t/\\tau}, \\quad t > 0$$\nIl faut la valeur en régime impulsionnel $x(0^+)$, la valeur en régime permanent $x(\\infty)$ et $\\tau = RC$ ou $L/R$ ($R$ vue par l'élément réactif, sources éteintes)."
+    },
+    {
+      "key": "eana1-variations-ri",
+      "chap": "Ch. 01 — Régimes de commutation et schéma aux variations",
+      "front": "Dans le schéma aux variations en régime impulsionnel, par quoi remplace-t-on un condensateur et une inductance ?",
+      "back": "Condensateur : **court-circuit** (sa tension ne varie pas). Inductance : **circuit ouvert** (son courant ne varie pas)."
+    },
+    {
+      "key": "eana1-equivalences-rp",
+      "chap": "Ch. 01 — Régimes de commutation et schéma aux variations",
+      "front": "En régime permanent (repos ou $t \\to \\infty$), par quoi remplace-t-on un condensateur et une inductance ?",
+      "back": "Condensateur : **circuit ouvert**. Inductance : **court-circuit**."
+    },
+    {
+      "key": "eana1-sources-invariantes",
+      "chap": "Ch. 01 — Régimes de commutation et schéma aux variations",
+      "front": "Dans le schéma aux variations, que deviennent les sources invariantes et la source commutée ?",
+      "back": "Source de tension invariante : court-circuit ; source de courant invariante : circuit ouvert. La source commutée est remplacée par son saut $\\delta U = U(0^+) - U(0^-)$ (ou $\\delta I$)."
+    },
+    {
+      "key": "eana1-superposition-variations",
+      "chap": "Ch. 01 — Régimes de commutation et schéma aux variations",
+      "front": "Comment obtient-on $V_{out}(0^+)$ à partir du schéma aux variations, et à quelle condition ?",
+      "back": "$$V_{out}(0^+) = V_{out}(0^-) + \\delta V_{out}$$\nCircuit linéaire dont seule la valeur d'une source change (superposition) ; tensions des condensateurs et courants des inductances continus."
+    },
+    {
+      "key": "eana1-methode-variations",
+      "chap": "Ch. 01 — Régimes de commutation et schéma aux variations",
+      "front": "Quelles sont les quatre étapes du calcul de $V_{out}(0^+)$ par le schéma aux variations ?",
+      "back": "1. Schéma au repos → $V_{out}(0^-)$. 2. Saut de la source commutée $\\delta V_{in}$. 3. Schéma aux variations à $0^+$ → $\\delta V_{out}$. 4. Superposition : $V_{out}(0^+) = V_{out}(0^-) + \\delta V_{out}$."
+    },
+    {
+      "key": "eana1-schema-instantane",
+      "chap": "Ch. 01 — Régimes de commutation et schéma aux variations",
+      "front": "Dans le schéma instantané à $0^+$, par quoi remplace-t-on un condensateur et une inductance ?",
+      "back": "Condensateur : source de tension $\\Delta V_C(0^-)$. Inductance : source de courant $i_L(0^-)$. Les autres sources gardent leur valeur après commutation."
+    },
+    {
+      "key": "eana1-instantane-ou-variations",
+      "chap": "Ch. 01 — Régimes de commutation et schéma aux variations",
+      "front": "Quand préférer le schéma instantané au schéma aux variations ?",
+      "back": "Quand la commutation **modifie le circuit** (interrupteur qui s'ouvre ou se ferme, diode qui change d'état) : la superposition ne s'applique plus telle quelle. Le schéma aux variations sert quand seule la valeur d'une source change."
+    },
+    {
+      "key": "eana1-exercice-rc-serie",
+      "chap": "Ch. 01 — Régimes de commutation et schéma aux variations",
+      "front": "Source $U$, interrupteur fermé à $t = 0$, condensateur $C$ déchargé en série, résistance $R$ vers la masse ; $V_{out}$ aux bornes de $R$. Valeurs de $V_{out}$ à $0^-$, $0^+$ et $+\\infty$ ?",
+      "back": "$V_{out}(0^-) = 0$ ; $V_{out}(0^+) = U$ ($\\Delta V_C$ reste nul) ; $V_{out}(\\infty) = 0$ ($C$ chargé, plus de courant). Entre les deux : $U\\,e^{-t/RC}$."
+    },
+    {
+      "key": "eana1-exercice-variations-2022",
+      "chap": "Ch. 01 — Régimes de commutation et schéma aux variations",
+      "front": "Un échelon $\\delta V_{in}$ attaque, à travers $R$, un nœud chargé (dans le schéma aux variations) par trois résistances $R$ en parallèle. Que vaut $\\delta V_{out}$ ?",
+      "back": "$$\\delta V_{out} = \\delta V_{in}\\,\\frac{R/3}{R + R/3} = \\frac{\\delta V_{in}}{4}$$\n(partiel 2022-2023, ex. I : $\\delta V_{in} = 1$ V donne $V_{out}(0^+) = 10{,}25$ V.)"
+    }
+  ]
 }

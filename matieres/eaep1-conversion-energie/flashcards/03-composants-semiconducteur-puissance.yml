@@ -1,0 +1,226 @@
+# Flashcards — EAEP1, chapitre 3 : Composants à semiconducteur de puissance.
+# Générées le 2026-11-19 à partir du cours validé (validation déléguée par Armand). Format : conventions.md § 10.
+matiere: eaep1
+chapitre: 3
+cours: cours/03-composants-semiconducteur-puissance.qmd
+ids-retires: []
+cartes:
+
+  - id: eaep1-structure-verticale
+    type: propriete
+    question: |
+      Structure verticale d'un composant de puissance : à quoi sont proportionnelles la surface et l'épaisseur de la puce ?
+    reponse: |
+      Surface (1 à 10 000 mm²) ∝ courant direct ; épaisseur (50 à 400 µm) ∝ tension tenue. Courant vertical, environ 100 A/cm².
+    ref: sec-fabrication-structure
+    source: officiel
+
+  - id: eaep1-zone-moins-dopee-tension
+    type: propriete
+    question: |
+      Dans une jonction PN à dopages asymétriques polarisée en inverse, quelle zone supporte la tension ?
+    reponse: |
+      La zone la moins dopée (la zone désertée s'y étend) ; un matériau moins dopé tient une plus forte tension au champ de claquage.
+    ref: sec-physique-sc
+    source: officiel
+
+  - id: eaep1-unipolaire-bipolaire
+    type: relation
+    question: |
+      Différence de mécanisme de conduction entre composants unipolaires et bipolaires ?
+    reponse: |
+      Unipolaires (porteurs majoritaires) : résistivité fixée par le dopage. Bipolaires (porteurs minoritaires) : résistivité modulée par injection de charges (électrons et trous), temporaire et réversible.
+    ref: sec-physique-sc
+    source: officiel
+
+  - id: eaep1-diode-pin-couche-nu
+    type: definition
+    question: |
+      Rôle de la couche $\nu$ (N⁻) d'une diode PiN ?
+    reponse: |
+      Elle assure la tenue en tension ; à fort courant, elle est inondée de porteurs injectés (modulation), ce qui abaisse sa résistivité.
+    ref: sec-diode-pin
+    source: officiel
+
+  - id: eaep1-compromis-pin
+    type: propriete
+    question: |
+      Quel compromis régit la conception des diodes PiN ?
+    reponse: |
+      Diode rapide (faible recouvrement) contre faibles pertes en conduction (forte modulation) : réduire le recouvrement dégrade la conduction.
+    ref: sec-diode-pin
+    source: officiel
+
+  - id: eaep1-pertes-conduction-diode
+    type: formule
+    question: |
+      Modèle direct de la diode et pertes par conduction ?
+    reponse: |
+      $v_F = V_0 + r_d i_F$ ;
+      $$p_\text{cond} = V_0\,\overline{i_F} + r_d\,I_{F\,rms}^2$$
+      (courant moyen pour $V_0$, courant efficace pour $r_d$).
+    ref: eq-pertes-conduction-diode
+    source: officiel
+
+  - id: eaep1-fuite-temperature
+    type: resultat
+    question: |
+      Comment évolue le courant de fuite d'une diode avec la température ?
+    reponse: |
+      Il double environ tous les 10 °C.
+    ref: sec-diode-pin
+    source: officiel
+
+  - id: eaep1-pertes-recouvrement
+    type: formule
+    question: |
+      Pertes par commutation (recouvrement) d'une diode ?
+    reponse: |
+      $$p_\text{com} = Q_{rr}\,E_c\,f$$
+      charge recouvrée × tension bloquée × fréquence.
+    ref: eq-pertes-recouvrement
+    source: officiel
+
+  - id: eaep1-recouvrement-origine
+    type: raisonnement
+    question: |
+      Pourquoi une diode PiN présente-t-elle un courant inverse au blocage ?
+    reponse: |
+      Les charges injectées pendant la conduction doivent être évacuées : le courant devient négatif (pic $-I_{RM}$) pendant $t_{rr}$.
+    ref: sec-diode-pin
+    source: officiel
+
+  - id: eaep1-schottky
+    type: propriete
+    question: |
+      Structure et deux avantages de la diode Schottky ?
+    reponse: |
+      Contact métal-semiconducteur, sans modulation de conductivité : chute directe très faible et recouvrement inverse inexistant.
+    ref: sec-diode-schottky
+    source: officiel
+
+  - id: eaep1-mosfet-conduction-inverse
+    type: propriete
+    question: |
+      Par où passe le courant inverse (quadrant 3) d'un MOSFET de puissance ?
+    reponse: |
+      Par la diode de structure, ou par le canal qui conduit en inverse si $v_{GS}$ est suffisant (> 2,5 V dans l'exemple) : base du redressement synchrone.
+    ref: sec-mosfet-statique
+    source: officiel
+
+  - id: eaep1-rdson-tension
+    type: relation
+    question: |
+      Qu'est-ce qui domine $R_{DS(on)}$ d'un MOSFET en basse tension ? en haute tension ?
+    reponse: |
+      Basse tension : connectique et canal. Haute tension : la zone N⁻ (épaisse, peu dopée).
+    ref: sec-mosfet-statique
+    source: officiel
+
+  - id: eaep1-compromis-qg-rdson
+    type: propriete
+    question: |
+      Compromis entre charge de grille et résistance à l'état passant ?
+    reponse: |
+      Une puce plus grande abaisse $R_{DS(on)}$ mais augmente $Q_G$.
+    ref: sec-mosfet-statique
+    source: officiel
+
+  - id: eaep1-capacites-mosfet
+    type: formule
+    question: |
+      Expressions de $C_{iss}$, $C_{oss}$, $C_{rss}$ ?
+    reponse: |
+      $C_{iss} = C_{gd} + C_{gs}$ ; $C_{oss} = C_{gd} + C_{ds}$ ; $C_{rss} = C_{gd}$. Non linéaires, décroissantes avec $v_{DS}$.
+    ref: eq-capacites-mosfet
+    source: officiel
+
+  - id: eaep1-reenclenchement-dvdt
+    type: piege
+    question: |
+      Pourquoi un MOSFET bloqué peut-il se rallumer tout seul ?
+    reponse: |
+      Un $\mathrm{d}v/\mathrm{d}t$ élevé sur le drain injecte un courant dans la grille via $C_{GD}$ (réenclenchement par les capacités parasites).
+    ref: sec-mosfet-dynamique
+    source: officiel
+
+  - id: eaep1-phases-mise-on
+    type: raisonnement
+    question: |
+      Mise en conduction d'un MOSFET sur charge inductive : les quatre phases ?
+    reponse: |
+      1. $v_{GS}$ monte jusqu'à $V_T$ ; 2. $i_D$ monte jusqu'à $I_0$ à $v_{DS} = U_{DC}$ ; 3. plateau de $v_{GS}$ pendant la chute de $v_{DS}$ ; 4. $v_{GS}$ monte jusqu'à $V_{GM}$.
+    ref: sec-mosfet-commutation
+    source: officiel
+
+  - id: eaep1-plateau-miller
+    type: raisonnement
+    question: |
+      Que se passe-t-il pendant le plateau de Miller ?
+    reponse: |
+      $v_{DS}$ chute et le courant de grille sert à charger $C_{GD}$ ; vue de l'entrée, $C_{gd}$ est multipliée par $(1 - A_v)$ (effet Miller), d'où $v_{GS}$ constant.
+    ref: sec-mosfet-commutation
+    source: notes-externes
+
+  - id: eaep1-temps-commutation-igm
+    type: relation
+    question: |
+      Comment les temps de commutation d'un MOSFET dépendent-ils du courant de grille $I_{GM}$ ?
+    reponse: |
+      Ils sont à peu près inversement proportionnels à $I_{GM}$, et les pertes par commutation aussi.
+    ref: sec-mosfet-commutation
+    source: officiel
+
+  - id: eaep1-puissance-grille
+    type: formule
+    question: |
+      Énergie et puissance consommées par la commande de grille ?
+    reponse: |
+      $$E_G = V_{CC}\,Q_G,\qquad P_G = f\,V_{CC}\,Q_G$$
+    ref: eq-puissance-grille
+    source: officiel
+
+  - id: eaep1-role-rg
+    type: propriete
+    question: |
+      Double rôle de la résistance de grille $R_G$ ?
+    reponse: |
+      Elle fixe la constante de temps $\tau = R_G C_{iss}$ (vitesse de commutation) et limite les pics de courant d'appel $\pm V_{CC}/R_G$ ; valeurs typiques 4,7 à 47 Ω.
+    ref: sec-commande-grille
+    source: notes-externes
+
+  - id: eaep1-push-pull-ordre
+    type: piege
+    question: |
+      Dans le *push-pull* de commande de grille, pourquoi faut-il le NPN en haut et le PNP en bas ?
+    reponse: |
+      Dans l'ordre inverse, les jonctions base-collecteur mettent l'alimentation en court-circuit.
+    ref: exr-commande-transistor
+    source: notes-externes
+
+  - id: eaep1-inductance-cablage
+    type: exercice
+    question: |
+      Ordre de grandeur : 10 cm de connexion parcourus par 10 A établis en 100 ns. Surtension ?
+    reponse: |
+      ≈ 10 nH/cm, soit 100 nH : $v = L\,\mathrm{d}i/\mathrm{d}t = 100\ \text{nH} \times 10/100\ \text{ns} = 10$ V ; d'où les condensateurs de découplage au plus près.
+    ref: sec-commande-grille
+    source: notes-externes
+
+  - id: eaep1-datasheet-id25
+    type: piege
+    question: |
+      Pourquoi le courant $I_D$ « à $T_C = 25$ °C » d'une fiche technique est-il peu utile ?
+    reponse: |
+      Maintenir le boîtier à 25 °C en fonctionnement exigerait un refroidisseur irréaliste ; le courant admissible décroît vite avec $T_C$.
+    ref: sec-lire-datasheet
+    source: officiel
+
+  - id: eaep1-rdson-temperature
+    type: propriete
+    question: |
+      Comment varie $R_{DS(on)}$ avec la température de jonction ?
+    reponse: |
+      Elle augmente fortement (environ ×2 entre 25 et 150 °C), ce qui augmente les pertes par conduction.
+    ref: sec-lire-datasheet
+    source: officiel

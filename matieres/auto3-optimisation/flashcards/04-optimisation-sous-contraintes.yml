@@ -1,0 +1,215 @@
+# Flashcards — AUTO3, chapitre 4 : Optimisation sous contraintes.
+# Générées le 2026-11-19 à partir du cours validé (étape 8). Format : conventions.md § 10.
+matiere: auto3
+chapitre: 4
+cours: cours/04-optimisation-sous-contraintes.qmd
+ids-retires: []
+cartes:
+
+  - id: auto3-direction-descente
+    type: definition
+    question: |
+      Définition d'une direction de descente $\delta x_k$ ?
+    reponse: |
+      Il existe $\alpha > 0$ tel que $J(x_k + \alpha_k\delta x_k) < J(x_k)$ pour tout $0 < \alpha_k < \alpha$.
+    ref: def-direction-descente
+    source: officiel
+
+  - id: auto3-direction-descente-condition
+    type: condition
+    question: |
+      Condition suffisante pour que $\delta x$ soit une direction de descente ?
+    reponse: |
+      $\nabla J(x)^T\delta x < 0$ (preuve : Taylor au premier ordre, le terme $\alpha\nabla J^T\delta x$ domine $o(\alpha)$).
+    ref: thm-direction-descente
+    source: officiel
+
+  - id: auto3-rester-sur-contrainte
+    type: condition
+    question: |
+      À quelle condition (au premier ordre) un déplacement $\delta x$ reste-t-il sur la contrainte $g_1(x) = 0$ ?
+    reponse: |
+      $\delta x$ orthogonal au gradient de la contrainte : $\langle \delta x | \nabla g_1(x) \rangle = 0$.
+    ref: sec-gradients-points-critiques
+    source: officiel
+
+  - id: auto3-point-critique-egalite
+    type: raisonnement
+    question: |
+      Pourquoi $\nabla J(x) = -\lambda\nabla g_1(x)$ caractérise-t-il un point critique sous contrainte d'égalité ?
+    reponse: |
+      Tout $\delta x$ tangent ($\perp \nabla g_1$) est alors orthogonal à $\nabla J$ : $\langle \delta x | \nabla J \rangle = 0$, aucune direction admissible ne fait décroître $J$. La courbe de niveau de $J$ est tangente à la contrainte.
+    ref: sec-gradients-points-critiques
+    source: officiel
+
+  - id: auto3-lagrangien
+    type: definition
+    question: |
+      Lagrangien du problème $\min J(x)$ sous $g_i(x) = 0$ ?
+    reponse: |
+      $$\mathcal{L}(x, \lambda) = J(x) + \sum_{i=1}^p\lambda_ig_i(x)$$
+      les $\lambda_i$ sont les multiplicateurs de Lagrange.
+    ref: eq-lagrangien
+    source: officiel
+
+  - id: auto3-conditions-lagrange
+    type: condition
+    question: |
+      Conditions de Lagrange pour un minimum local sous contraintes d'égalité ?
+    reponse: |
+      $\nabla_x\mathcal{L}(x^*, \lambda^*) = 0$ et $\nabla_\lambda\mathcal{L} = g(x^*) = 0$ (nécessaires, $x^*$ régulier) ; plus $y^T\nabla_x^2\mathcal{L}\,y > 0$ pour tout $y \neq 0$ tangent ($\nabla g_i^Ty = 0$) : suffisant pour un minimum local strict.
+    ref: eq-conditions-lagrange
+    source: officiel
+
+  - id: auto3-lagrange-equivalence-piege
+    type: piege
+    question: |
+      Le support écrit « $x^*$ minimum local **si et seulement si** » les conditions de Lagrange. Qu'en penser ?
+    reponse: |
+      Trop fort : les conditions du premier ordre sont nécessaires (point régulier) ; avec la condition stricte du second ordre, elles sont suffisantes. Un point vérifiant le premier ordre peut être un maximum.
+    ref: eq-conditions-lagrange
+    source: complement
+
+  - id: auto3-nabla-lambda
+    type: relation
+    question: |
+      Que redonne la condition $\nabla_\lambda\mathcal{L}(x, \lambda) = 0$ ?
+    reponse: |
+      Les contraintes elles-mêmes : $\nabla_\lambda\mathcal{L} = g(x) = 0$.
+    ref: eq-conditions-lagrange
+    source: officiel
+
+  - id: auto3-exemple-cercle
+    type: exercice
+    question: |
+      Minimiser $x_1 + x_2$ sous $x_1^2 + x_2^2 = 2$ par Lagrange ?
+    reponse: |
+      $1 + 2\lambda x_i = 0$ donne $x_1 = x_2 = -1/(2\lambda)$ et $\lambda = \pm 1/2$. Minimum $(-1, -1)$, $J = -2$, $\lambda = 1/2$ ($\nabla_x^2\mathcal{L} = I \succ 0$) ; $(1, 1)$ est le maximum.
+    ref: exm-lagrange-cercle
+    source: complement
+
+  - id: auto3-exercice-parabole
+    type: exercice
+    question: |
+      Minimiser $x_1 + x_2$ sous $2x_1^2 - x_2 - 1 = 0$ ?
+    reponse: |
+      $\mathcal{L} = x_1 + x_2 + \lambda(2x_1^2 - x_2 - 1)$ : $\lambda^* = 1$, $x^* = (-1/4 ; -7/8)$, $J^* = -9/8$ (minimum global).
+    ref: exr-lagrange-parabole
+    source: complement
+
+  - id: auto3-pave-solution
+    type: exercice
+    question: |
+      Pavé de volume maximal à surface 6 ($ab + ac + bc = 3$) : solution ?
+    reponse: |
+      Le cube $a = b = c = 1$, $V = 1$ (Lagrange, ou inégalité arithmético-géométrique : $(abc)^{2/3} \leq (ab + ac + bc)/3 = 1$).
+    ref: sec-exemple-pave
+    source: complement
+
+  - id: auto3-lagrangien-inegalite
+    type: definition
+    question: |
+      Lagrangien du problème $\min J(x)$ sous $h_j(x) \leq 0$ ?
+    reponse: |
+      $$\mathcal{L}(x, \mu) = J(x) + \sum_{j=1}^m\mu_jh_j(x)$$
+    ref: eq-lagrangien-inegalite
+    source: officiel
+
+  - id: auto3-kkt-conditions
+    type: condition
+    question: |
+      Les quatre conditions KKT du premier ordre (contraintes $h_j \leq 0$) ?
+    reponse: |
+      Stationnarité $\nabla_x\mathcal{L}(x^*, \mu^*) = 0$ ; admissibilité primale $h_j(x^*) \leq 0$ ; admissibilité duale $\mu_j^* \geq 0$ ; complémentarité $\mu_j^*h_j(x^*) = 0$.
+    ref: eq-kkt-inegalite
+    source: officiel
+
+  - id: auto3-kkt-hypotheses
+    type: condition
+    question: |
+      Les conditions KKT sont-elles nécessaires, suffisantes ? Sous quelles hypothèses ?
+    reponse: |
+      Nécessaires en un minimum local sous une **qualification des contraintes** (gradients des contraintes actives indépendants, par exemple) ; suffisantes pour un minimum global si le problème est **convexe**.
+    ref: thm-kkt-inegalite
+    source: complement
+
+  - id: auto3-complementarite
+    type: raisonnement
+    question: |
+      Que dit la complémentarité $\mu_jh_j(x^*) = 0$ ?
+    reponse: |
+      Pour chaque contrainte, soit elle est inactive ($h_j < 0$) et $\mu_j = 0$, soit elle est active ($h_j = 0$) et $\mu_j \geq 0$ peut être non nul.
+    ref: sec-active-inactive
+    source: officiel
+
+  - id: auto3-contrainte-inactive
+    type: propriete
+    question: |
+      Que deviennent les conditions KKT si toutes les contraintes sont inactives en $x^*$ ?
+    reponse: |
+      $\mu^* = 0$ et $\nabla_xJ(x^*) = 0$ : le minimum est celui du problème sans contrainte (il doit être admissible).
+    ref: sec-active-inactive
+    source: officiel
+
+  - id: auto3-kkt-stationnarite-active
+    type: formule
+    question: |
+      Stationnarité KKT quand des contraintes sont actives ?
+    reponse: |
+      $\nabla J(x^*) = -\sum_j\mu_j^*\nabla h_j(x^*)$ avec $\mu_j^* \geq 0$ : $-\nabla J$ pointe vers l'extérieur de la région admissible.
+    ref: sec-active-inactive
+    source: officiel
+
+  - id: auto3-mu-active-piege
+    type: piege
+    question: |
+      Une contrainte active a-t-elle toujours $\mu_j^* > 0$ ?
+    reponse: |
+      Non : $\mu_j^* \geq 0$ seulement ; $\mu_j^* = 0$ est possible si le minimum sans contrainte est exactement sur la frontière ($J = x^2$ sous $-x \leq 0$).
+    ref: sec-active-inactive
+    source: complement
+
+  - id: auto3-signe-multiplicateur
+    type: piege
+    question: |
+      Le support écrit au minimum « $\nabla J = \mu\nabla h_1$, $\mu < 0$ », puis KKT impose $\mu \geq 0$ : contradiction ?
+    reponse: |
+      Non : deux conventions. Coefficient de colinéarité $\nabla J = \mu\nabla h_1$ ($\mu < 0$) ; lagrangien $\nabla J + \mu\nabla h_1 = 0$ ($\mu \geq 0$). Dans les deux cas, $\nabla J$ et $\nabla h_1$ sont de sens opposés.
+    ref: sec-points-critiques-inegalite
+    source: complement
+
+  - id: auto3-exemple-disque-actif
+    type: exercice
+    question: |
+      Minimiser $(x_1 + 1{,}5)^2 + (x_2 - 1{,}5)^2$ sous $x_1^2 + x_2^2 \leq 1$ ?
+    reponse: |
+      Centre hors du disque : contrainte active, $x^* = (-1/\sqrt{2} ; 1/\sqrt{2})$, $\mu^* = 3/\sqrt{2} - 1 \approx 1{,}12 \geq 0$.
+    ref: exm-contrainte-active
+    source: complement
+
+  - id: auto3-methode-cas-kkt
+    type: methode
+    question: |
+      Méthode pratique pour résoudre un problème avec contraintes d'inégalité ?
+    reponse: |
+      Examiner chaque combinaison de contraintes actives : $\mu_j = 0$ pour les inactives, $h_j = 0$ pour les actives ; résoudre la stationnarité ; garder les solutions avec $h_j \leq 0$ et $\mu_j \geq 0$.
+    ref: sec-active-inactive
+    source: complement
+
+  - id: auto3-kkt-mixte
+    type: condition
+    question: |
+      Conditions KKT avec égalités $g_i = 0$ et inégalités $h_j \leq 0$ ?
+    reponse: |
+      $\nabla_x\mathcal{L}(x^*, \lambda^*, \mu^*) = 0$, $g_i(x^*) = 0$, $h_j(x^*) \leq 0$, $\mu_j^* \geq 0$, $\mu_j^*h_j(x^*) = 0$, avec $\mathcal{L} = J + \sum\lambda_ig_i + \sum\mu_jh_j$.
+    ref: eq-kkt-mixte
+    source: officiel
+
+  - id: auto3-signe-lambda
+    type: piege
+    question: |
+      Les multiplicateurs $\lambda_i$ des contraintes d'égalité doivent-ils être positifs ?
+    reponse: |
+      Non, ils sont de signe quelconque (remplacer $g_i$ par $-g_i$ change leur signe) ; seuls les $\mu_j$ des inégalités sont $\geq 0$.
+    ref: thm-kkt-mixte
+    source: complement

@@ -1,0 +1,268 @@
+---
+title: "Fiche de révision — Commande en temps continu"
+subtitle: "AUTO1 · boucle fermée, cahier des charges et synthèse fréquentielle d'un PIDF"
+matiere: auto1
+date-modified: 2026-11-21
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.complement}
+**Fiche de synthèse rédigée par Claude** pour le partiel d'AUTO1 (partie temps continu, § 1 à 6 de la note de cours). Aucun chapitre AUTO1 n'est encore rédigé dans Bristol : le texte sans marquage **résume directement le support officiel** `cours-v03` (note de cours de P. Melchior, version 03) et les TD, avec la page du PDF entre crochets. Les blocs *Complément* contiennent ce qui **n'est pas dans le support** (rappels classiques, astuces, vérifications). Toutes les valeurs numériques des exemples ont été **recalculées**.
+:::
+
+Notations du cours : procédé $G(p)$, régulateur $C(p)$, boucle ouverte $\beta(p) = C(p)\,G(p)$, boucle fermée $H(p) = \dfrac{\beta(p)}{1 + \beta(p)}$, consigne $e$, erreur $\varepsilon = e - s$, commande $u$, perturbations de commande $p_u$ (entrée du procédé) et de sortie $p_s$ [cours-v03, p. 14].
+
+## Le cahier des charges : six spécifications, six actions {#sec-fiche-auto1-cdc}
+
+Une boucle, deux fonctions : **régulation** (la sortie ne suit pas les perturbations) et **asservissement** (la sortie suit la consigne) [cours-v03, p. 9].
+
+| N° | Spécification | Grandeur réglée | Action du PIDF |
+|---|---|---|---|
+| 1 | Rejet des perturbations | intégrations placées avant la perturbation | **I** |
+| 2 | Précision statique | nombre d'intégrations $i$ dans la boucle | **I** |
+| 3 | Degré de stabilité (1er dépassement $D_1$) | marge de phase $M_\varphi$ | **D** (avance de phase) |
+| 4 | Rapidité ($t_r$ à ±5 %) | pulsation au gain unité $\omega_u$ | **P** |
+| 5 | Saturation : $u(t) \leq U_{\max}$ | pic de commande $u(0^+)$ | vérification |
+| 6 | Bruit de commande | gain HF du régulateur | **F** |
+
+*Tableau 1 – Correspondance cahier des charges / actions [cours-v03, p. 9, 20, 25, 28, 29, 32, 33]*
+
+## Fonctions de transfert de la boucle {#sec-fiche-auto1-ft}
+
+$$S(p) = \frac{\beta(p)}{1+\beta(p)}\,E(p) + \frac{G(p)}{1+\beta(p)}\,P_u(p) + \frac{1}{1+\beta(p)}\,P_s(p)$$ {#eq-fiche-auto1-sortie}
+
+[cours-v03, p. 16]
+
+| Fonction | Expression |
+|---|---|
+| Asservissement $S/E$ | $\dfrac{\beta}{1+\beta}$ |
+| Régulation, perturbation de commande $S/P_u$ | $\dfrac{G}{1+\beta}$ |
+| Régulation, perturbation de sortie $S/P_s$ | $\dfrac{1}{1+\beta}$ |
+| Sensibilité de la commande à la consigne $U/E$ | $\dfrac{C}{1+\beta}$ |
+| Sensibilité à $p_u$ : $U/P_u$ | $-\dfrac{CG}{1+\beta}$ |
+| Sensibilité à $p_s$ : $U/P_s$ | $-\dfrac{C}{1+\beta}$ |
+
+*Tableau 2 – Fonctions de transfert de la boucle [cours-v03, p. 15-17]*
+
+::: {.complement}
+**Moyen mnémotechnique** : toutes ont le **même dénominateur** $1 + \beta$. Le numérateur est le produit des blocs rencontrés **sur le chemin direct** de l'entrée considérée jusqu'à la sortie considérée (signe − si on passe par le comparateur côté retour). Exemple : de $p_u$ à $s$, on ne traverse que $G$ ; de $e$ à $u$, que $C$.
+:::
+
+## Précision (spécification 2) {#sec-fiche-auto1-precision}
+
+On écrit la boucle ouverte sous forme canonique, avec $i$ intégrations et le gain statique $\beta_0$ [cours-v03, p. 18] :
+
+$$\beta(p) = \frac{\beta_0}{p^{\,i}} \cdot \frac{\left(1+\frac{p}{\omega_{cn1}}\right)\cdots}{\left(1+\frac{p}{\omega_{cd1}}\right)\cdots}, \qquad \beta(p) \underset{p \to 0}{\sim} \frac{\beta_0}{p^{\,i}}$$
+
+Théorème de la valeur finale : $\varepsilon_\infty = \lim\limits_{p\to 0} p\,\dfrac{1}{1+\beta(p)}\,E(p)$ [cours-v03, p. 19].
+
+| $i$ | Erreur statique (échelon $e_0$) | Erreur de traînage (rampe de pente $e_0$) |
+|---|---|---|
+| 0 | $\varepsilon_s = \dfrac{e_0}{1+\beta_0}$ | $\infty$ |
+| 1 | $0$ | $\varepsilon_t = \dfrac{e_0}{\beta_0}$, retard $T = \dfrac{1}{\beta_0}$ |
+| 2 | $0$ | $0$ |
+
+*Tableau 3 – Erreurs en régime permanent [cours-v03, p. 20]*
+
+**La précision est assurée par le nombre d'intégrations dans la boucle** : premier rôle de l'action intégrale [cours-v03, p. 20].
+
+::: {.a-verifier .tranche #av-fiche-auto1-erreur-statique-p38}
+**Source** [cours-v03, p. 38] : « On a $\varepsilon_s = \frac{C_0 G_0}{1 + C_0 G_0}$ » (réglage d'un P pour fixer la précision).
+
+**Problème** : contredit le tableau de la p. 20, $\varepsilon_s = \frac{e_0}{1+\beta_0}$ avec $\beta_0 = C_0 G_0$. Le numérateur $C_0G_0$ donnerait $\varepsilon_s \to 1$ quand le gain augmente, ce qui est l'inverse du comportement attendu ; $\frac{C_0G_0}{1+C_0G_0}$ est la **valeur finale de la sortie** pour un échelon unité, pas l'erreur.
+
+**Proposition** : $\varepsilon_s = \dfrac{e_0}{1 + C_0 G_0}$ (en relatif : $\dfrac{1}{1 + C_0G_0}$).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19), comme dans le [chapitre 3](../cours/03-synthese-pidf-temps-continu.qmd#sec-action-p) (bloc `av-erreur-statique-p`).
+:::
+
+## Rejet des perturbations (spécification 1) {#sec-fiche-auto1-rejet}
+
+- **Perturbation de sortie** en échelon $p_{s0}/p$ : $\lim\limits_{t\to\infty} s(t) = p_{s0} \lim\limits_{p\to0} \dfrac{1}{1+\beta_0/p^i}$, nulle dès que $i \geq 1$. Il faut **au moins une intégration dans la boucle**, dans $G$ **ou** dans $C$ [cours-v03, p. 22].
+- **Perturbation de commande** en échelon $p_{u0}/p$ : avec $j$ intégrations dans $G$ et $k$ dans $C$ ($i = j + k$), la limite vaut $p_{u0}\lim\limits_{p\to0} \dfrac{1}{C_0/p^k}$, nulle seulement si $k \geq 1$. Il faut **une intégration dans $C(p)$** ; celle de $G$ ne suffit pas [cours-v03, p. 24-25].
+- **Règle générale** : une perturbation indicielle est rejetée s'il y a **une intégration placée avant son point d'application** : deuxième rôle de l'action intégrale [cours-v03, p. 25].
+
+::: {.complement}
+**Piège classique** : un procédé intégrateur (moteur en position, $G(p) = \frac{K}{p(\dots)}$) donne une précision statique parfaite et rejette $p_s$ **sans correcteur intégral**, mais **pas** $p_u$ : en régime permanent, $s_\infty = p_{u0}/C_0$. Dès que le cahier des charges demande le rejet de $p_u$, il faut un **PI** au minimum (c'est le cas du TD 3).
+:::
+
+## Stabilité et degré de stabilité (spécification 3) {#sec-fiche-auto1-stabilite}
+
+Trois méthodes [cours-v03, p. 26] : pôles de $H(p)$ (zéros de $1+\beta(p)$, à partie réelle négative) ; critère de Routh sur le polynôme de $1+\beta(p)$ ; **étude de la boucle ouverte** par rapport au point critique $-1$, c'est-à-dire $|\beta(j\omega)| = 1$ (0 dB) **et** $\operatorname{Arg}\beta(j\omega) = -180°$, en Bode, Nichols ou Nyquist [cours-v03, p. 26-27].
+
+**Marge de phase** à la pulsation $\omega_u$ où $|\beta(j\omega_u)|_\mathrm{dB} = 0$ :
+
+$$M_\varphi = \operatorname{Arg}\beta(j\omega_u) - (-180°)$$ {#eq-fiche-auto1-marge-phase}
+
+Plus les marges sont grandes, plus le degré de stabilité est grand : amortissement $z$ plus grand, $Q_\mathrm{dB}$ et $D_1$ plus faibles [cours-v03, p. 28].
+
+| $D_1$ | $M_\varphi$ |
+|---|---|
+| 25 % | 45° |
+| 10 % | 60° |
+
+*Tableau 4 – Premier dépassement et marge de phase, ordres de grandeur [cours-v03, p. 28]*
+
+::: {.complement}
+Ce tableau vient de l'approximation du second ordre : $M_\varphi \approx 100\,z$ (en degrés) et $D_1 = \exp\!\left(-\pi z/\sqrt{1-z^2}\right)$. Pour $z = 0{,}6$ : $D_1 \approx 9{,}5\ \%$ ; pour $z = 0{,}45$ : $D_1 \approx 20\ \%$. C'est pourquoi le TD 3, qui demande « $D_1$ de l'ordre de 20 % », retient $M_\varphi = 45°$.
+:::
+
+## Rapidité (spécification 4) {#sec-fiche-auto1-rapidite}
+
+La pulsation au gain unité de la boucle ouverte $\omega_u$ est à peu près la pulsation de coupure à −6 dB de la boucle fermée : fixer $\omega_u$ fixe la bande passante, donc le temps de réponse [cours-v03, p. 29]. Pour un second ordre :
+
+$$t_r \approx \frac{3}{\omega_u} \qquad (t_r \text{ à } \pm 5\ \%)$$ {#eq-fiche-auto1-tr}
+
+$\omega_u$ se règle avec le **gain** du correcteur : action proportionnelle [cours-v03, p. 29].
+
+## Pic de commande et saturation (spécification 5) {#sec-fiche-auto1-saturation}
+
+Pour un échelon de consigne $e_0$, par le théorème de la valeur initiale et parce que le procédé est passe-bas [cours-v03, p. 31-32] :
+
+$$u(0^+) = e_0 \lim_{p\to\infty} C(p)$$ {#eq-fiche-auto1-pic-commande}
+
+**Pic de commande = amplitude de la consigne × gain haute fréquence du régulateur.** Il faut $u(0^+) < U_{\max}$ [cours-v03, p. 32].
+
+| Régulateur | $\lim_{p\to\infty} C(p)$ |
+|---|---|
+| P | $C_0$ |
+| PI | $C_0$ |
+| PD (une avance) | $C_0\,a$ |
+| PD ($n$ avances) | $C_0\,a^n$ |
+
+*Tableau 5 – Gain haute fréquence [cours-v03, p. 57, 59]*
+
+::: {.complement}
+Avec le filtre $F$, $\lim_{p\to\infty} C(p) = 0$ au sens strict. Le cours garde quand même $u(0^+) \approx C_0\,a^n\,e_0$ pour un PIDF [cours-v03, p. 66] : comme $\omega_f \gg \omega_h$, la commande atteint ce palier $C_0 a^n e_0$ avant que le filtre ne coupe. Dans une copie, écrire « gain HF du régulateur hors filtrage ».
+:::
+
+## Structure du PIDF {#sec-fiche-auto1-pidf}
+
+On ne prend **pas** la forme parallèle $C_P + C_I/p + C_D p$ : les actions ne se régleraient pas de façon découplée [cours-v03, p. 35]. On prend la forme **série**, chaque action réglée dans le domaine fréquentiel [cours-v03, p. 36] :
+
+$$C(p) = \underbrace{C_0}_{P} \cdot \underbrace{\frac{1+\frac{p}{\omega_i}}{\frac{p}{\omega_i}}}_{I} \cdot \underbrace{\frac{1+\frac{p}{\omega_b}}{1+\frac{p}{\omega_h}}}_{D} \cdot \underbrace{\frac{1}{1+\frac{p}{\omega_f}}}_{F}$$ {#eq-fiche-auto1-pidf}
+
+- **I tronqué en HF** : un intégrateur pur $1/p$ apporte −90° à toutes les pulsations, donc aussi à $\omega_u$ [cours-v03, p. 40]. Le terme $1 + p/\omega_i$ le coupe au-delà de $\omega_i$.
+- **D tronqué en BF et en HF** : le dérivateur $p$ annulerait l'intégration en BF et amplifierait le bruit en HF [cours-v03, p. 35].
+
+### Réponses en fréquence à connaître {#sec-fiche-auto1-reponses}
+
+| Action | Module à $\omega$ | Argument |
+|---|---|---|
+| I | $\dfrac{\sqrt{1+(\omega/\omega_i)^2}}{\omega/\omega_i}$ | $-90° + \arctan(\omega/\omega_i)$ |
+| D ($\omega_h/\omega_b = a$, centré sur $\omega_u$) | $\sqrt{a}$ en $\omega_u$ ; $a$ en HF | $\varphi_m$ en $\omega_u$ |
+| F | $\dfrac{1}{\sqrt{1+(\omega/\omega_f)^2}}$ | $-\arctan(\omega/\omega_f)$ |
+
+*Tableau 6 – Réponses en fréquence des actions [cours-v03, p. 42, 51-52, 62-63]*
+
+::: {.complement}
+**Valeurs à connaître par cœur** (car $\arctan 10 = 84{,}3°$ et $\arctan 5 = 78{,}7°$) :
+
+- $\omega_i = \omega_u/10$ : l'intégrateur coûte **−5,7°** à $\omega_u$, module $\approx 1{,}005$ (on le néglige) ;
+- $\omega_i = \omega_u/5$ : **−11,3°**, module $1{,}02$ ;
+- $\omega_i = \omega_u/2$ : **−26,6°**, module $1{,}12$ ;
+- $\omega_f = 10\,\omega_u$ : le filtre coûte **−5,7°**, module $\approx 0{,}995$.
+:::
+
+## Méthodes de synthèse {#sec-fiche-auto1-methodes}
+
+Dans tous les cas, on part de la même condition à $\omega_u$ [cours-v03, p. 44] :
+
+$$|C(j\omega_u)\,G(j\omega_u)| = 1 \ (0\ \mathrm{dB}) \qquad \text{et} \qquad \operatorname{Arg}\left[C(j\omega_u)\,G(j\omega_u)\right] = -180° + M_\varphi$$ {#eq-fiche-auto1-condition-wu}
+
+**Toujours commencer par** : $\omega_u = 3/t_r$, puis calculer (ou lire) $|G(j\omega_u)|$ et $\operatorname{Arg} G(j\omega_u)$. Le régulateur apporte **la différence** [cours-v03, p. 53].
+
+### P seul {#sec-fiche-auto1-p}
+
+Un seul degré de liberté : on fixe **une** grandeur et on subit les autres [cours-v03, p. 37-38].
+
+- **On fixe la rapidité** ($\omega_u = 3/t_r$) : $C_0 = 1/|G(j\omega_u)|$ ; on en déduit $M_\varphi = \operatorname{Arg} G(j\omega_u) + 180°$ et $\varepsilon_s$.
+- **On fixe la marge de phase** : on cherche $\omega_u$ tel que $\operatorname{Arg} G(j\omega_u) = -180° + M_\varphi$ (le gain ne change pas la phase), puis $C_0 = 1/|G(j\omega_u)|$.
+- **On fixe la précision** (si $G$ n'intègre pas) : $C_0$ découle de $\varepsilon_s$, puis on lit $\omega_u$ et $M_\varphi$.
+
+### PI {#sec-fiche-auto1-pi}
+
+Trois méthodes, toutes terminées par le calcul de $C_0$ [cours-v03, p. 45-47] :
+
+$$C_0 \cdot \frac{\sqrt{1+(\omega_u/\omega_i)^2}}{\omega_u/\omega_i} \cdot |G(j\omega_u)| = 1$$ {#eq-fiche-auto1-c0-pi}
+
+1. **On choisit $\omega_i$** (par exemple $\omega_u/10$) → déphasage de l'intégrateur → on **constate** $M_\varphi$.
+2. **On fixe le déphasage** apporté par l'intégrateur à $\omega_u$ → on en déduit $\omega_i$.
+3. **On fixe $M_\varphi$** → $\operatorname{Arg} C(j\omega_u) = -180° + M_\varphi - \operatorname{Arg} G(j\omega_u)$ → $\omega_i$ tel que $-90° + \arctan(\omega_u/\omega_i) = \operatorname{Arg} C(j\omega_u)$.
+
+Si la marge de phase obtenue est trop faible (ou la boucle instable), un PI ne suffit pas : « il faut ajouter un terme avance de phase » [TD 1-1, q. 8].
+
+::: {.complement}
+Test rapide avant de choisir la structure : calculer $\operatorname{Arg} C(j\omega_u) = -180° + M_\varphi - \operatorname{Arg} G(j\omega_u)$. Un PI ne peut apporter qu'un argument **entre −90° et 0°** : si le résultat est positif, il faut une avance de phase (PD, PID ou PIDF).
+:::
+
+### PD (avance de phase) {#sec-fiche-auto1-pd}
+
+[cours-v03, p. 50, 53-54]
+
+1. Avance nécessaire : $\varphi_m = -180° + M_\varphi - \operatorname{Arg} G(j\omega_u)$.
+2. $a = \dfrac{1+\sin\varphi_m}{1-\sin\varphi_m}$.
+3. Pulsations centrées sur $\omega_u$ en échelle log : $\omega_b = \dfrac{\omega_u}{\sqrt a}$, $\omega_h = \omega_u\sqrt a$.
+4. Gain : $C_0\sqrt{a}\,|G(j\omega_u)| = 1$, donc $C_0 = \dfrac{1}{\sqrt a\,|G(j\omega_u)|}$.
+5. Vérifier la saturation : $u(0^+) = C_0\,a\,e_0$.
+
+**Limitation** : 90° d'avance au maximum en théorie, **70° en pratique**, car le gain HF $C_0 a$ explose (bruit, pic de commande) [cours-v03, p. 56]. Au-delà, ou pour réduire $C_0 a$ : **$n$ avances identiques** de $\varphi_m/n$ chacune [cours-v03, p. 58-59] :
+
+$$C(p) = C_0\left(\frac{1+\frac{p}{\omega_b}}{1+\frac{p}{\omega_h}}\right)^{n}, \qquad C_0 = \frac{1}{\sqrt{a}^{\,n}\,|G(j\omega_u)|}, \qquad u(0^+) = C_0\,a^n\,e_0$$ {#eq-fiche-auto1-n-avances}
+
+### PIDF complet {#sec-fiche-auto1-methode-pidf}
+
+[cours-v03, p. 64-66]
+
+1. $\omega_u = 3/t_r$ ; $M_\varphi$ d'après $D_1$ ; calculer $|G(j\omega_u)|$, $\operatorname{Arg} G(j\omega_u)$.
+2. Choisir $\omega_i = \omega_u/10$ et $\omega_f = 10\,\omega_u$ (−5,7° chacun).
+3. Avance à apporter par D : $\varphi'_m = -180° + M_\varphi - \left(\operatorname{Arg} G(j\omega_u) - 5{,}7° - 5{,}7°\right)$.
+4. Si $\varphi'_m > 70°$ : $n$ avances de $\varphi_m = \varphi'_m/n$.
+5. $a$, $\omega_b$, $\omega_h$, $C_0$ comme pour le PD.
+6. Vérifier $u(0^+) = C_0\,a^n\,e_0 < U_{\max}$.
+
+**Si ça sature** [cours-v03, p. 67-72], il faut diminuer $C_0 a^n$ : augmenter $n$ (gain modeste), **réduire la marge de phase demandée**, réduire $\omega_u$ (moins rapide), ou écarter I et F de $\omega_u$ (moins de déphasage à compenser). À l'inverse, accélérer l'action intégrale ou filtrer plus tôt **augmente** l'avance à fournir.
+
+## Exemple type partiel : TD 3, première partie {#sec-fiche-auto1-exemple-td3}
+
+$G(p) = \dfrac{4}{p\left(1+\frac{p}{10}\right)\left(1+10^{-2}p\right)}$ ; cahier des charges : $t_r = 0{,}4$ s, rejet de $p_s$ et de $p_u$, $D_1 \approx 20\ \%$, précision statique parfaite [TD 3].
+
+1. **Rejet et précision** : $G$ a une intégration → $p_s$ rejetée et $\varepsilon_s = 0$ sans I ; mais $p_u$ demande une intégration **dans $C$** → **PI minimal**.
+2. $\omega_u = 3/0{,}4 = 7{,}5$ rad/s ; $D_1 \approx 20\ \%$ → $M_\varphi = 45°$.
+3. $|G(j\omega_u)| = \dfrac{4}{7{,}5 \cdot 1{,}25 \cdot 1{,}003} = 0{,}43$ (−7,4 dB) ; $\operatorname{Arg} G(j\omega_u) = -90° - 36{,}9° - 4{,}3° = -131°$.
+4. $\operatorname{Arg} C(j\omega_u) = -135° - (-131°) = -4°$ → $\arctan(\omega_u/\omega_i) = 86°$ → $\omega_i = 7{,}5/\tan 86° = 0{,}52$ rad/s.
+5. $C_0 = \dfrac{1}{1{,}002 \cdot 0{,}43} \approx 2{,}33$ (2,34 sans arrondi intermédiaire).
+6. Saturation ($U_{\max} = 10$ V, donnée du TD) : $u(0^+) = C_0\,e_0 = 0{,}23$ V pour $e_0 = 0{,}1$ V et $2{,}3$ V pour $e_0 = 1$ V : pas de saturation.
+
+$$C(p) = 2{,}33\,\frac{1 + \frac{p}{0{,}52}}{\frac{p}{0{,}52}}$$
+
+::: {.a-verifier .tranche #av-fiche-auto1-valeurs-td1}
+**Source** [TD 1-1, q. 8 ; TD 1-2, q. 9] : pour $G(p) = \frac{150(1+p/400)}{(1+p/10)(1+p/40)(1+p/60)}$, « à $\omega_u = 70$ rad/s : $|G(j\omega_u)|_\mathrm{dB} = +10$ dB, $\operatorname{Arg} G(j\omega_u) = -160°$ ».
+
+**Problème** : le calcul direct avec cette expression donne $+16{,}8$ dB et $-181{,}6°$ à 70 rad/s (les autres valeurs du TD, à 25,3 et 18,4 rad/s, sont confirmées). Les valeurs du TD viennent peut-être d'une lecture graphique ou d'un autre procédé.
+
+**Proposition** : retenir la **méthode** des q. 8-9 (avec les valeurs données, $\varphi_m = 25°$, $a = 2{,}46$, $\omega_b = 44{,}6$ rad/s, $\omega_h = 109{,}8$ rad/s, $C_0 = 0{,}20$ sont justes), mais ne pas réutiliser les données numériques à 70 rad/s. À confirmer en TD.
+
+**Décision** : validation déléguée par Armand (2026-11-19) : les valeurs à 70 rad/s sont traitées comme des données d'énoncé pour appliquer la méthode ; les résultats des q. 8-9 ne décrivent pas $G(p)$ (vraies valeurs : $+16{,}8$ dB et $-181{,}6°$). Voir le [chapitre 3](../cours/03-synthese-pidf-temps-continu.qmd#sec-td1-pi) (bloc `av-valeurs-td1-70rads`).
+:::
+
+::: {.a-verifier .tranche #av-fiche-auto1-arrondis-pidf}
+**Source** [cours-v03, p. 66 et 71] : exemple PIDF « $\omega_b = 6{,}90$ rad/s, $\omega_h = 58{,}82$ rad/s » avec $\varphi'_m = 52°$ ; 4e solution « $\varphi'_m = 57{,}3°$ ».
+
+**Problème** : $a = 8{,}43$ donne $\omega_h = 20\sqrt{8{,}43} = 58{,}1$ rad/s ; et $-120° - (-160° - 11{,}3° - 5{,}7°) = 57{,}0°$. Écarts d'arrondi sans effet sur la méthode.
+
+**Proposition** : $\omega_h \approx 58{,}1$ rad/s ; $\varphi'_m = 57{,}0°$.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19), comme dans le [chapitre 3](../cours/03-synthese-pidf-temps-continu.qmd#sec-exemple-pidf) (blocs `av-omega-h-exemple` et `av-avance-4e-solution`).
+:::
+
+## À retenir {#sec-retenir-fiche-auto1}
+
+- $\omega_u = 3/t_r$ ; $D_1$ 25 % ↔ $M_\varphi$ 45°, 10 % ↔ 60°.
+- $M_\varphi = \operatorname{Arg}\beta(j\omega_u) + 180°$ avec $|\beta(j\omega_u)| = 1$.
+- Précision : $i = 0$ → $\varepsilon_s = e_0/(1+\beta_0)$ ; $i = 1$ → $\varepsilon_s = 0$, $\varepsilon_t = e_0/\beta_0$ ; $i = 2$ → tout nul.
+- Rejet d'une perturbation en échelon : une intégration **avant** son point d'application ($p_u$ : dans $C$).
+- PI : $\operatorname{Arg} C_I = -90° + \arctan(\omega_u/\omega_i)$ ; $C_0 \frac{\sqrt{1+(\omega_u/\omega_i)^2}}{\omega_u/\omega_i}|G| = 1$.
+- PD : $a = \frac{1+\sin\varphi_m}{1-\sin\varphi_m}$, $\omega_{b,h} = \omega_u/\sqrt a,\ \omega_u\sqrt a$, $C_0 = \frac{1}{\sqrt a^{\,n} |G|}$, $\varphi_m \leq 70°$.
+- Pic de commande : $u(0^+) = e_0 \lim_{p\to\infty} C(p)$, soit $C_0 a^n e_0$ ; il faut $u(0^+) < U_{\max}$.

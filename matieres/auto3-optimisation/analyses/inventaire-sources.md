@@ -60,7 +60,9 @@ Plan tiré de l'« Outline » du support 2026-2027 (`slides`).
 
 ## 5. Questions
 
-Aucune question bloquante à l'inventaire. Le plan proposé (§ 3) est à valider avant l'analyse du premier chapitre.
+Aucune question bloquante à l'inventaire. Le plan proposé (§ 3) a été **adopté par Armand le 19 novembre 2026** et appliqué sans changement de découpage.
+
+**Précision du 19 novembre 2026.** Les deux fichiers `support/cours-1-2-ancienne-version.pdf` et `support/cours-3-4-ancienne-version.pdf` (dossier « S7 » de l'ancien élève) mêlent des diapositives imprimées de la version antérieure (officielles) et des pages manuscrites de l'ancien élève (externes). Ils sont cités sous deux identifiants chacun : `cours-1-2` / `notes-2023-c12` et `cours-3-4` / `notes-2023-c34`, avec les pages du PDF.
 
 ## 6. Correspondance des noms
 

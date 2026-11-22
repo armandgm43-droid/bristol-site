@@ -1,0 +1,331 @@
+---
+title: "Principe et caractéristiques de la conversion analogique-numérique"
+matiere: eana2
+chapitre: 1
+enseignants: ["François Rivet"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-19
+sources:
+  - id: can
+    fichier: support/cours-conversion-analogique-numerique-rivet.pdf
+    nature: officielle
+    version: "Introduction à la conversion analogique numérique, EA233 (septembre 2025), en anglais"
+    pages: "1-53"
+---
+
+{{< include /_macros.qmd >}}
+
+Ce chapitre pose le principe de la conversion analogique-numérique (CAN) : pourquoi convertir, comment discrétiser le temps et l'amplitude, quelles grandeurs caractérisent un convertisseur idéal, et quelles métriques mesurent ses performances dynamiques. Le support est en anglais ; les termes anglais usuels (*sampling*, *aliasing*, *LSB*…) sont conservés.
+
+## Objectifs et organisation de la matière {#sec-objectifs-can}
+
+Le support annonce trois parties pour la matière [can, p. 2] :
+
+- le **principe du conditionnement analogique d'un signal** ;
+- l'**introduction à la conversion analogique-numérique** (F. Rivet, nouveau cours depuis 2023) ;
+- le **bruit dans les circuits et systèmes analogiques** (T. Taris, nouveau cours depuis 2023), traité aux chapitres 4 et 5.
+
+::: {.complement}
+Aucun support n'est disponible pour la première partie (conditionnement analogique) : elle n'est pas traitée dans Bristol tant qu'aucune source n'est fournie.
+:::
+
+Quatre questions guident la partie conversion [can, p. 3] :
+
+1. quelles sont les **métriques de performance** pertinentes ?
+2. quelles sont les **topologies** de base des convertisseurs ?
+3. quelles sont les **tendances** de performance et leurs **limites** ?
+4. quelles sont les **applications** qui orientent les choix ?
+
+**Évaluation** : épreuve terminale sans document, 1 h 20 [can, p. 3].
+
+## Contexte de la conversion {#sec-contexte-can}
+
+### Un monde analogique {#sec-monde-analogique}
+
+Tout ce qui existe dans le monde physique est un signal **analogique**, c'est-à-dire **continu** : son, lumière, température, pression [can, p. 6]. Pour le traiter, il faut d'abord le convertir en signal électrique à l'aide d'un **transducteur**, qui convertit une forme d'énergie en une autre (électromécanique, photonique, électrique…) : microphone et haut-parleur, thermocouple, accéléromètre.
+
+Un transducteur permet de convertir un phénomène physique en une tension, de manière bien définie [can, p. 9]. La conversion peut se faire depuis ou vers une grandeur électrique, électromécanique, électromagnétique, photonique, photovoltaïque ou toute autre forme d'énergie. Si le terme évoque d'abord un capteur, **tout dispositif qui convertit de l'énergie** est un transducteur.
+
+Le support cite de nombreux capteurs courants, dont certains sont déjà numériques [can, p. 11] : force (jauges de contrainte, films piézoélectriques, capteurs capacitifs), son (microphones, sonar), position (microrupteurs, codeurs angulaires, gyroscopes), accélération (MEMS, pendule), surveillance (tension de batterie, courant d'un moteur, température), champ (antenne, effet Hall, *flux gate*), localisation, permittivité.
+
+::: {#exm-photocellule}
+## Photocellule CdS
+
+Une photorésistance au sulfure de cadmium (CdS), de résistance $R_R$ variable avec l'éclairement, forme un pont diviseur avec une résistance fixe $R$ alimenté sous 5 V ; le point milieu attaque le convertisseur [can, p. 10] :
+
+$$
+V_{signal} = (+5\ \mathrm{V})\,\frac{R_R}{R + R_R}.
+$$
+
+- On choisit $R$ égale à la valeur de $R_R$ au **milieu de la plage** d'éclairement visée.
+- Le montage est bon marché et consomme peu.
+- Sa constante de temps est $t_{RC} = (R + R_R)\,C_l$, avec typiquement $R \sim 50$-$200\ \mathrm{k\Omega}$ et $C \sim 20\ \mathrm{pF}$.
+:::
+
+::: {.a-verifier .tranche #av-photocellule-constante-temps}
+**Source** [can, p. 10] : « Typically R~50-200kΩ ; C~20pF ; So, tRC~20-80uS ; fRC ~ 10-50kHz ».
+
+**Problème** : avec $R + R_R \approx 2R = 100$-$400\ \mathrm{k\Omega}$ et $C = 20\ \mathrm{pF}$, on trouve $t_{RC} = 2$-$8\ \mu\mathrm{s}$, dix fois moins que la valeur annoncée ; la fréquence de coupure correspondante est $f_{RC} = 1/(2\pi t_{RC}) \approx 20$-$80\ \mathrm{kHz}$.
+
+**Proposition** : $t_{RC} \approx 2$-$8\ \mu\mathrm{s}$ et $f_{RC} \approx 20$-$80\ \mathrm{kHz}$ (ordre de grandeur : quelques dizaines de kilohertz, ce que la diapositive voulait montrer).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+### De l'analogique au numérique {#sec-analogique-numerique}
+
+Ce que l'on veut : passer d'un **phénomène physique** à une valeur en **unités physiques** exploitable. Ce qu'il faut faire en pratique [can, p. 12] :
+
+$$
+\text{phénomène physique} \xrightarrow{\text{capteur}} \text{tension ou courant} \xrightarrow{\text{CAN}} \text{codes numériques} \xrightarrow{\text{logiciel}} \text{unités physiques}.
+$$
+
+::: {#def-can-cna}
+## CAN et CNA
+
+- Un **convertisseur analogique-numérique** (CAN, *ADC*) est un circuit électronique qui reçoit un signal analogique (le plus souvent une tension) et produit un **nombre numérique** correspondant.
+- Un **convertisseur numérique-analogique** (CNA, *DAC*) reçoit un nombre numérique et produit un **signal analogique** correspondant (le plus souvent une tension).
+
+Ils existent sous forme de modules, de circuits intégrés, ou intégrés dans d'autres composants, par exemple les microcontrôleurs [can, p. 15].
+:::
+
+### Repères historiques {#sec-historique-can}
+
+Le support retrace l'histoire des convertisseurs [can, p. 13-19] :
+
+- **XVIIIe siècle** : le plus ancien CNA binaire connu est un système hydraulique de dosage de l'Empire ottoman, non électronique.
+- **Télégraphe et téléphone** : l'expansion du télégraphe pousse au multiplexage des données ; le téléphone (1875) crée un besoin de conversion des signaux. **1921** : Paul M. Rainey brevète une modulation par impulsions codées (MIC, *PCM*) sur 5 bits.
+- **Années 1950-1960** : premiers CAN à tubes ; le premier CAN commercial, le « DATRAC » d'Epsco (1954, conçu par Bernard M. Gordon), convertit sur **11 bits à 50 kS/s** (8 500 $ de 1954, environ 100 000 $ de 2024). Le passage aux transistors permet des convertisseurs rapides pour les radars ; en 1966, le HS-810 (Computer Labs) convertit sur 8 bits à 10 MS/s. Analog Devices et Pastoriza Electronics proposent des convertisseurs en modules.
+- **Années 1970** : les circuits intégrés révolutionnent le domaine ; l'AD562 d'Analog Devices (1974) est un CNA 12 bits monolithique. L'ADC-12U (Pastoriza, 1969) est un CAN à approximations successives 12 bits en 10 µs. Voltmètres numériques, radar, audio et vidéo tirent la demande ; arrivée des technologies CMOS et BiCMOS.
+- **Aujourd'hui** : un CNA occupe 0,24 mm² en technologie 65 nm (2011) et 0,31 mm² en 7 nm (2019) [can, p. 19] ; les convertisseurs sont présents dans tous les systèmes, souvent invisibles [can, p. 20].
+
+## Discrétisation : temps et amplitude {#sec-discretisation}
+
+Un signal analogique est continu **en temps** et **en tension** [can, p. 22]. Le convertir en nombres impose deux discrétisations :
+
+- le **temps** devient discret : on prélève un échantillon toutes les **périodes d'échantillonnage** $\Ts$ [can, p. 23] ;
+- la **tension** devient discrète : l'amplitude est découpée en niveaux séparés d'un **quantum** $q$, chaque niveau recevant un mot binaire (2 bits : 00 à 11 ; 3 bits : 000 à 111) [can, p. 24-26].
+
+::: {#def-chaine-can}
+## Structure d'un CAN
+
+Un CAN comporte un **échantillonneur-bloqueur** (*Sample and Hold*), cadencé à la fréquence d'échantillonnage $f_{sampling} = 1/\Ts$, qui discrétise le temps, suivi d'un **quantificateur** de quantum $q$, qui discrétise l'amplitude [can, p. 28].
+
+Dans la suite du cours, l'entrée analogique est une **tension** (elle pourrait être un courant) et elle peut être **positive ou négative** (convertisseur signé).
+:::
+
+### Choisir $\Ts$ et $q$ {#sec-choix-ts-q}
+
+Chaque système est différent ; trois considérations guident le choix [can, p. 27] :
+
+- la **dynamique maximale** (*Dynamic Range*, DR) du signal : il faut en tirer le meilleur parti, mais **la résolution a un prix** ;
+- la **fréquence maximale d'intérêt** : le **suréchantillonnage est préférable**, mais il faut faire attention à la **bande passante** ;
+- les **performances maximales de la technologie** : l'électronique a ses limites, et le composant a ses spécifications.
+
+La plage de conversion $[V_{r-}, V_{r+}]$ doit être adaptée au signal : **trop petite**, le signal sort de la plage et il est écrêté ; **trop grande**, le signal n'utilise qu'une petite partie des niveaux disponibles ; **idéale**, le signal occupe toute la plage sans la dépasser [can, p. 27].
+
+## Échantillonnage {#sec-echantillonnage}
+
+### Théorème de Shannon-Nyquist {#sec-shannon}
+
+Quelle fréquence d'échantillonnage faut-il ? **Trop faible**, on ne peut plus reconstruire le signal ; **trop élevée**, on gaspille calcul, énergie et ressources [can, p. 30].
+
+::: {#thm-shannon}
+## Théorème d'échantillonnage de Shannon-Nyquist
+
+Si un signal à temps continu $f(x)$ **ne contient aucune fréquence supérieure à $f_{max}$**, il est entièrement déterminé par ses échantillons prélevés à la fréquence [can, p. 31] :
+
+$$
+f_{sampling} > 2\,f_{max}.
+$$ {#eq-shannon}
+:::
+
+**Exemple** : l'oreille humaine traite les sons de 20 Hz à 20 kHz ; les CD audio sont échantillonnés à **44,1 kHz** ($> 2 \times 20$ kHz) [can, p. 31].
+
+### Repliement {#sec-repliement}
+
+Une fréquence d'échantillonnage trop faible (**sous-échantillonnage**) peut conduire au **repliement** (*aliasing*) : la fréquence du signal reconstruit est **trop basse** [can, p. 53]. Le **critère de Nyquist** impose que $f_{samp}$ soit **plus de deux fois** supérieure à la plus haute composante fréquentielle $f_{in}$ du signal d'entrée : $f_{samp} > 2 f_{in}$.
+
+![Repliement : une sinusoïde de fréquence $f_{in}$ échantillonnée à $f_{samp} = 1{,}2\,f_{in}$ (moins de $2 f_{in}$) donne des échantillons qui décrivent une sinusoïde de fréquence $f_{samp} - f_{in} = 0{,}2\,f_{in}$. D'après le support [can, p. 53], recalculée (fréquences choisies par Claude).](../figures/01-repliement.svg){#fig-repliement}
+
+::: {.complement}
+Le spectre d'un signal échantillonné est périodique, de période $f_{samp}$ : une composante à $f_{in}$ réapparaît en $|f_{in} - k f_{samp}|$ pour tout entier $k$. Si $f_{in} > f_{samp}/2$, l'une de ces images tombe dans $[0, f_{samp}/2]$ et ne peut plus être distinguée d'un vrai signal à cette fréquence. C'est pourquoi on place en pratique un **filtre anti-repliement** (passe-bas) avant l'échantillonneur. Les simulations du support [can, p. 49-50] montrent ce phénomène : une raie « *Aliasing* » apparaît près de $f_{sampling}$, image de la sinusoïde à 0,25 GHz échantillonnée à 2 GHz.
+:::
+
+## Quantification et grandeurs d'un CAN idéal {#sec-quantification}
+
+### Résolution, dynamique et quantum {#sec-resolution-quantum}
+
+::: {#def-resolution}
+## Résolution, dynamique, quantum
+
+- La **résolution** est le nombre de valeurs discrètes qui représentent une plage de valeurs analogiques : chaque échantillon de tension est converti en un **mot binaire de $N$ bits** [can, p. 32].
+- La **dynamique** (*Dynamic Range*) est l'écart entre les tensions extrêmes de la plage : $DR = V_+ - V_-$.
+- Le **quantum** est
+
+$$
+q = \frac{DR}{2^N}.
+$$ {#eq-quantum}
+:::
+
+Exemples : 8 bits donnent $2^8 = 256$ niveaux de quantification ; 10 bits, $2^{10} = 1024$ niveaux [can, p. 32].
+
+### Tension de référence et LSB {#sec-vref-lsb}
+
+La tension analogique d'entrée $V_{in}$ est reliée au mot de sortie $D_{out} = D_0 D_1 \dots D_{N-1}$ ($D_0$ : bit de poids fort) par la **tension de référence** $V_{ref}$ [can, p. 33] :
+
+$$
+V_{in} = V_{ref}\,\bigl(D_0\, 2^{-1} + D_1\, 2^{-2} + \dots + D_{N-1}\, 2^{-N}\bigr).
+$$ {#eq-vin-vref}
+
+::: {#def-vlsb}
+## $V_{LSB}$, $\Delta V$, $V_{FSR}$
+
+- **$V_{LSB}$** (*Least Significant Bit*) : plus petite différence de tension mesurable dans le **cas idéal** [can, p. 34] :
+
+$$
+V_{LSB} = q = \frac{V_{ref}}{2^N}, \qquad V_{in} = V_{LSB}\,\bigl(D_0\, 2^{N-1} + D_1\, 2^{N-2} + \dots + D_{N-1}\, 2^0\bigr).
+$$ {#eq-vlsb}
+
+- **$\Delta V$** : différence de tension entre deux niveaux logiques consécutifs (largeur d'une marche) ; dans le cas idéal, tous les $\Delta V$ valent $V_{LSB}$.
+- **$V_{FSR}$** (*Full Scale Range*) : différence entre la plus haute et la plus basse tension mesurables.
+:::
+
+::: {#exm-vin-011}
+## Mot 011 sur 3 bits
+
+$N = 3$, $V_{ref} = 1$ V, $D_{out} = 011$ [can, p. 33-34] :
+
+- avec @eq-vin-vref : $V_{in} = 1\ \mathrm{V} \times (2^{-2} + 2^{-3}) = 0{,}25 + 0{,}125 = 0{,}375$ V ;
+- avec @eq-vlsb : $V_{LSB} = 1/2^3 = 0{,}125$ V et $V_{in} = 0{,}125 \times (2^1 + 2^0) = 0{,}125 \times 3 = 0{,}375$ V.
+:::
+
+::: {.complement}
+@eq-quantum et @eq-vlsb coïncident lorsque la plage de conversion va de $0$ à $V_{ref}$ ($DR = V_{ref}$, convertisseur unipolaire). Pour un convertisseur signé, la plage $[V_-, V_+]$ remplace $[0, V_{ref}]$.
+:::
+
+### Caractéristique de transfert idéale {#sec-caracteristique-ideale}
+
+Deux tensions $V_1$ et $V_2$ différentes, mais situées entre les mêmes niveaux, donnent **le même mot numérique** [can, p. 36-37]. Quelle valeur analogique correspond alors à ce mot ? Quelle est la référence ? Une **erreur** apparaît : la différence entre $V_i$ et la valeur du mot numérique. **Le choix de $V_{LSB}$ fait la différence.**
+
+En balayant l'entrée par une rampe (tension linéaire en temps), on obtient la **caractéristique de transfert** : un escalier dont chaque marche a une largeur $\Delta V = V_{LSB}$ et une hauteur d'un code [can, p. 38-42]. Sur 3 bits, les transitions ont lieu en $V_{ref}/8, 2V_{ref}/8, \dots, 7V_{ref}/8$ (@fig-caracteristique-ideale, à gauche).
+
+**Erreur sans décalage.** L'erreur $E_i$ entre $V_i$ et la valeur du mot vérifie $0 < E_i < V_{LSB}$ [can, p. 44].
+
+**Décalage de $V_{LSB}/2$.** En décalant la caractéristique d'un demi-LSB, on **minimise l'écart** entre $V_i$ et la valeur du mot : l'erreur ne dépasse plus $V_{LSB}/2$ [can, p. 45-46] (@fig-caracteristique-ideale, à droite). L'étude détaillée de cette erreur, l'erreur de quantification, ouvre le [chapitre 2](02-limitations-conversion.qmd#sec-erreur-quantification).
+
+![Caractéristique de transfert d'un CAN idéal 3 bits : sans décalage (transitions en $kV_{ref}/8$) et avec décalage de $V_{LSB}/2$ (transitions en $(k - \frac12)V_{ref}/8$). En pointillés gris (ajout) : droite idéale passant par le milieu des marches. D'après le support [can, p. 42 et 46], redessinée.](../figures/01-caracteristique-ideale.svg){#fig-caracteristique-ideale}
+
+## Autres grandeurs d'un CAN {#sec-autres-grandeurs}
+
+Le support liste d'autres grandeurs caractéristiques [can, p. 47] :
+
+- la **bande passante** : fréquence maximale mesurable du signal d'entrée ;
+- la **puissance dissipée** ;
+- le **temps de conversion** : durée de conversion d'une valeur analogique en valeur numérique, intéressante pour les structures pipeline et parallèles ;
+- la **fréquence d'échantillonnage** $f_{sampling}$ : cadence à laquelle de nouvelles valeurs numériques sont prélevées sur le signal analogique ;
+- les **erreurs** : quantification, offset, gain, INL, DNL, codes manquants, non-monotonie (voir le [chapitre 2](02-limitations-conversion.qmd)).
+
+## Métriques dynamiques {#sec-metriques-dynamiques}
+
+### Simulation d'une conversion {#sec-simulation-conversion}
+
+Le support illustre la conversion par une simulation MATLAB [can, p. 48-51] : une sinusoïde pure (*continuous wave*, CW) à **0,25 GHz**, échantillonnée à **2 GHz**.
+
+1. **Signal d'origine** : dans le domaine fréquentiel, une seule raie à 0,25 GHz au-dessus d'un plancher de bruit de simulation.
+2. **Signal échantillonné** : le spectre s'étend jusqu'à $f_{sampling}$ ; une raie de **repliement** apparaît près de $f_{sampling}$, symétrique de la raie utile par rapport à $f_{sampling}/2$.
+3. **Signal reconstruit** (bloqué, en marches) : outre la raie utile et une composante continue (DC), apparaissent des **harmoniques** (HD2, HD3…) : la conversion **distord** le signal.
+
+### SNR, SNDR, ENOB, SFDR {#sec-snr-sndr-enob-sfdr}
+
+::: {#def-metriques-can}
+## Métriques dynamiques d'un CAN
+
+Calculées sur le spectre du signal reconstruit [can, p. 52] :
+
+- **SNR** (*Signal to Noise Ratio*) : rapport de la puissance du signal à la puissance du bruit,
+$$
+SNR = \frac{P_{signal}}{P_{noise}}, \qquad SNR|_{dB} = 10\log\left(\frac{P_{signal}}{P_{noise}}\right) ;
+$$ {#eq-snr-can}
+- **SNDR** (*Signal to Noise And Distortion Ratio*) : rapport de la puissance du fondamental à la somme de toutes les distorsions et du bruit (composante continue retirée),
+$$
+SNDR = \frac{P_{signal}}{P_{noise} + P_{HD}} ;
+$$ {#eq-sndr}
+- **ENOB** (*Effective Number of Bits*) : résolution effective du CAN en tenant compte de tous les bruits et distorsions ; elle compare le SNDR du CAN réel à celui d'un CAN idéal de même longueur de mot,
+$$
+ENOB = \frac{SNDR|_{dB} - 1{,}76}{6{,}02} ;
+$$ {#eq-enob}
+- **SFDR** (*Spurious Free Dynamic Range*) : rapport de la puissance du signal à celle de la **plus grande raie parasite**,
+$$
+SFDR = \frac{P_{signal}}{P_{largest\ spur}}.
+$$ {#eq-sfdr}
+:::
+
+::: {.complement}
+**Origine des constantes 6,02 et 1,76.** Pour un CAN idéal de $N$ bits, l'erreur de quantification est uniformément répartie sur $[-q/2, q/2]$ ([chapitre 2](02-limitations-conversion.qmd#sec-erreur-quantification)) ; sa puissance est
+
+$$
+P_{noise} = \frac{1}{q}\int_{-q/2}^{q/2} \varepsilon^2\,\mathrm{d}\varepsilon = \frac{q^2}{12}.
+$$
+
+Une sinusoïde pleine échelle, d'amplitude $2^N q/2$, a pour puissance $P_{signal} = \frac{(2^N q/2)^2}{2} = \frac{2^{2N} q^2}{8}$. D'où
+
+$$
+SNR_{idéal} = \frac{2^{2N} q^2/8}{q^2/12} = \frac32\, 2^{2N}, \qquad SNR_{idéal}|_{dB} = 6{,}02\,N + 1{,}76\ \mathrm{dB}.
+$$ {#eq-snr-ideal}
+
+@eq-enob inverse cette relation : l'ENOB est le nombre de bits d'un CAN idéal qui aurait le même SNDR que le CAN réel. Chaque bit supplémentaire apporte 6,02 dB. Exemples : 8 bits, 49,9 dB ; 10 bits, 62,0 dB ; 12 bits, 74,0 dB.
+:::
+
+![Spectre d'une sinusoïde pleine échelle quantifiée par un CAN idéal 6 bits (FFT de 4096 points, 131 périodes, composante continue retirée) : le SNDR mesuré (37,7 dB) redonne un ENOB d'environ 6 bits ; la plus grande raie parasite fixe le SFDR. Simulation de Claude (Complément), illustrant les définitions du support [can, p. 52].](../figures/01-spectre-quantifie.svg){#fig-spectre-quantifie}
+
+## Exemples d'application {#sec-exemples-principe-can}
+
+Le support ne comporte pas d'exercices sur cette partie (pas de TD de conversion). Les trois exercices ci-dessous, énoncés et solutions, sont proposés par Claude pour s'entraîner sur les formules du chapitre.
+
+:::: {.complement}
+::: {#exr-quantum-10-bits}
+## Quantum et nombre de niveaux
+
+Un CAN 10 bits a une tension de référence $V_{ref} = 5$ V. Combien de niveaux de quantification compte-t-il ? Que vaut son $V_{LSB}$ ? Quelle tension correspond au mot $1000000000$ ?
+:::
+
+::: {.solution}
+$2^{10} = 1024$ niveaux ; $V_{LSB} = 5/1024 \approx 4{,}9$ mV (valeur reprise par le support [can, p. 148]) ; le mot $1000000000$ ($D_0 = 1$, autres bits nuls) donne $V_{in} = V_{ref}\,2^{-1} = 2{,}5$ V d'après @eq-vin-vref.
+:::
+::::
+
+:::: {.complement}
+::: {#exr-enob-12-bits}
+## ENOB
+
+Un CAN 12 bits présente un SNDR mesuré de 62 dB. Que vaut son ENOB ? Combien de bits « perd »-il par rapport à un CAN idéal ?
+:::
+
+::: {.solution}
+$ENOB = (62 - 1{,}76)/6{,}02 \approx 10{,}0$ bits (@eq-enob) : le convertisseur se comporte comme un CAN idéal de 10 bits ; bruit et distorsions lui font perdre environ 2 bits (un CAN 12 bits idéal aurait $SNDR = 74{,}0$ dB, @eq-snr-ideal).
+:::
+::::
+
+:::: {.complement}
+::: {#exr-repliement-audio}
+## Fréquence d'échantillonnage minimale
+
+Un signal utile occupe la bande 0-20 kHz. Quelle fréquence d'échantillonnage minimale faut-il ? Que se passe-t-il pour une composante parasite à 30 kHz si l'on échantillonne à 44,1 kHz sans filtre anti-repliement ?
+:::
+
+::: {.solution}
+Il faut $f_{sampling} > 40$ kHz (@eq-shannon) ; 44,1 kHz convient (CD audio). La composante à 30 kHz dépasse $f_{sampling}/2 = 22{,}05$ kHz : elle se replie en $44{,}1 - 30 = 14{,}1$ kHz, en pleine bande utile, où elle ne peut plus être séparée du signal. D'où le filtre anti-repliement placé avant le CAN.
+:::
+::::
+
+## À retenir {#sec-retenir-principe-can}
+
+- Chaîne : phénomène physique → capteur → tension → CAN → codes → logiciel ; un CAN convertit une grandeur analogique en nombre, un CNA fait l'inverse (@def-can-cna).
+- Un CAN discrétise le **temps** (échantillonneur-bloqueur, période $\Ts$) puis l'**amplitude** (quantificateur, quantum $q$) (@def-chaine-can).
+- Shannon-Nyquist : un signal sans fréquence au-delà de $f_{max}$ est entièrement déterminé si $f_{sampling} > 2f_{max}$ (@eq-shannon) ; sinon, **repliement** : le signal reconstruit a une fréquence trop basse (@fig-repliement).
+- Quantum $q = DR/2^N$ (@eq-quantum) ; $V_{LSB} = q = V_{ref}/2^N$ et $V_{in} = V_{ref}\sum_k D_k\,2^{-(k+1)}$, $D_0$ bit de poids fort (@eq-vin-vref, @eq-vlsb).
+- Caractéristique idéale : marches de largeur $\Delta V = V_{LSB}$ ; erreur $0 < E_i < V_{LSB}$ sans décalage, au plus $V_{LSB}/2$ avec un décalage de $V_{LSB}/2$ (@fig-caracteristique-ideale).
+- Métriques : $SNR = P_{signal}/P_{noise}$ (@eq-snr-can), $SNDR = P_{signal}/(P_{noise} + P_{HD})$ (@eq-sndr), $ENOB = (SNDR|_{dB} - 1{,}76)/6{,}02$ (@eq-enob), $SFDR = P_{signal}/P_{largest\ spur}$ (@eq-sfdr).
+- CAN idéal de $N$ bits, sinusoïde pleine échelle : $SNR = 6{,}02N + 1{,}76$ dB (@eq-snr-ideal, bruit de quantification $q^2/12$).

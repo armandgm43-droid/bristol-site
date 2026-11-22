@@ -1,0 +1,160 @@
+# Flashcards — EAEP1, chapitre 1 : Enjeux de l'électronique de puissance.
+# Générées le 2026-11-19 à partir du cours validé (validation déléguée par Armand). Format : conventions.md § 10.
+matiere: eaep1
+chapitre: 1
+cours: cours/01-enjeux-electronique-puissance.qmd
+ids-retires: []
+cartes:
+
+  - id: eaep1-definition-electronique-puissance
+    type: definition
+    question: |
+      Qu'est-ce que l'électronique de puissance, et quelle gamme de puissance couvre-t-elle ?
+    reponse: |
+      Les méthodes et techniques permettant de traiter l'énergie électrique de petite et de forte puissance : de 100 µW à 100 MW (quelques A à quelques kA, quelques V à quelques kV).
+    ref: def-electronique-puissance
+    source: officiel
+
+  - id: eaep1-definition-convertisseur-statique
+    type: definition
+    question: |
+      Définition d'un convertisseur statique ?
+    reponse: |
+      Dispositif destiné à modifier la nature de l'énergie électrique, inséré entre deux sources (générateur, récepteur) de natures différentes (continu, alternatif mono ou triphasé, réversible ou non).
+    ref: def-convertisseur-statique
+    source: officiel
+
+  - id: eaep1-familles-convertisseurs
+    type: definition
+    question: |
+      Noms usuels des quatre familles de convertisseurs statiques (DC/DC, DC/AC, AC/DC, AC/AC) ?
+    reponse: |
+      Hacheur (DC/DC), onduleur (DC/AC), redresseur (AC/DC), gradateur ou cycloconvertisseur (AC/AC).
+    ref: sec-definitions-ep
+    source: complement
+
+  - id: eaep1-roles-ep-renouvelables
+    type: propriete
+    question: |
+      Quels sont les deux rôles de l'électronique de puissance pour les énergies renouvelables ?
+    reponse: |
+      Adapter les sources au réseau (tensions différentes, DC vers AC ou variation de fréquence) et optimiser la source (point de fonctionnement optimal).
+    ref: sec-applications-ep
+    source: officiel
+
+  - id: eaep1-bus-325v
+    type: resultat
+    question: |
+      D'où vient la valeur d'environ 325 V du bus continu des alimentations secteur ?
+    reponse: |
+      C'est la valeur crête du réseau 230 V efficace redressé : $230\sqrt2 \approx 325$ V.
+    ref: sec-applications-ep
+    source: complement
+
+  - id: eaep1-rendement-ballast
+    type: exercice
+    question: |
+      Alimentation linéaire à transistor ballast : $U_e = 20$ V, charge $R = 1\ \Omega$ sous 10 V. Puissance dissipée dans le transistor et rendement ?
+    reponse: |
+      $I = 10$ A, $V_{CE} = 10$ V : $P_{Tr} = 100$ W, $P_s = 100$ W, $P_e = 200$ W, donc $\eta = 50\ \%$.
+    ref: sec-lineaire-decoupage
+    source: officiel
+
+  - id: eaep1-rendement-decoupage
+    type: raisonnement
+    question: |
+      Pourquoi le rendement d'une alimentation à découpage est-il idéalement de 100 % ?
+    reponse: |
+      Le transistor est soit saturé ($v_{CE} \approx 0$), soit bloqué ($i_C = 0$) : le produit $v_{CE}\,i_C$ est nul, il ne dissipe rien.
+    ref: sec-lineaire-decoupage
+    source: officiel
+
+  - id: eaep1-interets-commutation
+    type: propriete
+    question: |
+      Quatre intérêts du fonctionnement en commutation ?
+    reponse: |
+      Rendement bien meilleur ; grande possibilité de réglage (le ballast ne limite plus) ; grande compacité ; coût réduit.
+    ref: sec-interet-commutation
+    source: officiel
+
+  - id: eaep1-inconvenients-decoupage
+    type: propriete
+    question: |
+      Trois inconvénients du découpage ?
+    reponse: |
+      Contrôle parfois plus complexe ; durée de vie parfois limitée ; perturbations électromagnétiques (CEM).
+    ref: sec-interet-commutation
+    source: officiel
+
+  - id: eaep1-limites-interrupteur-reel
+    type: relation
+    question: |
+      Quelles pertes sont associées aux contraintes statiques et aux contraintes dynamiques d'un interrupteur réel ?
+    reponse: |
+      Statiques (résistances $R_{ON}$, $R_{OFF}$) : pertes par conduction. Dynamiques (fréquence d'utilisation) : pertes par commutation.
+    ref: sec-interet-commutation
+    source: officiel
+
+  - id: eaep1-interrupteur-parfait
+    type: definition
+    question: |
+      Trois propriétés de l'interrupteur parfait, et conséquence ?
+    reponse: |
+      Passant : $v_K = 0$ ; bloqué : $i_K = 0$ ; commutation instantanée ($v_K$ et $i_K$ ne se croisent pas). Donc ni pertes par conduction, ni pertes par commutation.
+    ref: def-interrupteur-parfait
+    source: officiel
+
+  - id: eaep1-commutation-diode-thyristor
+    type: propriete
+    question: |
+      Amorçage et blocage : spontanés ou commandés pour la diode, le thyristor classique et le GTO ?
+    reponse: |
+      Diode : amorçage et blocage spontanés. Thyristor : amorçage commandé, blocage spontané. GTO : amorçage et blocage commandés.
+    ref: sec-interrupteurs-ideaux
+    source: officiel
+
+  - id: eaep1-mosfet-diode-structure
+    type: propriete
+    question: |
+      Quelle particularité de la caractéristique idéalisée du MOSFET, et quelle est son électrode de commande ?
+    reponse: |
+      Il conduit aussi en inverse, par sa diode de structure (segment vertical dans les courants négatifs) ; commande par $v_{GS}$.
+    ref: sec-interrupteurs-ideaux
+    source: officiel
+
+  - id: eaep1-associations-interdites
+    type: piege
+    question: |
+      Quelles associations de sources sont interdites ?
+    reponse: |
+      Deux sources de tension en parallèle, et deux sources de courant en série.
+    ref: sec-association-sources
+    source: officiel
+
+  - id: eaep1-echange-energie
+    type: propriete
+    question: |
+      Entre quels types de sources y a-t-il échange d'énergie ?
+    reponse: |
+      Entre une source de tension et une source de courant.
+    ref: sec-association-sources
+    source: officiel
+
+  - id: eaep1-direct-indirect
+    type: definition
+    question: |
+      Différence entre convertisseur direct et convertisseur indirect ?
+    reponse: |
+      Direct : relie une source de tension à une source de courant. Indirect : relie deux sources de même nature par un dipôle intermédiaire de stockage, de nature différente.
+    ref: def-convertisseurs-directs-indirects
+    source: officiel
+
+  - id: eaep1-classification-composants
+    type: relation
+    question: |
+      Classer MOSFET, IGBT, GTO/thyristor selon la puissance et la fréquence d'utilisation.
+    reponse: |
+      Thyristors et GTO : plus fortes puissances, plus basses fréquences ; IGBT : puissances intermédiaires ; MOSFET : plus hautes fréquences, plus faibles puissances.
+    ref: sec-composants-actifs-classification
+    source: officiel

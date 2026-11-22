@@ -1,0 +1,428 @@
+---
+title: "Les protocoles d'Internet : IP, ARP, RARP, ICMP"
+matiere: numr1
+chapitre: 4
+enseignants: ["Patrice Kadionik"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-21
+sources:
+  - id: tcpip-1
+    fichier: support/tcpip-partie-1-v2-3.pdf
+    nature: officielle
+    version: "pk/enseirb-matmeca/2025 v2.3"
+    pages: "134-187, 235-238"
+---
+
+{{< include /_macros.qmd >}}
+
+Ce chapitre présente la pile de protocoles d'Internet et son niveau 3 : le protocole **IP** (adressage, classes, sous-réseaux, routage, fragmentation, format du datagramme), puis les protocoles de gestion du réseau qui l'accompagnent : **ARP** et **RARP** (correspondance entre adresse IP et adresse physique) et **ICMP** (messages de contrôle). Le niveau 4 (UDP, TCP) fait l'objet du [chapitre 5](05-transport-udp-tcp.qmd).
+
+## Protocoles Internet et modèle OSI {#sec-pile-internet}
+
+| Couche OSI | Machine A | Routeur | Machine B |
+|---|---|---|---|
+| 7 Application | ftp, www… | | ftp, www… |
+| 4 Transport | TCP, UDP | | TCP, UDP |
+| 3 Réseau | IP, ICMP, ARP, RARP | IP, ICMP, ARP, RARP | IP, ICMP, ARP, RARP |
+| 2 Liaison | Ethernet… | Ethernet… | Ethernet… |
+| 1 Physique | Physique | Physique | Physique |
+
+: Protocoles d'Internet placés dans le modèle OSI [tcpip-1, p. 135]. {#tbl-pile-internet}
+
+- Chaque machine aux extrémités implémente la **pile complète** de protocoles TCP/UDP/IP [tcpip-1, p. 136].
+- ICMP, ARP et RARP sont des protocoles de **gestion** du bon fonctionnement du réseau Internet.
+- Un **routeur** n'implémente qu'IP et est transparent aux données échangées par l'utilisateur.
+- Les données sont donc traitées **aux extrémités**, à l'émission et à la réception.
+
+Le support rappelle ce schéma de pile (application ftp, www ; TCP, UDP ; ICMP ; IP ; ARP, RARP ; Ethernet ; physique) en tête de chaque protocole étudié [tcpip-1, p. 142, 175, 183, 187].
+
+## Interconnexion {#sec-interconnexion}
+
+L'interconnexion permet de faire transiter des informations d'un réseau vers un autre par des nœuds spécialisés appelés **passerelles** (*gateway*), qui peuvent aussi être des routeurs. Une passerelle possède une connexion sur chacun des réseaux [tcpip-1, p. 137].
+
+**Exemple** [tcpip-1, p. 138] : trois réseaux A, B, C reliés en chaîne par deux passerelles, P1 (entre A et B) et P2 (entre B et C).
+
+- P1 transfère sur le réseau B les données qui circulent sur le réseau A et sont destinées aux réseaux B et C.
+- P1 doit connaître la topologie du réseau, c'est-à-dire savoir que C est accessible depuis le réseau B.
+- Le routage n'est pas effectué sur la base de la **machine** destinataire mais sur la base du **réseau** destinataire.
+
+Pour l'utilisateur, Internet apparaît comme un réseau unique auquel sont reliées toutes les machines ; en réalité, c'est un ensemble de réseaux interconnectés par des routeurs [tcpip-1, p. 139-140].
+
+## Services d'Internet {#sec-services-internet}
+
+Internet offre l'**interopérabilité au niveau des applications** : les utilisateurs invoquent les applications sans avoir besoin de connaître les technologies d'Internet ni son architecture [tcpip-1, p. 141]. Quelques services populaires :
+
+- courrier électronique : smtp ;
+- transfert de fichiers : ftp, tftp ;
+- Web : www ;
+- accès à des machines distantes : telnet, ssh.
+
+## Le protocole IP {#sec-protocole-ip}
+
+::: {#def-ip}
+## IP
+
+**IP** (*Internet Protocol*, RFC 791) correspond au **niveau 3** du modèle OSI. C'est un protocole **sans connexion** et **non fiable** vis-à-vis des données transportées [tcpip-1, p. 143]. On parle de **datagramme IP** [tcpip-1, p. 235].
+:::
+
+IP est « au-dessus de tout » : c'est un **protocole de convergence**, qui fonctionne sur tout type de réseau [tcpip-1, p. 143] :
+
+- Ethernet : RFC 894 ;
+- ATM : RFC 1483, RFC 1577 ;
+- liaison série RS232 : SLIP (RFC 1055), PPP ;
+- …
+
+IP est implanté dans **tous les équipements** Internet, routeurs et machines terminales ; il assure l'**adressage**, le **routage** et la **fragmentation** des données [tcpip-1, p. 235].
+
+::: {.a-verifier .tranche #av-sigle-atm}
+**Source** [tcpip-1, p. 143] : « ATM (Asynchronous Transfer Protocol) ».
+
+**Problème** : le sigle ATM signifie *Asynchronous Transfer Mode*.
+
+**Proposition** : ATM (*Asynchronous Transfer Mode*).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+:::
+
+::: {.a-verifier .tranche #av-rfc-ppp}
+**Source** [tcpip-1, p. 143] : « PPP (RFC 1353) ».
+
+**Problème** : la RFC 1353 ne décrit pas PPP (elle porte sur l'administration SNMP). PPP est décrit par la RFC 1331 (1992), remplacée par la RFC 1661 (1994).
+
+**Proposition** : PPP (RFC 1661).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+:::
+
+## Adressage IP {#sec-adressage-ip}
+
+L'adressage IP fournit un service de communication **universel** : toute machine peut communiquer avec toute autre machine. Une machine doit être accessible par les autres, et pouvoir être identifiée par [tcpip-1, p. 144] :
+
+- un **nom symbolique** (www.enseirb-matmeca.fr) ;
+- une **adresse**, identificateur universel de la machine ;
+- une **route** précisant comment l'atteindre.
+
+La solution retenue est un adressage **binaire compact** assurant un routage efficace (32 bits) : un adressage « à plat », par opposition à un adressage hiérarchisé comme celui du réseau téléphonique commuté (RTC). Des **noms symboliques** identifient les machines de façon humaine (DNS, *Domain Name Service*) [tcpip-1, p. 145].
+
+::: {#def-adresse-ip}
+## Adresse IP
+
+Une adresse IP [tcpip-1, p. 146] :
+
+- fait **4 octets (32 bits)** ;
+- est constituée d'une paire (*netid* N, *hostid* H), où le *netid* identifie un réseau et le *hostid* une machine de ce réseau ;
+- est structurée de manière à définir **cinq classes** d'adresses ;
+- se note en **décimal pointé** A.B.C.D.
+
+Elle doit être **unique au monde** (comme un numéro de téléphone), est configurée par logiciel et est associée à l'**interface réseau**.
+:::
+
+On utilise le protocole DNS pour passer d'un nom symbolique à une adresse IP binaire [tcpip-1, p. 235].
+
+### Les classes d'adresses {#sec-classes-ip}
+
+![Classes d'adresses IPv4 : bits de tête, *netid*, *hostid* et plage du premier octet. D'après le support [tcpip-1, p. 147-153], redessinée ; plages de D et E corrigées (blocs ci-dessous) et préfixe de E noté 1111.](../figures/04-classes-ip.svg){#fig-classes-ip}
+
+| Classe | Structure | Bits de tête | Premier réseau à dernier réseau | Machines par réseau |
+|---|---|---|---|---|
+| A | N.H.H.H | `0` | 1.0.0.0 à 126.0.0.0 | environ $256^3$ |
+| B | N.N.H.H | `10` | 128.1.0.0 à 191.255.0.0 | environ $256^2$ |
+| C | N.N.N.H | `110` | 192.0.1.0 à 223.255.255.0 | 254 |
+| D | multicast | `1110` | voir ci-dessous | |
+| E | réservé | voir ci-dessous | voir ci-dessous | |
+
+: Classes d'adresses IP [tcpip-1, p. 147-153]. {#tbl-classes-ip}
+
+- **Classe A** : 7 bits de numéro de réseau, 24 bits de *hostid*. En France, il n'y a pas de réseau de classe A [tcpip-1, p. 149].
+- **Classe B** : 16 bits pour le *netid* (dont 14 bits de numéro de réseau après le préfixe `10`), 16 bits de *hostid*. Quasiment épuisée en France [tcpip-1, p. 150].
+- **Classe C** : 24 bits pour le *netid* (21 bits de numéro après le préfixe `110`), 8 bits de *hostid* : 254 machines possibles [tcpip-1, p. 151].
+- **Classe D** : adresses de **multicast** pour une liaison point à multipoint (un émetteur, plusieurs récepteurs), par exemple la visioconférence. Pas de structuration, car utilisée de façon ponctuelle sans organisation gérant la structuration [tcpip-1, p. 148, 152].
+- **Classe E** : réservée pour un usage futur ; c'est une plage d'adresses perdue [tcpip-1, p. 148, 153].
+
+::: {.complement}
+Le support compte les bits du *netid* de deux façons : « 7 bits » pour la classe A (sans le bit de tête), « 16 bits » et « 24 bits » pour B et C (bits de tête compris) ; ses schémas (p. 149-151) donnent 7, 14 et 21 bits de numéro de réseau. Le *hostid* de classe C compte 254 machines et non 256 : les valeurs tout à 0 (le réseau) et tout à 1 (broadcast) sont réservées (voir les adresses particulières ci-dessous). De même, une classe B compte $256^2 - 2 = 65\,534$ machines.
+:::
+
+::: {.a-verifier .tranche #av-reseau-mit}
+**Source** [tcpip-1, p. 149] : « 16.0.0.0 : MIT ».
+
+**Problème** : le réseau de classe A du MIT est 18.0.0.0 ; 16.0.0.0 était attribué à Digital Equipment Corporation.
+
+**Proposition** : « 18.0.0.0 : MIT ».
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+:::
+
+::: {.a-verifier .tranche #av-plage-classe-d}
+**Source** [tcpip-1, p. 152] : classe D « 224 à 231 ».
+
+**Problème** : avec le préfixe `1110` (schémas p. 147 et 152), le premier octet va de `11100000` = 224 à `11101111` = 239.
+
+**Proposition** : classe D : premier octet de 224 à 239.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+:::
+
+::: {.a-verifier .tranche #av-plage-classe-e}
+**Source** [tcpip-1, p. 153] : classe E « 239 à 254 » ; le schéma de la p. 147 lui donne le préfixe `11110`.
+
+**Problème** : 239 appartient à la classe D (bloc précédent). La classe E commence à `11110000` = 240 ; elle regroupe les premiers octets 240 à 255 (préfixe `1111` dans la RFC 1112 ; le préfixe `11110` de certains ouvrages anciens donne 240 à 247).
+
+**Proposition** : classe E : premier octet de 240 à 255 (préfixe `1111`), 255.255.255.255 étant de plus réservée à la diffusion.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+:::
+
+### Adresses particulières {#sec-adresses-particulieres}
+
+D'après le support [tcpip-1, p. 154, 236] :
+
+- **Soi-même** : 127.0.0.1, *loopback* ou *localhost*.
+- **Tous les bits du *hostid* à 0** : le réseau lui-même ; 130.190.0.0 désigne le réseau 130.190.
+- **Tous les bits du *hostid* à 1** : toutes les machines du réseau, **diffusion** ou *broadcast* ; 130.190.255.255.
+- **0.0.0.0** : une machine qui ne connaît pas son adresse IP (pas de disque dur) ; on utilisera RARP.
+
+## Sous-réseaux IP {#sec-sous-reseaux}
+
+::: {#def-sous-reseau}
+## Sous-réseau
+
+Découpage d'un réseau en entités plus petites, les **sous-réseaux** (*subnets*), pour mieux structurer un site [tcpip-1, p. 155] :
+
+- il est décidé par l'administrateur réseau, qui en donne la longueur en bits ;
+- l'adresse de sous-réseau est **prélevée sur la partie *hostid*** : le *hostid* initial se divise en *subnetid* et *hostid* effectif ;
+- tous les équipements doivent intégrer la notion de sous-réseau ;
+- l'interconnexion des sous-réseaux se fait par un **routeur**.
+:::
+
+**Exemple** [tcpip-1, p. 156] : un site d'adresse 190.30.0.0 est découpé en trois sous-réseaux numérotés par le 3e octet : 190.30.1.0 (sous-réseau 1), 190.30.2.0 (sous-réseau 2), 190.30.3.0 (sous-réseau 3), reliés par deux routeurs R1 et R2. L'adresse 190.30.0.0 est la seule connue de l'extérieur : le découpage en sous-réseaux est **inconnu de l'extérieur** [tcpip-1, p. 157].
+
+::: {#def-masque-sous-reseau}
+## Masque de sous-réseau
+
+L'identification d'un sous-réseau passe par un **masque** (*subnet mask*) : bits du *netid* à 1, bits du *subnetid* à 1, bits du *hostid* effectif à 0 [tcpip-1, p. 157]. Pour un réseau de classe B 130.190.0.0, le masque par défaut est 255.255.0.0 ; si un octet (le 3e) sert de *subnetid*, le masque est 255.255.255.0.
+:::
+
+::: {.complement}
+Une machine obtient l'adresse de son sous-réseau par un **ET logique bit à bit** entre son adresse IP et le masque. Exemple : 130.190.7.12 ET 255.255.255.0 = 130.190.7.0.
+:::
+
+::: {#exm-masque-enseirb}
+## Plage d'adresses de l'ENSEIRB-MATMECA
+
+L'université de Bordeaux (sciences) a l'adresse réseau 147.210.0.0 : réseau de classe B, au plus $65\,536 - 2$ machines publiques, de 147.210.0.0 (le réseau UB1) à 147.210.255.255 (le broadcast) [tcpip-1, p. 158].
+
+L'ENSEIRB-MATMECA dispose d'une plage contiguë à partir de 147.210.18.0, pour au plus $512 - 2$ machines publiques : de 147.210.18.0 (sous-réseau ENSEIRB-MATMECA d'UB1) à 147.210.19.255 (broadcast ENSEIRB-MATMECA) [tcpip-1, p. 158].
+
+Pour $512 - 2$ machines, le *hostid* effectif est sur **9 bits** ($2^9 = 512$). Le masque comporte donc 16 bits de *netid* à 1, 7 bits de *subnetid* à 1 et 9 bits de *hostid* effectif à 0 [tcpip-1, p. 159] :
+
+$$
+11111111.11111111.11111110.00000000 = 255.255.254.0.
+$$ {#eq-masque-enseirb}
+:::
+
+Pour une gestion locale d'une plage d'adresses IP contiguës, on introduit ainsi la notion de sous-réseau IP [tcpip-1, p. 236].
+
+## Fonctions d'IP {#sec-fonctions-ip}
+
+IP permet le transport **de bout en bout** de datagrammes IP. Chaque datagramme contient l'adresse IP de l'expéditeur et celle du destinataire ; chaque contrôleur réseau possède son adresse IP (commande `ifconfig`). Il faut donc connaître l'adresse IP d'une machine pour communiquer avec elle [tcpip-1, p. 160].
+
+::: {#prp-ip-best-effort}
+## IP : non connecté, non fiable
+
+IP fonctionne en **mode non connecté** : chaque datagramme est traité indépendamment des autres. C'est un mode **non fiable**, sans garantie de bonne réception : un mode « au mieux » (*best effort*) [tcpip-1, p. 161].
+:::
+
+### Routage {#sec-routage-ip}
+
+IP assure le **routage** des datagrammes : savoir où envoyer chaque datagramme reçu. Les algorithmes de routage sont donc importants dans un réseau IP (non abordés en détail dans ce cours) [tcpip-1, p. 161].
+
+Le routage est le processus qui permet à un datagramme d'être acheminé vers son destinataire lorsque celui-ci n'est pas sur le même réseau physique que l'émetteur. Le chemin parcouru résulte des choix faits par ce processus. Les routeurs forment une structure **coopérative** : un datagramme transite de routeur en routeur jusqu'à ce que l'un d'eux le délivre à son destinataire [tcpip-1, p. 162].
+
+::: {#def-table-routage}
+## Table de routage
+
+Une table de routage IP contient des couples $(R, P)$, où $R$ est l'adresse IP d'un **réseau** destination et $P$ l'adresse IP de la **passerelle** correspondant au **prochain saut** vers ce réseau. Elle donne seulement des adresses de réseaux, pas des adresses de machines ; la passerelle ne connaît pas le chemin complet jusqu'à la destination [tcpip-1, p. 163].
+:::
+
+### Fragmentation {#sec-fragmentation-ip}
+
+IP gère la **fragmentation**. Un réseau dont le support véhicule des datagrammes IP possède un **MTU** (*Maximum Transfer Unit*), par exemple 1500 octets pour Ethernet. C'est la **machine destinataire** qui réassemble les fragments générés dans le réseau [tcpip-1, p. 164]. La fragmentation est liée au MTU de la trame qui transporte le datagramme [tcpip-1, p. 236].
+
+::: {.complement}
+Le développement usuel du sigle est *Maximum Transmission Unit* ; le sens est le même : taille maximale des données qu'une trame du réseau peut transporter.
+:::
+
+::: {#exm-fragmentation}
+## Fragmentation d'un datagramme
+
+Un datagramme de 1400 octets de données (plus 20 octets d'en-tête) part d'un réseau 1 de MTU 1500, traverse le routeur R1, un réseau 2 de MTU 620, puis le routeur R2 et un réseau 3 de MTU 1500 [tcpip-1, p. 165] (@fig-fragmentation). R1 le découpe en trois fragments EF1 (600 octets), EF2 (600 octets) et EF3 (200 octets), chacun muni de son en-tête :
+
+- EF1 : M = 1, dépl = 0 ;
+- EF2 : M = 1, dépl = 600 ;
+- EF3 : M = 0, dépl = 1200.
+
+EF1 et EF2 ont le bit *More* (M) positionné ; le déplacement (dépl) est relatif au datagramme initial. Les fragments traversent R2 et le réseau 3 sans être réassemblés.
+:::
+
+![Fragmentation d'un datagramme de 1400 octets de données à l'entrée d'un réseau de MTU 620. D'après le support [tcpip-1, p. 165], redessinée ; valeurs du champ FO ajoutées (en gris).](../figures/04-fragmentation.svg){#fig-fragmentation}
+
+::: {.complement}
+Chaque fragment fait $20 + 600 = 620$ octets, soit exactement le MTU du réseau 2. Dans l'en-tête, le déplacement est codé par le champ FO en **unités de 8 octets** (voir @sec-datagramme-ip) : FO = 0, 75 et 150 pour les déplacements 0, 600 et 1200 octets. Les tailles de fragments (sauf la dernière) doivent donc être des multiples de 8, ce qui est le cas de 600.
+:::
+
+### Ce qu'IP ne gère pas {#sec-ip-ne-gere-pas}
+
+IP ne gère pas [tcpip-1, p. 166] :
+
+- le multiplexage de transferts de données ;
+- la vérification du séquencement des datagrammes reçus ;
+- la détection de pertes de datagrammes ;
+- la retransmission en cas d'erreurs ;
+- le contrôle de flux (asservissement de l'extrémité la plus rapide à l'extrémité adjacente la plus lente).
+
+Ces fonctions sont, pour TCP, assurées au niveau transport ([chapitre 5](05-transport-udp-tcp.qmd#sec-tcp)).
+
+## Le datagramme IP {#sec-datagramme-ip}
+
+Un datagramme IP possède un **en-tête de 20 octets** et des données [tcpip-1, p. 167, 236].
+
+![En-tête d'un datagramme IPv4. D'après le support [tcpip-1, p. 168], redessinée ; tailles des champs en bits ajoutées.](../figures/04-entete-ip.svg){#fig-entete-ip}
+
+| Champ | Bits | Rôle |
+|---|---|---|
+| Vers | 4 | version du protocole : 4 pour IPv4 |
+| IHL | 4 | *Internet Header Length* : taille de l'en-tête en multiples de 4 octets (ici 5) |
+| TOS | 8 | *Type Of Service* : qualité de service (QoS) |
+| TL | 16 | *Total Length* : longueur totale du datagramme en octets |
+| ID | 16 | identification du datagramme (fragmentation) |
+| Flags | 3 | `001` : il y a encore des fragments ; `000` : dernier fragment |
+| FO | 13 | *Fragment Offset* : position du fragment, en unités de 8 octets |
+| TTL | 8 | *Time To Live* : durée de vie en nombre de sauts |
+| Protocol | 8 | type des données transportées : 6 TCP, 17 UDP, 1 ICMP |
+| Header Checksum | 16 | protection de l'en-tête contre les erreurs |
+| @ source, @ destination | 32 + 32 | adresses IP des deux machines distantes |
+| Options, Padding | variable | extensions ; bourrage à un multiple de 32 bits |
+
+: Champs de l'en-tête IP [tcpip-1, p. 169-174]. {#tbl-champs-entete-ip}
+
+Détail des champs [tcpip-1, p. 169-174] :
+
+- **Vers** : version du protocole, actuellement 4 pour IPv4.
+- **IHL** : taille de l'en-tête en multiples de 4 octets, ici 5 : un en-tête de datagramme IP commence donc par la valeur `0x45`.
+- **TOS** : définition d'une qualité de service (QoS) comme *low delay*, *high throughput* ; utilisé pour la voix sur IP (VoIP).
+- **TL** : longueur totale du datagramme en octets, au plus 64 Ko, limitée par le MTU.
+- **TTL** : durée de vie du datagramme en nombre de sauts, décrémentée de 1 à chaque routeur traversé ; si TTL = 0, le datagramme est détruit. Cela évite les datagrammes « fantômes » dans les boucles de routage.
+- **Protocol** : identifie les données du niveau supérieur (6 : TCP ; 17 : UDP ; 1 : ICMP) ; il permet le **démultiplexage** en réception et le traitement par l'entité supérieure.
+- **Champs de fragmentation** : **ID**, numérotation faite par l'émetteur pour identifier les fragments d'un même datagramme ; **Flags**, `001` s'il y a encore des fragments, `000` pour le dernier fragment… ; **FO**, position du fragment dans le datagramme, en unités de 8 octets, 0 pour le premier fragment. Le destinataire doit récupérer tous les fragments pour reconstruire le datagramme : **si un fragment manque, tout le datagramme est jeté**.
+- **@ source**, **@ destination** : adresses IP de l'expéditeur et du destinataire, c'est-à-dire des deux machines distantes qui échangent des données.
+- **Options** : taille variable, pour des extensions futures ; en pratique pas mises en œuvre. **Padding** : complète les options pour obtenir un multiple de 32 bits.
+- **Header Checksum** : protection contre les erreurs de transmission, calculée sur **l'en-tête uniquement**. Le support pose la question : pourquoi change-t-il de valeur à chaque routeur traversé ?
+
+::: {.complement}
+Réponse à la question du support : chaque routeur **décrémente le TTL**, qui fait partie de l'en-tête ; la somme de contrôle de l'en-tête doit donc être recalculée à chaque saut (et aussi quand un routeur fragmente le datagramme, puisque TL, Flags et FO changent).
+:::
+
+## ARP {#sec-arp}
+
+::: {#def-arp}
+## ARP
+
+**ARP** (*Address Resolution Protocol*, RFC 826) permet de trouver l'**adresse matérielle** (adresse physique) d'une machine d'un réseau local en fonction de son **adresse IP** [tcpip-1, p. 176, 178].
+:::
+
+L'adresse IP est indépendante de l'adresse matérielle. Le couple (adresse physique, adresse IP) est stocké dans une table (**cache ARP**), que l'on peut consulter avec la commande `arp -a` [tcpip-1, p. 178].
+
+Une opération ARP est transportée dans le champ données d'une trame Ethernet [tcpip-1, p. 176, 237]. Son format :
+
+| Champ | Taille | Valeur pour Ethernet et IP |
+|---|---|---|
+| Type de matériel | 2 octets | 1 pour Ethernet |
+| Type de protocole | 2 octets | `0x0800` pour IP |
+| HLEN | 1 octet | 6 octets (adresse Ethernet) |
+| PLEN | 1 octet | 4 octets (adresse IP) |
+| Opération | 2 octets | 1 requête ARP, 2 réponse ARP, 3 requête RARP, 4 réponse RARP |
+| @ matérielle émetteur | 6 octets | |
+| @ IP émetteur | 4 octets | |
+| @ matérielle cible | 6 octets | |
+| @ IP cible | 4 octets | |
+
+: Format d'une opération ARP [tcpip-1, p. 176-177]. {#tbl-format-arp}
+
+::: {.a-verifier .tranche #av-format-arp-octets}
+**Source** [tcpip-1, p. 176] : le schéma en mots de 32 bits découpe les adresses ainsi : « @ matérielle émetteur (octets 0-3) », « (octets 4,5) », « @ IP émetteur (octets 0,1) », « @ IP émetteur (octets 4,5) », « @ matérielle cible (octets 0,1) », « @ matérielle cible (octets 2,5) », « @ IP cible (octets 0-3) ».
+
+**Problème** : l'adresse IP émetteur fait 4 octets (PLEN = 4, p. 177) : sa seconde moitié est formée des octets 2 et 3, pas 4 et 5 ; la fin de l'adresse matérielle cible est la suite d'octets 2 à 5, pas le couple « 2,5 ».
+
+**Proposition** : « @ IP émetteur (octets 2,3) » et « @ matérielle cible (octets 2-5) » ; tailles reportées dans le tableau ci-dessus.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+:::
+
+::: {#exm-requete-arp}
+## Résolution d'adresse par ARP
+
+Une machine A veut envoyer un datagramme IP à une machine B sur un réseau Ethernet. Elle connaît l'adresse IP de B, mais pas son adresse physique (son adresse Ethernet) [tcpip-1, p. 179]. A envoie alors une trame Ethernet de **broadcast** (adresse destinataire `FF:FF:FF:FF:FF:FF`) contenant une **requête ARP** qui indique l'adresse IP de B et demande son adresse Ethernet. Toutes les machines du réseau (A, X, B, Y) reçoivent la requête ; **seule B répond**, par une **réponse ARP** qui contient son adresse Ethernet [tcpip-1, p. 180].
+:::
+
+Pour communiquer avec une machine, on a donc besoin, à ce stade, de deux couples de valeurs : adresses IP source et destination, adresses physiques source et destination. Le support pose la question : est-ce suffisant [tcpip-1, p. 181] ? La réponse est au [chapitre 5](05-transport-udp-tcp.qmd#sec-ports-sockets) : il faut aussi les **ports**.
+
+## RARP {#sec-rarp}
+
+::: {#def-rarp}
+## RARP
+
+**RARP** (*Reverse Address Resolution Protocol*, RFC 903) permet de récupérer l'**adresse IP** en fonction de l'**adresse physique** [tcpip-1, p. 182].
+:::
+
+RARP est utilisé au démarrage de certains équipements : station sans disque dur, système embarqué. Le format d'une requête RARP est le même que celui d'ARP (opérations 3 et 4) [tcpip-1, p. 182].
+
+## ICMP {#sec-icmp}
+
+::: {#def-icmp}
+## ICMP
+
+**ICMP** (*Internet Control Message Protocol*, RFC 792) est un protocole de **gestion du réseau IP**, implanté dans tous les équipements, routeurs inclus [tcpip-1, p. 184].
+:::
+
+Un message ICMP est envoyé par un équipement destinataire ou par un routeur quand il s'aperçoit d'un problème dans un datagramme IP, ou quand il y a un problème de réseau (changement d'une table de routage) [tcpip-1, p. 184].
+
+::: {#prp-icmp}
+## Propriétés d'ICMP
+
+- Un message ICMP **ne peut pas engendrer un autre message ICMP** ; il ne demande aucune réponse.
+- Un message ICMP est contenu dans un **datagramme IP**, avec le champ Protocol égal à **1** dans l'en-tête IP.
+- Il possède trois champs communs : **TYPE** (1 octet, type de message), **CODE** (1 octet, informations complémentaires) et **CHECKSUM** (2 octets, contrôle).
+
+[tcpip-1, p. 185-186]
+:::
+
+| TYPE | Message ICMP | TYPE | Message ICMP |
+|---|---|---|---|
+| 0 | *Echo Reply* | 13 | *Timestamp Request* |
+| 3 | *Destination Unreachable* | 14 | *Timestamp Reply* |
+| 4 | *Source Quench* | 15 | *Information Request* (obsolète) |
+| 5 | *Redirect* (changement de route) | 16 | *Information Reply* (obsolète) |
+| 8 | *Echo Request* | 17 | *Address Mask Request* |
+| 11 | *Time Exceeded* (TTL) | 18 | *Address Mask Reply* |
+| 12 | *Parameter Problem with a Datagram* | | |
+
+: Principaux types de messages ICMP [tcpip-1, p. 186]. {#tbl-types-icmp}
+
+::: {.complement}
+La commande `ping` ([chapitre 5](05-transport-udp-tcp.qmd#sec-configuration-unix)) envoie des *Echo Request* (type 8) et attend des *Echo Reply* (type 0). La commande `traceroute` exploite les messages *Time Exceeded* (type 11) renvoyés par les routeurs quand le TTL atteint 0.
+:::
+
+## À retenir {#sec-retenir-ip}
+
+- Pile Internet (@tbl-pile-internet) : TCP/UDP (4), IP, ICMP, ARP, RARP (3), Ethernet (2) ; les extrémités implémentent toute la pile, un routeur seulement IP ; le routage se fait sur le réseau destinataire, pas sur la machine.
+- IP (RFC 791) : niveau 3, protocole de convergence, sans connexion, non fiable, *best effort* (@def-ip, @prp-ip-best-effort) ; adressage, routage, fragmentation.
+- Adresse IP : 32 bits, (*netid*, *hostid*), décimal pointé, unique au monde, associée à l'interface (@def-adresse-ip). Classes (@tbl-classes-ip) : A `0` (1 à 126), B `10` (128 à 191), C `110` (192 à 223, 254 machines), D `1110` multicast (224 à 239), E réservée (240 à 255).
+- Adresses particulières : 127.0.0.1 *loopback* ; *hostid* à 0 : le réseau ; *hostid* à 1 : broadcast ; 0.0.0.0 : adresse inconnue (RARP).
+- Sous-réseau : *subnetid* prélevé sur le *hostid*, invisible de l'extérieur (@def-sous-reseau) ; masque : *netid* et *subnetid* à 1, *hostid* effectif à 0 (@def-masque-sous-reseau) ; ENSEIRB-MATMECA : 255.255.254.0 (@eq-masque-enseirb).
+- Table de routage : couples (réseau destination, passerelle du prochain saut) (@def-table-routage).
+- Fragmentation selon le MTU (1500 octets pour Ethernet), réassemblage par le destinataire ; bit M, déplacement en unités de 8 octets ; un fragment perdu fait jeter tout le datagramme.
+- En-tête IP : 20 octets (@tbl-champs-entete-ip), commence par `0x45` ; TTL décrémenté à chaque routeur ; Protocol 6 TCP, 17 UDP, 1 ICMP ; checksum sur l'en-tête seul, recalculé à chaque saut.
+- ARP : adresse IP → adresse physique, requête en broadcast, seule la cible répond, cache `arp -a` (@def-arp) ; RARP : adresse physique → adresse IP, au démarrage (@def-rarp).
+- ICMP (RFC 792) : gestion du réseau, dans un datagramme IP (Protocol = 1), TYPE/CODE/CHECKSUM, ne génère jamais d'ICMP (@prp-icmp, @tbl-types-icmp).

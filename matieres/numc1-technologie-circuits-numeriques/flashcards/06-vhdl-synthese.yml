@@ -1,0 +1,235 @@
+# Flashcards — NUMC1, chapitre 6 : Description VHDL et synthèse.
+# Générées le 2026-11-19 à partir du cours validé (étape 8, validation déléguée par Armand). Format : conventions.md § 10.
+matiere: numc1
+chapitre: 6
+cours: cours/06-vhdl-synthese.qmd
+ids-retires: []
+cartes:
+
+  - id: numc1-vhdl-concepts-base
+    type: definition
+    question: |
+      Quels sont les cinq concepts de base du VHDL ?
+    reponse: |
+      Les entités, les architectures, les processus, les signaux et les variables.
+    ref: sec-vhdl-principes
+    source: officiel
+
+  - id: numc1-entite-vhdl
+    type: definition
+    question: |
+      Que définit une entité VHDL, et quel piège de syntaxe faut-il éviter ?
+    reponse: |
+      La liste des entrées-sorties du module, avec pour chacune son sens (`IN`, `OUT`) et son type. Le dernier port ne prend pas de « ; ».
+    ref: def-entite-vhdl
+    source: officiel
+
+  - id: numc1-architecture-vhdl
+    type: definition
+    question: |
+      Quelles sont les deux parties d'une architecture VHDL ?
+    reponse: |
+      Entre `ARCHITECTURE` et `BEGIN` : déclarations des signaux internes et des composants. Entre `BEGIN` et `END` : le comportement (processus implicites, processus explicites, instanciations).
+    ref: def-architecture-vhdl
+    source: officiel
+
+  - id: numc1-liste-sensibilite
+    type: piege
+    question: |
+      Que se passe-t-il si un signal lu manque dans la liste de sensibilité d'un processus combinatoire ?
+    reponse: |
+      La simulation est fausse : le processus n'est pas réévalué quand ce signal change. La synthèse, elle, produit le circuit combinatoire : simulation et circuit ne concordent plus.
+    ref: sec-vhdl-processus
+    source: officiel
+
+  - id: numc1-signal-mise-a-jour
+    type: piege
+    question: |
+      Quand un signal affecté dans un processus prend-il sa nouvelle valeur ? Et une variable ?
+    reponse: |
+      Un signal (`<=`) seulement à la fin de l'évaluation du processus ; une variable (`:=`) immédiatement.
+    ref: sec-vhdl-processus
+    source: officiel
+
+  - id: numc1-when-else-case
+    type: relation
+    question: |
+      Deux façons de décrire un multiplexeur en VHDL, et la règle à respecter dans un `CASE` ?
+    reponse: |
+      Processus implicite `O <= E0 WHEN SEL = "00" ELSE …;` ou `CASE SEL IS … END CASE;` dans un processus explicite. Le `WHEN others` est obligatoire dans le `CASE`.
+    ref: sec-vhdl-equivalences
+    source: officiel
+
+  - id: numc1-port-map
+    type: methode
+    question: |
+      Comment décrire un module de façon hiérarchique en VHDL ?
+    reponse: |
+      Déclarer les composants et les signaux de liaison entre `ARCHITECTURE` et `BEGIN`, puis créer chaque instance par `nom : composant PORT MAP(…)`, en associant les ports par position ou par nom (`A => T3`).
+    ref: sec-vhdl-hierarchique
+    source: officiel
+
+  - id: numc1-processus-synchrone
+    type: methode
+    question: |
+      Écrire un registre 8 bits avec *reset* asynchrone actif à 1.
+    reponse: |
+      - `PROCESS(RESET, CLOCK)` puis `BEGIN` ;
+      - `IF RESET = '1' THEN reg <= (OTHERS => '0');` ;
+      - `ELSIF rising_edge(CLOCK) THEN reg <= i_data;` ;
+      - `END IF; END PROCESS;`
+    ref: def-processus-synchrone
+    source: officiel
+
+  - id: numc1-reset-synchrone-asynchrone
+    type: relation
+    question: |
+      Comment distinguer un *reset* synchrone d'un *reset* asynchrone dans un processus VHDL ?
+    reponse: |
+      Asynchrone : testé **avant** le front d'horloge, et présent dans la liste de sensibilité. Synchrone : testé **à l'intérieur** du test de front ; seule l'horloge est dans la liste de sensibilité.
+    ref: sec-vhdl-processus-synchrones
+    source: complement
+
+  - id: numc1-types-vhdl-usuels
+    type: definition
+    question: |
+      Types VHDL d'usage courant, et paquetage de chacun ?
+    reponse: |
+      `STD_LOGIC`, `STD_LOGIC_VECTOR` (IEEE.STD_LOGIC_1164) ; `SIGNED`, `UNSIGNED` (IEEE.NUMERIC_STD) ; `INTEGER` (prédéfini).
+    ref: sec-vhdl-types
+    source: officiel
+
+  - id: numc1-signed-unsigned-intervalles
+    type: formule
+    question: |
+      Intervalles représentables par `UNSIGNED` et `SIGNED` sur $n$ bits ?
+    reponse: |
+      `UNSIGNED` : $[0,\ 2^n - 1]$ (binaire naturel) ; `SIGNED` : $[-2^{n-1},\ 2^{n-1} - 1]$ (complément à 2).
+    ref: sec-vhdl-signed-unsigned
+    source: officiel
+
+  - id: numc1-conversion-10000001
+    type: exercice
+    question: |
+      Que valent `TO_INTEGER(UNSIGNED("10000001"))` et `TO_INTEGER(SIGNED("10000001"))` ?
+    reponse: |
+      129 et −127 (le support indique par erreur 128 et −63).
+    ref: sec-vhdl-signed-unsigned
+    source: officiel
+
+  - id: numc1-conversions-vhdl
+    type: methode
+    question: |
+      Comment convertir un `STD_LOGIC_VECTOR` pour calculer, puis revenir, et comment passer par `INTEGER` ?
+    reponse: |
+      `UNSIGNED(x)` ou `SIGNED(x)` (mêmes bits), puis `STD_LOGIC_VECTOR(r)`. Vers un entier : `TO_INTEGER(UNSIGNED(x))` ; depuis un entier : `TO_UNSIGNED(i, n)` ou `TO_SIGNED(i, n)` (nombre de bits obligatoire).
+    ref: sec-vhdl-signed-unsigned
+    source: officiel
+
+  - id: numc1-integer-range
+    type: propriete
+    question: |
+      Pourquoi précise-t-on presque toujours l'intervalle d'un `INTEGER` ?
+    reponse: |
+      Sans intervalle, il occupe 32 bits ($[-2^{31}, 2^{31}-1]$) ; `INTEGER RANGE a TO b` fixe le nombre de bits synthétisés.
+    ref: sec-vhdl-integer
+    source: officiel
+
+  - id: numc1-addition-resize
+    type: methode
+    question: |
+      Comment obtenir la retenue d'une addition 8 bits avec `NUMERIC_STD` ?
+    reponse: |
+      Le résultat a la taille du plus grand opérande : on étend les opérandes avec `RESIZE(UNSIGNED(A), 9) + RESIZE(UNSIGNED(B), 9)` pour un résultat sur 9 bits.
+    ref: sec-vhdl-arithmetique
+    source: officiel
+
+  - id: numc1-largeur-produit
+    type: formule
+    question: |
+      Sur combien de bits est le produit de deux nombres de $P$ et $Q$ bits ?
+    reponse: |
+      $P + Q$ bits (8 × 8 bits → 16 bits) ; pour garder 8 bits, il faut tronquer à la main.
+    ref: sec-vhdl-arithmetique
+    source: officiel
+
+  - id: numc1-generic
+    type: methode
+    question: |
+      Comment rendre un module VHDL paramétrable, et comment fixer le paramètre à l'instanciation ?
+    reponse: |
+      Déclarer un paramètre `GENERIC` (avec une valeur par défaut éventuelle) dans l'entité ; à l'instanciation, `GENERIC MAP( N => 10 )` avant le `PORT MAP`, ou rien pour garder la valeur par défaut.
+    ref: sec-vhdl-genericite
+    source: officiel
+
+  - id: numc1-fonction-deroulee
+    type: propriete
+    question: |
+      Que devient à la synthèse une fonction VHDL appelée $N$ fois ?
+    reponse: |
+      Elle est déroulée : $N$ implantations matérielles distinctes.
+    ref: sec-vhdl-genericite
+    source: officiel
+
+  - id: numc1-vhdl-synthetisable
+    type: piege
+    question: |
+      Que deviennent à la synthèse les boucles `for`, les boucles `while` et les `wait for` ?
+    reponse: |
+      Les `for` sont déroulées ; les `while` sont interdites ; les `wait for` (processus d'horloge de simulation) ne sont jamais synthétisables : ils sont réservés aux bancs de test.
+    ref: sec-vhdl-synthetisable
+    source: officiel
+
+  - id: numc1-moore-mealy
+    type: definition
+    question: |
+      Différence entre machine de Moore et machine de Mealy ?
+    reponse: |
+      Moore : les sorties ne dépendent que de l'état. Mealy : elles dépendent de l'état et des entrées.
+    ref: def-moore-mealy
+    source: officiel
+
+  - id: numc1-fsm-td1-mealy
+    type: raisonnement
+    question: |
+      Pourquoi la machine du TD 1 (lecteur) est-elle de type Mealy ?
+    reponse: |
+      Dans les états play_fwd et play_bwd, VOLUME_UP = B_UP et VOLUME_DW = B_DOWN : ces sorties dépendent directement des entrées.
+    ref: exr-td1-fsm
+    source: complement
+
+  - id: numc1-fsm-trois-processus
+    type: methode
+    question: |
+      Quels sont les trois processus d'une machine à états décrite « à trois processus » ?
+    reponse: |
+      Un processus synchrone (état présent ← état futur au front d'horloge, *reset*) ; un processus combinatoire de calcul de l'état futur (`CASE` sur l'état et les entrées) ; un processus combinatoire de calcul des sorties.
+    ref: sec-td1-trois-processus
+    source: officiel
+
+  - id: numc1-latch-sorties
+    type: piege
+    question: |
+      Dans le processus combinatoire des sorties d'une machine à états, que se passe-t-il si une branche du `CASE` n'affecte pas toutes les sorties ?
+    reponse: |
+      La synthèse infère des *latches* (mémorisation de l'ancienne valeur) au lieu d'une logique purement combinatoire.
+    ref: sec-td1-trois-processus
+    source: complement
+
+  - id: numc1-testbench
+    type: definition
+    question: |
+      Structure d'un banc de test (*testbench*) VHDL ?
+    reponse: |
+      Une entité sans port ; une architecture qui instancie le module à tester (`uut`), un processus d'horloge et un processus de stimuli (avec `wait for`) ; on observe ou vérifie les sorties (par exemple avec `assert`).
+    ref: def-testbench
+    source: officiel
+
+  - id: numc1-horloge-testbench
+    type: methode
+    question: |
+      Écrire le processus d'horloge à 100 MHz d'un *testbench*, arrêtable par un signal booléen.
+    reponse: |
+      Dans un `process` sans liste de sensibilité : `while not stop_the_clock loop`, puis `CLOCK <= '0', '1' after clock_period / 2;` et `wait for clock_period;` (avec `clock_period = 10 ns`), `end loop;` et enfin `wait;` pour suspendre le processus.
+    ref: sec-testbench
+    source: officiel

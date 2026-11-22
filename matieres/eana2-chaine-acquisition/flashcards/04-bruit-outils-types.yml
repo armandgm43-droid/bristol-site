@@ -1,0 +1,201 @@
+# Flashcards — EANA2, chapitre 4 : Bruit en électronique : outils et types de bruit.
+# Générées le 2026-11-19 à partir du cours validé (étape 8, validation déléguée). Format : conventions.md § 10.
+matiere: eana2
+chapitre: 4
+cours: cours/04-bruit-outils-types.qmd
+ids-retires: []
+cartes:
+
+  - id: eana2-bruit-definition
+    type: definition
+    question: |
+      Quelle est la définition IEEE du bruit, et que signifie « le bruit est aléatoire » ?
+    reponse: |
+      L'ensemble des perturbations indésirables qui se superposent au signal utile et tendent à masquer son contenu. Aléatoire : sa **valeur instantanée ne peut pas être prédite**.
+    ref: def-bruit
+    source: officiel
+
+  - id: eana2-bruit-outils-temporels
+    type: raisonnement
+    question: |
+      Pourquoi les outils temporels usuels ne suffisent-ils pas à quantifier un bruit ?
+    reponse: |
+      Le bruit est aléatoire et sa **valeur moyenne est nulle** : on le quantifie par sa valeur quadratique moyenne (puissance), puis on l'étudie dans le domaine fréquentiel.
+    ref: sec-introduction-bruit
+    source: officiel
+
+  - id: eana2-valeur-efficace-sens
+    type: definition
+    question: |
+      Définition de la valeur efficace d'un signal $v(t)$, et sens physique de son carré ?
+    reponse: |
+      $V_{eff} = \sqrt{\frac1T\int_0^T v^2(t)\,\mathrm{d}t}$. Une tension $v(t)$ dissipe dans $R$ autant de puissance qu'une tension continue $V_{eff}$ ; $V_{eff}^2$ (valeur quadratique moyenne) représente la puissance du signal.
+    ref: eq-valeur-moyenne-efficace
+    source: officiel
+
+  - id: eana2-valeurs-efficaces-usuelles
+    type: resultat
+    question: |
+      Valeurs efficaces d'une sinusoïde d'amplitude $U$, d'un créneau $\pm U$ et d'un triangle ou d'une dent de scie d'amplitude $U$ ?
+    reponse: |
+      Sinusoïde : $U/\sqrt2$ ; créneau $\pm U$ : $U$ (quel que soit le rapport cyclique) ; triangle, dent de scie : $U/\sqrt3$.
+    ref: exm-valeurs-efficaces
+    source: officiel
+
+  - id: eana2-vqm
+    type: definition
+    question: |
+      Qu'est-ce que la valeur quadratique moyenne (VQM) d'un bruit $n(t)$, et quelle est son unité ?
+    reponse: |
+      $$VQM = \overline{V_{eff}^2} = \lim_{T\to\infty}\frac1T\int_0^T n^2(t)\,\mathrm{d}t$$
+      Homogène à une puissance normalisée : V² ou A². C'est le carré de la valeur efficace du bruit.
+    ref: eq-vqm
+    source: officiel
+
+  - id: eana2-loi-normale-bruit
+    type: piege
+    question: |
+      Un bruit gaussien a une valeur efficace $U_{eff}$. Probabilités d'être dans $\pm U_{eff}$ et $\pm 3U_{eff}$ ? Quel est le piège du « 40 % de chances que $V(t) = 0$ » ?
+    reponse: |
+      68 % dans $\pm U_{eff}$, **99,7 %** dans $\pm 3U_{eff}$ (pas 99 %). 0,4 est le maximum de la **densité** de probabilité ($1/\sqrt{2\pi}$, en $1/U_{eff}$), pas une probabilité : $P(V = 0)$ est nulle pour une variable continue.
+    ref: av-probabilites-gaussienne
+    source: complement
+
+  - id: eana2-dsp-definition
+    type: definition
+    question: |
+      Qu'est-ce que la densité spectrale de puissance d'un bruit, son unité, et comment en déduit-on la VQM ?
+    reponse: |
+      La VQM par unité de fréquence (1 Hz), en V²/Hz ou A²/Hz : elle décrit la répartition de la puissance en fréquence.
+      $$VQM = \int_0^\infty \overline{V_{eff}^2}(f)\,\mathrm{d}f$$
+    ref: eq-vqm-dsp
+    source: officiel
+
+  - id: eana2-dsp-transfert
+    type: formule
+    question: |
+      Comment une fonction de transfert $A(s)$ agit-elle sur une DSP de bruit et sur sa racine ? Condition ?
+    reponse: |
+      $$\overline{V_{no}^2}(f) = |A(s)|^2\,\overline{V_{ni}^2}(f), \qquad V_{no}(f) = |A(s)|\,V_{ni}(f)$$
+      Pour des sources non corrélées (système linéaire) ; Ohm, Kirchhoff et superposition valent alors pour les racines de DSP.
+    ref: eq-dsp-transfert
+    source: officiel
+
+  - id: eana2-somme-sources-non-correlees
+    type: piege
+    question: |
+      Deux bruits non corrélés de 3 µV et 4 µV efficaces s'ajoutent. Valeur efficace du total ?
+    reponse: |
+      5 µV : on additionne les **puissances** (VQM, DSP), pas les valeurs efficaces, $\sqrt{9 + 16} = 5$ µV (et non 7 µV).
+    ref: eq-somme-dsp
+    source: complement
+
+  - id: eana2-bande-equivalente-bruit
+    type: definition
+    question: |
+      Définition de la bande équivalente de bruit $B_{noise}$ d'un circuit de gain maximal $G_0$ ?
+    reponse: |
+      La largeur du filtre **rectangulaire** de hauteur $G_0$ qui, soumis à un bruit blanc, aurait la même puissance de sortie :
+      $$\int_0^\infty |G(f)|^2\,\mathrm{d}f = G_0^2 \times B_{noise}$$
+    ref: eq-bande-equivalente
+    source: officiel
+
+  - id: eana2-bnoise-premier-ordre
+    type: formule
+    question: |
+      Bande équivalente de bruit d'un circuit du 1er ordre (RC), et d'où vient le facteur $\pi/2$ ?
+    reponse: |
+      $B_{noise} = \frac{\pi}{2}f_{-3dB} = \frac{1}{4RC}$. Vient de $\int_0^\infty \frac{\mathrm{d}f}{1 + (f/f_c)^2} = \frac{\pi}{2}f_c$ (arctangente) : 57 % de plus que la bande à −3 dB.
+    ref: eq-bnoise-ordre1
+    source: officiel
+
+  - id: eana2-bnoise-second-ordre
+    type: condition
+    question: |
+      Pour quel type de filtre vaut $B_{noise} = \frac{\pi}{2}\frac{f_0}{Q}$ ?
+    reponse: |
+      Pour un **passe-bande résonant du 2e ordre** ($f_0/Q$ = bande à −3 dB), pas pour un ordre $N$ quelconque comme l'écrit le support. Plus l'ordre augmente, plus $B_{noise}$ se rapproche de la bande à −3 dB ; sinon, calculer $\int|G|^2$.
+    ref: av-bande-bruit-ordre-n
+    source: complement
+
+  - id: eana2-quatre-grandeurs-bruit
+    type: relation
+    question: |
+      Comment passe-t-on de la DSP à la racine de DSP, à la VQM et à la valeur efficace ? Unités ?
+    reponse: |
+      DSP (V²/Hz) → racine carrée → racine de DSP (V/√Hz). DSP → intégrale sur la bande → VQM (V²) → racine carrée → valeur efficace (V). Ex. : $4kTR$, $\sqrt{4kTR}$, $4kTR\,B_{noise}$, $\sqrt{4kTR\,B_{noise}}$.
+    ref: prp-tableau-grandeurs-bruit
+    source: officiel
+
+  - id: eana2-bruit-thermique
+    type: formule
+    question: |
+      Origine, composants concernés et DSP du bruit thermique ?
+    reponse: |
+      Agitation aléatoire des porteurs due à une température non nulle ; résistances, courant de drain des MOSFET. Bruit blanc :
+      $$\overline{v_R^2}(f) = 4kTR \quad\text{ou}\quad \overline{i_R^2}(f) = \frac{4kT}{R}$$
+    ref: eq-bruit-thermique
+    source: officiel
+
+  - id: eana2-4kt
+    type: resultat
+    question: |
+      Valeur de $4kT$ à 300 K ?
+    reponse: |
+      $4kT = 1{,}656 \times 10^{-20}$ J ($k = 1{,}38 \times 10^{-23}$ J/K).
+    ref: eq-4kt
+    source: officiel
+
+  - id: eana2-bruit-grenaille
+    type: formule
+    question: |
+      Origine, composants concernés et DSP du bruit de grenaille ?
+    reponse: |
+      Franchissement de barrières de potentiel par des porteurs à des instants aléatoires ; jonctions PN, courants de collecteur et de base des bipolaires, fuite de grille des FET. Bruit blanc : $\overline{i^2}(f) = 2qI$, $q = 1{,}6 \times 10^{-19}$ C, $I$ courant continu traversant la barrière.
+    ref: eq-bruit-grenaille
+    source: officiel
+
+  - id: eana2-bruit-flicker
+    type: formule
+    question: |
+      Origine, composants concernés, DSP et pente du bruit en $1/f$ ?
+    reponse: |
+      Nature granulaire des matériaux, piégeage des porteurs en surface (origine mal connue) ; résistances, courant de drain des FET. Bruit rose : $\overline{v_{fl}^2}(f) = k_v/f$, −10 dB/décade ($k_v$ dépend de la technologie).
+    ref: eq-bruit-flicker
+    source: officiel
+
+  - id: eana2-frequence-coin
+    type: definition
+    question: |
+      Qu'est-ce que la fréquence de coin d'un bruit ?
+    reponse: |
+      La fréquence où le bruit en $1/f$ égale le bruit blanc ($f_c = k_v/\text{DSP}_{blanc}$) ; en dessous, le bruit en $1/f$ domine.
+    ref: sec-bruit-flicker
+    source: complement
+
+  - id: eana2-vqm-bruit-blanc
+    type: formule
+    question: |
+      VQM d'un bruit blanc de DSP constante sur un circuit de bande équivalente $B_{noise}$ ? Où domine-t-il ?
+    reponse: |
+      $VQM = DSP \times B_{noise}$. Le bruit blanc est présent dans tous les circuits et domine, sauf en basse fréquence et dans les circuits en commutation (oscillateurs), où le bruit rose compte.
+    ref: eq-vqm-blanc
+    source: officiel
+
+  - id: eana2-vqm-bruit-rose
+    type: resultat
+    question: |
+      VQM d'un bruit en $k_v/f$ entre $f_1$ et $f_2$ ? Que remarque-t-on par décade ?
+    reponse: |
+      $VQM = k_v\ln\frac{f_2}{f_1}$ : chaque décade apporte la même VQM ($k_v\ln 10$), d'où son importance aux très basses fréquences.
+    ref: prp-blanc-rose
+    source: complement
+
+  - id: eana2-bruit-rc-exercice
+    type: exercice
+    question: |
+      Bruit blanc de 20 nV/√Hz filtré par un RC de $f_{-3dB} \approx 1$ kHz ($R = 1$ kΩ, $C = 0{,}159$ µF). VQM de sortie ?
+    reponse: |
+      DSP $= 4 \times 10^{-16}$ V²/Hz ; $B_{noise} = \frac{\pi}{2} \times 1\ \mathrm{kHz} \approx 1{,}57$ kHz ; $VQM \approx 6{,}3 \times 10^{-13}$ V², soit 0,79 µV efficaces.
+    ref: exr-bruit-blanc-rc
+    source: complement

@@ -1,0 +1,202 @@
+# Flashcards — TSIG1, chapitre 3 : TFD et interprétation fréquentielle des SLI.
+# Générées le 2026-11-21 à partir du cours validé (étape 8, validation déléguée par Armand). Format : conventions.md § 10.
+# Conversion : python scripts/flashcards.py (écrit revision/cartes/tsig1.json).
+matiere: tsig1
+chapitre: 3
+cours: cours/03-tfd-interpretation-frequentielle.qmd
+ids-retires: []
+cartes:
+
+  # --- TFSD et TFD ---
+
+  - id: tsig1-tfsd-definition
+    type: definition
+    question: |
+      Définition de la TFSD d'une séquence $x[n] = x(nT_e)$ ? Pourquoi n'est-elle pas calculable telle quelle ?
+    reponse: |
+      $$X(f) = \sum_{n=-\infty}^{+\infty} x(nT_e)\, e^{-j2\pi f n T_e}$$
+      La somme porte sur une infinité d'échantillons et $f$ est une variable continue.
+    ref: eq-tfsd
+    source: notes
+    tags: [tfsd]
+
+  - id: tsig1-tfsd-periodique
+    type: propriete
+    question: |
+      Quelle est la période de la TFSD $X(f)$, et pourquoi ?
+    reponse: |
+      $f_e$, car $e^{-j2\pi (f + f_e) n T_e} = e^{-j2\pi f n T_e}$ : c'est la périodisation du spectre due à l'échantillonnage. Il suffit de la connaître sur un intervalle de largeur $f_e$.
+    ref: def-tfsd
+    source: complement
+    tags: [tfsd]
+
+  - id: tsig1-fenetre-observation
+    type: relation
+    question: |
+      Effet d'une observation sur une durée finie $\tau$ (fenêtre rectangulaire) sur le spectre d'un cosinus de fréquence $f_0$ ?
+    reponse: |
+      $x_0(t) = x_a(t)\,w(t)$ donne $X_0(f) = X_a(f) \star W(f)$, avec $W(f) = \tau\,\sinc(f\tau)$. Les deux raies deviennent deux sinus cardinaux centrés en $\pm f_0$, de premier zéro en $f_0 \pm 1/\tau$.
+    ref: eq-fenetrage
+    source: notes
+    tags: [fenetrage]
+
+  - id: tsig1-resolution-frequentielle
+    type: propriete
+    question: |
+      Quelles sont les deux conséquences du fenêtrage sur le spectre calculé ?
+    reponse: |
+      - résolution fréquentielle limitée : deux raies plus proches que $\approx 1/\tau$ se confondent ;
+      - lobes secondaires autour de chaque raie (fuite spectrale).
+      Observer plus longtemps ($\tau$ plus grand) affine les lobes.
+    ref: sec-fenetre-observation
+    source: complement
+    tags: [fenetrage]
+
+  - id: tsig1-tfd-definition
+    type: formule
+    question: |
+      Définition de la TFD sur $N$ échantillons et $M$ fréquences, et pas fréquentiel ?
+    reponse: |
+      $$X[k] = \sum_{n=0}^{N-1} x[n]\, e^{-j2\pi \frac{kn}{M}}, \qquad k \in [\![0, M-1]\!]$$
+      obtenue en remplaçant $f$ par $k\,\Delta f$ dans la TFSD sur $N$ points, avec $\Delta f = f_e/M$.
+    ref: eq-tfd
+    source: notes
+    tags: [tfd]
+
+  - id: tsig1-tfd-differente-tfsd
+    type: piege
+    question: |
+      La TFD et la TFSD sont-elles la même chose ?
+    reponse: |
+      Non (TFD $\neq$ TFSD). La TFSD porte sur tous les échantillons et donne une fonction continue de $f$ ; la TFD porte sur $N$ échantillons et donne $M$ valeurs, aux fréquences $k f_e/M$.
+    ref: def-tfd
+    source: notes
+    tags: [tfd, piege]
+
+  - id: tsig1-zero-padding
+    type: piege
+    question: |
+      Calculer la TFD sur $M > N$ points (*zero padding*) améliore-t-il la résolution fréquentielle ?
+    reponse: |
+      Non : on complète le signal par des zéros, la courbe est plus finement échantillonnée (pas $f_e/M$ plus fin), mais la résolution reste fixée par la durée d'observation $\tau = N T_e$.
+    ref: sec-echantillonnage-frequentiel
+    source: complement
+    tags: [tfd, piege]
+
+  - id: tsig1-matlab-axe-frequences
+    type: exercice
+    question: |
+      Cosinus de $f_0 = 10$ Hz, $T_e = 0{,}01$ s, $N = 256$, `X = fft(x, 512)` : axe des fréquences pour tracer `fftshift(abs(X))`, et pas de calcul ?
+    reponse: |
+      `f = linspace(-1/(2*Te), 1/(2*Te), 512)` : de $-f_e/2$ à $f_e/2$ ($f_e = 100$ Hz), 512 points. Pas $\Delta f = f_e/M \approx 0{,}195$ Hz ; durée $\tau = 2{,}56$ s, lobes en $\pm 10$ Hz de premier zéro à $\pm 0{,}39$ Hz.
+    ref: sec-exemple-matlab-tfd
+    source: notes
+    tags: [tfd, matlab]
+
+  - id: tsig1-fenetre-blackman
+    type: propriete
+    question: |
+      Fenêtre de Blackman comparée à la fenêtre rectangulaire : avantage et inconvénient ?
+    reponse: |
+      Lobe principal plus large (baisse de la résolution fréquentielle), mais lobes secondaires beaucoup plus faibles : une sinusoïde très faible, noyée dans les lobes secondaires avec la fenêtre rectangulaire, devient visible.
+    ref: sec-calcul-h-f
+    source: notes
+    tags: [fenetrage]
+
+  - id: tsig1-fenetre-hamming
+    type: piege
+    question: |
+      Quelle fenêtre a pour expression $0{,}54 + 0{,}46\cos\left(\frac{2\pi n}{2M + 1}\right)$ ?
+    reponse: |
+      La fenêtre de **Hamming** (le support l'appelle « Hanning », autre nom usuel de la fenêtre de Hann, $\frac12\left[1 + \cos\left(\frac{2\pi n}{2M + 1}\right)\right]$).
+    ref: sec-calcul-h-f
+    source: officiel
+    tags: [fenetrage, piege]
+
+  # --- Réponse en fréquence ---
+
+  - id: tsig1-y-egal-hx
+    type: formule
+    question: |
+      Relation entrée-sortie d'un SLI dans le domaine fréquentiel ?
+    reponse: |
+      $$Y(f) = H(f)\, X(f), \qquad H(f) = \sum_n h(nT_e)\, e^{-j2\pi f n T_e}$$
+      $H(f) = |H(f)|\, e^{j\operatorname{Arg}(H(f))}$ : réponse en fréquence (module et phase du filtre).
+    ref: eq-y-egal-hx
+    source: notes
+    tags: [reponse-frequence]
+
+  - id: tsig1-retard-tfsd
+    type: propriete
+    question: |
+      Théorème du retard pour la TFSD ?
+    reponse: |
+      $$x[n-k] \longleftrightarrow X(f)\, e^{-j2\pi f k T_e}$$
+      (en fréquence normalisée : $X(f)\, e^{-j2\pi f k}$).
+    ref: eq-retard-tfsd
+    source: notes
+    tags: [reponse-frequence]
+
+  - id: tsig1-calcul-h-deux-methodes
+    type: methode
+    question: |
+      Deux méthodes pour calculer $H(f)$ à partir de $y[n] = x[n] - 0{,}5\,x[n-1]$ ?
+    reponse: |
+      - méthode 1 : entrée $\delta[n]$, $h[n] = \delta[n] - 0{,}5\,\delta[n-1]$, puis TFSD de $h$ ;
+      - méthode 2 : TFSD des deux membres et théorème du retard, $Y(f) = X(f) - 0{,}5\,X(f)\,e^{-j2\pi f T_e}$, puis $H = Y/X$.
+      Dans les deux cas, $H(f) = 1 - 0{,}5\, e^{-j2\pi f T_e}$.
+    ref: sec-calcul-h-f
+    source: notes
+    tags: [reponse-frequence, methode]
+
+  - id: tsig1-frequence-normalisee
+    type: definition
+    question: |
+      Définition de la fréquence normalisée et écriture correspondante de $H$ ?
+    reponse: |
+      $f_n = \dfrac{f}{f_e} = f\,T_e$, dans $\left[-\frac12, \frac12\right]$ lorsque $f \in \left[-\frac{f_e}{2}, \frac{f_e}{2}\right]$. Alors $H(f_n) = \sum_n h[n]\, e^{-j2\pi f_n n}$ (sans $T_e$) ; on la note souvent simplement $f$.
+    ref: def-frequence-normalisee
+    source: notes
+    tags: [frequence-normalisee]
+
+  - id: tsig1-moyenne-deux-echantillons
+    type: resultat
+    question: |
+      Réponse en fréquence (normalisée) de la moyenne $y[n] = \frac12\bigl(x[n] + x[n-1]\bigr)$ : expression, module, phase, nature ?
+    reponse: |
+      $$H(f) = \tfrac12\bigl[1 + e^{-j2\pi f}\bigr] = e^{-j\pi f} \cos(\pi f)$$
+      $|H(f)| = |\cos(\pi f)|$ (1 en 0, nul en $\pm\frac12$), phase $-\pi f$ (linéaire, décroissante) : passe-bas non idéal.
+    ref: eq-h-moyenne-normalisee
+    source: notes
+    tags: [reponse-frequence, phase]
+
+  - id: tsig1-phase-lineaire-pas-sans-retard
+    type: piege
+    question: |
+      Un filtre à phase linéaire (par exemple la moyenne de deux échantillons) a-t-il un retard de groupe nul ?
+    reponse: |
+      Non : une phase linéaire donne un retard de groupe **constant** (pas de distorsion de phase), pas nul. Pour $\operatorname{Arg}H = -\pi f = -\omega/2$, $\tau = \frac12$ échantillon, soit $T_e/2$. Les notes écrivaient « pas de retard de groupe » : erreur corrigée.
+    ref: sec-frequence-normalisee
+    source: notes
+    tags: [phase, piege]
+
+  - id: tsig1-stabilite-module-borne
+    type: propriete
+    question: |
+      Que peut-on dire de $|H(f)|$ pour un SLI stable ? La réciproque est-elle vraie ?
+    reponse: |
+      $|H(f)| \leq \sum_n |h[n]| \leq M_h < \infty$ pour tout $f$ : la réponse en fréquence est bornée. La réciproque est fausse : le passe-bas idéal a un module borné mais un $h[n]$ en sinus cardinal, non absolument sommable.
+    ref: eq-borne-module-stabilite
+    source: notes-externes
+    tags: [stabilite, reponse-frequence]
+
+  - id: tsig1-reponse-sinusoide
+    type: resultat
+    question: |
+      Sortie d'un SLI de réponse $h[n]$ réelle pour l'entrée $x[n] = \cos(2\pi f_0 n)$ ?
+    reponse: |
+      $$y[n] = |H(f_0)| \cos\bigl(2\pi f_0 n + \operatorname{Arg}(H(f_0))\bigr)$$
+      Une sinusoïde reste une sinusoïde de même fréquence, multipliée par le module et déphasée de la phase de $H$ à cette fréquence.
+    ref: eq-reponse-sinusoide
+    source: notes-externes
+    tags: [reponse-frequence]

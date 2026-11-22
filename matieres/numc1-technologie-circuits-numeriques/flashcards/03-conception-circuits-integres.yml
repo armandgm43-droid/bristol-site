@@ -1,0 +1,150 @@
+# Flashcards — NUMC1, chapitre 3 : Conception de circuits intégrés numériques.
+# Générées le 2026-11-19 à partir du cours validé (étape 8, validation déléguée par Armand). Format : conventions.md § 10.
+matiere: numc1
+chapitre: 3
+cours: cours/03-conception-circuits-integres.qmd
+ids-retires: []
+cartes:
+
+  - id: numc1-circuit-integre-definition
+    type: definition
+    question: |
+      Qu'est-ce qui distingue un circuit intégré d'un circuit discret ?
+    reponse: |
+      Circuit discret : chaque composant a son propre substrat, les connexions sont des fils externes. Circuit intégré : un **unique substrat** semi-conducteur (monolithique) qui porte les composants et leurs interconnexions.
+    ref: def-circuit-integre
+    source: officiel
+
+  - id: numc1-conception-entree-sortie
+    type: definition
+    question: |
+      Point d'entrée et point de sortie du flot de conception d'un circuit intégré ?
+    reponse: |
+      Entrée : la spécification fonctionnelle, avec des contraintes non fonctionnelles (surface, coût, consommation…). Sortie : le fichier des dessins des masques (*layout*), qui sert à fabriquer les masques.
+    ref: def-conception-ci
+    source: officiel
+
+  - id: numc1-asic-definition
+    type: definition
+    question: |
+      Qu'est-ce qu'un ASIC ?
+    reponse: |
+      *Application Specific Integrated Circuit* : circuit qui intègre sur une même puce tous les éléments actifs nécessaires à une fonction répondant à un besoin spécifique, par opposition aux circuits à usage général (microprocesseurs, mémoires…).
+    ref: def-asic
+    source: officiel
+
+  - id: numc1-layout-masques
+    type: resultat
+    question: |
+      Qu'est-ce que le *layout* d'un circuit, et combien de masques compte une technologie CMOS classique ?
+    reponse: |
+      L'ensemble des masques (dépôt, lithographie) nécessaires à la fabrication, un par étape ; une vingtaine pour une technologie CMOS classique.
+    ref: def-conception-ci
+    source: officiel
+
+  - id: numc1-categories-asic
+    type: relation
+    question: |
+      Quelles sont les catégories d'ASIC, et quand choisit-on chacune ?
+    reponse: |
+      - *Full-custom* : le besoin (fonction, performances, technologie) n'est couvert par aucun CI existant ;
+      - *standard cells* : besoin non couvert par un CI existant ni par un FPGA ;
+      - programmables (FPGA, PLD, CPLD) : besoin non couvert par un CI existant ; composant déjà fabriqué, seulement configuré.
+    ref: tbl-categories-asic
+    source: officiel
+
+  - id: numc1-flot-asic-etapes
+    type: methode
+    question: |
+      Étapes du flot de conception générique d'un ASIC ?
+    reponse: |
+      Spécification fonctionnelle → architecture → description fonctionnelle → génération du *layout* → fabrication.
+    ref: sec-flot-asic
+    source: officiel
+
+  - id: numc1-layout-selon-categorie
+    type: relation
+    question: |
+      Comment est obtenu le résultat de la conception en *full-custom*, en *standard cells* et sur FPGA ?
+    reponse: |
+      - *Full-custom* : dessin des masques (paramètres du procédé), fabrication en laboratoire ou chez un fondeur ;
+      - *standard cells* : synthèse des masques à partir d'une bibliothèque, chez le fondeur propriétaire de la technologie ;
+      - FPGA : synthèse d'un programme binaire pour un circuit cible, programmé sur site.
+    ref: tbl-flot-asic
+    source: officiel
+
+  - id: numc1-description-rtl
+    type: definition
+    question: |
+      Qu'est-ce que la description RTL d'un système numérique ?
+    reponse: |
+      Sa description sous forme de portes logiques, de bascules D et de mémoires organisées en *netlist* (RTL : *Register Transfer Level*).
+    ref: def-rtl
+    source: officiel
+
+  - id: numc1-choix-mode-conception
+    type: relation
+    question: |
+      Points forts et faibles du *full-custom*, du FPGA et du circuit discret dans le choix d'un mode de conception ?
+    reponse: |
+      - *Full-custom* : meilleur en taille, fréquence, consommation, grande série et PI ; coût de développement et de petite série élevés.
+      - FPGA : développement peu coûteux ; consommation moyenne, inadapté à la grande série et au multi-physique.
+      - Discret : coût de développement faible, multi-physique ; mauvais en taille, fréquence, consommation.
+    ref: tbl-choix-mode-conception
+    source: officiel
+
+  - id: numc1-rendement-3nm
+    type: resultat
+    question: |
+      Ordre de grandeur du rendement de fabrication à 3 nm cité par le support ?
+    reponse: |
+      60 à 70 % du *wafer*.
+    ref: sec-industrie-roadmap
+    source: officiel
+
+  - id: numc1-fpga-definition
+    type: definition
+    question: |
+      Qu'est-ce qu'un FPGA, et par quoi est-il configuré ?
+    reponse: |
+      Un circuit intégré configurable par l'utilisateur après fabrication : matrices de portes, bascules, mémoires (et blocs DSP…) traversées de pistes d'interconnexion. Il est configuré par une chaîne binaire, le fichier de configuration, généré à partir d'une description VHDL.
+    ref: def-fpga-conception
+    source: officiel
+
+  - id: numc1-programmation-interconnexions
+    type: relation
+    question: |
+      Trois technologies de contrôle des interrupteurs d'interconnexion d'un FPGA, et leurs propriétés ?
+    reponse: |
+      - SRAM : CMOS, reprogrammable, **volatile** ;
+      - EEPROM/flash : grille flottante, reprogrammable, non volatile ;
+      - antifusible : diélectrique « claqué », non volatile, **non reprogrammable**.
+    ref: tbl-programmation-interconnexions
+    source: officiel
+
+  - id: numc1-antifusible-principe
+    type: definition
+    question: |
+      Principe d'un antifusible ?
+    reponse: |
+      Interrupteur ouvert par défaut : un diélectrique fin (10 nm) entre deux conducteurs, qui « fond » sous un courant de quelques mA et devient une connexion définitive (irréversible).
+    ref: tbl-programmation-interconnexions
+    source: officiel
+
+  - id: numc1-flot-fpga
+    type: methode
+    question: |
+      Étapes du flot de conception FPGA, avec les vérifications associées ?
+    reponse: |
+      Description VHDL + contraintes (simulation comportementale) → synthèse, description RTL → implémentation, placement/routage (simulation avec *timing*) → fichier *bitstream* → programmation du FPGA → test électrique et fonctionnel.
+    ref: fig-flot-fpga
+    source: officiel
+
+  - id: numc1-simulation-comportementale-timing
+    type: piege
+    question: |
+      Différence entre simulation comportementale et simulation avec *timing* ?
+    reponse: |
+      La première vérifie la fonction décrite en VHDL, sans délai matériel ; la seconde, après placement-routage, utilise les délais réels et vérifie le fonctionnement à la fréquence visée.
+    ref: sec-flot-fpga
+    source: complement

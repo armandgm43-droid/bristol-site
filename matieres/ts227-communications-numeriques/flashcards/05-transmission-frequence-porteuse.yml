@@ -1,0 +1,235 @@
+# Flashcards — TS227, chapitre 5 : Transmission sur fréquence porteuse.
+# Générées le 2026-11-21 à partir du cours validé (étape 8, validation déléguée par Armand). Format : conventions.md § 10.
+# Conversion : python scripts/flashcards.py (écrit revision/cartes/ts227.json).
+# Rappels : un identifiant n'est jamais modifié ni réutilisé ; une carte supprimée
+# va dans ids-retires. Les lignes d'un même paragraphe sont jointes par le script ;
+# une ligne « - … » ou un bloc $$…$$ commencent une nouvelle ligne ; une ligne vide sépare deux paragraphes.
+matiere: ts227
+chapitre: 5
+cours: cours/05-transmission-frequence-porteuse.qmd
+ids-retires: []
+cartes:
+
+  # --- Introduction et hypothèses ---
+
+  - id: ts227-porteuse-signaux-reels-complexes
+    type: definition
+    question: |
+      Dans la chaîne sur fréquence porteuse, quels signaux sont complexes et lesquels sont réels ?
+    reponse: |
+      Complexes : symboles $S_k = A_k e^{j\phi_k}$, $s_s(t)$, $s_l(t)$, $y_l(t)$, $r_l(t)$ (bande de base).
+      Réels : le signal émis $s(t)$, le signal reçu $y(t)$ et le bruit $z(t)$.
+    ref: sec-intro-porteuse
+    source: officiel
+
+  - id: ts227-porteuse-interets
+    type: propriete
+    question: |
+      Pour quelles trois raisons le support justifie-t-il la communication sur fréquence porteuse ?
+    reponse: |
+      - Physique : taille des antennes, propagation des ondes électromagnétiques ;
+      - débits atteignables ;
+      - standards de communications.
+    ref: sec-pourquoi-porteuse
+    source: officiel
+
+  - id: ts227-porteuse-objectifs-degres-liberte
+    type: relation
+    question: |
+      Quel degré de liberté la modulation par $e^{j2\pi f_c t}$ apporte-t-elle par rapport à la bande de base ?
+    reponse: |
+      Les symboles passent de $\mathbb{R}$ à $\mathbb{C}$ : on peut « jouer » sur l'amplitude et/ou la phase et/ou la fréquence de la porteuse.
+    ref: sec-intro-porteuse
+    source: officiel
+
+  - id: ts227-canal-passe-bande-ideal
+    type: formule
+    question: |
+      Modèle de canal du chapitre 5 : expression de $H_c(f)$, et condition sur la bande $B$ du signal ?
+    reponse: |
+      Canal passe-bande idéal de bande $B_c$ (bande de cohérence) :
+      $$H_c(f) = 1 \text{ si } \big||f| - f_c\big| \leq \frac{B_c}{2}, \quad 0 \text{ sinon}$$
+      et $B \leq B_c$ (bruit blanc gaussien additif).
+    ref: eq-canal-passe-bande
+    source: officiel
+
+  - id: ts227-canal-passe-bande-piege
+    type: piege
+    question: |
+      Pourquoi la condition $|f - f_c| \leq B_c/2$ écrite par le support pour le canal est-elle incorrecte ?
+    reponse: |
+      Elle ne garde que la bande autour de $+f_c$ : $H_c$ n'aurait pas la symétrie hermitienne, donc $h_c(t)$ serait complexe. Un canal physique (réel) passe aussi la bande autour de $-f_c$ : $\big||f| - f_c\big| \leq B_c/2$.
+    ref: av-canal-passe-bande-symetrie
+    source: complement
+
+  # --- Enveloppe complexe ---
+
+  - id: ts227-tf-signal-reel-hermitienne
+    type: propriete
+    question: |
+      Quelle symétrie a la TF d'un signal réel, et quelle conséquence en tire-t-on pour décrire $s(t)$ ?
+    reponse: |
+      Symétrie hermitienne : $S(f) = S^*(-f)$ ($|S|$ pair, $\arg S$ impair). Il suffit de connaître $S(f)$ pour $f \geq 0$ pour reconstruire $s(t)$.
+    ref: prp-spectre-signal-reel
+    source: officiel
+
+  - id: ts227-tf-translation-frequence
+    type: formule
+    question: |
+      TF de $s(t)\, e^{j2\pi f_c t}$ ?
+    reponse: |
+      $$\TF\!\left(s(t)\, e^{j2\pi f_c t}\right) = S(f - f_c)$$
+      (translation du spectre de $f_c$).
+    ref: prp-spectre-signal-reel
+    source: officiel
+
+  - id: ts227-enveloppe-complexe-definition
+    type: definition
+    question: |
+      Définition de l'enveloppe complexe $s_l(t)$ d'un signal passe-bande réel $s(t)$ par rapport à $f_c$ ?
+    reponse: |
+      L'unique signal complexe $s_l(t) = p(t) + j\,q(t)$ tel que
+      $$s(t) = \mathrm{Re}\!\left(s_l(t)\, e^{j2\pi f_c t}\right).$$
+    ref: def-enveloppe-complexe
+    source: officiel
+
+  - id: ts227-composantes-phase-quadrature
+    type: formule
+    question: |
+      Expression de $s(t)$ à l'aide des composantes en phase et en quadrature, et rôle de chacune ?
+    reponse: |
+      $$s(t) = p(t)\cos(2\pi f_c t) - q(t)\sin(2\pi f_c t)$$
+      $p = \mathrm{Re}(s_l)$ module l'amplitude de la porteuse en phase (cosinus, voie I) ; $q = \mathrm{Im}(s_l)$ celle de la porteuse en quadrature (sinus, voie Q).
+    ref: eq-composantes-iq
+    source: officiel
+
+  - id: ts227-composantes-iq-signe
+    type: raisonnement
+    question: |
+      D'où vient le signe moins dans $s(t) = p\cos(2\pi f_c t) - q\sin(2\pi f_c t)$ ?
+    reponse: |
+      De la partie réelle du produit $(p + jq)(\cos(2\pi f_c t) + j\sin(2\pi f_c t))$ : le terme $jq \cdot j\sin = -q\sin$ est réel.
+    ref: eq-composantes-iq
+    source: complement
+
+  - id: ts227-spectre-enveloppe-relation
+    type: formule
+    question: |
+      Relation entre le spectre $S(f)$ d'un signal passe-bande et celui de son enveloppe complexe $S_l(f)$ ?
+    reponse: |
+      $$S(f) = \frac{1}{2}\left[S_l(f - f_c) + S_l^*(-f - f_c)\right]$$
+      La partie $f > 0$ est $S_l$ translaté en $f_c$ (moitié de hauteur) ; la partie $f < 0$ en est l'image hermitienne. $S_l$ n'est pas hermitien en général.
+    ref: fig-spectre-enveloppe
+    source: complement
+
+  - id: ts227-enveloppe-complexe-information
+    type: relation
+    question: |
+      Pourquoi faut-il extraire l'enveloppe complexe du signal reçu ?
+    reponse: |
+      L'information binaire est portée par $p(t)$ et $q(t)$, donc par $s_l(t)$ : pour la retrouver, il faut extraire $s_l(t)$ du signal reçu $y(t)$.
+    ref: def-enveloppe-complexe
+    source: officiel
+
+  - id: ts227-sauts-phase-remontees
+    type: propriete
+    question: |
+      Quel effet spectral ont les sauts de phase de la porteuse d'un symbole au suivant (mise en forme par une porte) ?
+    reponse: |
+      Ils induisent des remontées spectrales (lobes secondaires plus importants), d'où l'intérêt de filtres de mise en forme plus doux.
+    ref: sec-definition-enveloppe-complexe
+    source: notes-externes
+
+  # --- Projections orthogonales : modulateur et démodulateur I/Q ---
+
+  - id: ts227-extraction-enveloppe-methodes
+    type: definition
+    question: |
+      Quelles sont les deux approches pour retrouver $s_l(t)$ à partir de $s(t)$, et laquelle le cours retient-il ?
+    reponse: |
+      Le filtrage de Hilbert et les projections orthogonales ; le cours ne traite que les projections orthogonales (démodulateur I/Q).
+    ref: sec-projections-orthogonales
+    source: officiel
+
+  - id: ts227-modulateur-iq-architecture
+    type: methode
+    question: |
+      Comment est implémenté en pratique (signaux réels) l'étage BDB → RF ?
+    reponse: |
+      Modulateur I/Q : $\mathrm{Re}(s_s)$ et $\mathrm{Im}(s_s)$ sont filtrés par $h(t)$ (réel), donnant $p(t)$ et $q(t)$ ; $p$ multiplie $\cos(2\pi f_c t)$, $q$ multiplie la porteuse déphasée de $\frac{\pi}{2}$ (même oscillateur) ; les deux voies sont additionnées.
+    ref: fig-modulateur-iq
+    source: officiel
+
+  - id: ts227-modulateur-iq-dephaseur
+    type: raisonnement
+    question: |
+      Dans le modulateur I/Q du support, pourquoi un sommateur suffit-il pour obtenir $p\cos - q\sin$ ?
+    reponse: |
+      Le déphaseur donne $\cos(2\pi f_c t + \frac{\pi}{2}) = -\sin(2\pi f_c t)$ : le signe moins est porté par la porteuse de la voie Q. Avec un déphaseur qui donne $+\sin$, il faut un soustracteur (schéma des notes de 2023).
+    ref: sec-modulateur-iq
+    source: complement
+
+  - id: ts227-demodulateur-iq-architecture
+    type: methode
+    question: |
+      Architecture du démodulateur I/Q cohérent (bloc RF → BDB) ?
+    reponse: |
+      $y(t)$ est multiplié par $2\cos(2\pi f_c t)$ (voie I) et par sa version déphasée de $\frac{\pi}{2}$, $-2\sin(2\pi f_c t)$ (voie Q) ; chaque voie passe dans un filtre passe-bas ; $y_l = y_{l,I} + j\,y_{l,Q}$.
+    ref: def-demodulateur-iq
+    source: officiel
+
+  - id: ts227-demodulation-voies-avant-filtrage
+    type: formule
+    question: |
+      Que valent les voies I et Q du démodulateur avant filtrage, pour $y(t) = s(t) = \sum_k A_k h(t - k\Ts)\cos(2\pi f_c t + \phi_k)$ ?
+    reponse: |
+      $$y_I(t) = \sum_k A_k h(t - k\Ts)\cos\phi_k + \text{signaux à } 2f_c$$
+      $$y_Q(t) = \sum_k A_k h(t - k\Ts)\sin\phi_k + \text{signaux à } 2f_c$$
+    ref: eq-voies-iq-avant-filtrage
+    source: officiel
+
+  - id: ts227-demodulation-formules-trigo
+    type: raisonnement
+    question: |
+      Quelles formules trigonométriques donnent les voies I et Q du démodulateur, avec $a = 2\pi f_c t + \phi_k$ et $b = 2\pi f_c t$ ?
+    reponse: |
+      $2\cos a\cos b = \cos(a - b) + \cos(a + b)$ et $-2\cos a\sin b = \sin(a - b) - \sin(a + b)$, avec $a - b = \phi_k$ (bande de base) et $a + b = 4\pi f_c t + \phi_k$ (signaux à $2f_c$).
+    ref: eq-voies-iq-avant-filtrage
+    source: complement
+
+  - id: ts227-demodulation-filtre-passe-bas
+    type: condition
+    question: |
+      Quelle condition sur la fréquence de coupure $f_{co}$ des filtres passe-bas du démodulateur I/Q ?
+    reponse: |
+      Inférieure à $2f_c$ (support) ; plus précisément $B/2 \leq f_{co} \leq 2f_c - B/2$ pour garder le terme utile et éliminer les termes à $2f_c$.
+    ref: eq-demodulation-iq
+    source: officiel
+
+  - id: ts227-demodulation-iq-resultat
+    type: resultat
+    question: |
+      Que restitue le démodulateur I/Q cohérent en l'absence de canal et de bruit ?
+    reponse: |
+      Exactement l'enveloppe complexe émise :
+      $$y_l(t) = \sum_k A_k h(t - k\Ts)(\cos\phi_k + j\sin\phi_k) = s_l(t)$$
+    ref: eq-demodulation-iq
+    source: officiel
+
+  - id: ts227-demodulation-facteur-deux
+    type: piege
+    question: |
+      Pourquoi l'oscillateur local du démodulateur du support vaut-il $2\cos(2\pi f_c t)$ ? Que se passe-t-il avec $\cos(2\pi f_c t)$ ?
+    reponse: |
+      Le facteur 2 compense le $\frac12$ des formules de produit : on obtient $y_l = s_l$. Avec $\cos(2\pi f_c t)$ (notes de 2023), on obtient $\frac{1}{2} s_l(t)$.
+    ref: eq-demodulation-iq
+    source: complement
+
+  - id: ts227-demodulation-coherente
+    type: definition
+    question: |
+      Que signifie « cohérent » pour le démodulateur I/Q, et que produit une erreur de phase $\theta$ de l'oscillateur local ?
+    reponse: |
+      L'oscillateur local a la fréquence et la phase de la porteuse émise. Avec $2\cos(2\pi f_c t + \theta)$, on obtient $s_l(t)\, e^{-j\theta}$ : la constellation tourne de $-\theta$ (en permanence si la fréquence est décalée).
+    ref: def-demodulateur-iq
+    source: complement

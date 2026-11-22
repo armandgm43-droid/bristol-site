@@ -1,0 +1,413 @@
+---
+title: "Architectures des convertisseurs"
+matiere: eana2
+chapitre: 3
+enseignants: ["François Rivet"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-19
+sources:
+  - id: can
+    fichier: support/cours-conversion-analogique-numerique-rivet.pdf
+    nature: officielle
+    version: "Introduction à la conversion analogique numérique, EA233 (septembre 2025), en anglais"
+    pages: "69-149"
+---
+
+{{< include /_macros.qmd >}}
+
+Ce chapitre passe en revue les principales architectures de convertisseurs : d'abord les CNA (diviseur de tension, réseaux pondérés et R-2R, CNA entièrement décodé, sigma-delta), puis les CAN (Flash, à intégration, pipeline, à approximations successives, sigma-delta, entrelacés), et termine par l'état de l'art et les facteurs de mérite. Beaucoup de diapositives reprennent l'exposé de C. Mangelsdorf (« *Data Converters: Our only connection to The Matrix* », ESSERC 2024) et le relevé de B. Murmann.
+
+## Panorama {#sec-panorama-architectures}
+
+Il existe de nombreux types de convertisseurs [can, p. 72] :
+
+- **CNA** : diviseur de tension, réseau R/2R (et leurs variantes) ;
+- **CAN** : Flash ; à intégration (simple, double ou multiple rampe) ; pipeline ; à approximations successives (SAR) ; sigma-delta (ΣΔ) ; entrelacés dans le temps (*time interleaved*).
+
+Pour situer ces architectures, le support renvoie au relevé (*ADC survey*) de **Boris Murmann** (Stanford), qui recense les CAN publiés aux conférences ISSCC et VLSI depuis 1997 [can, p. 70 et 143], et à deux vidéos d'introduction [can, p. 71].
+
+## Convertisseurs numérique-analogique {#sec-cna}
+
+### CNA 1 bit et CNA à chaîne de résistances {#sec-cna-chaine}
+
+Le CNA le plus simple, sur **1 bit**, est un inverseur qui relie la sortie à $V_{REF}$ ou à la masse : il produit une tension (ou un courant) **sous contrôle numérique** [can, p. 74].
+
+::: {#def-cna-chaine}
+## CNA à chaîne de résistances (*string DAC*, diviseur de tension)
+
+Une chaîne de résistances égales $R$ entre $V_{REF}$ et la masse fournit toutes les tensions $kV_{REF}/2^N$ ; un **décodeur** ($N$ vers $2^N$) ferme l'un des $2^N$ interrupteurs, réalisés par des **transistors MOS**, pour relier la prise choisie à la sortie [can, p. 75 et 77]. L'idée remonte au diviseur de Kelvin (Lord Kelvin, portrait p. 75).
+:::
+
+Le support pose quatre questions sur ce montage [can, p. 77] : il est **rapide** ; mais quelle **taille** (transistors, interrupteurs) ? quelle **précision** ? quelle **monotonie** ?
+
+::: {.complement}
+Réponses usuelles : il faut $2^N$ résistances et $2^N$ interrupteurs, ce qui devient prohibitif au-delà de 8 à 10 bits ; la précision dépend de l'appariement des résistances ; en revanche, la tension de sortie croît forcément avec le code (chaque prise est plus haute que la précédente) : le CNA à chaîne est **monotone par construction**.
+:::
+
+Variante industrielle : le **CNA à chaîne segmenté** (exemple : 40 CNA à chaîne, 16 bits ; usages : test automatique (ATE), communications optiques, contrôle industriel, instrumentation) [can, p. 81].
+
+### Réseaux pondérés et réseau R-2R {#sec-cna-r2r}
+
+Les CNA résistifs **additionnent des courants pondérés en binaire** ; les CNA modernes utilisent le **réseau R-2R** [can, p. 76].
+
+- **CNA à résistances pondérées** (version simplifiée du support) : quatre résistances $2\ \mathrm{k\Omega}$, $4\ \mathrm{k\Omega}$, $8\ \mathrm{k\Omega}$, $16\ \mathrm{k\Omega}$ commutées sur $V_{ref} = 10$ V, sommées par un amplificateur de contre-réaction $1\ \mathrm{k\Omega}$ ; sortie maximale 9,375 V (8,75 V est aussi indiqué sur le schéma).
+- **Réseau R-2R** [can, p. 78] : une échelle de résistances $R$ et $2R$ ; chaque bit $D_3$ (MSB) à $D_0$ (LSB) aiguille le courant de sa branche $2R$ vers la sortie $I_{out}$ ou vers la masse. Mêmes questions : taille ? précision ? monotonie ?
+
+::: {.complement}
+**Vérification de l'exemple pondéré.** La sortie vaut $V_{ref}\,R_f \sum_k D_k/R_k$ (au signe près, montage inverseur) : tous les bits à 1, $10 \times 1\,\mathrm{k} \times (\frac1{2\mathrm{k}} + \frac1{4\mathrm{k}} + \frac1{8\mathrm{k}} + \frac1{16\mathrm{k}}) = 10 \times 0{,}9375 = 9{,}375$ V ; code 1110, $10 \times 0{,}875 = 8{,}75$ V.
+
+**Fonctionnement du R-2R.** Vue de chaque nœud vers la droite, l'échelle présente une résistance $2R$ (la dernière branche $2R$ en parallèle sur la terminaison $2R$ vaut $R$, et $R + R = 2R$, et ainsi de suite). Le courant se partage donc **par moitié** à chaque nœud : la branche du MSB reçoit $V_{ref}/2R$, la suivante $V_{ref}/4R$, etc. Les interrupteurs basculent chaque branche entre la masse et la masse virtuelle de la sortie, sans changer les courants :
+
+$$
+I_{out} = \frac{V_{ref}}{2R}\left(D_3 + \frac{D_2}{2} + \frac{D_1}{4} + \frac{D_0}{8}\right).
+$$ {#eq-r2r}
+
+Avantage sur le réseau pondéré : seulement **deux valeurs** de résistance ($R$ et $2R$), faciles à apparier, au lieu de valeurs qui doublent à chaque bit.
+:::
+
+### CNA capacitif pondéré {#sec-cna-capacitif}
+
+Principe [can, p. 79] : un amplificateur à capacité de contre-réaction $C$ et capacité d'entrée $2C$. Si l'entrée reste à 0 V, la sortie vaut 0 V ; si l'on applique 1 V sur $2C$, la sortie vaut 2 V en valeur absolue, polarité inversée (« − 2 V + » sur le schéma). Le support écrit :
+
+$$
+V_{out} = \frac{1/jC\omega}{1/j2C\omega}\,V_{ref}.
+$$
+
+::: {.a-verifier .tranche #av-cna-capacitif-signe}
+**Source** [can, p. 79] : « $V_{out} = \dfrac{1/jC\omega}{1/j2C\omega} V_{ref}$ », alors que le schéma marque la sortie « − 2v + » (sortie négative pour 1 V en entrée).
+
+**Problème** : le montage est inverseur ; son gain est $-Z_{contre\text{-}réaction}/Z_{entrée}$. La formule écrite oublie le signe moins (et vaut $+2V_{ref}$).
+
+**Proposition** : $V_{out} = -\dfrac{1/jC\omega}{1/j2C\omega}\,V_{ref} = -2\,V_{ref}$.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+Fonctionnement [can, p. 80] : des capacités pondérées $4C$, $2C$, $C$ sont reliées à $V_{ref}$ ou à la masse selon les bits ; la sortie vaut $V_{out} = X\cdot V_{ref}$, où $X$ dépend du code.
+
+### CNA entièrement décodé et CNA sigma-delta {#sec-cna-decode-sigma-delta}
+
+- **CNA entièrement décodé** (*fully decoded*) : $2^N - 1$ **sources de courant unitaires** identiques (transistors M1, M2, M3… polarisés en commun), commutées vers la sortie [can, p. 82-83]. Exemple : 4 CNA, **16 bits à 12 GS/s** ; usages : stations de base cellulaires, RF directe, réseaux phasés, synthèse numérique directe (DDS) [can, p. 84].
+- **CNA sigma-delta** : la sortie est un train d'impulsions dont la **densité** suit le signal (*Pulse Density Modulation*) [can, p. 85]. La boucle de base comprend un **sommateur**, un **intégrateur** et un **comparateur** dont la sortie est soustraite de l'entrée ; sortie **basse résolution, haut débit** [can, p. 86]. Exemple : 12 CNA, **24 bits à 192 kS/s** ; usage : audio numérique [can, p. 87].
+
+### Synthèse sur les CNA {#sec-synthese-cna}
+
+::: {#prp-familles-cna}
+## Quatre façons de pondérer [can, p. 88]
+
+- **CNA à chaîne** (diviseur) : toutes les sorties sont préparées à l'avance (*make every output in advance*) ;
+- **CNA pondéré** : pondération **binaire** ;
+- **CNA entièrement décodé** : pondération **unitaire** (*unit weighted*) ;
+- **CNA sigma-delta** : pondération **temporelle** (*time weighted*).
+:::
+
+Concepts de circuit importants [can, p. 89] :
+
+- suivi des résistances en température et dans le temps : ce sont les **rapports** qui comptent ;
+- l'**interrupteur fait partie de la résistance** (résistances à l'état passant et bloqué) ;
+- limites du suivi et de l'ajustement ;
+- temps de commutation des interrupteurs : **glitchs** ; les **sources de courant commutées sont plus rapides** ;
+- les performances statiques (DC) ne sont pas nécessaires pour tous les usages ; autres échelles, à capacités comme à résistances ; sigma-delta ;
+- **les performances ne peuvent pas dépasser celles de la référence.**
+
+Nouvelles architectures [can, p. 90] : le projet européen HERMES (h2020-hermes.eu) propose un CNA à générateur de séquences et de coefficients en CMOS 28 nm (8 GS/s, 8 bits, 44 mW) d'efficacité **0,34 pJ/bit**, meilleure que les références de l'état de l'art citées (0,61 à 13,5 pJ/bit).
+
+## Convertisseurs analogique-numérique {#sec-can-architectures}
+
+::: {#prp-mesure-comparaison}
+## Toute mesure est une comparaison [can, p. 92]
+
+- Tout CAN contient un **CNA** ;
+- les performances d'un CAN sont **au plus celles de son CNA** ;
+- tout CAN contient un **comparateur**.
+:::
+
+### CAN Flash {#sec-flash}
+
+::: {#def-flash}
+## CAN Flash
+
+$V_{in}$ est relié **en parallèle à $2^N$ comparateurs**, dont les autres entrées sont reliées à une **chaîne de résistances** sur $V_{ref}$ [can, p. 93]. Les sorties forment un **code thermomètre**, traduit en binaire par un encodeur $(2^N - 1)$ vers $N$. Des résistances $R/2$ en haut et en bas de la chaîne créent l'**offset de 0,5 LSB**.
+:::
+
+::: {.complement}
+Le schéma du support compte $2^N - 1$ comparateurs de conversion plus un comparateur de dépassement (*over range*), d'où les $2^N$ comparateurs du texte. Code thermomètre : tous les comparateurs dont le seuil est sous $V_{in}$ sont à 1, les autres à 0 (comme le mercure d'un thermomètre).
+:::
+
+::: {#exm-flash-2-bits}
+## CAN Flash 2 bits [can, p. 94]
+
+$V_{ref} = 4$ V, quatre résistances égales : seuils de 1 V, 2 V et 3 V sur les entrées négatives de trois comparateurs. Pour $V_{in} = 2{,}5$ V : comparateurs 1 et 2 à l'état haut ($2{,}5 > 1$ et $2{,}5 > 2$), comparateur 3 à l'état bas ($2{,}5 < 3$). Un **encodeur de priorité** donne le plus grand numéro d'entrée à l'état haut : $D_{out} = 0b10$.
+:::
+
+Difficultés de conception [can, p. 95] : charge capacitive sur $V_{in}$ ; bruit de commutation si les comparateurs basculent ensemble ; courbure de la chaîne de résistances par les courants d'entrée des comparateurs bipolaires ; **erreurs de bulle** dans le code thermomètre dues à la métastabilité des comparateurs.
+
+Bilan [can, p. 93 et 96] : **le plus rapide** des procédés, mais résolution limitée (typiquement 8-10 bits) ; effort important pour les $2^N$ comparateurs, grande surface et forte consommation ; recommandé pour **6-8 bits et moins**. La technique *half-flash* est moins coûteuse.
+
+### CAN Flash à deux niveaux (*half-flash*) {#sec-flash-deux-niveaux}
+
+Conversion en deux étapes [can, p. 97] :
+
+1. un Flash de $N/2$ bits détermine les bits de poids fort (MSB), qu'un CNA de $N/2$ bits reconvertit en tension ;
+2. on soustrait cette tension de $V_{in}$, on amplifie le **résidu**, et un second Flash de $N/2$ bits détermine les bits de poids faible (LSB).
+
+Exemple, CAN 8 bits : un Flash demande $2^8 = 256$ comparateurs ; la version à deux niveaux, $2 \cdot 2^4 = 32$ comparateurs.
+
+::: {.a-verifier .tranche #av-gain-flash-deux-niveaux}
+**Source** [can, p. 97] : l'amplificateur de résidu est marqué « $\times 2^N$ ».
+
+**Problème** : après le premier Flash de $N/2$ bits, le résidu est compris entre 0 et un LSB du premier étage, soit $V_{ref}/2^{N/2}$. Pour qu'il occupe toute la plage du second Flash, il faut l'amplifier par $2^{N/2}$ (et non $2^N$, qui saturerait le second étage). Le schéma du pipeline [can, p. 114] suit la même logique : $k$ bits par étage, gain $\times 2^k$.
+
+**Proposition** : gain de l'amplificateur de résidu $\times 2^{N/2}$.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+Bilan [can, p. 98] : même cadence qu'un Flash ; moins de surface, de consommation et de charge capacitive ; correction d'erreur facile après le premier étage. Mais latence plus grande, et un CNA de $N/2$ bits à concevoir. C'est actuellement l'approche **la plus répandue pour les CAN rapides de précision moyenne**.
+
+### CAN à intégration {#sec-integration}
+
+::: {#def-simple-rampe}
+## CAN à simple rampe
+
+Au départ, on remet le compteur à zéro et on décharge le condensateur $C$ ; on charge ensuite $C$ à **courant constant** $I$ jusqu'à ce que $V_X > V_i$ ; la valeur finale du compteur est $D_o$ [can, p. 100]. Avec la pente $I/C$ et la période d'horloge $T_{clk}$ :
+
+$$
+V_i = \frac{I}{C}\,t_1, \qquad D_o = \frac{t_1}{T_{clk}} = \frac{V_i}{I\,T_{clk}/C}, \qquad LSB = \frac{I\,T_{clk}}{C}.
+$$ {#eq-simple-rampe}
+:::
+
+La conversion peut prendre plusieurs millisecondes. Bonne **linéarité différentielle** ; la **linéarité absolue** dépend de la précision de $C$, de $I$ et de l'horloge [can, p. 100].
+
+::: {#def-double-rampe}
+## CAN à double rampe
+
+- **Phase 1** : intégration de $V_{in}$ (condensateur $C_1$, résistance $R_1$) pendant une durée **connue** $T_{load}$ : $Q_{load} = \dfrac{V_{in}}{R_1}\,T_{load}$.
+- **Phase 2** : intégration de $-V_{ref}$ jusqu'à ce que la sortie revienne à zéro ($V_{out} = 0$), et mesure de la durée $\Delta T$ : $Q_{ref} = -\dfrac{V_{ref}}{R_1}\,\Delta T = -Q_{load}$.
+
+D'où [can, p. 101] :
+
+$$
+V_{in} = V_{ref}\,\frac{\Delta T}{T_{load}}.
+$$ {#eq-double-rampe}
+
+Le résultat est **indépendant de $R_1$ et de $C_1$**.
+:::
+
+![Sortie de l'intégrateur d'un CAN à double rampe (valeur absolue) pour trois tensions d'entrée : la pente de la phase 1 dépend de $V_{in}$, celle de la phase 2 est constante ; la durée $\Delta T$ de la phase 2 est proportionnelle à $V_{in}$. D'après le support [can, p. 101], recalculée.](../figures/03-double-rampe.svg){#fig-double-rampe}
+
+Bilan [can, p. 102] : structure simple (comparateur et intégrateur sont les seuls composants analogiques), faible surface, faible consommation ; mais **lent**, et les durées de conversion ne sont pas constantes.
+
+::: {.complement}
+Pourquoi $R_1$ et $C_1$ disparaissent : les deux phases utilisent le **même** intégrateur ; la tension atteinte en fin de phase 1, $V_{in}T_{load}/R_1C_1$, est ramenée à zéro par une pente $V_{ref}/R_1C_1$ : le rapport des durées ne dépend que du rapport $V_{in}/V_{ref}$. Seules comptent la stabilité de $V_{ref}$ et celle de l'horloge (qui mesure $T_{load}$ et $\Delta T$).
+:::
+
+Souvenir de recherche de l'enseignant [can, p. 103-104] : une interface ultra-basse consommation pour capteurs MEMS capacitifs ou résistifs (CMOS 180 nm, applications biomédicales) convertit la capacité ou la résistance en **retard temporel**, puis transmet l'information dans l'intervalle entre deux impulsions radio ULB : **1,04 µW** à 37 échantillons par seconde (C. Laurenson, F. Rivet, M. R. Yuce, J.-M. Redouté).
+
+### CAN pipeline {#sec-pipeline}
+
+::: {#def-pipeline}
+## CAN pipeline
+
+Extension de l'architecture à deux niveaux à **plusieurs étages** [can, p. 106]. Chaque étage est cadencé par l'horloge ; les échantillons successifs sont convertis **à la chaîne** ; le premier résultat sort après $m$ cycles d'horloge ($m$ : nombre d'étages) ; les étages peuvent être différents.
+:::
+
+::: {.a-verifier .tranche #av-pipeline-bits-par-etage}
+**Source** [can, p. 106] : « *Up to 1 bit per stage* ».
+
+**Problème** : le schéma du même support [can, p. 114] montre des étages de $k$ bits (CAN et CNA de $k$ bits, gain $\times 2^k$), et la diapositive p. 106 numérote les sorties $D_0$-$D_{k-1}$, $D_k$-$D_{2k-1}$… : un étage peut résoudre plus d'un bit. La limite est en sens inverse : **jusqu'à un seul bit** par étage, au minimum.
+
+**Proposition** : « de $k$ bits jusqu'à un seul bit par étage » (*down to 1 bit per stage*).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+L'analogie du support est la **chaîne de montage** [can, p. 107]. L'idée de départ est la **conversion par sous-gammes** (*sub-ranging*) [can, p. 108-110] : un premier étage « grossier » (*coarse*) situe l'entrée ; un CNA reconvertit ce résultat, qu'on soustrait de l'entrée ; le **résidu** (en dents de scie en fonction de l'entrée) est converti par un étage « fin » (*fine*), et les deux résultats sont additionnés.
+
+Concept du pipeline [can, p. 111 et 113] : Flash grossier, CNA, soustraction, **gain $G$**, **échantillonneur-bloqueur**, Flash fin ; le CNA, la soustraction, le gain et l'échantillonneur-bloqueur sont réalisés ensemble par un **CNA à capacités commutées**.
+
+- **Sous-gammes** : généralement 2 étages seulement, faible résolution (10 bits) ;
+- **pipeline** : plus de 2 étages, résolution plus élevée [can, p. 112].
+
+Schéma général [can, p. 114] : chaque étage $i$ échantillonne $V_{in,i}$, le convertit sur $k$ bits, soustrait la sortie de son CNA de $k$ bits et amplifie le résidu par $2^k$ pour former $V_{in,i+1}$ ; un bloc d'**alignement temporel et de correction numérique d'erreur** reconstitue $D_0 \dots D_{N-1}$.
+
+Exemple [can, p. 115] : **12 bits, 10 GS/s**, bande analogique 6,5 GHz ; usages : échantillonnage micro-ondes, stations de base cellulaires, militaire.
+
+Bilan [can, p. 116] : **haut débit**, montée en résolution facile ; mais exigences élevées en vitesse et en précision sur l'amplificateur de gain, horloge rapide, forte consommation.
+
+### CAN à approximations successives (SAR) {#sec-sar}
+
+::: {#def-sar}
+## CAN SAR
+
+Un CNA interne génère une tension $V_{D/A}$, comparée à l'entrée $V_{in}$ (maintenue par un échantillonneur-bloqueur) ; la logique modifie les bits $D_0 D_1 D_2 \dots D_{N-1}$ jusqu'à atteindre la valeur la plus proche possible de $V_{in}$ [can, p. 118]. C'est une **recherche dichotomique** : on compare d'abord à $V_{ref}/2$, puis à $V_{ref}/4$ ou $3V_{ref}/4$ selon le résultat, etc. [can, p. 119].
+:::
+
+![Recherche dichotomique d'un CAN SAR 3 bits pour $V_{in} = 0{,}70\,V_{ref}$ : essai 100 (gardé, $V_{in} > 4/8$), essai 110 (rejeté, $V_{in} < 6/8$), essai 101 (gardé) ; résultat 101. D'après le support [can, p. 120], recalculée (valeur de $V_{in}$ choisie par Claude dans l'intervalle du support).](../figures/03-sar-recherche.svg){#fig-sar-recherche}
+
+Il faut **$N$ cycles par échantillon** ($N$ : nombre de bits), du MSB vers le LSB : le SAR ne convient pas aux CAN très rapides (un échantillon, plusieurs cycles) [can, p. 121]. Exemple : 2 CAN, **24 bits à 2 MS/s** ; usage : mesure de précision [can, p. 122-123].
+
+Bilan [can, p. 124] : faible surface, faible consommation ; mais effort important sur le CNA, et **une mauvaise décision au début conduit à un résultat faux** (les bits suivants ne peuvent plus la corriger).
+
+### Suréchantillonnage et CAN sigma-delta {#sec-sigma-delta}
+
+**Reconstruction d'un signal suréchantillonné** [can, p. 126] : le signal résulte de la **proportion de 0 et de 1**. Le support compare un CAN de Nyquist, qui fournit deux échantillons à 0,33 V, à un CAN suréchantillonné qui fournit un train de bits (par exemple 5 « 1 » et 7 « 0 » par demi-période) :
+
+$$
+V_{RMS,\,Oversampling} = \sqrt{\frac{(5\cdot 1^2 + 7\cdot 0^2) + (5\cdot 1^2 + 7\cdot 0^2)}{24}} \approx 0{,}64, \qquad V_{RMS,\,Nyquist} = \sqrt{\frac{0{,}33^2 + 0{,}33^2}{2}} = 0{,}33.
+$$
+
+::: {#def-osr}
+## Suréchantillonnage (OS)
+
+Le signal quantifié est **filtré passe-bas** à la fréquence $f_0$, ce qui **élimine le bruit de quantification au-delà de $f_0$** [can, p. 127]. Le **taux de suréchantillonnage** (OSR) est le rapport de la fréquence d'échantillonnage $f_s$ à la fréquence de Nyquist de $f_0$ :
+
+$$
+OSR = \frac{f_s}{2 f_0}.
+$$ {#eq-osr}
+:::
+
+Le support compare deux spectres [can, p. 127] : avec le **suréchantillonnage seul**, le bruit de quantification est réparti uniformément jusqu'à $f_s/2$ (axe gradué « $f_s/2 = OSR\cdot f_0/2$ »), et le filtre numérique n'en garde que la part située dans la bande utile (bord gradué « $f_0/2$ ») ; avec le **suréchantillonnage et la mise en forme du bruit** (*noise shaping*), le bruit est repoussé vers les hautes fréquences, et il en reste encore moins dans la bande utile.
+
+::: {.a-verifier .tranche #av-osr-definition}
+**Source** [can, p. 127] : « $OSR = \dfrac{f_s}{2f_0}$ », et sur les spectres, bord de la bande utile en « $f_0/2$ » et fin de l'axe en « $f_s/2 = OSR\cdot f_0/2$ ».
+
+**Problème** : les deux écritures ne sont pas compatibles. $f_s/2 = OSR\cdot f_0/2$ donne $OSR = f_s/f_0$, la moitié de la formule ; elles correspondent à deux conventions différentes pour $f_0$ (largeur de la bande utile dans la formule, fréquence de Nyquist $2\times$ bande dans les graduations).
+
+**Proposition** : garder la formule, avec $f_0$ = fréquence maximale du signal utile (bande $[0, f_0]$, fréquence de Nyquist $2f_0$) ; le bord de la bande utile est alors en $f_0$ et $f_s/2 = OSR\cdot f_0$. C'est la convention de la @fig-mise-en-forme-bruit.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+![DSP du bruit de quantification avec suréchantillonnage seul (bruit blanc) et avec mise en forme du 1er ordre (bruit repoussé vers $f_s/2$), pour $OSR = 8$ ; la zone grisée est la bande utile $[0, f_0]$ conservée par le filtre numérique (convention du bloc `av-osr-definition`). Avec ces valeurs, la puissance de bruit dans la bande vaut 12,5 % (−9 dB) du bruit total sans mise en forme, et 0,64 % (−22 dB) avec. Allures d'après le support [can, p. 127], recalculées par Claude (Complément).](../figures/03-mise-en-forme-bruit.svg){#fig-mise-en-forme-bruit}
+
+::: {.complement}
+**Gain du suréchantillonnage.** Le bruit de quantification ($q^2/12$) est réparti sur $[0, f_s/2]$ ; le filtre ne garde que la bande utile $[0, f_0]$, soit la fraction $f_0/(f_s/2) = 1/OSR$ du bruit. Chaque doublement de l'OSR réduit le bruit dans la bande de 3 dB, soit un **demi-bit** de résolution. Avec une mise en forme du 1er ordre (boucle sigma-delta, fonction de transfert du bruit $1 - z^{-1}$), le bruit dans la bande vaut $\frac{\pi^2}{3\,OSR^3}\cdot\frac{q^2}{12}$ : chaque doublement de l'OSR rapporte 9 dB, soit 1,5 bit. C'est ce qui permet à un CAN sigma-delta d'atteindre une très haute résolution avec un quantificateur de 1 bit.
+:::
+
+**CAN sigma-delta** : la boucle (sommateur, intégrateur, comparateur, rebouclage par un CNA 1 bit, voir [la boucle du CNA sigma-delta](#sec-cna-decode-sigma-delta)) produit un train de bits à haute cadence, que suit un **filtrage numérique** [can, p. 128] : sur le spectre d'un composant commercial, le bruit de quantification mis en forme monte à **80 dB/décade** au-delà de la bande utile, et le filtre de décimation (filtre sinc d'ordre 5) descend à **100 dB/décade** ; la fréquence de modulation est de 8 MHz ($F_{MOD}/2 = 4$ MHz) pour une cadence de sortie (ODR) d'au plus 250 kHz.
+
+Exemple [can, p. 129] : **32 bits** à 10 kS/s (19 bits effectifs à 10 kS/s, 25 bits à 5 S/s) ; usages : audio, instrumentation, chromatographie, sismologie.
+
+Bilan [can, p. 130] : **haute résolution**, moins d'effort sur l'électronique analogique ; mais **lent**, et horloge rapide nécessaire.
+
+### CAN entrelacés dans le temps {#sec-entrelaces}
+
+::: {#def-entrelace}
+## CAN entrelacé (*time interleaved*)
+
+$M$ CAN identiques fonctionnent **en parallèle**, chacun à la cadence $f_s/M$, et un multiplexeur d'entrée les sert à tour de rôle ; leurs sorties de $n$ bits sont recombinées en un flux à $f_s$ [can, p. 132]. Exemple du support : 4 CAN à $f_s/4$. L'analogie du support est le **four à pizza** [can, p. 133].
+:::
+
+Avantages [can, p. 134] : **vitesse** (au-delà de 1 GHz d'échantillonnage, les CAN entrelacés prédominent), efficacité énergétique, métastabilité. Inconvénients : génération et distribution d'horloges multiphases, capacité d'entrée, erreurs, complexité, et surtout **désappariements** entre voies : **offset, gain, instant d'échantillonnage (*timing*), bande passante**.
+
+Les désappariements créent des **raies parasites d'entrelacement** (*IL spurs*) : raies d'offset à $f_s/2$ (OS2) et $f_s/4$ (OS4), raies de gain ou de *timing* à $f_s/2 \pm f_{IN}$ (GS2) et $f_s/4 \pm f_{IN}$ (GS4±) [can, p. 135].
+
+- **Étalonnage** (*calibration*) : sur l'exemple du support, il fait passer le SFDR de **57 dB à 87 dB** et le SNR de **55 dB à 74 dB** [can, p. 135].
+- **Rendre aléatoire** l'ordre des voies (*randomization*) : les raies d'entrelacement résiduelles sont étalées dans le plancher de bruit (« *No IL spurs* »), à SFDR et SNR inchangés (87 dB et 74 dB) [can, p. 136].
+
+### Comparaison des architectures {#sec-comparaison-architectures}
+
+| Architecture | Avantages | Inconvénients |
+|---|---|---|
+| Flash | très rapide | effort important pour les $2^N$ comparateurs ; grande surface, forte consommation |
+| À intégration (simple, double, multiple rampe) | structure simple (comparateur et intégrateur seuls composants analogiques) ; faible surface, faible consommation | lent ; durées de conversion non constantes |
+| Pipeline | haut débit ; montée en résolution facile | exigences élevées sur l'amplificateur de gain (vitesse, précision) ; horloge rapide ; forte consommation |
+| Approximations successives (SAR) | faible surface, faible consommation | effort important sur le CNA ; une mauvaise décision au début donne un résultat faux |
+| Sigma-delta | haute résolution ; moins d'effort sur l'électronique analogique | lent ; horloge rapide |
+| Entrelacé | très haute fréquence | désappariements |
+
+: Avantages et inconvénients des architectures de CAN [can, p. 138]. {#tbl-comparaison-architectures}
+
+## État de l'art et facteurs de mérite {#sec-etat-art}
+
+Le relevé de Murmann place les CAN publiés dans le plan SNDR / fréquence d'échantillonnage [can, p. 139] : les **sigma-delta** occupent les hauts SNDR (au-delà de 90 dB) à basse fréquence ; les **SAR** couvrent largement le milieu (40-80 dB, jusqu'à quelques centaines de MHz) ; les **pipeline**, les fréquences plus élevées à SNDR moyen ; les **Flash**, les plus hautes fréquences (au-delà du GHz) à faible SNDR (20-40 dB). Le support conclut : « *Now, you understand Boris!* ». Le graphique des applications [can, p. 141] place l'audio aux plus hauts SNDR et aux basses cadences, puis l'IoT et les capteurs biomédicaux, les caméras et l'imagerie médicale, les communications sans fil, et enfin les liaisons filaires (*wireline*) aux plus hautes cadences.
+
+::: {#def-fom}
+## Facteurs de mérite (FoM) [can, p. 142]
+
+- **FoM de Walden** [Walden, 1999] : énergie par pas de conversion ; suppose que la puissance **double à chaque bit** (« 2x per bit ») :
+$$
+FOM_W = \frac{P}{f_s \cdot 2^{ENOB}}.
+$$ {#eq-fom-walden}
+- **FoM de Schreier (DR)** [Schreier, 2005] : suppose que la puissance **quadruple à chaque bit** (« 4x per bit ») ; **ignore la distorsion** :
+$$
+FOM_{S,DR} = DR + 10\log\left(\frac{BW}{P}\right).
+$$
+- **FoM de Schreier (SNDR)** [Ali, 2010] : 4x par bit ; **inclut la distorsion** ; on utilise en général le SNDR pour une entrée proche de Nyquist :
+$$
+FOM_S = SNDR + 10\log\left(\frac{f_s/2}{P}\right).
+$$ {#eq-fom-schreier}
+:::
+
+::: {.complement}
+Lecture : $FOM_W$ s'exprime en joules par pas de conversion (plus petit = meilleur) ; $FOM_S$ s'exprime en dB (plus grand = meilleur). L'hypothèse « 4x par bit » de Schreier traduit la limite imposée par le **bruit thermique** : gagner un bit (6 dB de SNR) demande de diviser par 4 la puissance de bruit, donc, à bruit $kT/C$, de multiplier par 4 la capacité et l'énergie. L'hypothèse « 2x par bit » de Walden est plus optimiste pour les hautes résolutions.
+:::
+
+Tendances tirées du relevé ISSCC et VLSI 1997-2023 :
+
+- **graphique d'énergie** [can, p. 143] : l'énergie par échantillon $P/f_{snyq}$ est bornée inférieurement par une enveloppe $0{,}27\ \mathrm{pJ} + 0{,}188\ \mathrm{aJ}\cdot 4^{ENOB}$ : plate à faible SNDR, puis croissant d'un facteur 4 par bit au-delà d'environ 60 dB ; les droites $FoM_S = 185$ dB et $FoM_W = 5$ fJ/pas de conversion encadrent les meilleurs circuits [can, p. 145] ;
+- **graphique d'ouverture** (*aperture plot*) [can, p. 146] : SNDR en fonction de la fréquence d'entrée ; les meilleurs circuits sont limités par des droites de **gigue** (67 fs et 1000 fs), le SNDR atteignable baissant avec la fréquence ;
+- **$FoM_S$ en fonction de la cadence** [can, p. 147] : plat jusqu'à environ 100 MS/s, puis décroissance d'environ **−10 dB/décade** ; le support pose la question « *Why?* ».
+- Le CNA du projet HERMES se place sous l'enveloppe de l'état de l'art pour la $FoM$ de Walden ([can, p. 144], « *A challenging FoM* »).
+
+::: {.complement}
+Une explication usuelle de la décroissance de $FoM_S$ aux hautes cadences : au-delà d'une certaine vitesse, la consommation croît plus vite que la cadence (les transistors approchent de leurs limites de rapidité, il faut plus de courant par opération), et la gigue d'horloge dégrade le SNDR pour les signaux rapides ; $10\log(f_s/2P)$ cesse alors de croître avec $f_s$.
+:::
+
+## Conclusion de la partie conversion {#sec-conclusion-conversion}
+
+Les trois points du support sur la conversion [can, p. 149] : c'est une question de **temps** (échantillonnage), de **résolution** (quantification) et d'**électronique** (architectures et leurs limites)… et de **vous**.
+
+## Exemples d'application {#sec-exemples-architectures}
+
+Pas d'exercice dans le support : énoncés et solutions ci-dessous sont proposés par Claude.
+
+:::: {.complement}
+::: {#exr-r2r-courant}
+## Courant de sortie d'un CNA R-2R 4 bits
+
+$V_{ref} = 10$ V, $R = 10\ \mathrm{k\Omega}$. Que vaut $I_{out}$ pour le code $D_3D_2D_1D_0 = 1010$ ? Quel est le pas (LSB) et la pleine échelle ?
+:::
+
+::: {.solution}
+D'après @eq-r2r : $I_{out} = \frac{10}{20\,\mathrm{k}}\,(1 + 0 + \frac14 + 0) = 0{,}5\ \mathrm{mA} \times 1{,}25 = 0{,}625$ mA. Pas : $\frac{V_{ref}}{2R}\cdot\frac18 = 62{,}5\ \mu$A ; pleine échelle (1111) : $15 \times 62{,}5\ \mu\mathrm{A} = 0{,}9375$ mA.
+:::
+::::
+
+:::: {.complement}
+::: {#exr-double-rampe-mesure}
+## Mesure à double rampe
+
+Un CAN à double rampe intègre $V_{in}$ pendant $T_{load} = 20$ ms (soit 2000 périodes d'une horloge de 100 kHz), puis $-V_{ref}$ avec $V_{ref} = 2$ V. La phase 2 dure 1250 périodes d'horloge. Que vaut $V_{in}$ ? Quel est le pas de mesure ?
+:::
+
+::: {.solution}
+D'après @eq-double-rampe : $V_{in} = 2 \times 1250/2000 = 1{,}25$ V. Un coup d'horloge de plus en phase 2 correspond à $V_{ref}/2000 = 1$ mV : c'est la résolution (environ 11 bits sur 0-2 V). La conversion dure jusqu'à $2 \times 20 = 40$ ms : c'est lent, comme l'annonce le support.
+:::
+::::
+
+:::: {.complement}
+::: {#exr-fom-walden}
+## Facteur de mérite de Walden
+
+Un CAN consomme 10 mW à $f_s = 100$ MS/s avec un ENOB de 10 bits. Calculer $FOM_W$ et $FOM_S$ (prendre $SNDR = 6{,}02 \times 10 + 1{,}76$ dB).
+:::
+
+::: {.solution}
+@eq-fom-walden : $FOM_W = \frac{10^{-2}}{10^8 \times 2^{10}} \approx 9{,}8 \times 10^{-14}$ J $\approx 98$ fJ/pas de conversion. $SNDR = 61{,}96$ dB et @eq-fom-schreier : $FOM_S = 61{,}96 + 10\log\frac{5 \times 10^7}{10^{-2}} = 61{,}96 + 96{,}99 \approx 159$ dB. Les deux valeurs restent loin des meilleurs circuits (5 fJ/pas et 185 dB, [can, p. 145]).
+:::
+::::
+
+## À retenir {#sec-retenir-architectures}
+
+- Tout CAN contient un CNA et un comparateur ; ses performances sont au plus celles de son CNA (@prp-mesure-comparaison).
+- CNA : chaîne de résistances (toutes les sorties préparées, $2^N$ interrupteurs, monotone) ; pondéré binaire (résistances, capacités) ; R-2R (deux valeurs de résistance, courants divisés par 2 à chaque nœud, @eq-r2r) ; entièrement décodé (sources unitaires) ; sigma-delta (pondération temporelle) (@prp-familles-cna). Les performances d'un CNA ne dépassent pas celles de sa référence.
+- Flash : $2^N$ comparateurs en parallèle sur une chaîne de résistances, code thermomètre ; le plus rapide, mais limité à 6-8 bits (surface, consommation) (@def-flash). Deux niveaux : MSB par un Flash $N/2$ bits, résidu amplifié par $2^{N/2}$, LSB par un second Flash ; $2\cdot 2^{N/2}$ comparateurs.
+- Simple rampe : $V_i = (I/C)t_1$, $LSB = I\,T_{clk}/C$ (@eq-simple-rampe). Double rampe : $V_{in} = V_{ref}\,\Delta T/T_{load}$, indépendant de $R_1$ et $C_1$ ; simple, sobre, lent (@eq-double-rampe).
+- Pipeline : étages de $k$ bits (jusqu'à 1 bit) avec CNA, soustraction, gain $2^k$, échantillonneur-bloqueur ; premier résultat après $m$ cycles ; haut débit mais amplificateur exigeant et forte consommation (@def-pipeline).
+- SAR : recherche dichotomique du MSB au LSB, $N$ cycles par échantillon ; sobre ; une erreur précoce est définitive (@def-sar, @fig-sar-recherche).
+- Suréchantillonnage : $OSR = f_s/2f_0$ (@eq-osr) ; le filtrage élimine le bruit de quantification hors bande ; la mise en forme (sigma-delta) le repousse vers les hautes fréquences : haute résolution, mais lent.
+- Entrelacé : $M$ CAN à $f_s/M$ ; très rapide ; désappariements d'offset, de gain, de *timing* et de bande → raies parasites, traitées par étalonnage et randomisation (@def-entrelace).
+- FoM : $FOM_W = P/(f_s\,2^{ENOB})$ (2x par bit, @eq-fom-walden) ; $FOM_S = SNDR + 10\log\frac{f_s/2}{P}$ (4x par bit, distorsion incluse, @eq-fom-schreier).

@@ -1,0 +1,210 @@
+# Flashcards — NUMC1, chapitre 5 : Circuits FPGA.
+# Générées le 2026-11-19 à partir du cours validé (étape 8, validation déléguée par Armand). Format : conventions.md § 10.
+matiere: numc1
+chapitre: 5
+cours: cours/05-circuits-fpga.qmd
+ids-retires: []
+cartes:
+
+  - id: numc1-pld-cpld-fpga-tailles
+    type: resultat
+    question: |
+      Ordres de grandeur de la taille des PLD, CPLD et FPGA (en portes) ?
+    reponse: |
+      PLD : 100 à 200 portes ; CPLD : 5 à 10 k portes ; FPGA : plus de $10^6$ portes.
+    ref: tbl-familles-reconfigurables
+    source: officiel
+
+  - id: numc1-techniques-programmation-fpga
+    type: relation
+    question: |
+      Comparer antifusible, EPROM et SRAM comme techniques de programmation : reprogrammabilité, densité, familles.
+    reponse: |
+      - Antifusible : non reprogrammable, densité faible, FPGA ;
+      - EPROM (EEPROM, flash) : reprogrammable, densité élevée, PLD et CPLD ;
+      - SRAM : reprogrammable, densité très élevée, CPLD et FPGA.
+    ref: tbl-techniques-programmation
+    source: officiel
+
+  - id: numc1-pal
+    type: definition
+    question: |
+      Structure d'un PAL ?
+    reponse: |
+      Une matrice de ET (qui reçoit les entrées et leurs compléments) suivie d'une matrice de OU (qui reçoit les sorties des ET), avec une éventuelle structure de sortie ; les interconnexions sont programmables (fusibles).
+    ref: def-pal
+    source: officiel
+
+  - id: numc1-cpld-vs-fpga
+    type: relation
+    question: |
+      Différence d'organisation entre un CPLD et un FPGA ?
+    reponse: |
+      CPLD : blocs de type PAL reliés par une matrice de connexion **centrale**. FPGA : nombreux modules logiques reliés par un réseau d'interconnexion **non centralisé** (canaux de routage).
+    ref: sec-cibles-reconfigurables
+    source: officiel
+
+  - id: numc1-fpga-vs-asic-criteres
+    type: relation
+    question: |
+      Points forts et faibles d'un FPGA SRAM face à un ASIC ?
+    reponse: |
+      Forts : grande flexibilité, conception courte, outils faciles, coût de conception faible. Faibles : performances moindres (~500 MHz contre quelques GHz), consommation plus grande, adapté aux volumes faibles et moyens (ASIC : plus d'un million de pièces).
+    ref: tbl-fpga-vs-asic
+    source: officiel
+
+  - id: numc1-lut-definition
+    type: definition
+    question: |
+      Qu'est-ce qu'une LUT à $n$ entrées, et que peut-elle réaliser ?
+    reponse: |
+      Une mémoire de $2^n$ bits adressée par les entrées : elle réalise **n'importe quelle** fonction logique de $n$ variables, dont la table de vérité est chargée dans la mémoire. Une LUT4 = 16 bits.
+    ref: def-lut
+    source: officiel
+
+  - id: numc1-lut4-cout-fonction
+    type: piege
+    question: |
+      Combien de LUT4 faut-il pour une fonction complexe à 4 entrées, et pour un simple inverseur ?
+    reponse: |
+      Une LUT4 dans les deux cas : la complexité de la fonction n'importe pas (4 entrées au plus), mais une fonction à 1 entrée consomme aussi une LUT4 entière.
+    ref: sec-cas-etude-lut
+    source: officiel
+
+  - id: numc1-lut-init-methode
+    type: methode
+    question: |
+      Comment calculer le paramètre `INIT` d'une primitive `LUT4` ?
+    reponse: |
+      Le bit $k$ de `INIT` est la sortie pour l'entrée $I_3I_2I_1I_0$ de valeur $k$. On lit la table de vérité par paquets de 4 lignes, des entrées 15-12 (chiffre hexadécimal de poids fort) aux entrées 3-0.
+    ref: sec-cas-etude-lut
+    source: complement
+
+  - id: numc1-lut-init-exemple
+    type: exercice
+    question: |
+      Valeur de `INIT` d'une LUT4 ($I_3 = E_3$ … $I_0 = E_0$) qui réalise $O = E_3E_1 + E_2E_0 + E_1E_0$ ?
+    reponse: |
+      `x"ECA8"` (sorties à 1 pour 3, 5, 7, 10, 11, 13, 14, 15). Le support donne `x"BEB8"`, cohérent avec sa table mais pas avec l'équation.
+    ref: sec-cas-etude-lut
+    source: complement
+
+  - id: numc1-taille-lut-compromis
+    type: raisonnement
+    question: |
+      Quel compromis fixe le nombre d'entrées des LUT, et quelle taille utilise-t-on aujourd'hui ?
+    reponse: |
+      Plus d'entrées : mémoires bien plus grosses, mais moins de LUT sur le chemin critique. Aujourd'hui : 6 à 8 entrées et 1 ou 2 sorties (LUT6 chez Xilinx depuis Virtex-5, avec un mode 2 sorties pour ne pas gaspiller une LUT6).
+    ref: sec-element-logique
+    source: officiel
+
+  - id: numc1-clb
+    type: definition
+    question: |
+      Qu'est-ce qu'un CLB Xilinx, et que contient une cellule élémentaire ?
+    reponse: |
+      *Configurable Logic Block*, l'élément logique de base, fait de 2 à 4 cellules élémentaires ; chacune contient une LUT, une chaîne de propagation rapide de la retenue et une bascule D.
+    ref: def-clb
+    source: officiel
+
+  - id: numc1-interconnexions-bc-mc
+    type: definition
+    question: |
+      Rôles des blocs de connexion et des matrices de connexion d'un FPGA ?
+    reponse: |
+      Les blocs de connexion relient les éléments configurables au réseau de routage ; les matrices de connexion relient les blocs de connexion entre eux.
+    ref: sec-interconnexions-fpga
+    source: officiel
+
+  - id: numc1-blocs-dsp-pourquoi
+    type: raisonnement
+    question: |
+      Pourquoi les FPGA intègrent-ils des blocs DSP ?
+    reponse: |
+      Les multiplications réalisées en LUT deviennent vite inefficaces (beaucoup de LUT et des délais de routage entre LUT) ; un bloc DSP dédié a un chemin critique plus court tant que les opérandes tiennent dans ses entrées.
+    ref: sec-blocs-dsp
+    source: officiel
+
+  - id: numc1-dsp48
+    type: resultat
+    question: |
+      Caractéristiques du bloc DSP48 de Xilinx ?
+    reponse: |
+      Multiplieur 25 × 18 en complément à 2, pré-additionneur, accumulateur 48 bits, détecteur de motifs ; jusqu'à 600 MHz.
+    ref: sec-blocs-dsp
+    source: officiel
+
+  - id: numc1-blocs-ram-fpga
+    type: propriete
+    question: |
+      Organisation et propriétés des blocs RAM d'un FPGA ?
+    reponse: |
+      Blocs de 18/36 kbits répartis en colonnes dans la matrice ; double port vrai (chaque port a adresse, données, horloge, validation d'écriture) ; largeur configurable.
+    ref: sec-blocs-ram
+    source: officiel
+
+  - id: numc1-modes-configuration
+    type: relation
+    question: |
+      Trois modes de configuration d'un FPGA, et leur usage ?
+    reponse: |
+      - Maître : le FPGA charge lui-même son *bitstream* depuis une EPROM externe (production) ;
+      - esclave : un acteur externe (câble, autre circuit) le configure (développement, TP) ;
+      - périphérique : un processeur du système le configure.
+    ref: sec-modes-configuration
+    source: officiel
+
+  - id: numc1-reconfiguration-partielle
+    type: definition
+    question: |
+      Qu'est-ce que la reconfiguration partielle d'un FPGA, et quel intérêt a-t-elle ?
+    reponse: |
+      Reconfigurer une partition du FPGA pendant que le reste (partie statique) fonctionne : on partage les ressources dans le temps entre des blocs qui ne servent pas simultanément (circuit plus petit, consommation statique réduite).
+    ref: sec-types-configuration
+    source: officiel
+
+  - id: numc1-modeles-vhdl
+    type: definition
+    question: |
+      Différence entre un modèle VHDL comportemental et structurel ?
+    reponse: |
+      Comportemental : décrit la fonction (algorithme, table de vérité), sans structure d'implémentation (cas particulier : flux de données / RTL). Structurel : décrit l'objet comme des objets élémentaires interconnectés, proche du schéma.
+    ref: sec-flot-conception-fpga
+    source: officiel
+
+  - id: numc1-soft-hard-core
+    type: relation
+    question: |
+      Comparer *soft-core* et *hard-core* dans un SoPC.
+    reponse: |
+      - *Soft-core* (MicroBlaze, NIOS II…) : décrit en VHDL, personnalisable et portable, mais moins performant.
+      - *Hard-core* (PowerPC, ARM du Zynq) : gravé dans le silicium, rapide (> 400 MHz) et compact, mais non personnalisable et FPGA plus cher.
+    ref: tbl-soft-hard-cores
+    source: officiel
+
+  - id: numc1-additionneur-lut4
+    type: exercice
+    question: |
+      Additionneur complet 1 bit en LUT4 (mode normal) : nombre de LUT et capacité mémoire équivalente ?
+    reponse: |
+      2 LUT4 (une pour $S_k$, une pour $C_k$, 3 entrées chacune) : $2 \times 16 = 32$ bits = 4 octets.
+    ref: exr-td4-additionneur
+    source: complement
+
+  - id: numc1-additionneur-mode-arithmetique
+    type: exercice
+    question: |
+      Additionneur complet dans un élément logique en mode arithmétique (4 LUT2 + 2 multiplexeurs) : contenu des LUT ?
+    reponse: |
+      La retenue entrante $C_{k-1}$ commande les multiplexeurs : $S_k$ choisit entre $A \oplus B$ et $\overline{A \oplus B}$, $C_k$ entre $A \cdot B$ et $A + B$. Capacité : 16 bits = 2 octets.
+    ref: fig-additionneur-arithmetique
+    source: complement
+
+  - id: numc1-overflow
+    type: formule
+    question: |
+      Condition de débordement d'une addition en complément à 2 sur $n$ bits ?
+    reponse: |
+      $OV = C_{n-1} \oplus C_{n-2}$ : la retenue qui entre dans le bit de poids fort diffère de celle qui en sort.
+    ref: exr-td4-additionneur
+    source: complement

@@ -1,0 +1,150 @@
+---
+title: "Introduction, objectifs de la commande et rappels de modélisation"
+matiere: auto1
+chapitre: 1
+enseignants: ["Pierre Melchior"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-19
+sources:
+  - id: cours-v03
+    fichier: support/note-de-cours-melchior-v03.pdf
+    nature: officielle
+    version: "note de cours, version 03 (fichier « 4-AUTO1-AU201-CSLTCD-03-09-29 »)"
+    pages: "1-13"
+  - id: cours-ancien
+    fichier: support/note-de-cours-melchior-ancienne-version.pdf
+    nature: officielle
+    version: "note de cours d'une année antérieure"
+    pages: "2-10"
+  - id: notes-2023-fiche
+    fichier: notes/2023-fiche-synthese.pdf
+    nature: externe
+    pages: "1, 14"
+---
+
+{{< include /_macros.qmd >}}
+
+Ce chapitre présente le cadre du cours (systèmes dynamiques linéaires monovariables), l'intérêt de la commande en **boucle fermée**, les **six objectifs** d'une commande, qui forment le cahier des charges, et la démarche de synthèse d'un régulateur suivie dans tout le cours. Les parties « Modélisation » et « Représentations fréquentielles » du plan officiel renvoient au cours AU103 de 1re année : elles sont seulement rappelées ici.
+
+## Systèmes dynamiques {#sec-systemes-dynamiques}
+
+En automatique, on s'intéresse à la **dynamique** du système, donc au contrôle des **transitoires** [cours-v03, p. 2].
+
+::: {#def-systeme-dynamique}
+## Système dynamique
+
+Un système dynamique est un système dont le fonctionnement est régi par des **équations différentielles** (systèmes mécaniques, électroniques, biologiques, chimiques…) [cours-v03, p. 2].
+:::
+
+Plusieurs classes de systèmes dynamiques se distinguent : monovariable ou multivariable ; continu, discret ou hybride ; linéaire ou non linéaire ; stationnaire ou à paramètres variants.
+
+Ce cours porte sur les systèmes dynamiques **monovariables, linéaires, stationnaires**, à temps **continu** et à temps **discret** [cours-v03, p. 2].
+
+## Boucle ouverte et boucle fermée {#sec-bo-bf}
+
+### Commande en boucle ouverte {#sec-commande-bo}
+
+En boucle ouverte, la commande $u$ appliquée au procédé ne dépend pas de la sortie mesurée. Le support l'illustre par une simulation (Matlab/Simulink) : le procédé reçoit directement la consigne $e$ et une perturbation de sortie $p_s$ s'ajoute à sa sortie [cours-v03, p. 3-4]. Sur les courbes, la perturbation se retrouve **intégralement** sur la sortie : rien ne la corrige.
+
+::: {.complement}
+Le script de la p. 3 définit le procédé par `NumG = [1]`, `DenG = [1/(16.89*50) 1/16.89 1]`, soit
+$$
+G(p) = \frac{1}{1 + \dfrac{p}{16{,}89} + \dfrac{p^2}{16{,}89 \times 50}},
+$$
+un second ordre de gain statique 1, de pulsation propre $\omega_n = \sqrt{844{,}5} \approx 29{,}1$ rad/s et de facteur d'amortissement $z = \omega_n/(2 \times 16{,}89) \approx 0{,}86$ (calcul de Claude).
+:::
+
+### Commande en boucle fermée {#sec-commande-bf}
+
+En boucle fermée, la sortie est **mesurée** et comparée à la consigne ; le régulateur élabore la commande à partir de l'**erreur** (@fig-boucle-fermee).
+
+![Schéma de principe d'une commande en boucle fermée : $e(t)$ consigne, $\varepsilon(t)$ erreur, $u(t)$ commande, $s(t)$ mesure, $p_u(t)$ perturbation de commande, $p_s(t)$ perturbation de sortie, $C(p)$ régulateur, $G(p)$ procédé (interface de puissance + actionneur + capteur). D'après le support [cours-v03, p. 5 et 14], redessiné ; $u'$ est la commande perturbée, notée sur le schéma de la p. 14.](../figures/01-boucle-fermee.svg){#fig-boucle-fermee}
+
+Le support simule la boucle avec trois signaux d'entrée successifs : un échelon de consigne $e(t)$ à $t = 0$, un échelon de perturbation de commande $p_u(t)$ à $t = 5$ s et un échelon de perturbation de sortie $p_s(t)$ à $t = 10$ s [cours-v03, p. 6]. Il compare deux régulateurs :
+
+- avec $C(p) = 1$, la sortie ne rejoint pas la consigne et les perturbations laissent un écart permanent sur la sortie [cours-v03, p. 7] ;
+- avec un régulateur $C(p)$ « obtenu à partir du cahier des charges », la sortie rejoint la consigne et les perturbations sont rejetées [cours-v03, p. 8].
+
+Sur ces deux simulations, le support repère par des numéros **1 à 6** les six objectifs de la commande (@sec-objectifs-commande) et par les lettres **A** (régulation) et **B** (asservissement) les deux fonctions de la boucle.
+
+![Simulation du principe des p. 6-8 : échelon de consigne à $t = 0$, échelon de $p_u$ à $t = 0{,}4$ s, échelon de $p_s$ à $t = 0{,}8$ s. À gauche, $C(p) = 1$ : erreur statique de 50 % et écart permanent après chaque perturbation. À droite, un régulateur PI (synthèse du [chapitre 3](03-synthese-pidf-temps-continu.qmd#sec-synthese-pi), $\omega_u = 40$ rad/s, $M_\varphi = 45°$, $\omega_i = 18{,}1$ rad/s, $C_0 = 2{,}31$) : erreur nulle, perturbations rejetées, premier dépassement d'environ 20 %, pic de commande $u(0^+) \approx 2{,}3$. Procédé du support (p. 3). Reconstruite : régulateur PI et échelle de temps choisis par Claude (le support ne donne pas son régulateur).](../figures/01-reponses-boucle-fermee.svg){#fig-reponses-boucle-fermee}
+
+## Objectifs de la commande {#sec-objectifs-commande}
+
+Une commande en boucle fermée permet de [cours-v03, p. 9] :
+
+- **rejeter les perturbations** ;
+- **stabiliser** un système instable en boucle ouverte (lanceur, fusée, pendule inversé…) ;
+- **contrôler** le système malgré les incertitudes.
+
+::: {#def-regulation-asservissement}
+## Régulation et asservissement
+
+Une boucle assure deux fonctions [cours-v03, p. 9] :
+
+- **A — fonction régulation** : faire en sorte que la sortie **ne suive pas** les perturbations ;
+- **B — fonction asservissement** : faire en sorte que la sortie **suive** la consigne.
+:::
+
+D'où les **six objectifs** de la commande, qui forment le **cahier des charges** [cours-v03, p. 9] :
+
+| N° | Fonction | Objectif |
+|---|---|---|
+| 1 | régulation | faire en sorte que les perturbations aient le moins d'influence possible sur la sortie, donc qu'elles soient **rejetées** le plus rapidement possible |
+| 2 | asservissement | assurer la **précision statique** |
+| 3 | asservissement | fixer le **degré de stabilité** pour contrôler les oscillations (le **premier dépassement**) |
+| 4 | asservissement | fixer la **rapidité** de la réponse |
+| 5 | asservissement | étude de la **saturation** : vérifier que $u(t) \leq U_{\max}$ admissible |
+| 6 | asservissement | **filtrer le bruit** de commande |
+
+: Les six objectifs (spécifications) de la commande, numérotés comme dans le support [cours-v03, p. 9]. {#tbl-six-specifications}
+
+Le [chapitre 2](02-analyse-boucle-fermee.qmd) analyse chacune de ces spécifications et montre quelle action du régulateur la règle ; le [chapitre 3](03-synthese-pidf-temps-continu.qmd) en déduit la synthèse du régulateur PIDF.
+
+## Démarche de synthèse {#sec-demarche-synthese}
+
+Pour gérer les transitoires et obtenir les performances fixées par le cahier des charges, le **degré de liberté** est le régulateur $C(p)$ qu'il faut synthétiser [cours-v03, p. 10]. Il faut pour cela :
+
+- un **modèle** du procédé ;
+- étudier le procédé, notamment dans les domaines **temporel et fréquentiel** ;
+- établir les différentes relations entrées/sorties (**fonctions de transfert**) ;
+- analyser l'influence de $C(j\omega)$ et en déduire, pour chaque spécification, les **actions** nécessaires du régulateur, en particulier pour étudier la stabilité ;
+- définir le cahier des charges en régulation et en asservissement ;
+- établir une **méthodologie de synthèse** des différentes actions du régulateur, seules ou combinées.
+
+En temps discret s'ajoutent : les outils d'analyse en discret (transformée en Z), le choix de la période d'échantillonnage, le schéma de principe et d'étude d'une commande à temps discret, les méthodologies de synthèse fréquentielle d'un régulateur discret et l'établissement de l'**équation récurrente** implantée [cours-v03, p. 10].
+
+L'objectif du cours est d'apprendre et de maîtriser la **méthodologie de synthèse d'un régulateur PIDF** à temps continu et à temps discret [cours-v03, p. 11].
+
+## Rappels de modélisation et de représentations fréquentielles {#sec-rappels-au103}
+
+Les parties 2 (Modélisation), 3 (Représentations fréquentielles) et le début de la partie 4 (commande en boucle fermée) du plan officiel renvoient au **cours AU103** de 1re année [cours-v03, p. 11]. La note de cours n'en contient aucun rappel ; les représentations utilisées dans la suite sont les diagrammes de **Bode** (gain en dB et argument en fonction de $\omega$), le lieu de **Nichols** (ou de Black : gain en dB en fonction de l'argument) et le plan **complexe** ([chapitre 2](02-analyse-boucle-fermee.qmd#sec-stabilite)).
+
+L'ancien élève dont Bristol a les notes a recopié dans sa fiche de synthèse les formules du second ordre utilisées en TD [notes-2023-fiche, p. 14] :
+
+::: {.notes-externes}
+Système du second ordre [notes-2023-fiche, p. 14] :
+
+$$
+H(p) = \frac{H_0}{1 + \dfrac{2z}{\omega_n}\,p + \dfrac{p^2}{\omega_n^2}}
+$$ {#eq-second-ordre}
+
+- gain statique, lu sur la réponse indicielle : $H_0 = \dfrac{\theta_{s\infty} - \theta_{si}}{\theta_{e\infty} - \theta_{ei}}$ (variations de la sortie et de l'entrée entre l'état initial et le régime permanent) ;
+- premier dépassement : $D_1 = \dfrac{\theta_{s\max} - \theta_{s\infty}}{\theta_{s\infty} - \theta_{si}} = e^{-\pi z/\sqrt{1 - z^2}}$, d'où $z = \dfrac{|\ln D_1|}{\sqrt{\pi^2 + \ln^2 D_1}}$ ;
+- pseudo-pulsation : $\omega_p = \dfrac{2\pi}{T_p} = \omega_n\sqrt{1 - z^2}$ ($T_p$ pseudo-période) ; instant du premier dépassement : $t_1 = \dfrac{\pi}{\omega_n\sqrt{1 - z^2}}$ ;
+- facteur de résonance : $Q = \dfrac{|H(j\omega_r)|}{|H(0)|} = \dfrac{1}{2z\sqrt{1 - z^2}}$, à la pulsation de résonance $\omega_r = \omega_n\sqrt{1 - 2z^2}$.
+:::
+
+::: {.complement}
+Conditions d'application (Claude) : les formules de $D_1$, $\omega_p$ et $t_1$ supposent un régime oscillant, $0 < z < 1$ ; celles de $Q$ et $\omega_r$ supposent une résonance, $z < 1/\sqrt{2} \approx 0{,}707$. Elles sont exactes pour le second ordre sans zéro @eq-second-ordre, et ne donnent que des ordres de grandeur pour une boucle fermée quelconque (voir la relation $D_1$ / $M_\varphi$ du [chapitre 2](02-analyse-boucle-fermee.qmd#sec-degre-stabilite)).
+:::
+
+## À retenir {#sec-retenir-introduction}
+
+- Cours : systèmes dynamiques **monovariables, linéaires, stationnaires**, continus et discrets (@def-systeme-dynamique).
+- La boucle fermée mesure la sortie et commande à partir de l'erreur $\varepsilon = e - s$ ; elle rejette les perturbations, peut stabiliser un procédé instable et tolère les incertitudes (@sec-commande-bf).
+- Deux fonctions : **régulation** (la sortie ne suit pas les perturbations) et **asservissement** (la sortie suit la consigne) (@def-regulation-asservissement).
+- Six spécifications : 1 rejet des perturbations, 2 précision statique, 3 degré de stabilité (premier dépassement), 4 rapidité, 5 saturation ($u \leq U_{\max}$), 6 filtrage du bruit de commande (@tbl-six-specifications).
+- Le degré de liberté est le régulateur $C(p)$ ; objectif du cours : la méthodologie de synthèse d'un **PIDF** en continu et en discret (@sec-demarche-synthese).
+- Second ordre (notes externes) : $D_1 = e^{-\pi z/\sqrt{1-z^2}}$, $\omega_p = \omega_n\sqrt{1-z^2}$, $Q = 1/(2z\sqrt{1-z^2})$, valables pour $0 < z < 1$ (et $z < 0{,}707$ pour $Q$) (@eq-second-ordre).

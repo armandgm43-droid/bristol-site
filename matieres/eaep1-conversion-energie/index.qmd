@@ -21,19 +21,19 @@ number-sections: false
 
 ## Chapitres
 
-Plan tiré de l'organisation du cours (`cours`, p. 2) : un chapitre Bristol par chapitre du support (la partie 08 est une bibliographie). Le rattachement des TD est proposé d'après leurs titres.
+Plan tiré de l'organisation du cours (`cours`, p. 2) : un chapitre Bristol par chapitre du support (la partie 08 est une bibliographie). Plan adopté par Armand le 19 novembre 2026 ; chapitres rédigés, vérifiés et validés le même jour (validation déléguée), 139 flashcards.
 
-| N° | Chapitre (proposé) | Contenu et sources | Statut |
+| N° | Chapitre | Contenu et sources | Statut |
 |---|---|---|---|
-| 1 | Enjeux de l'électronique de puissance | support, partie 01 | [Brouillon]{.statut .brouillon} |
-| 2 | Convertisseurs DC/DC non isolés | partie 02 ; TD 1 | [Brouillon]{.statut .brouillon} |
-| 3 | Composants à semiconducteur de puissance | partie 03 ; TD 2 et TD 3 | [Brouillon]{.statut .brouillon} |
-| 4 | Commande des convertisseurs DC/DC | partie 04 | [Brouillon]{.statut .brouillon} |
-| 5 | Packaging et thermique | partie 05 ; TD 4 | [Brouillon]{.statut .brouillon} |
-| 6 | Composants de puissance passifs | partie 06 | [Brouillon]{.statut .brouillon} |
-| 7 | Conversion DC/AC : onduleurs | partie 07 ; TD 5 | [Brouillon]{.statut .brouillon} |
+| 1 | [Enjeux de l'électronique de puissance](cours/01-enjeux-electronique-puissance.qmd) | support, p. 2-17 ; notes 2023 | [Flashcards générées]{.statut .flashcards} |
+| 2 | [Convertisseurs DC/DC non isolés](cours/02-convertisseurs-dc-dc-non-isoles.qmd) | p. 18-42 ; TD 1 (exercice 1, Ćuk), TD SEPIC | [Flashcards générées]{.statut .flashcards} |
+| 3 | [Composants à semiconducteur de puissance](cours/03-composants-semiconducteur-puissance.qmd) | p. 43-76 ; aide « lire une datasheet » ; exercices 3 et 4 du poly, corrigé 2023 | [Flashcards générées]{.statut .flashcards} |
+| 4 | [Commande des convertisseurs DC/DC](cours/04-commande-convertisseurs-dc-dc.qmd) | p. 77-89 | [Flashcards générées]{.statut .flashcards} |
+| 5 | [Packaging et thermique](cours/05-packaging-thermique.qmd) | p. 91-102 ; exercice 5 du poly | [Flashcards générées]{.statut .flashcards} |
+| 6 | [Composants de puissance passifs](cours/06-composants-passifs-puissance.qmd) | p. 103-131 ; exercice 2 du poly ; BE PSIM | [Flashcards générées]{.statut .flashcards} |
+| 7 | [Conversion DC/AC : onduleurs](cours/07-onduleurs.qmd) | p. 133-142 ; aide Fourier ; onduleur A320 (TD 5) | [Flashcards générées]{.statut .flashcards} |
 
-Plan **proposé à l'inventaire** du 19 octobre 2026 : à valider avant l'analyse du chapitre 1.
+Ajustement du plan : le rattachement des exercices suit leur contenu et non la numérotation des TD (le poly 2020-2021 numérote les exercices 1 à 5 et ne suit pas la liste « TD 1 à TD 5 » du cours) : dimensionnement d'une inductance (exercice 2) au chapitre 6 ; commande du transistor et commutation (exercices 3 et 4) au chapitre 3 ; pertes et radiateur (exercice 5) au chapitre 5.
 
 ## TD corrigés
 
@@ -57,12 +57,25 @@ Exercice repris : le circuit de commande push-pull (2016-2017, ex. 3 ; 2022-2023
 
 ## Table des notations
 
-À compléter lors de l'analyse du premier chapitre.
+Le cours Bristol suit les notations **du support de cours** ; correspondances avec le poly de TD et les annales :
+
+| Rôle | Cours | Poly de TD / annales |
+|---|---|---|
+| Tension d'entrée, de sortie (moyennes) | $U_e$, $U_s$ | $V_e$, $V_s$ ; $U_E$, $U_S$ (partiel 2017-2018) |
+| Interrupteur commandé | $T_r$ | $K$ |
+| Fréquence, période de découpage | $F$, $T$ | $f$, $T$ |
+| Rapport cyclique | $\alpha$ (fermeture de 0 à $\alpha T$) | $\alpha$ |
+| Instant d'annulation de $i_L$ (discontinu) | $\beta T$ | $\beta T$ |
+| Rapport de conversion | $M = U_s/U_e$ | $M = V_s/V_e$ |
+| Courant de sortie réduit (plan de sortie) | $x = LFI_s/U_e$ | — |
+| Onduleur : tension continue | $U_{DC}$, $U_{dc}$ | $U$ |
 
 ## Conventions de la matière
 
 - **Numéros de page** cités : pages du PDF.
-- Autres conventions (signe de la TF, notations…) : à fixer à l'analyse.
+- Convention récepteur pour les inductances ($u_L = L\,\mathrm{d}i_L/\mathrm{d}t$) ; buck-boost : $u_s$ orientée pour que $U_s > 0$ (support, p. 36).
+- Série de Fourier : $s(t) = S_0 + \sum (A_k\cos k\omega t + B_k\sin k\omega t)$, $S_k$ valeur efficace (aide Fourier).
+- Blocs *À vérifier* tranchés sur délégation le 19 novembre 2026 : 8 dans les chapitres, tous des corrections de la source (`av-boost-graphe-ondulation`, `av-buckboost-imin-discontinu`, `av-buck-transfert-s2`, `av-rayonnement-unite`, `av-analogie-capacite-dq-du`, `av-analogie-capacite-plane`, `av-produit-aires-induction`, `av-al-definition`) ; détails dans `analyses/NN-slug.md`.
 
 ## Sources
 

@@ -1,0 +1,285 @@
+---
+title: "L'architecture client/serveur et les sockets"
+matiere: numr1
+chapitre: 6
+enseignants: ["Olivier Villain"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-21
+sources:
+  - id: tcpip-2
+    fichier: support/tcpip-partie-2-v2-5.pdf
+    nature: officielle
+    version: "pk/enseirb-matmeca/2025 v2.3 (partie 2, v2.5)"
+    pages: "2-60, 116-117"
+  - id: tp-sockets
+    fichier: tp/tp-sockets-v6-7.pdf
+    nature: officielle
+    version: "© OV 2026 v6.7"
+    pages: "8"
+---
+
+{{< include /_macros.qmd >}}
+
+La seconde partie du cours, rédigée et présentée par Olivier Villain, passe des protocoles aux applications. Ce chapitre présente l'**architecture client/serveur** (modèle, middleware, conception des clients et des serveurs, serveurs itératifs et parallèles, dialogues, sécurité), puis les ***sockets*** et l'enchaînement de leurs appels en mode non connecté (UDP) et connecté (TCP). La programmation en C de ces appels fait l'objet du [chapitre 7](07-api-sockets-c.qmd).
+
+## Présentation {#sec-presentation-partie-2}
+
+La partie 2 comprend l'architecture client/serveur (rédigée et présentée par O. Villain) et la programmation réseau avec l'API *sockets* (rédigée par P. Kadionik, présentée par O. Villain) [tcpip-2, p. 2]. Compétences à acquérir : introduction à la programmation réseau ; informatique technique : maîtrise de la programmation des *sockets* en langage C ; perfectionnement du langage C.
+
+## Le modèle client/serveur {#sec-modele-client-serveur}
+
+L'architecture client/serveur est un modèle d'architecture **logicielle** (et souvent matérielle). C'est l'aboutissement d'évolutions technologiques des années 1980 : augmentation des capacités mémoire ; performances des processeurs et des réseaux ; évolution des logiciels (interfaces graphiques, multimédia, interfaces de communication) [tcpip-2, p. 4].
+
+::: {#def-client-serveur}
+## Modèle client/serveur
+
+Communication réalisée par **dialogue entre deux processus** : l'un est le **client**, l'autre le **serveur**. Les deux processus ne sont pas identiques et forment un **système coopératif** ; un serveur peut avoir **plusieurs clients simultanément**. Le résultat de la coopération est un échange de données : le client réceptionne les résultats délivrés par le serveur [tcpip-2, p. 5]. Le **service rendu** est le traitement effectué par le serveur [tcpip-2, p. 6].
+:::
+
+Le déroulement type est le suivant [tcpip-2, p. 5] :
+
+1. le serveur est à l'écoute d'une connexion entrante ;
+2. le client demande à se connecter au serveur ;
+3. le serveur est à l'écoute d'une requête cliente éventuelle ;
+4. le serveur émet une réponse au client.
+
+**Exemples** :
+
+- **messagerie** [tcpip-2, p. 7] : un client mail (Outlook, Thunderbird…) demande au serveur de messagerie (POP, IMAP) la liste des mails présents ; le serveur la renvoie ; le client demande le chargement d'un message ; le serveur renvoie le message demandé ;
+- **transport ferroviaire** [tcpip-2, p. 8] : l'application SNCF (Android, iOS) ou un navigateur sur le site de SNCF Connect demande la liste des trains de Bordeaux vers Paris aujourd'hui ; le serveur renvoie la liste des trains et des horaires trouvés.
+
+## Le middleware {#sec-middleware}
+
+::: {#def-middleware}
+## Middleware (intergiciel)
+
+L'objectif essentiel du **middleware** ou **intergiciel** est d'offrir aux applications une **interface unifiée** permettant l'accès à l'ensemble des services disponibles sur le réseau : l'**API** (*Application Programming Interface*) [tcpip-2, p. 9].
+:::
+
+Le client et le serveur reposent chacun sur leur middleware, et les deux middlewares communiquent à travers le réseau [tcpip-2, p. 9-10, 28].
+
+## Conception du client {#sec-conception-client}
+
+Une application cliente est **moins complexe** que son homologue serveur [tcpip-2, p. 11] :
+
+- la plupart des applications clientes gèrent les interactions avec un **unique serveur** ;
+- la plupart sont traitées comme un **processus conventionnel** ;
+- un serveur, lui, peut nécessiter des accès privilégiés au middleware.
+
+Exemples de clients [tcpip-2, p. 12-15] :
+
+- une **application Android** avec interface utilisateur : l'utilisateur saisit les informations ; l'application envoie au serveur SNCF une requête (`from=Bordeaux`, `to=Paris`, `date=14/08/2025`, `action=Price`) ; elle affiche la réponse (`TGV/16:53/19:08`, `TGV/16:57/19:48`…) ;
+- un **navigateur Web** sous Windows : même requête, saisie dans le navigateur, qui affiche les résultats ;
+- l'**invite de commandes** sous Windows : l'utilisateur saisit la requête `curl https://time.now/developer/api/timezone/Europe/London` ; le serveur répond par un texte structuré (`"abbreviation":"BST"`, `"datetime":"2026-09-04T17:20:39…"`, `"timezone":"Europe/London"`, `"utc_offset":"+01:00"`…) ;
+- une application **sans interface utilisateur** : une application en arrière-plan envoie la position GPS toutes les 10 secondes (`ID=123456789`, `Position=44.805, -0.604`, `Date=14/08/2025 17:25:10`) ; le serveur stocke les informations reçues et répond `OK`.
+
+::: {.complement}
+La réponse du serveur `time.now` est au format **JSON** (paires `"clé":valeur` entre accolades), format courant des API Web.
+:::
+
+## Conception du serveur {#sec-conception-serveur}
+
+Le serveur est **indéfiniment** dans un processus d'attente de requêtes client. Lorsqu'une requête arrive, il déclenche les processus associés, puis émet la ou les réponses vers le client [tcpip-2, p. 16].
+
+**Exemple** [tcpip-2, p. 17] : un serveur de température relié à trois capteurs attend une requête ; le client envoie la requête « temp2 » ; le serveur lit le capteur 2 et renvoie le résultat « 27.2 » ; le client affiche 27,2 °C.
+
+Le problème est de **gérer plusieurs clients simultanément**. Il existe deux types de serveurs [tcpip-2, p. 16] :
+
+::: {#def-serveur-iteratif-parallele}
+## Serveur itératif, serveur parallèle
+
+- Un **serveur itératif** (ou séquentiel) ne gère qu'**un seul client à la fois**.
+- Un **serveur parallèle** fonctionne en **mode concurrent**.
+
+[tcpip-2, p. 16]
+:::
+
+### Serveur parallèle {#sec-serveur-parallele}
+
+Dans la plupart des cas, un serveur doit pouvoir traiter des requêtes de plusieurs clients simultanément ; dans les applications publiques, le nombre de clients peut être très élevé (10 000 connexions simultanées). La **simultanéité** signifie que le serveur peut accepter une nouvelle connexion entrante pendant le traitement d'une connexion déjà établie, et effectuer son traitement même si les traitements des autres connexions ne sont pas terminés. On fait alors appel à une **architecture parallèle** [tcpip-2, p. 18].
+
+Cela pose aussi le **problème de l'intégrité des données** générées pendant le traitement de chaque requête [tcpip-2, p. 18] :
+
+- si les requêtes des clients sont **indépendantes** entre elles, l'intégrité des réponses ne demande pas de précaution particulière. Exemple : un serveur d'addition reçoit 12+5, 33+29 et 8+6 de trois clients et répond 17, 62 et 14 ; les requêtes peuvent être traitées simultanément sans tenir compte des autres [tcpip-2, p. 19] ;
+- si les requêtes ont un **impact les unes sur les autres**, il faut des mécanismes qui garantissent l'intégrité des actions et des réponses. Exemple : deux clients achètent le même billet Bordeaux-Paris du 14/08/2025 à 16 h 03 en 2de classe ; le premier obtient « OK », le second « pas de place » : il faut éviter que le client 2 obtienne une place qui n'est plus disponible [tcpip-2, p. 20].
+
+## Les dialogues client/serveur {#sec-dialogues-client-serveur}
+
+Les échanges entre client et serveur sont **imposés par le serveur** : c'est lui qui définit la syntaxe des requêtes et l'interprétation des réponses. Cette syntaxe est propre aux services proposés et limite les requêtes possibles au strict minimum [tcpip-2, p. 21] :
+
+- on évite les requêtes à risque avec les bases de données (SELECT, DELETE…) ;
+- on contrôle tous les paramètres et toutes les valeurs, pour éviter que des valeurs non attendues causent des incidents ;
+- on n'expose pas aux applications des failles (requêtes de maintenance).
+
+### Exemple 1 : POP3 {#sec-dialogue-pop3}
+
+Commandes d'un serveur de mail POP3 [tcpip-2, p. 22] :
+
+| Commande | Fonction |
+|---|---|
+| `USER` | identifiant du titulaire du compte (en général, la partie à gauche du @ de l'adresse électronique) |
+| `PASS` | mot de passe fourni par le FAI |
+| `STAT` | nombre de messages présents dans la file d'attente et volume total en octets |
+| `LIST` | liste des messages en attente, avec pour chacun son numéro d'ordre et sa taille |
+| `UIDL` | analogue à `LIST`, mais retourne un identificateur unique au lieu de la taille |
+| `RETR n` | récupère la totalité du message `n` de la file d'attente |
+
+: Commandes POP3 [tcpip-2, p. 22]. {#tbl-commandes-pop3}
+
+Exemple de dialogue : `USER mikado` → `+OK` ; `PASS aytl*_8` → `+OK` ; `STAT` → `+OK 12,653446` [tcpip-2, p. 22].
+
+### Exemple 2 : le Web {#sec-dialogue-http}
+
+Le Web (www) correspond aux pages traitées par le navigateur. La syntaxe des requêtes doit respecter le standard **HTTP** ; les réponses sont au format **HTML** encapsulé dans une réponse HTTP [tcpip-2, p. 23]. Une URL se décompose en site Web, requête et paramètres de la requête : `https://www.leboncoin.fr` / `recherche` / `?category=2&locations=d_33&regdate=2020-2022`.
+
+Cette requête utilisateur est transformée en requête hypertexte [tcpip-2, p. 24] :
+
+```text
+GET /recherche?category=2&locations=d_33&regdate=2020-2022 HTTP/1.1
+Host: www.leboncoin.fr
+User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)
+Accept: application/json
+Accept-Language: fr-FR;q=0.5
+```
+
+La réponse du serveur comprend une ligne d'état, un en-tête HTTP, puis le contenu HTML [tcpip-2, p. 24] :
+
+```text
+HTTP/1.1 200 OK
+Content-Type: application/json
+Date: Wed, 14 aug 2025 17:58:12 GMT
+Server: Apache/2.4.7 (Ubuntu)
+Cache-Control: no-cache
+
+<!DOCTYPE html><html lang="fr">
+<head><meta charSet="utf-8"/></head>
+<body>
+  Contenu de la page à afficher
+</body>
+</html>
+```
+
+::: {.complement}
+`GET` est la méthode HTTP de lecture d'une ressource ; `200 OK` est le code de succès. Le TP sockets fait construire un serveur qui lit ces requêtes `GET` jusqu'à la séquence de fin d'en-tête `\r\n\r\n` (ligne vide) [tp-sockets, p. 8].
+:::
+
+::: {.a-verifier .tranche #av-content-type-http}
+**Source** [tcpip-2, p. 24] : requête « Accept: application/json », réponse « Content-Type: application/json » suivie d'un « Contenu html : <!DOCTYPE html>… ».
+
+**Problème** : l'en-tête `Content-Type` annonce du JSON alors que le corps de la réponse est une page HTML ; pour ce corps, l'en-tête attendu est `Content-Type: text/html`.
+
+**Proposition** : garder l'exemple tel qu'il figure dans le support, en notant que la réponse HTML correspond à `Content-Type: text/html` (et une requête de navigateur à `Accept: text/html`).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+:::
+
+## Clients, serveurs et sécurité {#sec-securite-client-serveur}
+
+Les transmissions contenant des informations **personnelles ou sensibles** ne doivent **pas circuler en clair** : une requête `auth?login=oscar02&pass=moustache02` envoyée telle quelle à un serveur d'authentification peut être lue par un tiers [tcpip-2, p. 25]. On doit utiliser HTTPS et un protocole de chiffrement : le client et le serveur échangent des clés de chiffrement/déchiffrement, puis ne transmettent plus que des données chiffrées, que le serveur compare sous leur forme chiffrée [tcpip-2, p. 26].
+
+::: {.a-verifier .tranche #av-ssl-tls}
+**Source** [tcpip-2, p. 26] : « On doit utiliser les protocoles https et SSL1.3 ».
+
+**Problème** : il n'existe pas de « SSL 1.3 » : SSL s'arrête à la version 3.0, et son successeur TLS en est à la version 1.3. La diapositive suivante est d'ailleurs titrée « Le chiffrement (TLS1.3) » (p. 27).
+
+**Proposition** : « les protocoles HTTPS et TLS 1.3 ».
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+:::
+
+::: {#def-chiffrement-tls}
+## Chiffrement (TLS 1.3)
+
+Avant de se transmettre des données sensibles ou personnelles, le client et le serveur doivent s'échanger un **secret commun**. Comme cette étape est transmise en clair, ils ne transmettent pas la **clé privée** qui leur permettra de déchiffrer les messages reçus : ils transmettent uniquement la **clé publique**, qui permet de chiffrer les messages à envoyer [tcpip-2, p. 27].
+:::
+
+Le support signale que l'option Systèmes embarqués de 3e année inclut un module de cryptographie [tcpip-2, p. 27].
+
+## Les sockets {#sec-sockets}
+
+::: {#def-sockets-api}
+## API sockets
+
+Les *sockets* sont une interface client/serveur (API) utilisée à l'origine dans le monde **UNIX et TCP/IP**, étendue aujourd'hui du micro-ordinateur (*winsock*) au *mainframe*. L'API *sockets* est le **standard de fait** de la programmation réseau [tcpip-2, p. 29].
+:::
+
+Dans l'environnement UNIX, les *sockets* sont traitées **comme des fichiers** : on dispose des appels système d'ouverture (qui fournit un descripteur de référence), de lecture, d'écriture, de contrôle et de fermeture [tcpip-2, p. 29].
+
+Il existe d'autres API de programmation réseau : Streams, TLI (*Transport Level Interface*), RPC (*Remote Procedure Call*), XDR (*eXternal Data Representation*), API propriétaires. Les applications client/serveur ne voient les couches de communication qu'à travers l'API *sockets* (**abstraction**) [tcpip-2, p. 30].
+
+Les *sockets* permettent d'établir un lien de communication en **mode connecté** ou **non connecté**, fonctionnent en **mode client** ou en **mode serveur** selon l'application, et permettent d'échanger des données entre applications [tcpip-2, p. 31].
+
+![Enchaînement des appels de l'API sockets côté serveur et côté client, en mode non connecté (UDP) et en mode connecté (TCP). D'après le support [tcpip-2, p. 32, 41], redessinée.](../figures/06-dialogue-sockets.svg){#fig-dialogue-sockets}
+
+### Mode non connecté (UDP) {#sec-sockets-udp}
+
+Le client **n'établit pas de connexion** avec le serveur : il émet un datagramme UDP (`sendto`) vers le serveur. Le serveur n'accepte pas de connexion : il attend un datagramme UDP d'un client (`recvfrom`), qu'il transmet à l'application [tcpip-2, p. 33].
+
+Déroulement [tcpip-2, p. 32, 34-40, 116] :
+
+1. le serveur crée sa *socket* UDP (`socket`), puis lui associe son adresse IP et son port (`bind`) ;
+2. le client crée sa *socket* UDP (`socket`) ;
+3. le client envoie une requête (`sendto(message)`) ; le serveur la reçoit (`recvfrom()`) ;
+4. le serveur envoie une réponse (`sendto(message)`) ; le client la reçoit (`recvfrom()`) ;
+5. le client ferme sa *socket* (`close`).
+
+### Mode connecté (TCP) {#sec-sockets-tcp}
+
+Déroulement [tcpip-2, p. 41, 45-56, 117] :
+
+1. on démarre le processus serveur, qui déclare sa *socket* TCP (`socket`) ;
+2. le serveur assigne l'adresse IP et le port à cette *socket*, la *socket* A (`bind`) ;
+3. le serveur déclare la *socket* à l'écoute de $N$ connexions entrantes (`listen(N)`) ;
+4. le serveur est prêt : il attend une connexion entrante (`accept`) ;
+5. un processus client démarre et déclare une *socket* TCP (`socket`) ;
+6. le client demande à se connecter au serveur (`connect()`) ; `accept()` crée côté serveur une **nouvelle *socket*** D, dédiée à cette connexion, la *socket* A restant à l'écoute ;
+7. le client envoie une requête (`write()`) ; le serveur la lit sur la *socket* D (`read()`) ;
+8. le serveur répond (`write()` sur D) ; le client reçoit la réponse (`read()`) ;
+9. le serveur termine la connexion (`close()` sur D), le client ferme sa *socket* (`close()`) ;
+10. le serveur attend une nouvelle connexion (`accept` sur A).
+
+::: {.a-verifier .tranche #av-sens-listen}
+**Source** [tcpip-2, p. 48] : « Listen(N) — N : nombre de connexions simultanées » ; [tcpip-2, p. 90] : « listen(int socket, int taille_file) […] Création d'une file d'attente pour les demandes de connexion. lgr-file indique le nombre maximum de demandes de connexion autorisées dans la file (5, 10 ou 20). File d'attente exploitée par l'appel accept(). »
+
+**Problème** : les deux définitions diffèrent. Le paramètre de `listen()` limite la **file des demandes de connexion pas encore acceptées** (p. 90), pas le nombre de connexions traitées simultanément : un serveur parallèle peut avoir bien plus de $N$ connexions établies.
+
+**Proposition** : $N$ = taille de la file d'attente des demandes de connexion en attente d'`accept()` (définition de la p. 90).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+:::
+
+### Bonnes pratiques en mode connecté {#sec-bonnes-pratiques-tcp}
+
+- Si un client doit formuler **plusieurs requêtes**, il est préférable qu'il **se déconnecte puis se reconnecte** pour chacune : `connect`, `write`, `read`, affichage, `close` côté client ; `accept`, `read`, traitement, `write`, `close` côté serveur [tcpip-2, p. 43].
+- Si le serveur autorise des **requêtes multiples** sur une même connexion ($N$ fois `write`/`read`), cela présente un **risque de mauvais partage** entre les utilisateurs et de **blocage** [tcpip-2, p. 44].
+
+::: {.complement}
+Dans un serveur itératif, un client qui garde sa connexion ouverte pour enchaîner des requêtes bloque tous les autres pendant ce temps : d'où le conseil d'une requête par connexion.
+:::
+
+## Serveur séquentiel et serveur parallèle {#sec-serveur-sequentiel-parallele}
+
+Le support compare les deux architectures sur le cas de cinq clients qui se connectent à un serveur `listen(5)` [tcpip-2, p. 57-59] :
+
+- **serveur séquentiel** : le serveur accepte un client, effectue son traitement, puis revient à `accept` ; pendant ce temps, les clients 2 à 5 attendent dans la file [tcpip-2, p. 58] ;
+- **serveur parallèle** : les cinq clients sont acceptés et leurs traitements 1 à 5 se déroulent en même temps [tcpip-2, p. 59].
+
+Le support réalise le parallélisme de deux façons :
+
+- avec des **threads** : après `socket`, `bind`, `listen`, `accept`, chaque requête client est confiée à un thread qui exécute `read`, traitement, `write`, `close` [tcpip-2, p. 42] ;
+- avec des **processus** : après `accept()`, le processus parent appelle `fork()` ; le processus enfant n° $i$ effectue le traitement n° $i$ puis se termine (`exit`), tandis que le parent revient à `accept()` [tcpip-2, p. 60] (@fig-serveur-fork). La fonction `fork()` est présentée au [chapitre 7](07-api-sockets-c.qmd#sec-fork).
+
+![Serveur TCP parallèle : après chaque accept(), un fork() crée un processus enfant qui traite la connexion, le parent retournant à accept(). D'après le support [tcpip-2, p. 60], redessinée.](../figures/06-serveur-fork.svg){#fig-serveur-fork}
+
+## À retenir {#sec-retenir-client-serveur}
+
+- Client/serveur : dialogue entre deux processus coopératifs ; service rendu = traitement par le serveur ; un serveur peut servir plusieurs clients (@def-client-serveur).
+- Middleware : interface unifiée (API) d'accès aux services du réseau (@def-middleware).
+- Client : plus simple, un seul serveur, processus conventionnel. Serveur : attente indéfinie de requêtes ; itératif (un client à la fois) ou parallèle (concurrent) (@def-serveur-iteratif-parallele).
+- Serveur parallèle : simultanéité ; requêtes indépendantes sans précaution, requêtes interdépendantes avec mécanismes d'intégrité (exemple du billet de train).
+- Le serveur impose la syntaxe des dialogues et la restreint au minimum (POP3, HTTP : requête `GET`, réponse `200 OK` + HTML).
+- Données sensibles : jamais en clair ; HTTPS et TLS 1.3 ; seule la clé publique est échangée (@def-chiffrement-tls).
+- *Sockets* : API standard de fait, traitées comme des fichiers sous UNIX (@def-sockets-api). UDP : serveur `socket`, `bind`, `recvfrom`, `sendto` ; client `socket`, `sendto`, `recvfrom`, `close`. TCP : serveur `socket`, `bind`, `listen`, `accept`, `read`, `write`, `close` ; client `socket`, `connect`, `write`, `read`, `close` (@fig-dialogue-sockets).
+- `accept()` crée une nouvelle *socket* par connexion ; `listen(N)` fixe la taille de la file des demandes en attente.
+- Parallélisme par threads ou par `fork()` (un processus enfant par connexion).

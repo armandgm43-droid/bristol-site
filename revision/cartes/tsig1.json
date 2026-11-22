@@ -1,5 +1,510 @@
 {
   "deck": "TSIG1 — Traitement numérique du signal",
   "color": "#FFF0A6",
-  "items": []
+  "items": [
+    {
+      "key": "tsig1-echantillonnage-definition",
+      "chap": "Ch. 01 — Échantillonnage et signal discret",
+      "front": "Qu'est-ce que l'échantillonnage d'un signal $x(t)$ ? Définir $T_e$, $f_e$ et l'échantillon $x[n]$.",
+      "back": "Le relevé de $x(t)$ à une période régulière $T_e$ (période d'échantillonnage, en s) ; $f_e = 1/T_e$ est la fréquence d'échantillonnage (en Hz). L'échantillon d'indice $n$ est $x[n] = x(nT_e)$, avec $n \\in \\mathbb{Z}$."
+    },
+    {
+      "key": "tsig1-indices-entiers-relatifs",
+      "chap": "Ch. 01 — Échantillonnage et signal discret",
+      "front": "Dans $x[n] = x(nT_e)$, à quel ensemble appartient l'indice $n$ ?",
+      "back": "$n \\in \\mathbb{Z}$ : les indices négatifs existent ($x[-1] = x(-T_e)$) et toutes les sommes du cours vont de $-\\infty$ à $+\\infty$. Les notes écrivaient $n \\in \\mathbb{N}$ : erreur corrigée."
+    },
+    {
+      "key": "tsig1-signal-echantillonne-peigne",
+      "chap": "Ch. 01 — Échantillonnage et signal discret",
+      "front": "Modèle du signal échantillonné $x_m(t)$ à l'aide du peigne de Dirac ?",
+      "back": "$$x_m(t) = x_a(t)\\, \\text{Ш}_{T_e}(t) = \\sum_{n=-\\infty}^{+\\infty} x_a(nT_e)\\, \\delta(t - nT_e)$$\navec $\\text{Ш}_{T_e}(t) = \\sum_n \\delta(t - nT_e)$, en utilisant $\\delta(t - \\tau)\\, f(t) = f(\\tau)\\, \\delta(t - \\tau)$."
+    },
+    {
+      "key": "tsig1-tfsd-signal-echantillonne",
+      "chap": "Ch. 01 — Échantillonnage et signal discret",
+      "front": "Que vaut la transformée de Fourier $X_m(f)$ du signal échantillonné, écrite avec les échantillons ?",
+      "back": "$$X_m(f) = \\sum_{n=-\\infty}^{+\\infty} x_a(nT_e)\\, e^{-j2\\pi f n T_e}$$\nC'est la transformée de Fourier de la séquence discrète (TFSD), étudiée au chapitre 3."
+    },
+    {
+      "key": "tsig1-tf-peigne-dirac",
+      "chap": "Ch. 01 — Échantillonnage et signal discret",
+      "front": "Transformée de Fourier $S_{T_e}(f)$ du peigne de Dirac $\\text{Ш}_{T_e}(t)$, et méthode pour l'obtenir ?",
+      "back": "$$S_{T_e}(f) = \\frac{1}{T_e} \\sum_{k=-\\infty}^{+\\infty} \\delta(f - k f_e)$$\nLe peigne est périodique : on le développe en série de Fourier, tous les coefficients valent $c_k = \\frac{1}{T_e}$."
+    },
+    {
+      "key": "tsig1-periodisation-spectre",
+      "chap": "Ch. 01 — Échantillonnage et signal discret",
+      "front": "Relation entre le spectre $X_m(f)$ du signal échantillonné et le spectre $X_a(f)$ du signal analogique ?",
+      "back": "$$X_m(f) = \\frac{1}{T_e} \\sum_{k=-\\infty}^{+\\infty} X_a(f - k f_e)$$\nL'échantillonnage répète le spectre tous les $f_e$ (périodisation) ; produit par le peigne dans le temps, convolution par $S_{T_e}$ en fréquence."
+    },
+    {
+      "key": "tsig1-shannon-nyquist",
+      "chap": "Ch. 01 — Échantillonnage et signal discret",
+      "front": "Théorème de Shannon-Nyquist : énoncé et hypothèse ? Que se passe-t-il s'il n'est pas respecté ?",
+      "back": "Pour un signal à bande limitée ($X_a(f) = 0$ pour $|f| > f_{\\max}$), l'échantillonnage conserve l'intégrité du signal si\n$$f_e \\geq 2 f_{\\max}$$\nSinon les motifs du spectre périodisé se chevauchent : **repliement spectral** (*aliasing*, « recouvrement spectral »)."
+    },
+    {
+      "key": "tsig1-sinusoide-cas-limite",
+      "chap": "Ch. 01 — Échantillonnage et signal discret",
+      "front": "Une sinusoïde $\\cos(2\\pi f_0 t)$ échantillonnée à exactement $f_e = 2f_0$ est-elle correctement représentée ?",
+      "back": "Pas forcément : deux échantillons par période peuvent tomber sur les passages par zéro, et la suite est alors identiquement nulle. Pour une sinusoïde pure, il faut $f_e > 2f_0$ strictement."
+    },
+    {
+      "key": "tsig1-filtre-reconstruction",
+      "chap": "Ch. 01 — Échantillonnage et signal discret",
+      "front": "Filtre de reconstruction idéal : réponse en fréquence $H_\\mathrm{rec}(f)$, et pourquoi ce gain ?",
+      "back": "$H_\\mathrm{rec}(f) = T_e$ pour $-\\frac{f_e}{2} \\leq f \\leq \\frac{f_e}{2}$, $0$ sinon. Il ne garde que le motif central (Shannon respecté) ; le gain $T_e$ compense le facteur $\\frac{1}{T_e}$ de la périodisation."
+    },
+    {
+      "key": "tsig1-h-rec-sinc",
+      "chap": "Ch. 01 — Échantillonnage et signal discret",
+      "front": "Réponse impulsionnelle $h_\\mathrm{rec}(t)$ du filtre de reconstruction idéal (convention du sinus cardinal) ?",
+      "back": "$$h_\\mathrm{rec}(t) = T_e\\, \\frac{\\sin(\\pi f_e t)}{\\pi t} = \\operatorname{sinc}(f_e t)$$\navec $\\operatorname{sinc}(x) = \\dfrac{\\sin(\\pi x)}{\\pi x}$ ; obtenue par TF inverse de la porte de hauteur $T_e$ sur $[-f_e/2, f_e/2]$. Filtre non causal, de durée infinie."
+    },
+    {
+      "key": "tsig1-interpolation-shannon",
+      "chap": "Ch. 01 — Échantillonnage et signal discret",
+      "front": "Formule de reconstruction (interpolation de Shannon) de $x_a(t)$ à partir de ses échantillons ?",
+      "back": "$$x_\\mathrm{rec}(t) = \\sum_{n=-\\infty}^{+\\infty} x_a(nT_e)\\, \\operatorname{sinc}\\bigl(f_e (t - nT_e)\\bigr)$$\nSomme de sinus cardinaux centrés sur les instants d'échantillonnage ; égale à $x_a(t)$ si Shannon est respecté."
+    },
+    {
+      "key": "tsig1-debit-numerique",
+      "chap": "Ch. 01 — Échantillonnage et signal discret",
+      "front": "Débit d'un flux audio échantillonné à $f_e = 96$ kHz sur 16 bits (une voie) ?",
+      "back": "$D = f_e \\cdot B$ ($B$ : nombre de bits par échantillon), soit $96\\,000 \\times 16 = 1{,}536$ Mbit/s."
+    },
+    {
+      "key": "tsig1-echelon-impulsion-discrets",
+      "chap": "Ch. 01 — Échantillonnage et signal discret",
+      "front": "Définir l'échelon discret $u[n]$ et l'impulsion discrète $\\delta[n]$.",
+      "back": "$u[n] = 1$ pour $n \\geq 0$, $0$ pour $n < 0$. $\\delta[n] = 1$ si $n = 0$, $0$ ailleurs : elle vaut 1 (ce n'est pas une distribution de Dirac)."
+    },
+    {
+      "key": "tsig1-decomposition-impulsions",
+      "chap": "Ch. 01 — Échantillonnage et signal discret",
+      "front": "Décomposition d'une séquence $x[n]$ sur les impulsions discrètes ?",
+      "back": "$$x[n] = \\sum_{k=-\\infty}^{+\\infty} x[k]\\, \\delta[n - k]$$\nExemple : $x[0] = 1$, $x[1] = 2$, $x[2] = -1$ donne $x[n] = \\delta[n] + 2\\delta[n-1] - \\delta[n-2]$."
+    },
+    {
+      "key": "tsig1-systeme-recursif",
+      "chap": "Ch. 02 — Systèmes discrets et convolution",
+      "front": "Qu'est-ce qu'un système récursif ? $y[n] = 0{,}5\\,x[n] - 0{,}2\\,y[n]$ en est-il un ?",
+      "back": "Un système dont la sortie dépend aussi des sorties **passées**, par exemple $y[n] = 0{,}5\\,x[n] - 0{,}2\\,y[n-1]$. Avec $y[n]$ des deux côtés, l'équation se résout en $y[n] = \\frac{0{,}5}{1{,}2}\\,x[n]$ : ce n'est pas un système récursif (coquille des notes corrigée)."
+    },
+    {
+      "key": "tsig1-linearite-definition",
+      "chap": "Ch. 02 — Systèmes discrets et convolution",
+      "front": "Définition d'un système discret linéaire ?",
+      "back": "Pour toutes entrées $x_1$, $x_2$ et tous scalaires $a_1$, $a_2$ :\n$$T\\bigl[a_1 x_1[n] + a_2 x_2[n]\\bigr] = a_1\\, T\\bigl[x_1[n]\\bigr] + a_2\\, T\\bigl[x_2[n]\\bigr]$$"
+    },
+    {
+      "key": "tsig1-affine-non-lineaire",
+      "chap": "Ch. 02 — Systèmes discrets et convolution",
+      "front": "Pourquoi $y[n] = 0{,}5\\,x[n] + 10$ n'est-il pas linéaire ?",
+      "back": "Une entrée nulle donne une sortie de 10, alors qu'un système linéaire envoie toujours l'entrée nulle sur la sortie nulle. Plus généralement, $a\\,x[n] + b$ n'est linéaire que si $b = 0$."
+    },
+    {
+      "key": "tsig1-invariance-definition",
+      "chap": "Ch. 02 — Systèmes discrets et convolution",
+      "front": "Définition d'un système invariant dans le temps ?",
+      "back": "Un retard de l'entrée produit le même retard de la sortie : pour tout entier $k$ constant, $x[n] \\to y[n] \\Rightarrow x[n-k] \\to y[n-k]$."
+    },
+    {
+      "key": "tsig1-n-fois-x-non-invariant",
+      "chap": "Ch. 02 — Systèmes discrets et convolution",
+      "front": "Le système $y[n] = n\\,x[n]$ est-il invariant ? Justifier.",
+      "back": "Non : l'entrée retardée $x[n-k]$ donne $n\\,x[n-k]$, alors que la sortie retardée vaut $y[n-k] = (n-k)\\,x[n-k]$ ; elles diffèrent dès que $k \\neq 0$."
+    },
+    {
+      "key": "tsig1-convolution-discrete",
+      "chap": "Ch. 02 — Systèmes discrets et convolution",
+      "front": "Sortie d'un SLI discret de réponse impulsionnelle $h[n]$ ?",
+      "back": "$$y[n] = (h \\star x)[n] = \\sum_{k=-\\infty}^{+\\infty} h[k]\\, x[n-k]$$\navec $h[n] = T\\bigl[\\delta[n]\\bigr]$ ; la convolution est commutative."
+    },
+    {
+      "key": "tsig1-convolution-demonstration",
+      "chap": "Ch. 02 — Systèmes discrets et convolution",
+      "front": "Comment démontre-t-on que la sortie d'un SLI est la convolution de l'entrée par $h[n]$ ?",
+      "back": "On décompose l'entrée sur les impulsions, $x[n] = \\sum_k x[k]\\,\\delta[n-k]$, puis la **linéarité** sort la somme et les coefficients de $T$, et l'**invariance** donne $T\\bigl[\\delta[n-k]\\bigr] = h[n-k]$ : $y[n] = \\sum_k x[k]\\,h[n-k]$."
+    },
+    {
+      "key": "tsig1-stabilite-ebsb",
+      "chap": "Ch. 02 — Systèmes discrets et convolution",
+      "front": "Définition de la stabilité d'un système (au sens entrée bornée, sortie bornée) ?",
+      "back": "Toute entrée bornée produit une sortie bornée : $|x[n]| \\leq M_x < \\infty$ pour tout $n$ entraîne $|y[n]| \\leq M_y < \\infty$ pour tout $n$."
+    },
+    {
+      "key": "tsig1-cns-stabilite",
+      "chap": "Ch. 02 — Systèmes discrets et convolution",
+      "front": "Condition nécessaire et suffisante de stabilité d'un SLI discret ?",
+      "back": "La réponse impulsionnelle est absolument sommable :\n$$\\sum_{n=-\\infty}^{+\\infty} \\bigl|h[n]\\bigr| \\leq M_h < \\infty$$"
+    },
+    {
+      "key": "tsig1-stabilite-condition-necessaire",
+      "chap": "Ch. 02 — Systèmes discrets et convolution",
+      "front": "Démonstration du sens « nécessaire » de la condition de stabilité : quelle entrée bornée choisir si $\\sum_k |h[k]| = \\infty$ ?",
+      "back": "$x[n] = \\dfrac{h^*[-n]}{|h[-n]|}$ si $h[-n] \\neq 0$, $0$ sinon (module au plus 1). Alors $y[0] = \\sum_k h[k]\\,x[-k] = \\sum_k |h[k]| = \\infty$ : la sortie n'est pas bornée."
+    },
+    {
+      "key": "tsig1-rif-trois-points-non-causal",
+      "chap": "Ch. 02 — Systèmes discrets et convolution",
+      "front": "$h[n] = \\delta[n+1] + \\delta[n] + \\delta[n-1]$ : implémentation, stabilité, causalité ?",
+      "back": "$y[n] = x[n+1] + x[n] + x[n-1]$. Stable (RIF, $\\sum_n |h[n]| = 3$) mais **non causal** : il utilise l'échantillon futur $x[n+1]$."
+    },
+    {
+      "key": "tsig1-causalite-definition",
+      "chap": "Ch. 02 — Systèmes discrets et convolution",
+      "front": "Définition d'un système causal ?",
+      "back": "La sortie ne peut pas être disponible avant l'entrée : $y[n]$ ne dépend que de l'entrée présente et passée et des sorties passées,\n$$y[n] = T\\bigl[x[n], \\dots, x[n-P],\\ y[n-1], \\dots, y[n-K]\\bigr]$$"
+    },
+    {
+      "key": "tsig1-causalite-sli",
+      "chap": "Ch. 02 — Systèmes discrets et convolution",
+      "front": "Condition de causalité d'un SLI sur $h[n]$, et forme correspondante de la convolution ?",
+      "back": "$h[n] = 0$ pour $n < 0$, d'où\n$$y[n] = \\sum_{k=0}^{+\\infty} h[k]\\, x[n-k]$$\nAttention : la borne $k = 0$ vaut pour cette forme ; dans la forme $\\sum_k x[k]\\,h[n-k]$, c'est la borne supérieure qui devient $k = n$."
+    },
+    {
+      "key": "tsig1-temps-reel-latence",
+      "chap": "Ch. 02 — Systèmes discrets et convolution",
+      "front": "Condition pour qu'un système de traitement fonctionne en temps réel ?",
+      "back": "Sa latence (temps de calcul d'un échantillon de sortie) doit être inférieure à la période d'échantillonnage : $\\tau_\\mathrm{lat} < T_e$. Un système temps réel est causal."
+    },
+    {
+      "key": "tsig1-association-serie-parallele",
+      "chap": "Ch. 02 — Systèmes discrets et convolution",
+      "front": "Réponse impulsionnelle équivalente à deux SLI $h_1$, $h_2$ en série ? en parallèle ?",
+      "back": "En série : $h[n] = (h_1 \\star h_2)[n]$. En parallèle (mêmes entrées, sorties additionnées) : $h[n] = h_1[n] + h_2[n]$."
+    },
+    {
+      "key": "tsig1-longueur-cascade-rif",
+      "chap": "Ch. 02 — Systèmes discrets et convolution",
+      "front": "Longueur de la réponse impulsionnelle de deux RIF de longueurs $L_1$ et $L_2$ mis en cascade ?",
+      "back": "$L_1 + L_2 - 1$ (longueur de $h_1 \\star h_2$)."
+    },
+    {
+      "key": "tsig1-tfsd-definition",
+      "chap": "Ch. 03 — Transformée de Fourier discrète et interprétation fréquentielle des SLI",
+      "front": "Définition de la TFSD d'une séquence $x[n] = x(nT_e)$ ? Pourquoi n'est-elle pas calculable telle quelle ?",
+      "back": "$$X(f) = \\sum_{n=-\\infty}^{+\\infty} x(nT_e)\\, e^{-j2\\pi f n T_e}$$\nLa somme porte sur une infinité d'échantillons et $f$ est une variable continue."
+    },
+    {
+      "key": "tsig1-tfsd-periodique",
+      "chap": "Ch. 03 — Transformée de Fourier discrète et interprétation fréquentielle des SLI",
+      "front": "Quelle est la période de la TFSD $X(f)$, et pourquoi ?",
+      "back": "$f_e$, car $e^{-j2\\pi (f + f_e) n T_e} = e^{-j2\\pi f n T_e}$ : c'est la périodisation du spectre due à l'échantillonnage. Il suffit de la connaître sur un intervalle de largeur $f_e$."
+    },
+    {
+      "key": "tsig1-fenetre-observation",
+      "chap": "Ch. 03 — Transformée de Fourier discrète et interprétation fréquentielle des SLI",
+      "front": "Effet d'une observation sur une durée finie $\\tau$ (fenêtre rectangulaire) sur le spectre d'un cosinus de fréquence $f_0$ ?",
+      "back": "$x_0(t) = x_a(t)\\,w(t)$ donne $X_0(f) = X_a(f) \\star W(f)$, avec $W(f) = \\tau\\,\\operatorname{sinc}(f\\tau)$. Les deux raies deviennent deux sinus cardinaux centrés en $\\pm f_0$, de premier zéro en $f_0 \\pm 1/\\tau$."
+    },
+    {
+      "key": "tsig1-resolution-frequentielle",
+      "chap": "Ch. 03 — Transformée de Fourier discrète et interprétation fréquentielle des SLI",
+      "front": "Quelles sont les deux conséquences du fenêtrage sur le spectre calculé ?",
+      "back": "- résolution fréquentielle limitée : deux raies plus proches que $\\approx 1/\\tau$ se confondent ;\n- lobes secondaires autour de chaque raie (fuite spectrale). Observer plus longtemps ($\\tau$ plus grand) affine les lobes."
+    },
+    {
+      "key": "tsig1-tfd-definition",
+      "chap": "Ch. 03 — Transformée de Fourier discrète et interprétation fréquentielle des SLI",
+      "front": "Définition de la TFD sur $N$ échantillons et $M$ fréquences, et pas fréquentiel ?",
+      "back": "$$X[k] = \\sum_{n=0}^{N-1} x[n]\\, e^{-j2\\pi \\frac{kn}{M}}, \\qquad k \\in [\\![0, M-1]\\!]$$\nobtenue en remplaçant $f$ par $k\\,\\Delta f$ dans la TFSD sur $N$ points, avec $\\Delta f = f_e/M$."
+    },
+    {
+      "key": "tsig1-tfd-differente-tfsd",
+      "chap": "Ch. 03 — Transformée de Fourier discrète et interprétation fréquentielle des SLI",
+      "front": "La TFD et la TFSD sont-elles la même chose ?",
+      "back": "Non (TFD $\\neq$ TFSD). La TFSD porte sur tous les échantillons et donne une fonction continue de $f$ ; la TFD porte sur $N$ échantillons et donne $M$ valeurs, aux fréquences $k f_e/M$."
+    },
+    {
+      "key": "tsig1-zero-padding",
+      "chap": "Ch. 03 — Transformée de Fourier discrète et interprétation fréquentielle des SLI",
+      "front": "Calculer la TFD sur $M > N$ points (*zero padding*) améliore-t-il la résolution fréquentielle ?",
+      "back": "Non : on complète le signal par des zéros, la courbe est plus finement échantillonnée (pas $f_e/M$ plus fin), mais la résolution reste fixée par la durée d'observation $\\tau = N T_e$."
+    },
+    {
+      "key": "tsig1-matlab-axe-frequences",
+      "chap": "Ch. 03 — Transformée de Fourier discrète et interprétation fréquentielle des SLI",
+      "front": "Cosinus de $f_0 = 10$ Hz, $T_e = 0{,}01$ s, $N = 256$, `X = fft(x, 512)` : axe des fréquences pour tracer `fftshift(abs(X))`, et pas de calcul ?",
+      "back": "`f = linspace(-1/(2*Te), 1/(2*Te), 512)` : de $-f_e/2$ à $f_e/2$ ($f_e = 100$ Hz), 512 points. Pas $\\Delta f = f_e/M \\approx 0{,}195$ Hz ; durée $\\tau = 2{,}56$ s, lobes en $\\pm 10$ Hz de premier zéro à $\\pm 0{,}39$ Hz."
+    },
+    {
+      "key": "tsig1-fenetre-blackman",
+      "chap": "Ch. 03 — Transformée de Fourier discrète et interprétation fréquentielle des SLI",
+      "front": "Fenêtre de Blackman comparée à la fenêtre rectangulaire : avantage et inconvénient ?",
+      "back": "Lobe principal plus large (baisse de la résolution fréquentielle), mais lobes secondaires beaucoup plus faibles : une sinusoïde très faible, noyée dans les lobes secondaires avec la fenêtre rectangulaire, devient visible."
+    },
+    {
+      "key": "tsig1-fenetre-hamming",
+      "chap": "Ch. 03 — Transformée de Fourier discrète et interprétation fréquentielle des SLI",
+      "front": "Quelle fenêtre a pour expression $0{,}54 + 0{,}46\\cos\\left(\\frac{2\\pi n}{2M + 1}\\right)$ ?",
+      "back": "La fenêtre de **Hamming** (le support l'appelle « Hanning », autre nom usuel de la fenêtre de Hann, $\\frac12\\left[1 + \\cos\\left(\\frac{2\\pi n}{2M + 1}\\right)\\right]$)."
+    },
+    {
+      "key": "tsig1-y-egal-hx",
+      "chap": "Ch. 03 — Transformée de Fourier discrète et interprétation fréquentielle des SLI",
+      "front": "Relation entrée-sortie d'un SLI dans le domaine fréquentiel ?",
+      "back": "$$Y(f) = H(f)\\, X(f), \\qquad H(f) = \\sum_n h(nT_e)\\, e^{-j2\\pi f n T_e}$$\n$H(f) = |H(f)|\\, e^{j\\operatorname{Arg}(H(f))}$ : réponse en fréquence (module et phase du filtre)."
+    },
+    {
+      "key": "tsig1-retard-tfsd",
+      "chap": "Ch. 03 — Transformée de Fourier discrète et interprétation fréquentielle des SLI",
+      "front": "Théorème du retard pour la TFSD ?",
+      "back": "$$x[n-k] \\longleftrightarrow X(f)\\, e^{-j2\\pi f k T_e}$$\n(en fréquence normalisée : $X(f)\\, e^{-j2\\pi f k}$)."
+    },
+    {
+      "key": "tsig1-calcul-h-deux-methodes",
+      "chap": "Ch. 03 — Transformée de Fourier discrète et interprétation fréquentielle des SLI",
+      "front": "Deux méthodes pour calculer $H(f)$ à partir de $y[n] = x[n] - 0{,}5\\,x[n-1]$ ?",
+      "back": "- méthode 1 : entrée $\\delta[n]$, $h[n] = \\delta[n] - 0{,}5\\,\\delta[n-1]$, puis TFSD de $h$ ;\n- méthode 2 : TFSD des deux membres et théorème du retard, $Y(f) = X(f) - 0{,}5\\,X(f)\\,e^{-j2\\pi f T_e}$, puis $H = Y/X$. Dans les deux cas, $H(f) = 1 - 0{,}5\\, e^{-j2\\pi f T_e}$."
+    },
+    {
+      "key": "tsig1-frequence-normalisee",
+      "chap": "Ch. 03 — Transformée de Fourier discrète et interprétation fréquentielle des SLI",
+      "front": "Définition de la fréquence normalisée et écriture correspondante de $H$ ?",
+      "back": "$f_n = \\dfrac{f}{f_e} = f\\,T_e$, dans $\\left[-\\frac12, \\frac12\\right]$ lorsque $f \\in \\left[-\\frac{f_e}{2}, \\frac{f_e}{2}\\right]$. Alors $H(f_n) = \\sum_n h[n]\\, e^{-j2\\pi f_n n}$ (sans $T_e$) ; on la note souvent simplement $f$."
+    },
+    {
+      "key": "tsig1-moyenne-deux-echantillons",
+      "chap": "Ch. 03 — Transformée de Fourier discrète et interprétation fréquentielle des SLI",
+      "front": "Réponse en fréquence (normalisée) de la moyenne $y[n] = \\frac12\\bigl(x[n] + x[n-1]\\bigr)$ : expression, module, phase, nature ?",
+      "back": "$$H(f) = \\tfrac12\\bigl[1 + e^{-j2\\pi f}\\bigr] = e^{-j\\pi f} \\cos(\\pi f)$$\n$|H(f)| = |\\cos(\\pi f)|$ (1 en 0, nul en $\\pm\\frac12$), phase $-\\pi f$ (linéaire, décroissante) : passe-bas non idéal."
+    },
+    {
+      "key": "tsig1-phase-lineaire-pas-sans-retard",
+      "chap": "Ch. 03 — Transformée de Fourier discrète et interprétation fréquentielle des SLI",
+      "front": "Un filtre à phase linéaire (par exemple la moyenne de deux échantillons) a-t-il un retard de groupe nul ?",
+      "back": "Non : une phase linéaire donne un retard de groupe **constant** (pas de distorsion de phase), pas nul. Pour $\\operatorname{Arg}H = -\\pi f = -\\omega/2$, $\\tau = \\frac12$ échantillon, soit $T_e/2$. Les notes écrivaient « pas de retard de groupe » : erreur corrigée."
+    },
+    {
+      "key": "tsig1-stabilite-module-borne",
+      "chap": "Ch. 03 — Transformée de Fourier discrète et interprétation fréquentielle des SLI",
+      "front": "Que peut-on dire de $|H(f)|$ pour un SLI stable ? La réciproque est-elle vraie ?",
+      "back": "$|H(f)| \\leq \\sum_n |h[n]| \\leq M_h < \\infty$ pour tout $f$ : la réponse en fréquence est bornée. La réciproque est fausse : le passe-bas idéal a un module borné mais un $h[n]$ en sinus cardinal, non absolument sommable."
+    },
+    {
+      "key": "tsig1-reponse-sinusoide",
+      "chap": "Ch. 03 — Transformée de Fourier discrète et interprétation fréquentielle des SLI",
+      "front": "Sortie d'un SLI de réponse $h[n]$ réelle pour l'entrée $x[n] = \\cos(2\\pi f_0 n)$ ?",
+      "back": "$$y[n] = |H(f_0)| \\cos\\bigl(2\\pi f_0 n + \\operatorname{Arg}(H(f_0))\\bigr)$$\nUne sinusoïde reste une sinusoïde de même fréquence, multipliée par le module et déphasée de la phase de $H$ à cette fréquence."
+    },
+    {
+      "key": "tsig1-rif-rii-definition",
+      "chap": "Ch. 04 — Implémentation des SLI et équations aux différences",
+      "front": "Différence entre un filtre RIF et un filtre RII ? Lequel est toujours stable ?",
+      "back": "RIF : réponse impulsionnelle finie, $y[n] = \\sum_{k=0}^{K-1} h[k]\\,x[n-k]$ ; **toujours stable** ($\\sum_n |h[n]|$ est une somme finie), profil fréquentiel faiblement réjecteur. RII : réponse impulsionnelle infinie, réalisée par récursion (sorties passées) avec un nombre fini d'opérations."
+    },
+    {
+      "key": "tsig1-derivee-discrete",
+      "chap": "Ch. 04 — Implémentation des SLI et équations aux différences",
+      "front": "Approximation discrète de la dérivée donnée en cours ? Est-elle causale ?",
+      "back": "$h[n] = \\delta[n+1] - \\delta[n]$, soit $x[n+1] - x[n]$ (au facteur $1/T_e$ près) : **non causale** (échantillon futur). Version causale : $y[n] = x[n] - x[n-1]$. Masques : ordre 1 $[1\\ \\ {-1}]$, ordre 2 $[1\\ \\ {-2}\\ \\ 1]$."
+    },
+    {
+      "key": "tsig1-equation-differences",
+      "chap": "Ch. 04 — Implémentation des SLI et équations aux différences",
+      "front": "Forme générale (causale) de l'équation aux différences ?",
+      "back": "$$\\sum_{k=0}^{K-1} c_k\\, y[n-k] = \\sum_{l=0}^{L-1} d_l\\, x[n-l]$$\nCombinaison à coefficients constants d'échantillons décalés, approximation discrète d'une équation différentielle."
+    },
+    {
+      "key": "tsig1-reconnaitre-rif-rii",
+      "chap": "Ch. 04 — Implémentation des SLI et équations aux différences",
+      "front": "$y[n] = x[n] + b_1 x[n-1] - a_1 y[n-1] - a_2 y[n-2]$ : RIF ou RII ? « Ne dépend que du présent et du passé » suffit-il à conclure ?",
+      "back": "RII : la récursion sur les sorties passées $y[n-1]$, $y[n-2]$ (pôles non nuls) donne une réponse impulsionnelle infinie. « Ne dépend que du présent et du passé » caractérise un filtre **causal**, pas un RIF (erreur du corrigé 2023 du TD 3)."
+    },
+    {
+      "key": "tsig1-h-z-fraction",
+      "chap": "Ch. 04 — Implémentation des SLI et équations aux différences",
+      "front": "Fonction de transfert $H(z)$ associée à l'équation aux différences $\\sum_k c_k\\, y[n-k] = \\sum_l d_l\\, x[n-l]$ ?",
+      "back": "$$H(z) = \\frac{\\sum_l d_l\\, z^{-l}}{\\sum_k c_k\\, z^{-k}} = \\frac{N(z)}{D(z)}$$\nSur le cercle unité ($z = e^{j2\\pi f}$, $f$ normalisée), on retrouve $H(f)$."
+    },
+    {
+      "key": "tsig1-transformee-z-definition",
+      "chap": "Ch. 04 — Implémentation des SLI et équations aux différences",
+      "front": "Définition de la transformée en $z$ de $h[n]$, et lien avec la transformée de Fourier ?",
+      "back": "$$H(z) = \\sum_{n=-\\infty}^{+\\infty} h[n]\\, z^{-n}, \\qquad z \\in \\mathbb{C}$$\nPour $z = e^{j2\\pi f}$, on retrouve la TF : le cercle unité est le « lieu de la transformée de Fourier »."
+    },
+    {
+      "key": "tsig1-stabilite-zone-convergence",
+      "chap": "Ch. 04 — Implémentation des SLI et équations aux différences",
+      "front": "Condition de stabilité d'un SLI exprimée sur la zone de convergence de $H(z)$ ?",
+      "back": "Stable si et seulement si la zone de convergence **contient le cercle unité** : $\\mathcal{C}_1 \\subset \\mathrm{ROC}(H)$ (et non l'inverse, une zone causale étant l'extérieur d'un disque)."
+    },
+    {
+      "key": "tsig1-zone-convergence-causal",
+      "chap": "Ch. 04 — Implémentation des SLI et équations aux différences",
+      "front": "Forme de la zone de convergence de $H(z)$ pour un système causal ?",
+      "back": "L'extérieur d'un disque : $|z| > \\max_k |p_k|$ (cercle passant par le pôle de plus grand module), car la majoration $\\sum_{n \\geq 0} |h[n]|\\, r^{-n}$ décroît quand $r = |z|$ augmente."
+    },
+    {
+      "key": "tsig1-stabilite-poles",
+      "chap": "Ch. 04 — Implémentation des SLI et équations aux différences",
+      "front": "Condition de stabilité d'un système causal exprimée sur ses pôles ?",
+      "back": "$|p_k| < 1$ pour tout $k$ : tous les pôles sont à l'intérieur du cercle unité (disque unité ouvert). Justification : $h[n] = \\sum_k A_k\\, p_k^n\\, u[n]$ est absolument sommable exactement dans ce cas."
+    },
+    {
+      "key": "tsig1-retard-transformee-z",
+      "chap": "Ch. 04 — Implémentation des SLI et équations aux différences",
+      "front": "Théorème du retard pour la transformée en $z$ ?",
+      "back": "$$x[n-k] \\xrightarrow{\\ \\mathrm{TZ}\\ } z^{-k}\\, X(z)$$\ncar $\\sum_n x[n-k]\\, z^{-n} = \\sum_n x[n]\\, z^{-n-k}$."
+    },
+    {
+      "key": "tsig1-cellule-ordre-1",
+      "chap": "Ch. 04 — Implémentation des SLI et équations aux différences",
+      "front": "Cellule d'ordre 1 $y[n] = \\alpha\\, y[n-1] + x[n]$ : $H(z)$, zone de convergence, réponse impulsionnelle, stabilité ?",
+      "back": "$H(z) = \\dfrac{1}{1 - \\alpha z^{-1}}$, pour $|z| > |\\alpha|$ ; $h[n] = \\alpha^n u[n]$ (RII) ; stable si et seulement si $|\\alpha| < 1$ ($\\alpha$ est le pôle)."
+    },
+    {
+      "key": "tsig1-tz-exponentielle",
+      "chap": "Ch. 04 — Implémentation des SLI et équations aux différences",
+      "front": "Transformée en $z$ de $\\alpha^n u[n]$ et zone de convergence ?",
+      "back": "$$\\sum_{n=0}^{+\\infty} \\alpha^n z^{-n} = \\frac{1}{1 - \\alpha z^{-1}} = \\frac{z}{z - \\alpha}, \\qquad |z| > |\\alpha|$$"
+    },
+    {
+      "key": "tsig1-factorisation-poles-zeros",
+      "chap": "Ch. 04 — Implémentation des SLI et équations aux différences",
+      "front": "Forme factorisée de $H(z) = N(z)/D(z)$ en pôles et zéros ?",
+      "back": "$$H(z) = \\frac{d_0}{c_0}\\, \\frac{\\prod_l \\bigl(1 - z_l\\, z^{-1}\\bigr)}{\\prod_k \\bigl(1 - p_k\\, z^{-1}\\bigr)}$$\n$z_l$ : zéros (racines de $N$), $p_k$ : pôles (racines de $D$). $N$ de degré $L-1$ en $z^{-1}$ a $L-1$ zéros (les bornes des notes, de $0$ à $L-1$, en comptaient un de trop)."
+    },
+    {
+      "key": "tsig1-lecture-geometrique-module",
+      "chap": "Ch. 04 — Implémentation des SLI et équations aux différences",
+      "front": "Comment lire l'allure de $|H(f)|$ sur un diagramme pôles-zéros ?",
+      "back": "$|1 - p\\,e^{-j2\\pi f}| = |e^{j2\\pi f} - p|$ est la distance entre le point $e^{j2\\pi f}$ du cercle unité et $p$ : le gain est **grand près d'un pôle** et **nul sur un zéro** placé sur le cercle unité. On parcourt le cercle de $f = 0$ ($z = 1$) à $f = \\frac12$ ($z = -1$)."
+    },
+    {
+      "key": "tsig1-module-facteur-elementaire",
+      "chap": "Ch. 04 — Implémentation des SLI et équations aux différences",
+      "front": "Module au carré du facteur $1 - \\alpha\\, e^{-j\\omega}$, avec $\\alpha = b\\, e^{j\\theta}$ ?",
+      "back": "$$\\bigl|1 - \\alpha\\, e^{-j\\omega}\\bigr|^2 = 1 - 2b\\cos(\\omega - \\theta) + b^2$$\nminimal, égal à $(1 - b)^2$, pour $\\omega = \\theta$ : un pôle proche du cercle donne un pic de gain à la fréquence $\\omega = \\operatorname{Arg}(\\alpha)$."
+    },
+    {
+      "key": "tsig1-phase-facteur-elementaire",
+      "chap": "Ch. 04 — Implémentation des SLI et équations aux différences",
+      "front": "Phase du facteur $1 - \\alpha\\, e^{-j\\omega}$, avec $\\alpha = b\\, e^{j\\theta}$ et $b < 1$ ?",
+      "back": "$$\\operatorname{Arg}\\bigl(1 - \\alpha\\, e^{-j\\omega}\\bigr) = \\operatorname{Arctan}\\frac{b\\sin(\\omega - \\theta)}{1 - b\\cos(\\omega - \\theta)}$$\n(partie réelle $1 - b\\cos(\\omega - \\theta) > 0$, partie imaginaire $+b\\sin(\\omega - \\theta)$ ; les notes 2023 avaient un signe moins, corrigé)."
+    },
+    {
+      "key": "tsig1-pole-origine-rif",
+      "chap": "Ch. 04 — Implémentation des SLI et équations aux différences",
+      "front": "$H(z) = 1 + z^{-1}$ a-t-il des pôles ?",
+      "back": "Oui, un pôle simple en $z = 0$ : $1 + z^{-1} = \\dfrac{z + 1}{z}$ (et $(1 + z^{-1})^2$ a un pôle double en 0). Ces pôles à l'origine n'influent ni sur la stabilité ni sur $|H(f)|$, mais figurent sur le diagramme pôles-zéros. Zéro en $z = -1$."
+    },
+    {
+      "key": "tsig1-discriminant-pas-stabilite",
+      "chap": "Ch. 04 — Implémentation des SLI et équations aux différences",
+      "front": "$H(z) = \\dfrac{1}{1 - 0{,}94\\, z^{-1} + 0{,}5\\, z^{-2}}$ : le discriminant $\\Delta < 0$ indique-t-il une instabilité ?",
+      "back": "Non : $\\Delta \\approx -1{,}12 < 0$ signifie seulement que les pôles sont complexes conjugués ($0{,}47 \\pm 0{,}53j$). Leur module vérifie $|p|^2 = 0{,}5 < 1$ : le filtre est **stable**."
+    },
+    {
+      "key": "tsig1-methode-equation-h-n",
+      "chap": "Ch. 04 — Implémentation des SLI et équations aux différences",
+      "front": "Méthode pour passer d'une équation aux différences (RII) à la réponse impulsionnelle $h[n]$ ?",
+      "back": "- transformée en $z$ des deux membres (théorème du retard), d'où $H(z) = N(z)/D(z)$ ;\n- pôles (racines de $D$), stabilité si $|p_k| < 1$ ;\n- éléments simples $H(z) = \\sum_k \\frac{A_k\\, z}{z - p_k}$ (décomposer $H(z)/z$) ;\n- $h[n] = \\sum_k A_k\\, p_k^n\\, u[n]$, à contrôler sur $h[0]$, $h[1]$ par la récurrence."
+    },
+    {
+      "key": "tsig1-exemple-complet-h-n",
+      "chap": "Ch. 04 — Implémentation des SLI et équations aux différences",
+      "front": "$y[n] + \\frac14 y[n-1] - \\frac38 y[n-2] = x[n]$ : pôles, stabilité et $h[n]$ ?",
+      "back": "$H(z) = \\dfrac{z^2}{(z + \\frac34)(z - \\frac12)}$ : pôles $-\\frac34$ et $\\frac12$, stable (zéro double en 0).\n$$h[n] = \\left[\\frac25 \\Bigl(\\frac12\\Bigr)^n + \\frac35 \\Bigl(-\\frac34\\Bigr)^n\\right] u[n]$$\nContrôle : $h[0] = 1$, $h[1] = -\\frac14$."
+    },
+    {
+      "key": "tsig1-changement-z-moins-z",
+      "chap": "Ch. 04 — Implémentation des SLI et équations aux différences",
+      "front": "Que deviennent les pôles et $h[n]$ quand on change le signe du coefficient de $y[n-1]$ dans une équation d'ordre 2 (substitution $z \\to -z$) ?",
+      "back": "Les pôles changent de signe et $h[n]$ est multipliée par $(-1)^n$. Exemple : pôles $-\\frac34$, $\\frac12$ deviennent $\\frac34$, $-\\frac12$, et $h[n] = \\bigl[\\frac35 (\\frac34)^n + \\frac25 (-\\frac12)^n\\bigr] u[n]$."
+    },
+    {
+      "key": "tsig1-distorsion-phase",
+      "chap": "Ch. 05 — SLI et représentation en phase",
+      "front": "Pourquoi un filtre de module constant peut-il quand même déformer un signal $\\cos(2\\pi f_0 n) + \\cos(2\\pi f_1 n)$ ?",
+      "back": "Chaque composante est retardée de $k_i = -\\dfrac{\\operatorname{Arg}(H(f_i))}{2\\pi f_i}$ échantillons (retard de phase). Si $k_0 \\neq k_1$, les composantes subissent des retards différents : c'est la **distorsion de phase**, même si $|H(f_0)| = |H(f_1)| = 1$."
+    },
+    {
+      "key": "tsig1-retard-groupe-definition",
+      "chap": "Ch. 05 — SLI et représentation en phase",
+      "front": "Définition du retard de groupe, et unité ?",
+      "back": "$$\\tau(H) = -\\frac{\\mathrm{d}\\operatorname{Arg}\\bigl(H(\\omega)\\bigr)}{\\mathrm{d}\\omega}, \\qquad \\omega = 2\\pi f$$\nAvec $\\omega$ normalisée, $\\tau$ est en échantillons ; on le multiplie par $T_e$ pour l'avoir en secondes."
+    },
+    {
+      "key": "tsig1-retard-groupe-phase-lineaire",
+      "chap": "Ch. 05 — SLI et représentation en phase",
+      "front": "Retard de groupe d'un filtre de phase $\\operatorname{Arg}(H(f)) = -2\\pi D f + \\beta$ ?",
+      "back": "Constant : $-2\\pi D f + \\beta = -D\\omega + \\beta$ donne $\\tau = D$ échantillons. Phase linéaire $\\iff$ retard de groupe constant : pas de distorsion de phase."
+    },
+    {
+      "key": "tsig1-filtre-phase-lineaire",
+      "chap": "Ch. 05 — SLI et représentation en phase",
+      "front": "Forme d'un filtre à phase linéaire, et rôle du facteur $e^{-j2\\pi D f}$ ?",
+      "back": "$$H(f) = e^{j(-2\\pi D f + \\beta)}\\, \\tilde{H}(f)$$\n$\\tilde H$ est à phase nulle (réelle), de réponse $\\tilde h[n]$ symétrique autour de 0, donc non causale ; le facteur $e^{-j2\\pi D f}$ la décale de $D$ échantillons et rend $h[n]$ causale (cas d'un RIF)."
+    },
+    {
+      "key": "tsig1-rif-phase-lineaire-symetrie",
+      "chap": "Ch. 05 — SLI et représentation en phase",
+      "front": "Condition sur les coefficients d'un RIF $h[0], \\dots, h[M]$ pour qu'il soit à phase linéaire ? Retard de groupe ?",
+      "back": "$$h[n] = \\pm\\, h[M - n]$$\n(réponse symétrique ou antisymétrique). Pour une réponse symétrique de longueur $M + 1$, le retard de groupe vaut $D = M/2$ échantillons."
+    },
+    {
+      "key": "tsig1-zeros-paires-inverses",
+      "chap": "Ch. 05 — SLI et représentation en phase",
+      "front": "Propriété des zéros d'un RIF à phase linéaire, et démonstration ?",
+      "back": "Ils vont par paires $\\{z_l, z_l^{-1}\\}$. Si $h[n] = h[M-n]$, le changement d'indice $m = M - n$ donne $H(z) = z^{-M} H(z^{-1})$ ; donc $H(z_l) = 0$ avec $z_l \\neq 0$ entraîne $H(z_l^{-1}) = 0$."
+    },
+    {
+      "key": "tsig1-phase-nulle-symetrie",
+      "chap": "Ch. 05 — SLI et représentation en phase",
+      "front": "Pourquoi une réponse $\\tilde h$ réelle et symétrique ($\\tilde h[-2] = \\tilde h[2]$) donne-t-elle une TF réelle ? Et si elle est antisymétrique ?",
+      "back": "Les termes d'indices opposés se regroupent : $\\tilde h[-2]\\, e^{j4\\pi f} + \\tilde h[2]\\, e^{-j4\\pi f} = 2\\,\\tilde h[2]\\cos(4\\pi f)$, réel (phase nulle). Antisymétrique : $-2j\\,\\tilde h[2]\\sin(4\\pi f)$, imaginaire pur, d'où une phase constante de $\\pm\\frac{\\pi}{2}$."
+    },
+    {
+      "key": "tsig1-gabarit-rif-symetrique",
+      "chap": "Ch. 05 — SLI et représentation en phase",
+      "front": "RIF causal symétrique de longueur 5 ($h[n] = h[4-n]$) avec $|H(e^{j0})| = 0$, $|H(e^{j\\pi/2})| = 1$, $|H(e^{j\\pi})| = 0$ : coefficients et module ?",
+      "back": "$H(\\omega) = e^{-j2\\omega}\\bigl[2h[0]\\cos 2\\omega + 2h[1]\\cos\\omega + h[2]\\bigr]$ ; les conditions donnent $h[1] = 0$ et $h[2] = -2h[0]$ (signes opposés), d'où $h = \\pm\\bigl(\\frac14, 0, -\\frac12, 0, \\frac14\\bigr)$. $|H(\\omega)| = \\sin^2\\omega$ : passe-bande centré sur $f_e/4$."
+    },
+    {
+      "key": "tsig1-egalite-modules-zero-inverse",
+      "chap": "Ch. 05 — SLI et représentation en phase",
+      "front": "Avec $0 < a, b < 1$, montrer que $H_1(z) = \\dfrac{z - b}{z + a}$ et $H_2(z) = \\dfrac{bz - 1}{z + a}$ ont le même module.",
+      "back": "Sur le cercle unité, il suffit de comparer les numérateurs :\n$$|e^{j\\omega} - b|^2 = (\\cos\\omega - b)^2 + \\sin^2\\omega = 1 - 2b\\cos\\omega + b^2$$\n$$|b e^{j\\omega} - 1|^2 = (b\\cos\\omega - 1)^2 + b^2\\sin^2\\omega = 1 - 2b\\cos\\omega + b^2$$\nUn zéro en $b$ ou en $1/b$ donne le même module."
+    },
+    {
+      "key": "tsig1-passe-tout-ordre-1",
+      "chap": "Ch. 05 — SLI et représentation en phase",
+      "front": "Passe-tout du premier ordre reliant $H_2(z) = \\dfrac{bz - 1}{z + a}$ à $H_1(z) = \\dfrac{z - b}{z + a}$ ?",
+      "back": "$$A(z) = \\frac{b z - 1}{z - b}, \\qquad H_2 = H_1\\, A$$\n$|A(\\omega)| = 1$ pour tout $\\omega$ (zéro en $1/b$, pôle en $b$)."
+    },
+    {
+      "key": "tsig1-retards-additifs",
+      "chap": "Ch. 05 — SLI et représentation en phase",
+      "front": "Retard de groupe d'une cascade $H_2 = H_1\\, A$ ?",
+      "back": "Les phases s'ajoutent, donc les retards de groupe aussi : $r_{H_2} = r_{H_1} + r_A$."
+    },
+    {
+      "key": "tsig1-retard-groupe-passe-tout",
+      "chap": "Ch. 05 — SLI et représentation en phase",
+      "front": "Retard de groupe du passe-tout $A(z) = \\dfrac{bz - 1}{z - b}$, $0 < b < 1$, et signe ?",
+      "back": "$$r_A = \\frac{1 - b^2}{1 - 2b\\cos\\omega + b^2} \\geq 0$$\n(dérivées d'arctangentes ; le dénominateur vaut $|e^{j\\omega} - b|^2 > 0$)."
+    },
+    {
+      "key": "tsig1-retard-groupe-minimum",
+      "chap": "Ch. 05 — SLI et représentation en phase",
+      "front": "Entre deux filtres de même module, l'un avec un zéro en $b$, l'autre en $1/b$ ($0 < b < 1$), lequel a le plus petit retard de groupe ?",
+      "back": "Celui dont le zéro est à l'intérieur du cercle unité ($b$) : $r_{H_2} = r_{H_1} + r_A$ avec $r_A \\geq 0$, donc $r_{H_2} \\geq r_{H_1}$."
+    },
+    {
+      "key": "tsig1-minimum-phase-definition",
+      "chap": "Ch. 05 — SLI et représentation en phase",
+      "front": "Définition d'un filtre à minimum de phase ?",
+      "back": "Un filtre dont les **zéros sont à l'intérieur du cercle unité** (les notes 2023 ajoutent les pôles, ce qui revient au même pour un filtre causal stable). À module donné, il a le retard de groupe minimal."
+    },
+    {
+      "key": "tsig1-decomposition-min-passe-tout",
+      "chap": "Ch. 05 — SLI et représentation en phase",
+      "front": "Décomposition d'un filtre quelconque en minimum de phase et passe-tout : forme et méthode ?",
+      "back": "$H(z) = H_\\mathrm{min}(z)\\, A(z)$, $|A| = 1$. Chaque zéro $z_0$ de $H$ hors du cercle unité est remplacé dans $H_\\mathrm{min}$ par $1/z_0^*$ (à l'intérieur) ; le passe-tout $A$ compense. $|H_\\mathrm{min}| = |H|$ à un facteur constant près."
+    }
+  ]
 }

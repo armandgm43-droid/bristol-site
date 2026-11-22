@@ -1,0 +1,180 @@
+# Flashcards — AUTO1, chapitre 5 : Commande à temps discret et synthèse fréquentielle d'un régulateur discret.
+# Générées le 2026-11-21 à partir du cours validé (validation déléguée par Armand). Format : conventions.md § 10.
+matiere: auto1
+chapitre: 5
+cours: cours/05-commande-temps-discret-synthese.qmd
+ids-retires: []
+cartes:
+
+  - id: auto1-modeles-can-cna
+    type: propriete
+    question: |
+      Modèles du CAN et du CNA dans le schéma d'étude d'une commande numérique ?
+    reponse: |
+      CAN : échantillonneur de période $T$. CNA : échantillonneur de même période suivi d'un bloqueur d'ordre zéro $B_0(p)$.
+    ref: sec-schema-etude-numerique
+    source: officiel
+
+  - id: auto1-bloqueur-ordre-zero
+    type: formule
+    question: |
+      Rôle et transmittance du bloqueur d'ordre zéro ?
+    reponse: |
+      Il maintient la commande constante entre $mT$ et $(m+1)T$ ; $b_0(t) = u(t) - u(t-T)$ (échelons), d'où
+      $$B_0(p) = \frac{1 - e^{-Tp}}{p}$$
+    ref: eq-bloqueur-ordre-zero
+    source: officiel
+
+  - id: auto1-g0z-procede-echantillonne
+    type: formule
+    question: |
+      Transmittance discrète $G_0(z)$ du procédé vu du calculateur ?
+    reponse: |
+      $$G_0(z) = \mathcal{Z}\{B_0(p)G(p)\} = (1 - z^{-1})\,\mathcal{Z}\left\{\frac{G(p)}{p}\right\}$$
+    ref: eq-g0z
+    source: officiel
+
+  - id: auto1-bloqueur-retard
+    type: propriete
+    question: |
+      À quel retard équivaut le bloqueur d'ordre zéro ? Conséquence sur la phase ?
+    reponse: |
+      Environ $T/2$ : déphasage $-\omega T/2$ (dans l'exemple, $-2°$ à $\omega_u = 6$ rad/s avec $T = 0{,}01$ s).
+    ref: sec-schema-etude-numerique
+    source: complement
+
+  - id: auto1-ft-boucle-discrete
+    type: formule
+    question: |
+      Fonction de transfert discrète d'une boucle à retour unitaire avec bloqueur et procédé $G(p)$ ($C = 1$) ?
+    reponse: |
+      $$H(z) = \frac{\mathcal{Z}[B_0(p)G(p)]}{1 + \mathcal{Z}[B_0(p)G(p)]}$$
+      Avec un régulateur $C(z)$ : remplacer $\mathcal{Z}[B_0G]$ par $C(z)\,\mathcal{Z}[B_0G]$.
+    ref: eq-h-discrete
+    source: notes-externes
+
+  - id: auto1-td4-periode-mal-choisie
+    type: exercice
+    question: |
+      TD 4 : $G(p) = 2/(p(1 + 0{,}1p))$, $T = 0{,}1$ s. Allure de la réponse indicielle et conclusion ?
+    reponse: |
+      Réponse oscillatoire amortie (1,26 puis 1,40, environ 40 % de dépassement, 4 échantillons par pseudo-période), erreur statique nulle. $f_c = 1{,}6$ Hz et $f_e = 10$ Hz : $f_e$ n'est pas $\gg f_c$, période mal choisie.
+    ref: sec-td4-boucle
+    source: notes-externes
+
+  - id: auto1-transformation-delta
+    type: definition
+    question: |
+      Transformation en $\Delta$ : définition et usage ?
+    reponse: |
+      $\Delta(z) = \frac{1 - z^{-1}}{T}$ (différence finie du dérivateur) ; on remplace $p$ par $\Delta(z)$ dans un correcteur continu : $C_\Delta(z^{-1}) = C\left(\frac{1 - z^{-1}}{T}\right)$.
+    ref: def-transformation-delta
+    source: officiel
+
+  - id: auto1-limites-delta
+    type: condition
+    question: |
+      Deux problèmes de l'approximation en $\Delta$, et condition d'emploi ?
+    reponse: |
+      $C_\Delta$ n'est qu'une approximation de $C(p)$ ; le procédé vu du calculateur est $G_0(z)$, pas $G(p)$. Il faut échantillonner assez vite pour que $C_\Delta(e^{j\omega T}) \approx C(j\omega)$ et $G_0(e^{j\omega T}) \approx G(j\omega)$ dans la zone de travail.
+    ref: sec-synthese-delta
+    source: officiel
+
+  - id: auto1-equation-recurrente
+    type: formule
+    question: |
+      Équation récurrente associée à $C(z^{-1}) = \frac{\sum_n a_n z^{-n}}{1 + \sum_d b_d z^{-d}}$ ?
+    reponse: |
+      $$u[kT] = -\sum_{d=1}^{D} b_d\,u[(k-d)T] + \sum_{n=0}^{N} a_n\,\varepsilon[(k-n)T]$$
+    ref: eq-equation-recurrente
+    source: notes-externes
+
+  - id: auto1-exemple-delta-pd
+    type: exercice
+    question: |
+      $G = 40/(p(p+2{,}5))$, $\omega_u = 6$ rad/s, $M_\varphi = 60°$, $T = 0{,}01$ s, méthode $\Delta$ : correcteur continu et équation récurrente ?
+    reponse: |
+      $\operatorname{Arg} G = -157°$, $\phi_m = 37°$, $a = 4$ : $C(p) = 0{,}49\,\frac{1 + p/3}{1 + p/12}$ ; $u[kT] = 0{,}8929\,u[(k-1)T] + 1{,}8025\,\varepsilon[kT] - 1{,}75\,\varepsilon[(k-1)T]$.
+    ref: eq-recurrente-delta
+    source: notes-externes
+
+  - id: auto1-transformation-w
+    type: definition
+    question: |
+      Transformation en W (bilinéaire) : relations et pseudo-pulsation ?
+    reponse: |
+      $z = \frac{1+w}{1-w}$, $w = \frac{1 - z^{-1}}{1 + z^{-1}}$, $w = j\nu$ avec $\nu = \tan\left(\frac{\omega T}{2}\right) = \tan\left(\pi\frac{\omega}{\omega_e}\right)$, sans unité.
+    ref: def-transformation-w
+    source: officiel
+
+  - id: auto1-repere-nu-1
+    type: propriete
+    question: |
+      À quelle pulsation correspond $\nu = 1$ ? Comment se comparent les échelles $\nu$ et $\omega$ ?
+    reponse: |
+      $\omega = \omega_e/4$ (repère indépendant de $T$ et du procédé). En dessous, $\nu \approx \frac{\pi}{\omega_e}\omega$ : décades conservées à un facteur près ; au-dessus, plus de correspondance ($\nu \to \infty$ en $\omega_e/2$).
+    ref: sec-transformation-w
+    source: notes-externes
+
+  - id: auto1-interet-transformation-w
+    type: raisonnement
+    question: |
+      Qu'apporte la transformation en W par rapport à l'approximation en $\Delta$ ?
+    reponse: |
+      On travaille sur le vrai procédé échantillonné $G_0(z)$, bloqueur compris, sans approximation : le cercle unité devient l'axe imaginaire, et les outils continus (Bode, marges, PIDF) s'appliquent à $G_0(j\nu)$.
+    ref: sec-transformation-w
+    source: officiel
+
+  - id: auto1-transformation-tustin
+    type: definition
+    question: |
+      Transformation de Tustin : relations et pulsation $\nu'$ ?
+    reponse: |
+      $z = \frac{1 + \frac{T}{2}w'}{1 - \frac{T}{2}w'}$, $w' = \frac{2}{T}\frac{1 - z^{-1}}{1 + z^{-1}}$, $\nu' = \frac{2}{T}\tan\left(\frac{\omega T}{2}\right)$, véritable pulsation en rad/s ; $\nu' \approx \omega$ en dessous de $\omega_e/\pi$.
+    ref: def-transformation-tustin
+    source: officiel
+
+  - id: auto1-lien-w-tustin
+    type: relation
+    question: |
+      Lien entre les variables $w$ (W) et $w'$ (Tustin) ?
+    reponse: |
+      $w = w'\,T/2$ (et $\nu' = \frac{2}{T}\nu$) : un correcteur synthétisé en $w$ ou en $w'$ donne le même $C(z^{-1})$.
+    ref: sec-transformation-tustin
+    source: notes-externes
+
+  - id: auto1-methodologie-w-tustin
+    type: methode
+    question: |
+      Étapes de la synthèse d'un correcteur numérique par transformation en W ou de Tustin ?
+    reponse: |
+      $G(p)$ → $G_0(p) = B_0G$ → $G_0(z) = \mathcal{Z}\{B_0G\}$ → $G_0(w)$ → $C(w)$ par les méthodes continues → $C(z^{-1})$ par la transformation inverse → équation récurrente implantée.
+    ref: sec-methodologie-w
+    source: officiel
+
+  - id: auto1-stabilite-pseudo-continu
+    type: condition
+    question: |
+      Comment étudier la stabilité d'une boucle discrète avec la transformation en W ?
+    reponse: |
+      Dans le domaine pseudo-continu, avec les critères habituels : stable si $|G_0(j\nu_u)|_\mathrm{dB} = 0$ dB avec $|\operatorname{Arg} G_0(j\nu_u)| < 180°$ (ou gain $< 0$ dB là où l'argument vaut $-180°$).
+    ref: sec-stabilite-pseudo-continu
+    source: officiel
+
+  - id: auto1-zero-instable-g0w
+    type: piege
+    question: |
+      Quel zéro particulier apparaît dans $G_0(w)$ d'un procédé précédé d'un bloqueur ?
+    reponse: |
+      Un zéro instable en $w = 1$ (facteur $1 - w$), dû au bloqueur : il ajoute du déphasage (exemple : $G_0(w) = 0{,}08\frac{(1 - w)(1 + w/240)}{w(1 + w/0{,}0125)}$).
+    ref: sec-exemple-w-tustin
+    source: officiel
+
+  - id: auto1-exemple-tustin-resultat
+    type: exercice
+    question: |
+      Même procédé et cahier des charges, $T = 0{,}01$ s, transformation en W ou de Tustin : déphasage de $G_0$ à $\nu'_u = 6$ et équation récurrente ?
+    reponse: |
+      $\operatorname{Arg} G_0 = -159°$ (2° de plus qu'en $\Delta$, apportés par le bloqueur), $\phi_m = 39°$, $a = 4{,}4$, $C_0 = 0{,}46$ ; $u[kT] = 0{,}8816\,u[(k-1)T] + 1{,}9314\,\varepsilon[kT] - 1{,}8769\,\varepsilon[(k-1)T]$.
+    ref: sec-exemple-w-tustin
+    source: notes-externes

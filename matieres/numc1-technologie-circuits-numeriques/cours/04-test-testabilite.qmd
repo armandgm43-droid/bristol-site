@@ -1,0 +1,348 @@
+---
+title: "Test et testabilité des circuits intégrés numériques"
+matiere: numc1
+chapitre: 4
+enseignants: ["Sylvie Renaud"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-19
+sources:
+  - id: test
+    fichier: support/test-ci-numeriques-2024.pdf
+    nature: officielle
+    version: "« Test des circuits intégrés numériques », 12-11-2024 (2 diapositives par page ; page de titre « EN202 »)"
+    pages: "1-13"
+  - id: td-test
+    fichier: td/tcin-test-testabilite.pdf
+    nature: officielle
+    version: "EN208, TD « Testabilité des circuits intégrés numériques » (en-tête « TD4 »)"
+    pages: "1-3"
+  - id: corrige-2023-test
+    fichier: corriges/2023-td05-testabilite.pdf
+    nature: externe
+    version: "corrigé manuscrit d'un ancien élève (promotion 2023)"
+    pages: "1-3"
+---
+
+{{< include /_macros.qmd >}}
+
+Un circuit fabriqué peut être défectueux même si sa conception est juste. Le **test** consiste à appliquer des entrées au circuit fabriqué et à comparer les sorties mesurées aux sorties prévues ; il se **prépare pendant la conception** (*Design For Test*, DFT) et se **réalise après la fabrication**. Ce chapitre présente la différence entre vérification et test, les défauts et les fautes, les méthodes et le coût du test, les techniques de DFT (*scan design*, JTAG, BIST) et l'économie du test (rendement, couverture, taux de défauts).
+
+## Test et vérification {#sec-test-verification}
+
+Le test s'insère dans le flot de conception d'un ASIC ([chapitre 3](03-conception-circuits-integres.qmd#sec-flot-asic)) en parallèle de la **vérification** [test, p. 2] : la vérification s'appuie sur des simulations (comportementale, avec *timing*, post-*layout*…) ; le test, sur des **modèles de fautes**, une **simulation du test** et des **vecteurs de test**, qui sont des livrables de la conception.
+
+::: {#def-test-ci}
+## Test d'un circuit intégré
+
+**Principe** : appliquer des entrées et comparer les sorties mesurées avec les sorties prévues [test, p. 2]. Le test est **préparé pendant la conception** et **réalisé après la fabrication**. Il détecte les **défauts de fabrication** (il est donc lié à la technologie de fabrication).
+:::
+
+Rôles [test, p. 2] :
+
+- le **concepteur** réalise un circuit **testable** (*Design for Test*, DFT) et fournit les informations pour le tester ;
+- le **fabricant** fournit des **modèles de défauts** de fabrication ;
+- le **client** achète un **taux de testabilité** (X % de garantie de détecter Y % des défauts).
+
+| | Vérification | Test |
+|---|---|---|
+| Objet | les fonctions développées sont correctes | les circuits fabriqués sont corrects |
+| Moyens | simulation, émulation, preuve formelle | 1) « génération du test » par logiciel, en phase de conception ; 2) « test » par mesure sur les circuits fabriqués |
+| Fréquence | 1 fois, durant la conception | $n$ fois (1 fois pour chaque circuit fabriqué) |
+| Évalue | la qualité de la conception | la qualité de conception + fabrication |
+
+: Vérification et test [test, p. 3]. {#tbl-verification-test}
+
+## Défauts, erreurs et fautes {#sec-defauts-fautes}
+
+::: {#def-defaut-erreur-faute}
+## Défaut, erreur, faute
+
+[test, p. 3]
+
+- **Défaut** (*defect*) : imperfection du circuit = différence entre ce qui est prévu et ce qui est fabriqué.
+- **Erreur** (*error*) : signal incorrect généré par le circuit. L'erreur est un **effet** dont le défaut est la **cause**.
+- **Faute** (*fault*) : imperfection d'un état ou d'une fonction du circuit = **impact fonctionnel** du défaut.
+:::
+
+Origines des défauts [test, p. 3] : défauts du **procédé** (lors d'une étape de fabrication : masque, dopages…), défauts du **matériau** (impuretés, cristaux), **mise en boîtier** (*packaging* : contacts, soudure…).
+
+::: {#def-testabilite}
+## Testabilité
+
+La testabilité d'un circuit est la **facilité à détecter les fautes** [test, p. 4]. Le test utilisateur est une **évaluation**, pas un diagnostic.
+:::
+
+Exemples de fautes [test, p. 4] : transistor en circuit ouvert ou en court-circuit ; **collage** d'un signal à 0 ou à 1 ; collages entre signaux ; délai de commutation ; erreur de calcul numérique ; écart de signal analogique.
+
+Cas de la **faute de collage** (*stuck-at*) [test, p. 4] :
+
+- **collage potentiellement détectable** : le signal est dans un état imprévisible ;
+- **collage à l'initialisation** : la faute peut disparaître après initialisation ;
+- **état métastable** : instabilité du signal ;
+- **collage redondant** : ne peut pas être testé, n'induit pas d'erreur fonctionnelle ;
+- **collage non testable** : le simulateur de fautes ne peut pas simuler cette faute.
+
+::: {.complement}
+Un signal « collé à 0 » (*stuck-at-0*) reste à 0 quelle que soit la valeur que la logique devrait lui donner. Pour **détecter** un collage à 0 d'un signal $s$, un vecteur de test doit à la fois **contrôler** $s$ (le forcer à 1 dans le circuit sain) et **observer** $s$ (propager sa valeur jusqu'à une sortie) : la sortie diffère alors entre circuit sain et circuit fautif. C'est l'idée des mesures de contrôlabilité et d'observabilité (SCOAP) du TD (@exr-td-scoap).
+:::
+
+## Le contrat du test {#sec-contrat-test}
+
+Répartition des responsabilités (*Design For Testability*, DFT) [test, p. 5] :
+
+- **concepteur** : modèles de fautes, simulateur de fautes, intégration matérielle du test ;
+- **fabricant** : fiabilité des modèles de fautes, réalisation du test (sauf cas particulier où le test est réalisé chez le client) ;
+- **client** : couverture de test, coût (facture) du test.
+
+**Rêve et réalité** [test, p. 5] :
+
+- le **test idéal** détecte **tous** les défauts introduits par la fabrication et ne détecte **pas** de défauts sur les circuits fonctionnels ;
+- le **test réel** ne couvre pas tous les éléments du circuit (coût du temps de test), ne couvre que les défauts **modélisables** (modèles de fautes du fabricant), détecte des défauts sur des circuits fonctionnels (**perte de rendement**) et ne détecte pas certains circuits défectueux (**taux de défauts**).
+
+## Coût, niveau et méthodes de test {#sec-cout-methodes-test}
+
+Le coût du test comprend [test, p. 6] : la conception en vue du test (circuit plus complexe), la conception des modèles et de la séquence de test, l'équipement et l'exécution des tests sur les puces. Exemple : un ATE (*automated test equipment*) coûte 3 M€ + 1 M€/an ; coût minimal : 3 centimes par seconde.
+
+::: {#prp-regle-des-dix}
+## Règle de dix
+
+Niveaux de test successifs : circuit intégré (après fabrication), circuit imprimé, système, système en fonctionnement. **Passer au niveau de test suivant multiplie le coût du test par 10** [test, p. 6].
+:::
+
+**Méthodes de test** [test, p. 6-7] :
+
+- **test de caractérisation** : évalue le **procédé** de fabrication, avec des structures de test implantées spécifiquement sur le *wafer* ; test sous pointes, avant découpage des puces, au niveau des transistors, résistances ou portes ($V_T$, $t_p$, $R$/carré…) ;
+- **test de production** : évalue le **circuit fabriqué** en usage standard ; après mise en boîtier, dans les conditions d'usage prévues (fréquence, température…) ; doit couvrir un maximum de fautes et minimiser le temps de test ; résultat **PASS/FAIL**. Il comprend des **mesures paramétriques** ($t_P$, $t_\text{set-up}$, $I_{out}$, $V_{OH}$, $I_\text{power}$…) et des **tests fonctionnels** (selon les modèles de fautes du procédé, par application de vecteurs de test pour obtenir une couverture de test) ;
+- **test de production « *burn-in* »** (stress) : évalue le circuit en usage **extrême** (température, pression, champs électromagnétiques), selon l'application prévue ; il détecte la « **mortalité infantile** », permet un tri qualitatif et répond à des spécifications non standard.
+
+**Test automatisé** [test, p. 8] : exemple de l'ATE Advantest T6681 (1024 broches, 1 GHz, ± 200 ps) ; génération de motifs de test séquentiels (SQPG), algorithmiques (ALPG) ou par *scan* (SCPG).
+
+::: {#def-couverture-fautes}
+## Couverture de fautes
+
+Étant donnés un circuit, des **vecteurs de test** (ensembles de signaux appliqués aux entrées du circuit) et des **modèles de fautes**, on détermine avec un **simulateur de fautes** [test, p. 8] :
+
+- la **couverture de fautes** : pourcentage de fautes détectées par les vecteurs de test ;
+- les fautes non détectées.
+
+Buts : connaître la qualité du test, identifier les dommages causés par une faute non détectée, modifier le circuit pour améliorer sa testabilité.
+:::
+
+## La conception en vue du test (DFT) {#sec-dft}
+
+**Le bon sens** [test, p. 9] :
+
+| À faire | À éviter |
+|---|---|
+| *reset* des bascules | logique asynchrone |
+| séparation analogique et numérique | monostables et *reset* internes |
+| points de test internes | horloges multiples |
+| mise en haute impédance (HZ) | *fan-in* et *fan-out* importants |
+
+: Règles de bon sens de la DFT [test, p. 9]. {#tbl-dft-bon-sens}
+
+Méthodes pour les circuits numériques [test, p. 9] : le ***scan design*** et le ***built-in self-test*** (BIST).
+
+### Scan design {#sec-scan-design}
+
+::: {#def-scan-design}
+## Scan design
+
+Test par **contrôle et observation**, à base de **bascules *scan-path*** [test, p. 9-10]. En mode test, chaque bascule reçoit une entrée de test (forcée à 0 ou à 1) et donne accès à sa sortie de test. Les bascules *scan* (SFF) d'un circuit séquentiel sont chaînées : en mode *scan* (signal TC ou TGK), l'entrée SCANIN traverse toutes les bascules jusqu'à SCANOUT (exemple du support : un compteur binaire).
+:::
+
+Bilan du *scan design* [test, p. 10] : méthode de DFT **la plus répandue** ; insérée **automatiquement** à la conception ; **maximise la couverture** de fautes ; mais augmente la surface de la puce (**+10 %**), limite la fréquence maximale (**−5 %**) et augmente la taille des vecteurs de test (plus d'E/S).
+
+::: {.complement}
+Intérêt : dans un circuit séquentiel, l'état interne n'est normalement accessible qu'à travers une longue suite d'entrées. Avec la chaîne *scan*, on **charge** directement un état quelconque dans les bascules (contrôle), on applique un cycle d'horloge en mode normal, puis on **décharge** en série le nouvel état (observation) : le test d'un circuit séquentiel se ramène au test de sa logique combinatoire.
+:::
+
+Le *scan design* utilise la technologie **JTAG/*boundary scan*** (norme **IEEE 1149.1**, *Joint Test Action Group*) [test, p. 10-11] : le **bus JTAG** forme une chaîne de test *scan* dans un circuit ou entre plusieurs circuits, avec **4 signaux : TMS, TCK, TDI, TDO**. Le bus JTAG permet aussi la **configuration** des circuits de type FPGA.
+
+### Built-in self-test {#sec-bist}
+
+::: {#def-bist}
+## BIST (*Built-In Self-Test*)
+
+Les structures de test sont **intégrées sur le circuit** [test, p. 11] : le circuit de contrôle du test, le générateur de vecteurs de test, l'évaluateur/compacteur de réponse, et le test du BIST lui-même.
+:::
+
+Le BIST est optimal pour les CI haute densité et permet le test *in situ* ; en contrepartie, la conception est plus coûteuse (surface de silicium) et le test moins flexible [test, p. 11]. Bibliothèque matérielle pour le BIST : **BILBO** (*Built-In Logic Block Observer*, matériel ajouté aux bascules pour les transformer en générateurs ou évaluateurs de signaux) et **LFSR** (*Linear Feedback Shift Register*, matériel pour générer des séquences binaires pseudo-aléatoires).
+
+## Économie du test {#sec-dft-economique}
+
+Notations [test, p. 12] : $Y$ (*yield*) le rendement ; $T$ le **taux de couverture des fautes de collage** (de 0 à 1) ; $F$ la densité de fautes (nombre moyen de fautes de collage par unité de surface de silicium) ; $A$ (*area*) la surface du circuit ; $B$ le paramètre de *clustering* des fautes (1 par défaut).
+
+::: {#prp-rendement-couverture}
+## Rendement en fonction de la couverture
+
+$$
+Y(T) = \left(1 + \frac{TAF}{B}\right)^{-B}
+$$ {#eq-rendement-couverture}
+
+[test, p. 12]. $Y$ **diminue** quand $T$ augmente. Pour $T = 1$ (100 % de couverture : le test détecte tous les circuits défectueux), $Y(1) = (1 + AF/B)^{-B}$. À $T$ et $F$ égaux, plus de *clustering* donne un meilleur rendement.
+:::
+
+::: {.complement}
+$Y(T)$ est le rendement **apparent** : la proportion de circuits qui passent un test de couverture $T$. Plus le test est complet, plus il rejette de circuits défectueux, et plus $Y(T)$ se rapproche du rendement réel $Y(1)$ (@fig-rendement-couverture).
+:::
+
+::: {#exm-dft-rentable}
+## Le DFT est-il rentable ?
+
+[test, p. 12] CI numérique : $F = 1{,}25\ \text{cm}^{-2}$, $B = 0{,}5$, surface 8 mm × 8 mm soit $A = 0{,}64\ \text{cm}^2$. Pour $T = 1$ :
+
+$$
+Y(1) = \left(1 + \frac{0{,}64 \times 1{,}25}{0{,}5}\right)^{-0{,}5} = 2{,}6^{-0{,}5} \approx 0{,}62.
+$$
+
+- **Sans DFT** : 400 CI sur un *wafer* qui coûte 100 € ; coût de fabrication d'un CI : $100/(400 \times 0{,}62) \approx 0{,}40$ €.
+- **Avec DFT** (+10 % de surface) : $Y'(1) = (1 + 0{,}64 \times 1{,}1 \times 1{,}25/0{,}5)^{-0{,}5} \approx 0{,}60$ ; $400/1{,}1 \approx 364$ CI par *wafer* ; coût réel d'un CI : $100/(364 \times 0{,}6) \approx 0{,}46$ €.
+
+Il faut cependant ajouter le coût du traitement des circuits défectueux détectés chez le client : **le DFT reste majoritairement rentable**.
+:::
+
+::: {#def-defect-level}
+## Taux de défauts (*defect level*, DL)
+
+Nombre de circuits défectueux **non détectés**, mesuré en ppm (parties par million) ; il représente l'« efficacité » du test [test, p. 13] :
+
+$$
+DL(T) = 1 - \frac{Y(1)}{Y(T)}.
+$$ {#eq-defect-level}
+:::
+
+Exemple : ASIC IBM de 116 000 portes et 250 E/S, *full scan*, $T = 99{,}79$ %, ATE Advantest 3381 : $DL = 237$ ppm (données P. Nigh, IBM) [test, p. 13].
+
+::: {.complement}
+Justification de @eq-defect-level : parmi les circuits qui passent le test (proportion $Y(T)$), seuls $Y(1)$ sont réellement bons ; la proportion de mauvais circuits acceptés est $(Y(T) - Y(1))/Y(T) = 1 - Y(1)/Y(T)$. Avec $T = 1$, $DL = 0$.
+
+![Rendement apparent $Y(T)$ et taux de défauts $DL(T)$ en fonction de la couverture de test, pour les paramètres de @exm-dft-rentable ($A = 0{,}64\ \text{cm}^2$, $F = 1{,}25\ \text{cm}^{-2}$, $B = 0{,}5$). Reconstruite à partir des formules du support [test, p. 12-13].](../figures/04-rendement-couverture.svg){#fig-rendement-couverture}
+
+Avec ces paramètres, $DL$ décroît presque linéairement près de $T = 100$ % : environ 3 000 ppm à $T = 99$ %, ce qui montre pourquoi une couverture de 99 % ne suffit pas toujours pour atteindre $DL < 500$ ppm.
+:::
+
+**Le DFT économique en 5 points** [test, p. 13] :
+
+- ne pas oublier la **règle de dix** (coût × 10 pour un test au niveau suivant, @prp-regle-des-dix) ;
+- la couverture de test $T$ mesure la **qualité du test** préparé par le concepteur ;
+- $T$ est obtenu par insertion de *scan* ou de BIST (CI haute densité) ;
+- plus le nombre de transistors est grand et plus $T$ est grand, plus le rendement $Y$ est faible ;
+- le taux de défauts $DL$ témoigne de la **qualité du circuit fabriqué**.
+
+Pour un circuit « de qualité » : **$T \geq 99$ % et $DL < 500$ ppm** [test, p. 13].
+
+## Exercices du TD {#sec-exercices-td-test}
+
+Le TD « Testabilité des circuits intégrés numériques » [td-test, p. 1-3] établit des vecteurs de test pour des modèles de fautes donnés, puis chiffre la testabilité par la mesure SCOAP.
+
+::: {#exr-td-vecteurs-test}
+## Choix de vecteurs de test
+
+[td-test, p. 1] Circuit : $b = \overline{a}$ (inverseur), $d = c + e$ (OU), $f = b \cdot d$ (ET, sortie). Le fabricant donne 6 fautes : collage à 0 de $a$, de $b$, de $c$ et de $e$ ; collage à 1 de $d$ et de $f$.
+
+a) Établir la table de vérité du circuit sans faute.
+b) La compléter avec l'état de la sortie pour chaque faute.
+c) En déduire les vecteurs de test, en nombre minimal, qui détectent les 6 fautes.
+:::
+
+:::: {.complement}
+::: {.solution}
+Solution rédigée par Claude ; elle diffère du corrigé externe sur un point (bloc ci-dessous).
+
+| $a$ | $c$ | $e$ | $b$ | $d$ | $f$ | $a$/0 | $b$/0 | $c$/0 | $d$/1 | $e$/0 | $f$/1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | 0 | 0 | 1 | 0 | **0** | 0 | 0 | 0 | **1** | 0 | **1** |
+| 0 | 0 | 1 | 1 | 1 | **1** | 1 | **0** | 1 | 1 | **0** | 1 |
+| 0 | 1 | 0 | 1 | 1 | **1** | 1 | **0** | **0** | 1 | 1 | 1 |
+| 0 | 1 | 1 | 1 | 1 | **1** | 1 | **0** | 1 | 1 | 1 | 1 |
+| 1 | 0 | 0 | 0 | 0 | **0** | 0 | 0 | 0 | 0 | 0 | **1** |
+| 1 | 0 | 1 | 0 | 1 | **0** | **1** | 0 | 0 | 0 | 0 | **1** |
+| 1 | 1 | 0 | 0 | 1 | **0** | **1** | 0 | 0 | 0 | 0 | **1** |
+| 1 | 1 | 1 | 0 | 1 | **0** | **1** | 0 | 0 | 0 | 0 | **1** |
+
+Colonnes « $x$/0 », « $x$/1 » : sortie $f$ du circuit avec la faute ; en gras, les sorties qui diffèrent du circuit sain (faute détectée).
+
+- $c$/0 n'est détecté que par $(a, c, e) = (0, 1, 0)$ ; $e$/0 que par $(0, 0, 1)$ ; $d$/1 que par $(0, 0, 0)$ : ces trois vecteurs sont obligatoires. Ils détectent aussi $b$/0 et $f$/1.
+- $a$/0 demande en plus un vecteur avec $a = 1$ et $d = 1$ : $(1, 0, 1)$, $(1, 1, 0)$ ou $(1, 1, 1)$.
+
+Il faut donc **4 vecteurs**, par exemple $(0,0,0)$, $(0,0,1)$, $(0,1,0)$, $(1,0,1)$.
+:::
+::::
+
+:::: {.notes-externes}
+Le corrigé externe [corrige-2023-test, p. 1] dresse la même table (ordre des entrées $a$, $c$, $e$), mais avec cinq colonnes de fautes ($a$/0, $b$/0, $c$/0, $d$/1, $f$/1), et conclut à **3 vecteurs** : $V_1 = (0, 0, 0)$, $V_2 = (0, 1, 0)$, $V_3 = (1, 0, 1)$. Il précise que le nombre de vecteurs doit être minimal (coût du test) tout en respectant la couverture visée.
+::::
+
+::: {.a-verifier .tranche #av-td-test-faute-e}
+**Source** [corrige-2023-test, p. 1] : « $V_1 = (0,0,0)$, $V_2 = (0,1,0)$, $V_3 = (1,0,1)$ » pour détecter les fautes de l'énoncé.
+
+**Problème** : le corrigé n'a pas de colonne pour le collage à 0 de $e$, qui fait pourtant partie des 6 fautes de l'énoncé [td-test, p. 1]. Ce collage ne change la sortie que pour $(a, c, e) = (0, 0, 1)$, vecteur absent de la liste : avec 3 vecteurs, la couverture n'est que de 5 fautes sur 6.
+
+**Proposition** : 4 vecteurs, par exemple $(0,0,0)$, $(0,0,1)$, $(0,1,0)$, $(1,0,1)$.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+::: {#exr-td-scoap}
+## Mesure de la testabilité par SCOAP
+
+[td-test, p. 2-3] **SCOAP** (*Sandia Controllability/Observability Analysis Program*) quantifie pour chaque signal :
+
+- la difficulté à forcer le signal à 0 ou à 1 en agissant sur les entrées : **contrôlabilités CC0 et CC1** ;
+- la difficulté à observer l'état du signal sur les sorties : **observabilité CO**.
+
+En s'appuyant sur les règles de calcul données en annexe, calculer CC0, CC1 et CO pour chaque signal du circuit de la page 2 (entrées $a$, $b$, $c$ ; sorties $d$, $e$, $f$).
+:::
+
+Règles de l'annexe [td-test, p. 3] (extraits ; elles ajoutent 1 à chaque porte traversée) :
+
+| Porte | Contrôlabilité de la sortie $z$ | Observabilité de l'entrée $a$ |
+|---|---|---|
+| ET | $CC0(z) = \min(CC0(a), CC0(b)) + 1$ ; $CC1(z) = CC1(a) + CC1(b) + 1$ | $CO(a) = CO(z) + CC1(b) + 1$ |
+| OU | $CC0(z) = CC0(a) + CC0(b) + 1$ ; $CC1(z) = \min(CC1(a), CC1(b)) + 1$ | $CO(a) = CO(z) + CC0(b) + 1$ |
+| NON-ET | $CC0(z) = CC1(a) + CC1(b) + 1$ ; $CC1(z) = \min(CC0(a), CC0(b)) + 1$ | $CO(a) = CO(z) + CC1(b) + 1$ |
+| NON-OU | $CC0(z) = \min(CC1(a), CC1(b)) + 1$ ; $CC1(z) = CC0(a) + CC0(b) + 1$ | $CO(a) = CO(z) + CC0(b) + 1$ |
+| Inverseur | $CC0(z) = CC1(a) + 1$ ; $CC1(z) = CC0(a) + 1$ | $CO(a) = CO(z) + 1$ |
+| Branchement $a \to z_1, \ldots, z_n$ | — | $CO(a) = \min(CO(z_1), \ldots, CO(z_n))$ |
+
+: Règles SCOAP [td-test, p. 3] (l'annexe donne aussi les OU exclusifs). {#tbl-scoap}
+
+Conventions (corrigé externe [corrige-2023-test, p. 2]) : $CC0 = CC1 = 1$ pour une **entrée** du circuit, $CO = 0$ pour une **sortie**. Plus un nombre est **grand**, plus le signal est **difficile** à contrôler ou à observer.
+
+:::: {.complement}
+::: {.solution}
+Solution rédigée par Claude. **Lecture du schéma** (hypothèse) : $g_1 = \overline{a}$, $g_2 = \overline{c}$, $f = g_1 \cdot g_2$ ; $n = \overline{a + b + f}$ (NON-OU à 3 entrées) ; $d = b \cdot f$ ; $e = n + d$. Les règles à 2 entrées sont étendues à 3 entrées (somme ou minimum sur les autres entrées).
+
+| Signal | CC0 | CC1 | CO |
+|---|---|---|---|
+| $a$, $c$ (entrées) | 1 | 1 | 4 |
+| $b$ (entrée) | 1 | 1 | 6 |
+| $g_1 = \overline{a}$, $g_2 = \overline{c}$ | 2 | 2 | 3 |
+| $f$ (sortie) | 3 | 5 | 0 |
+| $n$ (NON-OU) | 2 | 6 | 3 |
+| $d$ (sortie) | 2 | 7 | 0 |
+| $e$ (sortie) | 5 | 7 | 0 |
+
+Détail de quelques calculs : $CC1(f) = CC1(g_1) + CC1(g_2) + 1 = 5$ ; $CC1(n) = CC0(a) + CC0(b) + CC0(f) + 1 = 6$ ; $CC1(e) = \min(6, 7) + 1 = 7$ ; $CO(n) = CO(e) + CC0(d) + 1 = 3$ ; $CO(b) = \min\bigl(CO(n) + CC0(a) + CC0(f) + 1,\ CO(d) + CC1(f) + 1\bigr) = \min(8, 6) = 6$ ; $CO(a) = \min(8, CO(g_1) + 1) = 4$.
+
+Le signal le plus difficile à contrôler est $d$ à 1 (il faut $b = 1$, $a = 0$ et $c = 0$).
+:::
+::::
+
+:::: {.notes-externes}
+Le corrigé externe [corrige-2023-test, p. 2-3] rappelle le principe (contrôlabilité de l'entrée vers la sortie, observabilité de la sortie vers l'entrée, +1 à chaque porte traversée) et reporte sur le schéma des triplets (CC0, CC1) CO ; ceux qui sont lisibles concordent avec la table ci-dessus : $\overline{a}$ et $\overline{c}$ (2, 2) 3, $f$ (3, 5) 0, $d$ (2, 7) 0, $e$ (5, 7) 0, $c$ (1, 1) 4.
+::::
+
+## À retenir {#sec-retenir-test}
+
+- Test : appliquer des entrées et comparer aux sorties prévues ; préparé à la conception (DFT), réalisé sur chaque circuit fabriqué ; il détecte les défauts de fabrication (@def-test-ci). La vérification, elle, juge la conception, une seule fois (@tbl-verification-test).
+- Défaut (cause physique) → faute (impact fonctionnel) → erreur (signal faux) (@def-defaut-erreur-faute) ; testabilité = facilité à détecter les fautes (@def-testabilite).
+- Règle de dix : chaque niveau de test supplémentaire multiplie le coût par 10 (@prp-regle-des-dix).
+- Méthodes : caractérisation (procédé, sur *wafer*), production (PASS/FAIL, paramétrique + fonctionnel), *burn-in* (stress, mortalité infantile) (@sec-cout-methodes-test).
+- Couverture de fautes : % de fautes détectées par les vecteurs de test, calculée par simulateur de fautes (@def-couverture-fautes).
+- *Scan design* : bascules chaînées pour contrôler et observer l'état ; le plus répandu ; +10 % de surface, −5 % de fréquence ; JTAG (IEEE 1149.1, TMS, TCK, TDI, TDO), qui sert aussi à configurer les FPGA (@def-scan-design).
+- BIST : générateur de vecteurs et compacteur intégrés (LFSR, BILBO) (@def-bist).
+- $Y(T) = (1 + TAF/B)^{-B}$ (@eq-rendement-couverture) ; $DL(T) = 1 - Y(1)/Y(T)$ (@eq-defect-level) ; qualité : $T \geq 99$ % et $DL < 500$ ppm.
+- Vecteur de test d'un collage : contrôler le signal à la valeur opposée et propager l'effet jusqu'à une sortie (@exr-td-vecteurs-test) ; SCOAP : CC0, CC1, CO, +1 par porte (@tbl-scoap).

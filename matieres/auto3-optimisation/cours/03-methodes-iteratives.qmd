@@ -1,0 +1,487 @@
+---
+title: "Méthodes itératives d'optimisation"
+matiere: auto3
+chapitre: 3
+enseignants: ["Rachid Malti"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-19
+sources:
+  - id: slides
+    fichier: support/introduction-optimisation-malti.pdf
+    nature: officielle
+    version: "Introduction to Optimization, 2026/2027 (PDF du 2026-10-06), en anglais"
+    pages: "85-107"
+  - id: cours-3-4
+    fichier: support/cours-3-4-ancienne-version.pdf
+    nature: officielle
+    version: "Optimisation, cours 3-4 « Algorithmes de descente », version française antérieure (diapositives en images)"
+    pages: "2-35"
+  - id: notes-2023-c34
+    fichier: support/cours-3-4-ancienne-version.pdf
+    nature: externe
+    version: "pages manuscrites intercalées par un ancien élève (promotion 2023) dans le même fichier"
+    pages: "11, 15, 18"
+---
+
+{{< include /_macros.qmd >}}
+
+Quand les conditions d'optimalité du [chapitre 2](02-conditions-optimalite-moindres-carres.qmd) ne se résolvent pas analytiquement, on cherche une approximation numérique de la solution par un **algorithme itératif**. Ce chapitre présente le principe des méthodes de descente, la recherche du pas en dimension 1, la méthode de Newton-Raphson pour les zéros d'une fonction, la méthode de Newton en optimisation et ses garde-fous, la descente de gradient, puis les algorithmes de Gauss-Newton et de Levenberg-Marquardt pour les moindres carrés non linéaires.
+
+::: {.complement}
+**Sources.** Le support 2026-2027 [slides] est complété par la version française antérieure [cours-3-4] (principe des méthodes de descente, section dorée, exemple Matlab), dont les diapositives sont des images lues à l'écran. Les pages manuscrites intercalées dans ce fichier sont d'un ancien élève (promotion 2023) : blocs *Notes externes* [notes-2023-c34].
+:::
+
+## Principe des méthodes de descente {#sec-methodes-descente}
+
+Objectif : utiliser l'outil informatique pour déterminer une approximation numérique des solutions du problème $\inf_{x \in \mathbb{R}^n} J(x)$, $J : \mathbb{R}^n \to \mathbb{R}$ [cours-3-4, p. 2]. Les algorithmes considérés déterminent des **minima locaux** (lorsqu'ils existent), et non les minima globaux.
+
+::: {#def-methode-descente}
+## Méthode de descente
+
+Une méthode de descente a la forme générale [cours-3-4, p. 2]
+$$
+x^{(0)} \in \mathbb{R}^n \text{ donné}, \qquad x^{(k+1)} = x^{(k)} + \rho^{(k)} d^{(k)},
+$$ {#eq-methode-descente}
+où $x^{(k)}$ est le $k$-ième itéré, $\rho^{(k)} \in \mathbb{R}$ le **pas** à l'itération $k$ et $d^{(k)} \in \mathbb{R}^n$ la **direction de descente**. En théorie, on voudrait garantir $\lim_{k \to +\infty} x^{(k)} = x^*$, minimiseur local ; en pratique, on s'arrange presque toujours pour que
+$$
+J(x^{(k+1)}) \leq J(x^{(k)}) \qquad \text{(principe des méthodes de descente).}
+$$
+:::
+
+Le support 2026-2027 donne la définition précise d'une direction de descente au [chapitre 4](04-optimisation-sous-contraintes.qmd#def-direction-descente) : $\delta x$ est une direction de descente dès que $\nabla J(x)^T\delta x < 0$.
+
+### Cas unidimensionnel : recherche du pas {#sec-recherche-pas}
+
+Une fois la direction $d^{(k)}$ choisie, il reste à **déterminer le pas** $\rho^{(k)}$. Idéalement, on le choisit pour que $J(x^{(k+1)})$ soit le plus petit possible, c'est-à-dire qu'on résout le problème en dimension 1 [cours-3-4, p. 4] :
+$$
+\inf_{\rho \in \mathbb{R}} f(\rho), \qquad f(\rho) = J\big(x^{(k)} + \rho d^{(k)}\big).
+$$
+Cela justifie l'intérêt porté au cas $n = 1$.
+
+**Méthode de la section dorée** (*golden section search*) [cours-3-4, p. 5]. On cherche le minimum dans l'intervalle $[x_1, x_3]$ et l'on dispose d'un point intérieur $x_2$ tel que $f_2 < f_3 < f_1$ (avec $f_i = f(x_i)$) : le minimum se situe forcément dans $[x_1, x_3]$. On évalue $f$ en un nouveau point $x_4 \in [x_2, x_3]$ :
+
+- si $f(x_4) = f_{4a} > f_2$, le minimum est dans $[x_1, x_4]$ ;
+- si $f(x_4) = f_{4b} < f_2$, le minimum est dans $[x_2, x_3]$.
+
+![Principe de la section dorée : avec $f_2$ inférieur à $f_1$ et $f_3$, la valeur en $x_4$ ($f_{4a}$ ou $f_{4b}$) indique lequel des intervalles $[x_1, x_4]$ ou $[x_2, x_3]$ contient le minimum. D'après la version antérieure du support [cours-3-4, p. 5], redessinée (proportions dorées).](../figures/03-section-doree.svg){#fig-section-doree}
+
+**Choix de $x_2$ et $x_4$.** Avec $a = x_2 - x_1$, $b = x_3 - x_2$ et $c = x_4 - x_2$, on impose que les intervalles gardent les mêmes proportions [cours-3-4, p. 5] :
+$$
+\frac{c}{a} = \frac{a}{b} \qquad \text{et} \qquad \frac{c}{b - c} = \frac{a}{b} .
+$$
+En éliminant $c$ : $\left(\dfrac{b}{a}\right)^2 - \dfrac{b}{a} = 1$, d'où
+$$
+\frac{b}{a} = \frac{1 + \sqrt{5}}{2} \approx 1{,}618 \quad \text{(nombre d'or).}
+$$ {#eq-nombre-or}
+
+::: {.complement}
+Élimination : la première relation donne $c = a^2/b$ ; dans la seconde, $\dfrac{a^2/b}{b - a^2/b} = \dfrac{a^2}{b^2 - a^2} = \dfrac{a}{b}$, soit $ab = b^2 - a^2$ ; en divisant par $a^2$ : $(b/a)^2 - b/a - 1 = 0$, dont la racine positive est le nombre d'or $\tau$. À chaque itération, l'intervalle de recherche est multiplié par $1/\tau \approx 0{,}618$, et une seule nouvelle évaluation de $f$ est nécessaire, car l'un des deux points intérieurs est réutilisé.
+:::
+
+::: {#exm-algorithme-section-doree}
+## Algorithme de la section dorée
+
+Pour minimiser $f$ sur $[a, b]$ [cours-3-4, p. 6] :
+
+```text
+poser τ = (1 + √5)/2
+poser a0 = a et b0 = b
+pour i = 0, …, Nmax
+    poser a' = a_i + (b_i − a_i)/τ²
+    poser b' = a_i + (b_i − a_i)/τ
+    si f(a') < f(b') alors       a_{i+1} = a_i et b_{i+1} = b'
+    sinon si f(a') > f(b') alors a_{i+1} = a' et b_{i+1} = b_i
+    sinon (f(a') = f(b'))        a_{i+1} = a' et b_{i+1} = b'
+fin pour
+```
+:::
+
+::: {.complement}
+$1/\tau^2 \approx 0{,}382$ et $1/\tau \approx 0{,}618$ : $a'$ et $b'$ sont placés symétriquement dans $[a_i, b_i]$. La méthode suppose $f$ **unimodale** sur l'intervalle (un seul minimum local) ; sinon elle converge vers l'un des minima locaux.
+:::
+
+## Zéros d'une fonction non linéaire {#sec-zeros-newton-raphson}
+
+Problème initial : trouver les zéros d'une fonction $f$. Solution naïve : calculer directement $x^*$ tel que $f(x^*) = 0$ [slides, p. 86].
+
+::: {#exm-zeros-affine}
+## Fonction affine
+
+Zéros de la fonction affine $f(x) = Ax + b$, avec $x, b \in \mathbb{R}^n$ et $A \in \mathbb{R}^{n \times n}$ : on calcule directement $x^* = -A^{-1}b$. La matrice $A$ peut cependant ne pas être inversible, ou son inverse être mal conditionnée [slides, p. 86].
+:::
+
+::: {#exm-zeros-non-lineaire}
+## Fonction non linéaire
+
+Zéros de $f(x) = e^{x^3} - xe^{2x}$, $x \in \mathbb{R}$ : il est difficile de trouver une solution analytique [slides, p. 86].
+:::
+
+Ces deux exemples motivent la recherche d'une solution **numérique**.
+
+::: {.a-verifier .tranche #av-zeros-affine-b}
+**Source** [slides, p. 86] : « Find the zeros $x^*$ of the affine function $f(x) = Ax + B$, with $x, b \in \mathbb{R}^n$ […] $x^* = -A^{-1}b$ ».
+
+**Problème** : le terme constant est noté $B$ dans $f$, puis $b$ dans la suite.
+
+**Proposition** : $f(x) = Ax + b$, d'où $x^* = -A^{-1}b$ (notation retenue ci-dessus).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+::: {.a-verifier .tranche #av-zeros-dimension}
+**Source** [slides, p. 86] : « find the zeros of a function $f(x) : \mathbb{R}^n \to \mathbb{R}$ » ; [slides, p. 87] : $x_{k+1} = x_k - \nabla f(x_k)^{-1} f(x_k)$ ; [slides, p. 90] : « second order Taylor approximation of $J(x) : \mathbb{R} \to \mathbb{R}$ », suivie de formules vectorielles.
+
+**Problème** : l'exemple affine ($Ax + b \in \mathbb{R}^n$) et l'inverse de $\nabla f(x_k)$ (matrice carrée, la jacobienne) supposent $f : \mathbb{R}^n \to \mathbb{R}^n$ ; pour $f : \mathbb{R}^n \to \mathbb{R}$ avec $n > 1$, $\nabla f$ ne s'inverse pas. À la p. 90, $J$ est une fonction de $\mathbb{R}^n$ dans $\mathbb{R}$ (gradient et hessienne y apparaissent).
+
+**Proposition** : $f : \mathbb{R}^n \to \mathbb{R}^n$ pour la méthode de Newton-Raphson (avec $\nabla f(x_k)$ la jacobienne $Df(x_k)$) ; $J : \mathbb{R}^n \to \mathbb{R}$ p. 90.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+### Méthode de Newton-Raphson
+
+Solution itérative : à chaque pas $k$, on remplace $f$ par son approximation linéaire tangente en $x_k$ [slides, p. 87],
+$$
+f(x) \approx \tilde f(x) = f(x_k) + \nabla f(x_k)(x - x_k),
+$$
+et l'on choisit $x_{k+1}$ qui annule $\tilde f$ : $0 = f(x_k) + \nabla f(x_k)(x_{k+1} - x_k)$, d'où
+$$
+x_{k+1} = x_k - \nabla f(x_k)^{-1} f(x_k).
+$$ {#eq-newton-raphson}
+En dimension 1 : $x_{k+1} = x_k - f(x_k)/f'(x_k)$.
+
+::: {#exm-newton-raphson-sinus}
+## Newton-Raphson en dimension 1
+
+Résoudre $f(x) = 0$ pour $f(x) = x + 0{,}9\sin(x) - 2{,}5$, en partant de $x_0 = 5$ [slides, p. 87].
+:::
+
+![Méthode de Newton-Raphson sur $f(x) = x + 0{,}9\sin x - 2{,}5$ depuis $x_0 = 5$ : chaque itéré est l'intersection de la tangente avec l'axe des abscisses. D'après le support [slides, p. 87], recalculée.](../figures/03-newton-raphson.svg){#fig-newton-raphson}
+
+::: {.complement}
+Itérés recalculés : $x_0 = 5$, $x_1 = 3{,}696$, $x_2 = 0{,}620$, $x_3 = 1{,}403$, $x_4 = 1{,}585$, $x_5 = 1{,}600$, $x_6 = 1{,}6004$ ; $|f(x_6)| < 10^{-6}$. Le deuxième pas « dépasse » la racine parce que la tangente en $x_1$ est presque horizontale ($f'(x_1) = 1 + 0{,}9\cos(3{,}696) \approx 0{,}23$).
+:::
+
+::: {#exm-newton-raphson-solutions-locales}
+## Solutions locales
+
+Résoudre $f(x) = 0{,}1x + \sin(x) = 0$ [slides, p. 88]. Code Matlab du support : `x = x - df(x)\f(x)` dans une boucle `while abs(f(x)) > 1e-6 && k <= 20`. On trouve **différentes solutions selon le point d'initialisation**.
+:::
+
+::: {.complement}
+Recalcul : depuis $x_0 = -4$, convergence vers $-3{,}499$ ; depuis $x_0 = -1$, vers $0$ ; depuis $x_0 = 4$, vers $3{,}499$ ; depuis $x_0 = 6$, vers $5{,}679$ (4 itérations au plus dans chaque cas). Les zéros de $0{,}1x + \sin x$ sont nombreux sur $[-10, 10]$ : la méthode converge vers un zéro proche de l'initialisation, sans garantie de savoir lequel.
+:::
+
+::: {#exr-convergence-quadratique}
+## Vitesse de convergence quadratique
+
+Étudier la convergence pour $f(x) = x^2 - 9$ (solution : $x_{k+1} - 3 = \dots$) [slides, p. 88].
+:::
+
+::: {.complement}
+$x_{k+1} = x_k - \dfrac{x_k^2 - 9}{2x_k} = \dfrac{x_k^2 + 9}{2x_k}$, d'où
+$$
+x_{k+1} - 3 = \frac{x_k^2 - 6x_k + 9}{2x_k} = \frac{(x_k - 3)^2}{2x_k} .
+$$
+L'erreur à l'itération $k + 1$ est proportionnelle au **carré** de l'erreur à l'itération $k$ (près de la racine, $e_{k+1} \approx e_k^2/6$) : c'est la **convergence quadratique** ; le nombre de chiffres exacts double à peu près à chaque itération. Depuis $x_0 = 1$ : $5$ ; $3{,}4$ ; $3{,}0235$ ; $3{,}00009$ ; $3{,}000000001$. Pour $x_0 > 0$, $x_{k+1} - 3 \geq 0$ dès $k \geq 0$ : la suite converge vers $3$ (vers $-3$ si $x_0 < 0$).
+:::
+
+::: {.complement}
+Pour l'@exm-zeros-non-lineaire : $f$ a deux zéros réels, $x^* \approx 0{,}4471$ et $x^* \approx 1{,}5074$ (Newton-Raphson depuis $0{,}5$ ou $1$, resp. depuis $1{,}5$), ce que montre le graphe du support [slides, p. 86].
+:::
+
+## Méthode de Newton en optimisation {#sec-newton-optimisation}
+
+Pour minimiser $J$, on utilise l'approximation de Taylor au **second ordre** de $J$ en $x_k$ [slides, p. 90] :
+$$
+J(x) \approx \tilde J(x) = J(x_k) + \nabla J(x_k)^T(x - x_k) + \frac{1}{2}(x - x_k)^T\nabla^2 J(x_k)(x - x_k).
+$$
+D'après la condition nécessaire du premier ordre ([chapitre 2](02-conditions-optimalite-moindres-carres.qmd#thm-cn-ordre-1)), on cherche $x_{k+1}$ qui annule $\nabla\tilde J$ : $0 = \nabla J(x_k) + \nabla^2 J(x_k)(x_{k+1} - x_k)$, d'où
+$$
+x_{k+1} = x_k - \nabla^2 J(x_k)^{-1}\nabla J(x_k).
+$$ {#eq-newton-optimisation}
+
+::: {.complement}
+C'est la méthode de Newton-Raphson @eq-newton-raphson appliquée à la fonction $\nabla J$ (dont la jacobienne est la hessienne) : on cherche un zéro du gradient, c'est-à-dire un **point stationnaire**, qui peut être un minimum, un maximum ou un point selle. Pour une fonction quadratique à hessienne définie positive, une seule itération donne le minimum exact.
+:::
+
+::: {.notes-externes}
+L'ancien élève écrit la même démonstration [notes-2023-c34, p. 15] : $q(x) = J(x^{(k)}) + \nabla J(x^{(k)})^T(x - x^{(k)}) + \frac{1}{2}(x - x^{(k)})^T\nabla^2 J(x^{(k)})(x - x^{(k)})$, $\nabla q(x) = \nabla J(x^{(k)}) + \nabla^2 J(x^{(k)})(x - x^{(k)}) = 0$, d'où $x^{(k+1)} = x^{(k)} - \big(\nabla^2 J(x^{(k)})\big)^{-1}\nabla J(x^{(k)})$. Remarques : la méthode accélère la convergence vers le minimum lorsque l'initialisation est faite dans la partie convexe du critère, c'est-à-dire lorsque $\nabla^2 J(x^{(k)}) \succ 0$ ; si une valeur propre est nulle, $\nabla^2 J(x^{(k)})$ n'est pas inversible ; si $\nabla^2 J(x^{(k)}) \prec 0$ (partie concave du critère), l'information est pertinente pour une convergence vers un **maximum** ; si $\nabla^2 J(x^{(k)})$ n'est ni définie positive ni définie négative, l'information n'est pas pertinente pour la convergence vers un minimum.
+:::
+
+### Critères d'arrêt {#sec-criteres-arret}
+
+Trois critères d'arrêt principaux pour un algorithme numérique [slides, p. 91] :
+
+- arrêter quand $\lVert x_{k+1} - x_k \rVert \leq \varepsilon_1$, $\varepsilon_1$ assez petit ;
+- arrêter quand $\lVert \nabla J(x_k) \rVert \leq \varepsilon_2$, $\varepsilon_2$ assez petit ;
+- la convergence n'étant pas toujours assurée, fixer un **nombre maximal d'itérations** $k_\mathrm{max}$.
+
+Le support écrit $|\nabla(J(x_k))|$ pour la norme du gradient (correction de forme).
+
+::: {.notes-externes}
+L'ancien élève cite aussi un arrêt quand $J < J_\mathrm{min}$, et note qu'en général on utilise à la fois le critère sur $\lVert x^{(k+1)} - x^{(k)} \rVert$ et le nombre maximal d'itérations [notes-2023-c34, p. 11].
+:::
+
+::: {#exr-newton-cosinus}
+## Minimum par la méthode de Newton
+
+Trouver le minimum de $J(x) = 0{,}1(x - 1)^2 + \cos(x)$ par la méthode de Newton, en partant de a) $x_0 = 4$ ; b) $x_0 = -4$ ; c) $x_0 = -1$ [slides, p. 92]. Code du support : $J'(x) = x/5 - \sin x - 1/5$, $J''(x) = 1/5 - \cos x$, itération `x = x - d2J(x)\dJ(x)` tant que `abs(dJ(x)) > 1e-6 && k <= 20`.
+:::
+
+::: {.complement}
+Résultats recalculés (voir @fig-newton-optimisation, à gauche). $J$ a trois points stationnaires sur $[-5, 5]$ : minimum local $x \approx -2{,}395$ ($J = 0{,}419$), maximum local $x \approx -0{,}253$ ($J = 1{,}125$), minimum global $x \approx 2{,}778$ ($J = -0{,}618$).
+
+- a) $x_0 = 4$ : $2{,}411$ ; $2{,}819$ ; $2{,}778$ en 4 itérations : **minimum global** ;
+- b) $x_0 = -4$ : convergence en 5 itérations vers $-2{,}395$ : **minimum local** ;
+- c) $x_0 = -1$ : $J''(-1) = 0{,}2 - \cos 1 < 0$, la méthode converge en 4 itérations vers $-0{,}253$, qui est un **maximum local** ($J'' = -0{,}77$). C'est exactement la situation de la remarque ci-dessous.
+:::
+
+Remarques sur la méthode de Newton [slides, p. 93] :
+
+- elle suppose $\nabla^2 J(x_k)$ **inversible** à chaque itération ;
+- rien ne garantit que $J(x_{k+1}) \leq J(x_k)$ ;
+- d'après les conditions d'optimalité du second ordre, $x_{k+1}$ est un minimum local de $\tilde J$ si $\nabla^2 J(x_{k+1}) \succ 0$, ou si $\nabla^2 J(x) \succeq 0$ au voisinage de $x_{k+1}$ ;
+- mais $\nabla^2 J(x_k) \succ 0$ n'est pas toujours vérifiée au point d'initialisation. Si $\nabla^2 J(x_k) \prec 0$, la fonction objectif est concave et l'algorithme **converge vers un maximum** (local). Solutions possibles : régularisation (avec recherche linéaire), descente de gradient, Gauss-Newton, Levenberg-Marquardt, etc.
+
+La version antérieure résume les trois cas [cours-3-4, p. 14] : hessienne définie positive, tout va bien ; critère concave, l'information de la hessienne est pertinente pour une convergence vers un maximum ; une valeur propre nulle, la hessienne n'est pas inversible. « En résumé, si le Hessien n'est pas défini positif, il n'apporte aucune information pertinente pour la convergence vers un minimum ! Dans ce cas, on bascule vers un algorithme de gradient à pas fixe. »
+
+::: {.a-verifier .tranche #av-newton-hessienne-concave}
+**Source** [cours-3-4, p. 14] : « $\nabla^2 f(x^{(k)}) > 0$ → Tout va bien » puis « $\nabla^2 f(x^{(k)}) > 0$ → Le critère est concave, l'information de la matrice hessienne est pertinente pour une convergence ver un maximum ».
+
+**Problème** : la même condition $> 0$ est écrite pour les deux cas ; un critère concave correspond à une hessienne définie **négative**, comme dans le support 2026-2027 (p. 93) et les notes de l'ancien élève.
+
+**Proposition** : second cas « $\nabla^2 f(x^{(k)}) < 0$ (définie négative) → le critère est concave ».
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+### Régularisation {#sec-regularisation}
+
+Pour éviter de converger vers un maximum, on **force la hessienne à être définie positive** [slides, p. 94] :
+
+```text
+H ← ∇²J(x_k)
+tant que H n'est pas définie positive
+    H ← H + βI
+fin
+Δx ← −H⁻¹ ∇J(x_k)
+x ← x + Δx
+```
+
+où $\beta$ est un petit scalaire positif. Le code Matlab du support teste la définie positivité par une factorisation de Cholesky (`[~,flag] = chol(H)`, `flag` non nul si $H$ n'est pas définie positive), avec $\beta = 1$ et $x_0 = -1$ [slides, p. 95].
+
+::: {.complement}
+Ajouter $\beta I$ décale toutes les valeurs propres de $\beta$ : au bout d'un nombre fini d'ajouts, $H \succ 0$. Plus $\beta$ cumulé est grand, plus le pas $-H^{-1}\nabla J$ ressemble à un petit pas de gradient $-\frac{1}{\beta}\nabla J$. Avec $H \succ 0$, $\Delta x$ est une direction de descente : $\nabla J^T\Delta x = -\nabla J^T H^{-1}\nabla J < 0$.
+:::
+
+### Recherche linéaire d'Armijo {#sec-armijo}
+
+Depuis $x_0 = -1$, la régularisation seule produit un **dépassement** (*overshoot*) de l'optimum ; une **recherche linéaire** (*line search*) l'évite [slides, p. 96]. La plus simple est la **règle d'Armijo** :
+
+```text
+α ← 1
+tant que J(x + αΔx) > J(x) + b·α·∇J(x)ᵀΔx      (réduction attendue d'après l'approximation linéaire)
+    α ← c·α
+fin
+```
+
+avec $c, b \in \mathbb{R}_+$ ; valeurs typiques : $c = 0{,}5$ et $b \in [10^{-4}, 0{,}1]$ [slides, p. 96].
+
+$$
+J(x + \alpha\Delta x) \leq J(x) + b\,\alpha\,\nabla J(x)^T\Delta x
+$$ {#eq-armijo}
+
+::: {.a-verifier .tranche #av-armijo-code}
+**Source** [slides, p. 97], code Matlab : « `while J(x+alpha*delta_x)>J(x)+b*dJ(x)*delta_x % Armijo rule` ».
+
+**Problème** : le pseudo-code de la p. 96 compare à $J(x) + b\,\alpha\,\nabla J(x)^T\Delta x$ ; le facteur $\alpha$ manque dans le code. Sans lui, la réduction exigée ne diminue pas avec le pas, et la condition devient plus sévère que la règle d'Armijo.
+
+**Proposition** : `while J(x+alpha*delta_x) > J(x)+b*alpha*dJ(x)*delta_x` (condition @eq-armijo). Sur l'exercice, les deux versions donnent ici les mêmes itérés (recalcul).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+![Méthode de Newton sur $J(x) = 0{,}1(x - 1)^2 + \cos x$. À gauche, Newton pur depuis $x_0 = 4$ (minimum global), $-4$ (minimum local) et $-1$ (convergence vers le maximum local). À droite, depuis $x_0 = -1$ : la régularisation ($\beta = 1$) évite le maximum mais dépasse l'optimum ($x_2 \approx -3{,}22$) ; la règle d'Armijo ($b = 0{,}1$, $c = 0{,}5$) réduit ce dépassement. D'après le support [slides, p. 92-97] (fonction, initialisations et algorithmes), itérés recalculés.](../figures/03-newton-optimisation.svg){#fig-newton-optimisation}
+
+::: {.complement}
+Itérés recalculés depuis $x_0 = -1$ : régularisation seule, $-1{,}669$ ; $-3{,}216$ ; $-2{,}450$ ; $-2{,}396$ ; $-2{,}395$ ; avec Armijo, $-1{,}669$ ; $-2{,}443$ ; $-2{,}396$ ; $-2{,}395$. Les deux versions atteignent le minimum **local** $-2{,}395$, et non le minimum global $2{,}778$ : les garde-fous assurent la descente, pas l'optimalité globale.
+:::
+
+## Descente de gradient {#sec-descente-gradient}
+
+L'algorithme du gradient est une alternative à l'algorithme de Newton : on remplace la hessienne par un **pas scalaire** $\alpha_k \in \mathbb{R}_+$, fixe ou variable [slides, p. 99] :
+$$
+x_{k+1} = x_k - \alpha_k\nabla J(x_k).
+$$ {#eq-descente-gradient}
+
+::: {.notes-externes}
+Justification de la direction par l'ancien élève [notes-2023-c34, p. 11], qui suit la version antérieure [cours-3-4, p. 7] : avec $x^{(k+1)} = x^{(k)} + \rho^{(k)}d^{(k)}$, le développement de Taylor donne $J(x^{(k+1)}) - J(x^{(k)}) = \rho^{(k)}\nabla J(x^{(k)})^Td^{(k)} + o(\rho^{(k)})$. Comme on veut $J(x^{(k+1)}) < J(x^{(k)})$, on choisit $d^{(k)} = -\nabla J(x^{(k)})$, d'où $J(x^{(k+1)}) - J(x^{(k)}) = -\rho^{(k)}\lVert \nabla J(x^{(k)}) \rVert^2 + o(\rho^{(k)}) < 0$ : « cette inégalité est vraie si $o(\rho^{(k)})$ n'est pas très grand, et donc si le pas choisi est relativement petit ».
+:::
+
+::: {#lem-descente-gradient}
+## Décroissance pour un pas assez petit
+
+« La convergence est toujours assurée si $\alpha_k$ est suffisamment petit » [slides, p. 100].
+:::
+
+::: {.proof}
+Par le développement de Taylor au premier ordre [slides, p. 100] :
+$$
+J(x_{k+1}) = J\big(x_k - \alpha_k\nabla J(x_k)\big) = J(x_k) - \alpha_k\nabla J(x_k)^T\nabla J(x_k) + o(\alpha_k),
+$$
+donc $J(x_{k+1}) - J(x_k) = -\alpha_k\lVert \nabla J(x_k) \rVert^2 + o(\alpha_k)$. Il existe alors $\alpha > 0$ tel que, pour $0 < \alpha_k < \alpha$, $|o(\alpha_k)| < \alpha_k\lVert \nabla J(x_k) \rVert^2$, et donc $J(x_{k+1}) < J(x_k)$.
+:::
+
+::: {.a-verifier .tranche #av-lemme-convergence-gradient}
+**Source** [slides, p. 100] : « *The convergence is always assured if $\alpha_k$ is sufficiently small.* »
+
+**Problème** : la démonstration établit la **décroissance** $J(x_{k+1}) < J(x_k)$ à chaque itération (si $\nabla J(x_k) \neq 0$), pas la convergence de la suite $(x_k)$ vers un minimum. La décroissance seule ne suffit pas (par exemple si $J$ n'est pas bornée inférieurement, ou si les pas deviennent trop petits).
+
+**Proposition** : énoncer « pour $\alpha_k$ suffisamment petit, $J(x_{k+1}) < J(x_k)$ dès que $\nabla J(x_k) \neq 0$ (l'algorithme est une méthode de descente) ».
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+### Choix du pas {#sec-choix-pas}
+
+Trois choix principaux pour le pas $\alpha_k$ [slides, p. 101] :
+
+- **pas constant** $\alpha_k = \alpha$ : compromis difficile entre vitesse d'optimisation et précision de l'algorithme ;
+- **pas variable adaptatif** ;
+- **pas optimal** : connaissant $x_k$ et $\nabla J(x_k)$, on choisit le $\alpha_k$ qui minimise à chaque itération $\min_\alpha J\big(x_k - \alpha\nabla J(x_k)\big)$ (problème en dimension 1, voir @sec-recherche-pas).
+
+::: {.notes-externes}
+Remarques de l'ancien élève sur le pas [notes-2023-c34, p. 11] : si le pas est petit, l'algorithme met beaucoup d'itérations à converger ; si le pas est grand, on risque d'osciller autour de l'optimum, voire de diverger ; un pas adapté à une itération ne l'est pas forcément aux suivantes. La méthode du gradient converge vers un minimum local (ou global) en fonction de l'initialisation ; ce problème peut être réduit grâce à de multiples initialisations.
+:::
+
+La version antérieure ajoute un **garde-fou** [cours-3-4, p. 10] : le choix du pas n'étant pas évident en pratique, on vérifie à chaque nouvel itéré que $J(x^{(k+1)}) \leq J(x^{(k)})$ ; si oui, on accepte le nouvel itéré et on continue ; sinon, on revient à l'itéré précédent, on divise le pas par 2 et on recommence. Elle note aussi que ces méthodes, conceptuellement très simples et faciles à programmer, sont souvent lentes en pratique [cours-3-4, p. 9].
+
+Le support applique la descente de gradient à l'@exr-newton-cosinus depuis $x_0 = 4$, avec un pas fixe $\alpha = 0{,}1$ ou avec une recherche linéaire heuristique : si le pas réduit $J$, il est multiplié par 1,5 pour l'itération suivante ; sinon, il est divisé par 2 jusqu'à satisfaire la règle d'Armijo ($b = 0{,}1$) [slides, p. 102].
+
+::: {.complement}
+Recalcul depuis $x_0 = 4$ : avec $\alpha = 0{,}1$ fixe, après les 100 itérations autorisées, $x \approx 2{,}77804$ avec $|J'(x)| \approx 7 \times 10^{-6}$ (le critère $10^{-6}$ n'est pas atteint) ; avec la recherche heuristique, $|J'| < 10^{-6}$ en 15 itérations. Newton converge en 4 itérations depuis le même point : c'est l'intérêt de l'information de courbure.
+:::
+
+## Algorithme de Gauss-Newton {#sec-gauss-newton}
+
+On considère le problème des **moindres carrés non linéaires** [slides, p. 104] :
+$$
+\text{minimiser } J(x) = \frac{1}{2}\sum_{i=1}^{N}\varepsilon_i^2(x), \qquad x \in \operatorname{dom} J \subset \mathbb{R}^n ,
+$$ {#eq-moindres-carres-non-lineaires}
+où les $\varepsilon_i(x)$ sont non linéaires en $x$, par exemple $\varepsilon_i(x) = x_1e^{x_2u_i}\cos(x_3u_i + x_4)$. Beaucoup de problèmes d'identification de systèmes dynamiques sont de ce type. Dans ce cas, $\varepsilon_i(x) = y_i - \hat y_i(x)$, écart entre la mesure et la sortie estimée, soit $E(x) = Y - \hat Y(x)$ [cours-3-4, p. 20].
+
+**Gradient et hessienne** [slides, p. 105] :
+$$
+\nabla J(x) = \sum_{i=1}^N \left(\frac{\partial\varepsilon_i(x)}{\partial x}\right)^T\varepsilon_i(x), \qquad
+\nabla^2 J(x) = \sum_{i=1}^N \left[\left(\frac{\partial\varepsilon_i(x)}{\partial x}\right)^T\frac{\partial\varepsilon_i(x)}{\partial x} + \frac{\partial^2\varepsilon_i(x)}{\partial x^2}\varepsilon_i(x)\right].
+$$ {#eq-gradient-hessienne-mcnl}
+
+**Idée** : ne garder que le premier terme de la hessienne :
+$$
+\nabla^2 J(x) \approx \nabla^2_\mathrm{approx}J(x) = \sum_{i=1}^N \left(\frac{\partial\varepsilon_i(x)}{\partial x}\right)^T\frac{\partial\varepsilon_i(x)}{\partial x},
+$$ {#eq-hessienne-gauss-newton}
+et itérer comme la méthode de Newton : $x_{k+1} = x_k - \nabla^2_\mathrm{approx}J(x_k)^{-1}\nabla J(x_k)$ [cours-3-4, p. 22].
+
+- **Avantages** : la hessienne approchée est toujours **semi-définie positive**, ce qui est idéal pour converger vers un minimum ; le calcul est moins coûteux, sans dérivées secondes (fonctions de sensibilité d'ordre 2 en identification) [slides, p. 105 ; cours-3-4, p. 22].
+- **Inconvénient** : la convergence n'est pas toujours garantie. Condition de convergence :
+$$
+\sum_{i=1}^N\left(\frac{\partial\varepsilon_i}{\partial x}\right)^T\frac{\partial\varepsilon_i}{\partial x} \gg \sum_{i=1}^N\frac{\partial^2\varepsilon_i}{\partial x^2}\varepsilon_i(x) ,
+$$
+vérifiée si les $\varepsilon_i(x)$ sont **petits** (souvent le cas près du minimum) ou **faiblement non linéaires** (dérivées secondes faibles) [slides, p. 105 ; cours-3-4, p. 22].
+
+::: {.complement}
+En notation matricielle, avec la jacobienne $\mathcal{J}(x) = \partial E/\partial x \in \mathbb{R}^{N \times n}$ (lignes $\partial\varepsilon_i/\partial x$) : $\nabla J = \mathcal{J}^TE$, $\nabla^2_\mathrm{approx}J = \mathcal{J}^T\mathcal{J}$, et le pas de Gauss-Newton est $\Delta x = -(\mathcal{J}^T\mathcal{J})^{-1}\mathcal{J}^TE$ : c'est la solution des **moindres carrés linéaires** ([chapitre 2](02-conditions-optimalite-moindres-carres.qmd#eq-moindres-carres-solution)) du modèle linéarisé $E(x_k + \Delta x) \approx E(x_k) + \mathcal{J}\Delta x$. Si le modèle est linéaire en $x$, une seule itération suffit. $\mathcal{J}^T\mathcal{J}$ est singulière si les colonnes de $\mathcal{J}$ sont liées (voir l'@exm-michaelis-menten).
+:::
+
+## Algorithme de Levenberg-Marquardt {#sec-levenberg-marquardt}
+
+La hessienne approchée de Gauss-Newton est seulement semi-définie positive : une valeur propre nulle ou proche de 0, plus généralement un mauvais conditionnement, pose problème lors de l'inversion [cours-3-4, p. 24]. Pour assurer qu'elle soit définie positive, Kenneth Levenberg a proposé en 1944 [slides, p. 107] :
+$$
+\nabla^2_\mathrm{approx}J(x) = \sum_{i=1}^N\left(\frac{\partial\varepsilon_i(x)}{\partial x}\right)^T\frac{\partial\varepsilon_i(x)}{\partial x} + \lambda I_n ,
+$$ {#eq-levenberg}
+où $\lambda \geq 0$ est choisi de façon heuristique à chaque itération. Les petites valeurs rapprochent l'algorithme de **Gauss-Newton**, les grandes de la **descente de gradient**, ce qui améliore la convergence quand un pas de Gauss-Newton ne suffirait pas.
+
+L'algorithme de **Levenberg-Marquardt** améliore le choix du paramètre en multipliant $\lambda$ par la diagonale de la hessienne approchée de Gauss-Newton [slides, p. 107] :
+$$
+\nabla^2_\mathrm{approx}J(x) = \sum_{i=1}^N\left(\frac{\partial\varepsilon_i}{\partial x}\right)^T\frac{\partial\varepsilon_i}{\partial x} + \lambda\operatorname{diag}\left(\sum_{i=1}^N\left(\frac{\partial\varepsilon_i}{\partial x}\right)^T\frac{\partial\varepsilon_i}{\partial x}\right).
+$$ {#eq-levenberg-marquardt}
+La courbure est ainsi automatiquement prise en compte. Le paramètre de Marquardt $\lambda > 0$ doit améliorer le conditionnement de la hessienne approchée [cours-3-4, p. 24].
+
+::: {.complement}
+Avec $\lambda$ grand, @eq-levenberg donne $\Delta x \approx -\frac{1}{\lambda}\nabla J$ : petit pas de gradient. Avec la version de Marquardt, chaque composante du gradient est divisée par la courbure correspondante, ce qui rend le pas insensible à l'échelle des paramètres. Une stratégie heuristique courante (non détaillée dans le support) : diminuer $\lambda$ quand l'itération fait baisser $J$, l'augmenter sinon.
+:::
+
+## Exemple de mise en œuvre sous Matlab {#sec-exemple-matlab}
+
+::: {#exm-michaelis-menten}
+## Ajustement d'un modèle non linéaire
+
+Données [cours-3-4, p. 26] :
+
+| $i$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| $u$ | 0,038 | 0,194 | 0,425 | 0,626 | 1,253 | 2,500 | 3,740 |
+| $y$ | 0,050 | 0,127 | 0,094 | 0,2122 | 0,2729 | 0,2665 | 0,3317 |
+
+Modèle $y_M = \dfrac{a\,u}{b + u}$, critère $J(a, b) = \dfrac{1}{2}\sum_{i=1}^7(y - y_M)^2$, problème $\min_{a, b}J(a, b)$.
+
+Travail demandé [cours-3-4, p. 27-35] :
+
+1. tracer $J$ en 3D en fonction de $a$ et $b$ (`meshgrid`, `mesh`, `meshc`), puis les courbes de niveau, appelées **courbes iso-critères**, pour les niveaux $[0{,}008;\ 0{,}01;\ 0{,}02;\ 0{,}05;\ 0{,}1;\ 0{,}2;\ 0{,}3]$ (`contour`) ;
+2. mettre en œuvre le **gradient à pas fixe** : choisir un point initial et un pas, tracer l'évolution du critère et des paramètres au fil des itérations, et sur les iso-critères ; quel pas choisir, combien d'itérations pour ce pas ?
+3. mettre en œuvre **Gauss-Newton** (pas automatique) ; relancer depuis $(0, 0)$ : pourquoi cela « plante »-t-il, comment corriger ? Mettre en œuvre **Levenberg-Marquardt** lorsque la hessienne approchée est mal conditionnée ;
+4. calculer les fonctions de sensibilité d'ordre 2 et mettre en œuvre **Newton** ; relancer depuis $(0, 0)$ : pourquoi l'algorithme diverge-t-il ?
+5. utiliser la fonction `lsqnonlin` de la boîte à outils d'optimisation de Matlab (options `optimset`, algorithme `levenberg-marquardt`) ; toutes les dérivées y sont calculées numériquement, mais on peut les fournir analytiquement dans certaines fonctions ;
+6. ce problème pouvait-il être formulé et résolu par moindres carrés ? Si oui, trouver la solution.
+:::
+
+![Courbes iso-critères de $J(a, b)$ pour le modèle $y_M = au/(b + u)$ (niveaux du support), itérés de Gauss-Newton depuis $(0{,}9 ; 0{,}2)$ et de Levenberg ($\lambda = 0{,}01$) depuis $(0 ; 0)$. Données et niveaux d'après la version antérieure du support [cours-3-4, p. 26-28] ; itérés calculés par Claude (le support ne donne pas de résultats numériques).](../figures/03-michaelis-menten.svg){#fig-michaelis-menten}
+
+::: {.complement}
+**Éléments de solution** (calculés par Claude ; le support ne donne pas de corrigé).
+
+- Fonctions de sensibilité : $\dfrac{\partial y_M}{\partial a} = \dfrac{u}{b + u}$, $\dfrac{\partial y_M}{\partial b} = -\dfrac{au}{(b + u)^2}$ ; avec $\varepsilon_i = y_i - y_{M,i}$, $\partial\varepsilon_i/\partial x = -\partial y_{M,i}/\partial x$.
+- **Gauss-Newton** depuis $(0{,}9 ; 0{,}2)$ : $(0{,}333 ; 0{,}260)$, $(0{,}343 ; 0{,}426)$, $(0{,}358 ; 0{,}530)$, $(0{,}361 ; 0{,}554)$, puis $a^* \approx 0{,}362$, $b^* \approx 0{,}556$, $J^* \approx 0{,}00392$ en 5 à 6 itérations.
+- **Depuis $(0, 0)$** : en $a = 0$, $\partial y_M/\partial b = 0$ pour tous les points ; la jacobienne a une colonne nulle et $\mathcal{J}^T\mathcal{J} = \begin{pmatrix} 7 & 0 \\ 0 & 0 \end{pmatrix}$ est **singulière** : le pas de Gauss-Newton n'est pas défini, d'où le « plantage ». Correction : Levenberg ou Levenberg-Marquardt ($\lambda > 0$ rend la matrice inversible) ; avec $\lambda = 0{,}01$, l'algorithme part le long de $b = 0$ puis rejoint le même optimum.
+- **Gradient à pas fixe** depuis $(0{,}9 ; 0{,}2)$ : très lent, car $J$ varie peu le long de la vallée allongée des iso-critères ; avec un pas de 1, après 2000 itérations, on est encore en $(0{,}344 ; 0{,}759)$ ($J = 0{,}0070$) ; avec un pas de 5, l'algorithme dérive vers les grandes valeurs de $b$.
+- **Moindres carrés linéaires ?** Pas directement : le modèle n'est pas linéaire en $b$. En écrivant $\frac{1}{y_M} = \frac{1}{a} + \frac{b}{a}\cdot\frac{1}{u}$, le modèle est linéaire en $(1/a,\ b/a)$ pour la variable $1/u$ : on peut obtenir une estimation par moindres carrés linéaires sur $1/y$, mais elle ne minimise pas le critère $J$ d'origine (même remarque que pour le modèle exponentiel du [chapitre 2](02-conditions-optimalite-moindres-carres.qmd#exm-modele-exponentiel)) ; elle peut servir de point initial.
+:::
+
+## Exercice : une itération de Newton {#sec-exercice-newton}
+
+::: {#exr-newton-iteration}
+## Première itération de Newton
+
+On considère $f : \mathbb{R}^2 \to \mathbb{R}$, $(x_1, x_2) \mapsto e^{x_1 + x_2 - 2} + (x_1 - x_2)^2$. Calculer la première itération de l'algorithme de Newton à partir du point initial $(x_1, x_2) = (1, 1)$ [cours-3-4, p. 17].
+:::
+
+::: {.notes-externes}
+Solution de l'ancien élève [notes-2023-c34, p. 18] : $f(1, 1) = 1$ ;
+$$
+\nabla f = \begin{pmatrix} e^{x_1 + x_2 - 2} + 2(x_1 - x_2) \\ e^{x_1 + x_2 - 2} - 2(x_1 - x_2) \end{pmatrix}, \quad \nabla f(x^{(0)}) = \begin{pmatrix} 1 \\ 1 \end{pmatrix}, \quad
+\nabla^2 f = \begin{pmatrix} e^{x_1 + x_2 - 2} + 2 & e^{x_1 + x_2 - 2} - 2 \\ e^{x_1 + x_2 - 2} - 2 & e^{x_1 + x_2 - 2} + 2 \end{pmatrix}, \quad \nabla^2 f(x^{(0)}) = \begin{pmatrix} 3 & -1 \\ -1 & 3 \end{pmatrix} \succ 0
+$$
+(partie convexe du critère) ; $\big(\nabla^2 f(x^{(0)})\big)^{-1} = \begin{pmatrix} 0{,}375 & 0{,}125 \\ 0{,}125 & 0{,}375 \end{pmatrix}$ et
+$$
+x^{(1)} = \begin{pmatrix} 1 \\ 1 \end{pmatrix} - \begin{pmatrix} 0{,}375 & 0{,}125 \\ 0{,}125 & 0{,}375 \end{pmatrix}\begin{pmatrix} 1 \\ 1 \end{pmatrix} = \begin{pmatrix} 0{,}5 \\ 0{,}5 \end{pmatrix}, \qquad f(x^{(1)}) = e^{-1} \approx 0{,}37 .
+$$
+Les notes ajoutent : « il aurait fallu appliquer cette méthode encore 2 ou 3 itérations pour une convergence vers le minimum global ».
+:::
+
+::: {.complement}
+Calculs vérifiés ($e^{-1} = 0{,}368$ ; les notes écrivent $0{,}3$). En revanche, la dernière phrase des notes est inexacte : $f$ **n'a pas de minimum**. Sur la droite $x_1 = x_2 = t$, $f(t, t) = e^{2t - 2} \to 0$ quand $t \to -\infty$, et $f > 0$ partout : $\inf f = 0$ n'est pas atteint. Les itérations de Newton suivantes descendent le long de cette droite ($x^{(2)} = (0 ; 0)$, puis $-0{,}5$…, chaque pas diminuant $t$ de $0{,}5$) sans converger.
+:::
+
+## À retenir {#sec-retenir-iteratives}
+
+- Méthode de descente : $x^{(k+1)} = x^{(k)} + \rho^{(k)}d^{(k)}$ avec $J(x^{(k+1)}) \leq J(x^{(k)})$ (@eq-methode-descente) ; ces algorithmes trouvent des minima **locaux**, qui dépendent de l'initialisation.
+- Recherche du pas en dimension 1 : section dorée, rapport $b/a = (1 + \sqrt{5})/2$ (@eq-nombre-or), intervalle réduit d'un facteur $0{,}618$ par itération, pour $f$ unimodale.
+- Newton-Raphson (zéros de $f : \mathbb{R}^n \to \mathbb{R}^n$) : $x_{k+1} = x_k - \nabla f(x_k)^{-1}f(x_k)$ (@eq-newton-raphson) ; convergence quadratique près de la racine ; solution dépendant de l'initialisation.
+- Newton (optimisation) : $x_{k+1} = x_k - \nabla^2 J(x_k)^{-1}\nabla J(x_k)$ (@eq-newton-optimisation) ; suppose la hessienne inversible ; converge vers un point stationnaire, éventuellement un **maximum** si la hessienne est définie négative ; pas de garantie que $J$ décroisse.
+- Garde-fous : régularisation $H \leftarrow H + \beta I$ jusqu'à $H \succ 0$ ; règle d'Armijo $J(x + \alpha\Delta x) \leq J(x) + b\alpha\nabla J^T\Delta x$, $\alpha \leftarrow c\alpha$ (@eq-armijo).
+- Critères d'arrêt : $\lVert x_{k+1} - x_k \rVert \leq \varepsilon_1$, $\lVert \nabla J(x_k) \rVert \leq \varepsilon_2$, $k \leq k_\mathrm{max}$.
+- Gradient : $x_{k+1} = x_k - \alpha_k\nabla J(x_k)$ (@eq-descente-gradient) ; pour $\alpha_k$ assez petit, $J$ décroît (@lem-descente-gradient) ; pas trop petit : lent, trop grand : oscillations ou divergence ; pas constant, adaptatif ou optimal.
+- Gauss-Newton (moindres carrés non linéaires $J = \frac{1}{2}\sum\varepsilon_i^2$) : hessienne approchée $\sum(\partial\varepsilon_i/\partial x)^T(\partial\varepsilon_i/\partial x) \succeq 0$, sans dérivées secondes (@eq-hessienne-gauss-newton) ; valable si les résidus sont petits ou faiblement non linéaires.
+- Levenberg : $+\lambda I$ (@eq-levenberg) ; Levenberg-Marquardt : $+\lambda\operatorname{diag}(\cdot)$ (@eq-levenberg-marquardt) ; $\lambda$ petit $\to$ Gauss-Newton, $\lambda$ grand $\to$ gradient.

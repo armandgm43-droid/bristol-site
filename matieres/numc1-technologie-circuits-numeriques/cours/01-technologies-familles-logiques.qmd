@@ -1,0 +1,403 @@
+---
+title: "Technologies et familles logiques"
+matiere: numc1
+chapitre: 1
+enseignants: ["Sylvie Renaud"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-19
+sources:
+  - id: techno
+    fichier: support/technologies-familles-logiques-2024.pdf
+    nature: officielle
+    version: "EN208, « Technologies et familles numériques », version polycopié du 28-10-2024 (2 diapositives par page)"
+    pages: "1-22"
+  - id: td-bicmos
+    fichier: td/tcin-td02-bicmos.pdf
+    nature: officielle
+    version: "TCIN, TD 2 « BiCMOS » (feuille de schémas, sans questions écrites)"
+    pages: "1"
+---
+
+{{< include /_macros.qmd >}}
+
+Un circuit intégré (CI) logique se caractérise par ses performances **électriques** (tension, courant, énergie) et **temporelles**. Elles dépendent de la **technologie de fabrication** et de la structure interne des portes, la **famille logique**. Ce chapitre présente les familles à transistors MOS (CMOS et ses variantes), les familles bipolaires (TTL, ECL), les BiCMOS, puis l'évolution des technologies (« More Moore » et au-delà).
+
+## Contexte : la course à l'intégration {#sec-contexte-integration}
+
+Les CI numériques suivent la feuille de route « **More Moore** » : réduction de la taille des transistors, augmentation de leur nombre et des fréquences [techno, p. 1-2]. Exemples cités par le support [techno, p. 2] :
+
+| Circuit | Technologie | Caractéristiques |
+|---|---|---|
+| Cerebras Wafer Scale Engine 2 (2022) | 7 nm TSMC | 2 600 milliards de transistors, 820 000 cœurs, 21,5 × 21,5 cm² |
+| Processeur Kirin 9000, Huawei (2020) | 5 nm TSMC | 15 milliards de transistors, 3 GHz, 6 W |
+| FPGA Virtex UltraScale+ VU19P, Xilinx (2019) | 16 nm | 35 milliards de transistors, 9 millions de cellules logiques, 2 000 E/S |
+
+Par rapport aux ASIC *standard cells*, les FPGA sont actuellement, en moyenne, **5 fois plus gros**, **3 fois plus lents** et **15 fois plus consommateurs** en énergie [techno, p. 2] (comparaison reprise au [chapitre 3](03-conception-circuits-integres.qmd#sec-asic-categories)).
+
+Le choix d'une famille logique, comme celui du mode de conception, se fait en fonction des **performances souhaitées** [techno, p. 3].
+
+| Famille | $t_{pLH}$ (ns) | NM (%) | Consommation (mW/porte) | Prix (relatif, /porte) |
+|---|---|---|---|---|
+| 7400 (TTL original) | 4,5 | 15 | 20 | 1 |
+| 74ALS00 (*Low-Power Schottky*) | 7 | 15 | 1,5 | 1 |
+| 74ABT00 (BiCMOS) | 2,7 | 15 | 0,005 | 1,6 |
+| HC00 (*High Speed* CMOS) | 8 | 30 | 0,003 | 0,9 |
+| LCXC00 (*Low Voltage* CMOS) | 3,3 | 30 | 0,0001 | 1,8 |
+| 100k (ECL) | 0,75 | 35 | 50 | 10 |
+
+: Exemples de circuits discrets du commerce [techno, p. 3]. $t_{pLH}$ : temps de propagation ; NM : marge de bruit. {#tbl-familles-commerce}
+
+::: {.complement}
+Lecture du tableau : l'ECL est la plus rapide mais de loin la plus consommatrice et la plus chère ; les familles CMOS consomment très peu (en statique) et ont la meilleure marge de bruit ; le BiCMOS combine vitesse et faible consommation pour un prix un peu plus élevé.
+:::
+
+## Rappels sur le transistor MOS {#sec-rappels-mos}
+
+### Modèle électrique simplifié {#sec-modele-mos}
+
+::: {#def-modele-nmos}
+## Modèle simplifié du NMOS (avec $V_{BS} = 0$)
+
+[techno, p. 4]
+
+- $V_{GS} < V_T$ : $I_D = 0$ (zone **bloquée**) ;
+- $V_{GS} \geq V_T$ et $V_{DS} < V_{GS} - V_T$ : $I_D = K_N\bigl(2(V_{GS} - V_T)V_{DS} - V_{DS}^2\bigr)$ (zone **linéaire**) ;
+- $V_{GS} \geq V_T$ et $V_{DS} > V_{GS} - V_T$ : $I_D = K_N(V_{GS} - V_T)^2$ (zone **saturée**).
+
+Paramètre de transconductance :
+
+$$
+K_{N,P} = \frac12\,\mu_{N,P}\,C_{ox}\,\frac{W}{L},
+$$ {#eq-kn}
+
+où $C_{ox}$ est la capacité surfacique de l'oxyde de grille, $\mu_{N,P}$ la mobilité des porteurs dans le canal N ou P, $W$ et $L$ la largeur et la longueur de grille.
+:::
+
+Pour le **PMOS** (avec $V_{BS} = 0$) [techno, p. 4] : bloqué si $V_{GS} > -|V_T|$ ; sinon linéaire si $V_{DS} > V_{GS} + |V_T|$, avec $I_D = -K_P\bigl(2(V_{GS} + |V_T|)V_{DS} - V_{DS}^2\bigr)$, et saturé si $V_{DS} < V_{GS} + |V_T|$, avec $I_D = -K_P(V_{GS} + |V_T|)^2$.
+
+### Régimes de polarisation {#sec-regimes-mos}
+
+Le support résume les trois régimes par des schémas équivalents [techno, p. 5] :
+
+- **régime linéaire** ($V_{GS} - V_T > V_{DS} > 0$) : le canal se comporte comme une résistance
+  $R_{DS,\text{linéaire}} = \left(K_n \frac{W}{L}(V_{GS} - V_T)\right)^{-1}$ ;
+- **régime saturé** ($V_{DS} > V_{GS} - V_T > 0$) : source de courant $I_{D,sat} = \frac{K_n}{2}\frac{W}{L}(V_{GS} - V_T)^2$ ;
+- **régime bloqué** ($V_{GS} < V_T$) : interrupteur ouvert.
+
+La frontière entre linéaire et saturé est la courbe $V_{DS} = V_{GS} - V_T$.
+
+::: {.complement}
+**Deux notations.** Sur la diapositive des régimes (p. 5), $K_n$ désigne $\mu_n C_{ox}$ (le facteur $W/L$ est écrit à part), alors que la diapositive du modèle (p. 4) note $K_N = \frac12\mu_N C_{ox}\frac{W}{L}$. Les deux écritures sont cohérentes : $I_{D,sat} = \frac{K_n}{2}\frac{W}{L}(V_{GS}-V_T)^2 = K_N(V_{GS}-V_T)^2$, et pour $V_{DS}$ petit, $I_D \approx 2K_N(V_{GS}-V_T)V_{DS}$, d'où $R_{DS} = 1/\bigl(2K_N(V_{GS}-V_T)\bigr) = 1/\bigl(K_n\frac{W}{L}(V_{GS}-V_T)\bigr)$. Dans la suite, $K_N$ est celui de @eq-kn.
+:::
+
+## La famille CMOS {#sec-famille-cmos}
+
+### Principe et caractéristiques {#sec-cmos-principe}
+
+::: {#def-cmos}
+## Porte CMOS (MOS complémentaire)
+
+Une porte CMOS associe un réseau **pull-up** de PMOS, entre $V_{DD}$ et la sortie, et un réseau **pull-down** de NMOS, entre la sortie et la masse, commandés par les mêmes entrées [techno, p. 5]. Exemple : l'inverseur (un PMOS, un NMOS).
+:::
+
+Caractéristiques de la famille CMOS [techno, p. 5] :
+
+- $V_{OL} = \text{gnd}$, $V_{OH} = V_{DD}$ : excursion de sortie maximale ;
+- $I_{stat} = 0$, $I_{dyn} \neq 0$ : pas de courant en régime établi, seulement pendant les commutations ;
+- $t_{pLH} = t_{pHL} = f(C_L)$.
+
+**Important** : la charge d'une porte est modélisée par une capacité $C_L$, qui représente les **grilles des entrées des portes logiques en charge** [techno, p. 5].
+
+Niveaux logiques de l'inverseur [techno, p. 6] : $V_e = 0 \Rightarrow V_{OH} = V_{DD}$ ; $V_e = V_{DD} \Rightarrow V_{OL} = 0$. Le support montre aussi la coupe et les **masques de fabrication** (*layout*) d'un inverseur.
+
+### Portes NAND et NOR {#sec-cmos-nand-nor}
+
+![Portes CMOS NAND et NOR à deux entrées. D'après le support [techno, p. 6], redessinée.](../figures/01-portes-cmos-nand-nor.svg){#fig-cmos-nand-nor}
+
+- **NAND** : deux PMOS en **parallèle** (pull-up) et deux NMOS en **série** (pull-down). La sortie passe à 0 seulement si A et B valent 1.
+- **NOR** : deux PMOS en **série** et deux NMOS en **parallèle**. La sortie passe à 0 dès que A ou B vaut 1.
+
+### Construire une porte complexe {#sec-cmos-construction}
+
+Pour $S = \overline{f(A, B, C, \ldots)}$ : **une opération = un NMOS + un PMOS** [techno, p. 7]. Le support rappelle les équivalences en interrupteurs : un NMOS dont la grille est à $V_{DD}$ est un interrupteur fermé, à gnd un interrupteur ouvert ; un PMOS conduit au contraire quand sa grille est à gnd.
+
+::: {.complement}
+**Règle de construction** (méthode usuelle, illustrée par @fig-cmos-nand-nor) :
+
+1. le réseau **pull-down** (NMOS) réalise la fonction $f$ non complémentée : un ET correspond à des NMOS en **série**, un OU à des NMOS en **parallèle** ;
+2. le réseau **pull-up** (PMOS) est le **dual** : série et parallèle sont échangés ;
+3. la sortie vaut $\overline{f}$ : une porte CMOS simple est toujours **inverseuse**.
+
+Exemple : $S = \overline{A\cdot(B + C)}$ : NMOS A en série avec (B ∥ C) ; PMOS A en parallèle avec (B série C).
+:::
+
+**En réalité** [techno, p. 7] :
+
+- il faut **dimensionner** les transistors ($K_{PN} = K_{PP}$ ?) ;
+- il faut tenir compte des $V_{BS} \neq 0$ (effet substrat) ;
+- les $V_{DS} \neq 0$ des transistors **en série** dégradent $V_{OL}$ et $V_{OH}$.
+
+### Temps de propagation {#sec-cmos-propagation}
+
+Commutation de l'entrée de l'inverseur de 0 à 1 (vu en EA205) [techno, p. 7] :
+
+1. à $t_0^-$ : $V_e = 0$, $V_s = V_{DD}$ ;
+2. à $t_0$ : $V_e = V_{DD}$ ; le NMOS ($V_{GS} = V_{DD}$, $V_{DS} = V_s$) devient passant ;
+3. entre $t_0$ et $t_0 + t_1$ : NMOS **saturé**, $V_s$ descend de $V_{DD}$ à $V_{DD} - V_T$ ;
+4. entre $t_1$ et $t_1 + t_2$ : NMOS **linéaire**, $V_s$ descend de $V_{DD} - V_T$ à 0.
+
+$t_{pHL}$ est le temps de **décharge de $C_L$ par $-I_{DN}$** ; il dépend de $t_1 + t_2$. Résultat :
+
+$$
+t_{pHL} \propto C_L, \quad t_{pHL} \propto \frac{1}{V_{DD}}, \quad t_{pHL} \propto \frac{1}{K_N}.
+$$ {#eq-tphl-proportionnalite}
+
+::: {#def-elmore}
+## Modèle RC du temps de propagation (*Elmore delay*)
+
+Approche générique, utilisée en TD [techno, p. 8] : chaque transistor passant est remplacé par une résistance et des capacités. Pour des transistors de **largeur normalisée $k$** :
+
+- NMOS de largeur $k$ : résistance $R/k$, capacités $kC$ sur la grille, le drain et la source ;
+- PMOS de largeur $k$ : résistance $2R/k$ (mobilité PMOS = ½ mobilité NMOS), capacités $kC$.
+
+Exemple du support : inverseur (NMOS de largeur 1, PMOS de largeur 2) avec un *fan-out* de 1. Les capacités du nœud de sortie (drains : $2C + C$ ; grilles de l'inverseur chargé : $2C + C$) donnent une capacité totale de $6C$ ; les capacités qui ne commutent pas sont sans effet.
+:::
+
+::: {.complement}
+Avec ce modèle, le temps de propagation est la somme $t_p = \sum_k R_k C_k$ des produits « résistance du chemin vers le rail × capacité du nœud » (constante de temps d'Elmore). Pour l'inverseur à *fan-out* 1 : $t_{pHL} = R \cdot 6C = 6RC$, et $t_{pLH} = (2R/2)\cdot 6C = 6RC$ : le PMOS deux fois plus large compense sa mobilité deux fois plus faible, d'où $t_{pLH} = t_{pHL}$. La méthode est appliquée aux portes complexes dans les annales [2016-2017](../annales/2016-2017-partiel.qmd#sec-ann1617-ex2), [2017-2018](../annales/2017-2018-partiel.qmd#sec-ann1718-ex1) et [2019-2020](../annales/2019-2020-partiel.qmd#sec-ann1920-ex1).
+:::
+
+### Consommation {#sec-cmos-consommation}
+
+**Puissance statique** : $P_{stat} = I_{stat}\,V_{DD}$ [techno, p. 8-9], avec deux contributions.
+
+1. $I_{stat1}$, **courant de fuite sous le seuil** (*leakage*) : d'autant plus important que la taille du transistor décroît, car $V_T$ décroît ; typiquement 0,1 nA. Le support le décompose en courant de fuite de diode, $I_O = i_s(e^{Vq/kT} - 1)$, négligeable, et courant de fuite du MOS sous le seuil.
+
+::: {.a-verifier .tranche #av-fuite-sous-seuil-signe}
+**Source** [techno, p. 8] : « $I_D = K\,e^{(V_{GS} - V_T)q/nKT}\,(1 - e^{V_{DS}q/KT})$ ».
+
+**Problème** : avec $V_{DS} > 0$, le facteur $(1 - e^{V_{DS}q/kT})$ est négatif, ce qui donnerait un courant de fuite de signe opposé au sens indiqué sur le schéma, et croissant exponentiellement avec $V_{DS}$. Dans l'expression usuelle du courant sous le seuil, l'exposant du second facteur est négatif : le facteur tend vers 1 dès que $V_{DS}$ dépasse quelques $kT/q$.
+
+**Proposition** : $I_D = K\,e^{(V_{GS} - V_T)q/nkT}\,\bigl(1 - e^{-qV_{DS}/kT}\bigr)$.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+2. $I_{stat2}$, **courant d'effet tunnel** à travers l'isolant de grille (SiO₂) : l'oxyde est très fin, par exemple 10 Å pour les technologies 130 nm [techno, p. 9].
+
+**Puissance dynamique** [techno, p. 9]. Lors d'une commutation, $E_\text{dissipée} = E_\text{fournie alim} - E_\text{stockée capa charge}$. Pour une commutation 0 → 1 de la sortie, $E_\text{stockée} = \frac12 C_L V_{DD}^2$ et $E_\text{fournie} = C_L V_{DD}^2$, donc $E_\text{dissipée} = \frac12 C_L V_{DD}^2$ ; idem pour une commutation 1 → 0. Si les deux commutations ont lieu à chaque période $1/F$ :
+
+$$
+P_{dyn} = C_L\,V_{DD}^2\,F, \qquad \text{et avec un facteur d'activité } \alpha : \quad P_{dyn} = \alpha\,C_L\,V_{DD}^2\,F.
+$$ {#eq-pdyn}
+
+$P_{dyn}$ ne dépend que de $V_{DD}$ et de $C_L$ (et de $F$, $\alpha$), **pas du $W/L$ des transistors** [techno, p. 9].
+
+::: {.complement}
+Pourquoi $E_\text{fournie} = C_L V_{DD}^2$ : pour charger $C_L$ de 0 à $V_{DD}$, l'alimentation débite la charge $Q = C_L V_{DD}$ sous la tension constante $V_{DD}$, soit $Q V_{DD}$. La moitié est stockée dans $C_L$, l'autre moitié dissipée dans le PMOS ; à la décharge, l'énergie stockée est dissipée dans le NMOS. Sur un cycle complet (0 → 1 → 0), l'énergie dissipée est donc $C_L V_{DD}^2$, d'où @eq-pdyn.
+:::
+
+Tendances avec la miniaturisation (graphes du support, p. 10) : la taille de grille diminue, $V_{DD}$ diminue, $V_T$ diminue, $F_{clk}$ augmente, la puissance augmente.
+
+## Autres familles MOS {#sec-autres-mos}
+
+### Logique trois états {#sec-trois-etats}
+
+Logique à trois états (0, 1, haute impédance HZ), pour la **gestion de bus** et la logique câblée [techno, p. 10] : une entrée de validation EN déconnecte la sortie (pull-up et pull-down bloqués). Plusieurs portes (A, B, C) peuvent partager un même bus, une seule étant validée à la fois (ENA, ENB, ENC).
+
+### Portes de transmission {#sec-portes-transmission}
+
+::: {#def-porte-transmission}
+## Porte de transmission (*pass-transistor logic*)
+
+Interrupteur logique ou analogique contrôlé : $out = in \cdot C$ [techno, p. 11]. Elle est basée sur le *switch* CMOS (un NMOS et un PMOS en parallèle, commandés en opposition), sur charge capacitive ou à forte impédance.
+:::
+
+Le NMOS conduit tant que $V_{GSN} > V_T$, c'est-à-dire pour $V_{in} < V_{DD} - V_T$ ; le PMOS conduit tant que $V_{GSP} < -|V_T|$, c'est-à-dire pour $V_{in} > |V_T|$. À eux deux, ils transmettent toute la plage 0 – $V_{DD}$. En conduction, $V_{GS} > V_T$ et $I_D$ est faible : $V_{DS} \approx 0$. Avantage : **routage plus simple** qu'en CMOS [techno, p. 11].
+
+::: {.complement}
+Un NMOS seul transmet bien un 0 mais un 1 dégradé ($V_{DD} - V_T$) ; un PMOS seul transmet bien un 1 mais un 0 dégradé ($|V_T|$). C'est la raison de l'association des deux.
+:::
+
+### Pseudo-NMOS {#sec-pseudo-nmos}
+
+Le réseau pull-up est remplacé par un seul PMOS **dont la grille est à la masse** (toujours passant) ; le pull-down est un réseau NMOS [techno, p. 11]. Le support laisse à compléter $V_{OL}$, $V_{OH}$, $I_{stat}$, $I_{dyn}$, $t_{pLH}$, $t_{pHL}$.
+
+::: {.complement}
+Éléments de réponse (raisonnement sur le schéma) :
+
+- $V_{OH} = V_{DD}$ (pull-down bloqué, le PMOS tire la sortie au rail) ;
+- $V_{OL} > 0$ : quand le pull-down conduit, le PMOS conduit aussi ; la sortie est fixée par le **rapport** des courants des deux transistors (logique « à ratio ») : il faut un NMOS nettement plus fort que le PMOS pour obtenir un $V_{OL}$ faible ;
+- $I_{stat} \neq 0$ quand la sortie est basse : consommation statique, contrairement au CMOS ;
+- $t_{pLH}$ dépend du PMOS (faible, donc lent), $t_{pHL}$ du NMOS diminué du courant du PMOS.
+
+Avantage : $n + 1$ transistors pour $n$ entrées au lieu de $2n$.
+:::
+
+### Dynamic-MOS {#sec-dynamic-mos}
+
+Fonctionnement **dynamique**, rythmé par une horloge H : un PMOS de précharge commandé par H, le réseau pull-down NMOS, et un NMOS de pied commandé par H [techno, p. 12].
+
+- **Précharge** (H = 0) : $C_L$ est chargée à $V_{DD}$ ;
+- **Évaluation** (H = 1) : $C_L$ est conservée à $V_{DD}$ ou déchargée vers gnd, selon l'état du réseau pull-down.
+
+Conséquence : $t_{pLH} = 0$ et $t_{pHL} = f(C_L)$.
+
+![Phases de précharge et d'évaluation d'une porte Dynamic-MOS, pour un réseau pull-down (PDN) bloqué ou passant. D'après le support [techno, p. 12] ; les formes d'onde de sortie sont reconstruites (allure qualitative).](../figures/01-dynamic-mos-chronogramme.svg){#fig-dynamic-mos}
+
+::: {.complement}
+$t_{pLH} = 0$ parce que la sortie est déjà à 1 au début de l'évaluation : seule une transition 1 → 0 peut se produire. La sortie n'est valide que pendant l'évaluation, et les entrées doivent rester stables pendant cette phase. La famille « Dynamic BiMOS » de l'annale [2019-2020](../annales/2019-2020-partiel.qmd#sec-ann1920-ex2) reprend ce principe.
+:::
+
+## Familles logiques bipolaires {#sec-familles-bipolaires}
+
+Deux grandes familles [techno, p. 12] : logiques à transistor bipolaire **saturé** (TTL et dérivés) et **non saturé** (ECL et dérivés).
+
+### Le transistor bipolaire en commutation {#sec-bipolaire-commutation}
+
+Principe de la logique saturée (vu en EA205) : le transistor bipolaire est utilisé en interrupteur [techno, p. 13]. Temps caractéristiques :
+
+- $t_d$ : charge des capacités de déplétion ($I_C > 0$ pour $t > t_d$) ;
+- $t_{on}$ : $t_d$ + temps de montée jusqu'à $I_{sat}/2$ ;
+- $t_r$ : temps de montée de 10 % à 90 % ;
+- $t_s$ (*storage time*) : temps de **désaturation** de la base (courant inverse ou recombinaison).
+
+### La famille TTL {#sec-ttl}
+
+::: {#def-ttl}
+## TTL (*Transistor Transistor Logic*)
+
+Partie active (transistor-transistor) : deux NPN et deux résistances [techno, p. 13]. Le transistor d'entrée $Q_1$ commande la base de $Q_2$.
+:::
+
+**Entrée au niveau haut** ($V_e = V_{CC}$) [techno, p. 14] : $Q_1$ est en **mode actif inverse** ($\beta_r \approx 0{,}01$), $Q_2$ est **saturé** ; $I_{stat} \neq 0$. Valeurs du schéma : base de $Q_1$ à +2,1 V, courant $I = (5 - 2{,}1)/4 = 0{,}73$ mA dans la résistance de 4 kΩ, injecté dans la base de $Q_2$ (+1,4 V) ; courant collecteur de $Q_2$ : $(5 - 0{,}9)/1{,}6 = 2{,}6$ mA. Le support s'appuie sur le modèle d'**Ebers-Moll**.
+
+::: {.a-verifier .tranche #av-ttl-courant-iih}
+**Source** [techno, p. 14] : le texte donne « $Q_1$ mode actif inverse ($\beta_r \sim 0{,}01$) » et le schéma « $I_{IH} = \beta_R I \cong 15\ \mu$A » avec $I = 0{,}73$ mA.
+
+**Problème** : $0{,}01 \times 0{,}73$ mA $= 7{,}3\ \mu$A. La valeur de 15 µA correspond à $\beta_R \approx 0{,}02$ (valeur du schéma d'origine, issu d'un manuel) : les deux valeurs du support ne sont pas cohérentes entre elles.
+
+**Proposition** : $I_{IH} = \beta_R I$, de l'ordre de 7 à 15 µA selon $\beta_R$ (0,01 à 0,02) ; avec la valeur du texte ($\beta_r = 0{,}01$), $I_{IH} \approx 7\ \mu$A. Retenir l'ordre de grandeur (quelques µA, courant **entrant** dans l'émetteur de $Q_1$).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+:::
+
+**Entrée au niveau bas** ($V_e \to 0$, commutation 1 → 0) [techno, p. 14] : $Q_1$ est passant et **désature la base de $Q_2$**, qui se bloque ; $I_{stat} \neq 0$. Valeurs du schéma : $v_I = 0{,}2$ V, base de $Q_1$ à 0,9 V, $I = (5 - 0{,}9)/4 \approx 1$ mA **sortant** de l'entrée ; base de $Q_2$ à 0,3 V ($Q_2$ bloqué).
+
+**Étage de sortie *totem-pole*** [techno, p. 15] : $Q_4$ (haut) et $Q_3$ (bas), charge $C_L$.
+
+- Sortie 1 → 0 : $V_{e1} = V_{CC}$, $V_{e2} = 0$ ; $Q_3$ saturé, $Q_4$ bloqué : $Q_3$ **décharge rapidement** $C_L$ (principe de l'émetteur commun).
+- Sortie 0 → 1 : $V_{e1} = 0$, $V_{e2} = V_{CC}$ ; $Q_3$ bloqué, $Q_4$ saturé : $Q_4$ **charge rapidement** $C_L$ (principe du collecteur commun).
+
+**Porte inverseuse TTL complète** [techno, p. 15] : étage actif ($Q_1$, $Q_2$) et étage de sortie *totem-pole* ($Q_3$, $Q_4$, diode D).
+
+- $V_{in}$ au niveau haut : $Q_2$ saturé, $Q_3$ saturé ; $Q_4$ et D bloqués, car $V_{BEQ4} + V_{Diode} = V_{BEQ3} + V_{CEQ2} - V_{CEQ3} < 2 \times 0{,}7$ V. Sans la diode, $Q_4$ seul ne serait pas bloqué.
+- $V_{in}$ au niveau bas : $Q_2$ bloqué, $Q_3$ bloqué ; $Q_4$ et D passants.
+
+Le support laisse à compléter $V_{OL}$, $V_{OH}$, $I_{stat}$, $t_{pLH}$, $t_{pHL}$.
+
+::: {.complement}
+Ordres de grandeur (TTL standard, valeurs de manuel, non données par le support) : $V_{OL} \approx V_{CE,sat}(Q_3) \approx 0{,}2$ V ; à vide, $V_{OH} \approx V_{CC} - V_{BE}(Q_4) - V_D \approx 5 - 0{,}7 - 0{,}7 = 3{,}6$ V ; $I_{stat} \neq 0$ dans les deux états (courant dans la résistance de base de $Q_1$, et dans $Q_2$ à l'état haut de l'entrée). Vérification de la condition de blocage de $Q_4$ : $V_{BEQ3} + V_{CEQ2} - V_{CEQ3} \approx 0{,}7 + 0{,}2 - 0{,}2 = 0{,}7$ V $< 1{,}4$ V.
+:::
+
+**Porte NAND-NOR TTL** [techno, p. 16] :
+
+- $Q_1$ **multi-émetteur** réalise la fonction NAND : si A ou B est au niveau bas, $Q_{1A}$ est saturé, $Q_{2A}$ bloqué, $Q_3$ bloqué, $Q_4$ saturé : S au niveau haut ;
+- $Q_{2A}$ et $Q_{2B}$ en parallèle réalisent la fonction NOR : si $Q_{2A}$ ou $Q_{2B}$ est saturé (A·B = 1 ou C·D = 1), $Q_3$ est saturé, $Q_4$ et D bloqués : S au niveau bas. La porte réalise $S = \overline{AB + CD}$.
+
+**Familles TTL dérivées** [techno, p. 16] :
+
+- **TTL-S** (Schottky, faible saturation) : étages d'entrée à transistors Schottky, commutation plus rapide ; tension de saturation $U_{CE}$ limitée à 0,35 V (au lieu de 0,2 V) ; diodes Schottky de tension de seuil 0,25 V ;
+- **TTL-LS** (Schottky faible consommation) : fortes résistances pour limiter le courant, commutation plus lente.
+
+::: {.complement}
+La diode Schottky entre base et collecteur empêche le transistor d'entrer en saturation profonde : le temps de désaturation $t_s$ (le plus long des temps de commutation) disparaît presque. Le nom « TTL-LS » est celui de la famille commerciale correspondante (*Low-power Schottky*) ; le support l'appelle « TTL-S faible consommation ».
+:::
+
+### La famille ECL {#sec-ecl}
+
+::: {#def-ecl}
+## ECL (*Emitter Coupled Logic*)
+
+Logique **non saturée** (ou logique en courant) à paire différentielle : $Q_1$ (entrée $V_e$) et $Q_{ref}$ (tension $V_{ref}$) ont leurs émetteurs reliés à une résistance $R_e$ [techno, p. 17].
+:::
+
+- $V_e > V_{ref}$ : $Q_1$ conduit, $Q_{ref}$ est bloqué ; $V_{inv}$ au niveau bas, $V_{ninv}$ au niveau haut.
+- $V_e < V_{ref}$ : $Q_{ref}$ conduit, $Q_1$ est bloqué ; $V_{inv}$ au niveau haut, $V_{ninv}$ au niveau bas.
+- Le courant dans $R_e$ est constant : **consommation stable**.
+
+Propriétés : **excursion en tension plus faible** et **commutation plus rapide** (pas de saturation) [techno, p. 17].
+
+**Porte OR/NOR ECL100k** [techno, p. 17] : $V_{REF1}$ indépendante de la température et de $V_{CC}$ ; $V_{REF2}$ indépendante de la température, telle que $V_{REF2} + V_{EE} = $ cste ($I_{EE}$ = cste) ; diodes $D_{L1}$, $D_{L2}$ pour la compensation de $V_{OR}$ en température ; alimentation séparée de l'étage de sortie $Q_{BO}$ pour fournir un fort courant de sortie sans perturber le cœur du circuit. Valeurs du schéma : $V_{CC} = $ GND, $V_{EE} = -4{,}5$ V, $V_{REF1} = -1{,}2$ V, $V_{REF2} = -3{,}2$ V.
+
+## Les BiCMOS {#sec-bicmos}
+
+Technologie **BiCMOS** : NMOS, PMOS et NPN bipolaires sur la même puce ; procédé de fabrication plus complexe [techno, p. 18].
+
+**Inverseur BiCMOS (Intel)** [techno, p. 18] :
+
+- $P_1$ et $N_1$ effectuent la fonction logique en CMOS ;
+- $Q_P$ et $Q_O$ forment un étage de sortie **basse impédance** ;
+- $N_2$ et $N_3$ **accélèrent la désaturation** des charges des NPN.
+
+Résultat : commutation rapide de l'étage de sortie sur charge capacitive. **Mais** l'excursion de la tension de sortie est limitée par les NPN (de $V_{BE}$ à $V_{DD} - V_{BE}$) : problème pour diminuer les tensions d'alimentation.
+
+## Évolution des technologies : « More Moore » et au-delà {#sec-evolution-technologies}
+
+La majorité des CI numériques sont basés sur des portes logiques CMOS ; leurs technologies de fabrication sont définies principalement par la **largeur minimale de grille $L$** des transistors [techno, p. 19]. Des technologies MOS « avancées » permettent de diminuer encore les largeurs de grille : SOI, FinFET, LGAA.
+
+- **SOI** (*Silicon on Insulator*) : une isolation diélectrique est insérée entre la couche active du circuit et le substrat silicium ; transistors isolés, élimination des effets parasites de substrat [techno, p. 19].
+- **FD-SOI** (*Fully-depleted* SOI) : canal de conduction très fin, mode « *full depletion* » (pas de tension de seuil, selon le support) ; exemple SOITEC (STMicro, Europe), 10 nm [techno, p. 19].
+- **FinFET**, le MOS « à aileron » : grille tridimensionnelle autour du canal, maîtrise et augmentation de la zone de conduction (conduction 3D) ; Intel à l'origine, maintenant SOITEC, TSMC, Global Foundries [techno, p. 20].
+- **MOS multi-grilles** : topologies *ad hoc* pour augmenter la conductance, la maîtriser et limiter les courants de fuite [techno, p. 20].
+- **« MOS 2D » ou « MOS 3D »** : le FD-SOI reste une technologie **planaire** à coût « raisonnable » (*More Moore*) ; le FinFET (MOS 3D) est une technologie de **rupture** (*Beyond CMOS*). En 2019, alliance ST-Intel pour des FinFET sur FD-SOI [techno, p. 21].
+- **BiCMOS SiGe** : technologie RF/HF ; une couche de germanium épitaxiée sur le silicium augmente la mobilité intrinsèque [techno, p. 21].
+- **Transistors organiques (OFET)** : le silicium est remplacé par un polymère organique (matériau à base de carbone) ; fabrication par impression, flexibilité, légèreté ; structures latérale et verticale ; variante OLET (*organic light emitting transistor*) [techno, p. 22].
+
+::: {.complement}
+Le « pas de tension de seuil » du FD-SOI est à comprendre au sens du support (canal entièrement déplété, contrôle électrostatique renforcé) : un transistor FD-SOI a bien une tension de seuil, mais elle est réglable par polarisation de la face arrière.
+:::
+
+## Exercices du TD {#sec-exercices-td-familles}
+
+::: {#exr-td-bicmos}
+## TD 2 : inverseurs BiCMOS
+
+La feuille du TD [td-bicmos, p. 1] donne cinq schémas d'inverseurs, chacun chargé par $C_L$, sans question écrite (les consignes étaient données en séance). Composants : PMOS $P$, NMOS $N$, NPN $Q_{NP}$ (haut) et $Q_{NN}$ (bas), résistances $R_P$, $R_N$, NMOS $N_P$, $N_N$.
+
+- **A** : inverseur CMOS ($P$, $N$).
+- **B** : $P$ commande la base de $Q_{NP}$, $N$ (entre la sortie et la base de $Q_{NN}$) commande $Q_{NN}$ ; aucun chemin de décharge des bases.
+- **C** : comme B, avec des résistances $R_P$ et $R_N$ entre chaque base et la masse.
+- **D** : comme B, avec des NMOS $N_P$ et $N_N$ pour décharger les bases (inverseur BiCMOS Intel du cours).
+- **E** : comme B, avec $R_P$ entre la base de $Q_{NP}$ et la sortie, et $R_N$ entre la base de $Q_{NN}$ et la masse.
+
+Comparer ces inverseurs : niveaux de sortie, vitesse de commutation sur $C_L$, consommation.
+:::
+
+:::: {.complement}
+::: {.solution}
+Aucun corrigé n'est disponible ; analyse rédigée par Claude d'après les schémas et le cours ([BiCMOS](#sec-bicmos)).
+
+- **A (CMOS)** : $V_{OL} = 0$, $V_{OH} = V_{DD}$, $I_{stat} = 0$ ; mais le courant de charge de $C_L$ est limité par les MOS : lent sur une forte charge.
+- **B** : les NPN fournissent un fort courant (étage basse impédance), donc une commutation rapide sur $C_L$. Mais l'excursion est réduite : la sortie monte au plus à $V_{DD} - V_{BE}$ (quand $Q_{NP}$ conduit) et descend au plus à $V_{BE}$ (quand $Q_{NN}$ conduit). Surtout, rien ne **retire la charge des bases** : à l'ouverture, les NPN se bloquent lentement, et les deux NPN peuvent conduire en même temps pendant la transition (courant de court-circuit).
+- **C** : $R_P$ et $R_N$ évacuent les charges des bases : blocage plus rapide des NPN. En contrepartie, un courant traverse ces résistances quand le MOS de commande conduit (consommation statique) ; l'excursion reste $V_{BE}$ à $V_{DD} - V_{BE}$.
+- **D** : les NMOS $N_P$ et $N_N$, commandés par l'entrée ou la sortie, ne conduisent que lorsqu'il faut décharger une base : désaturation rapide **sans** courant statique (c'est le rôle de $N_2$, $N_3$ dans l'inverseur Intel du cours). L'excursion reste limitée à $V_{BE}$ – $V_{DD} - V_{BE}$.
+- **E** : $R_P$ relie la base de $Q_{NP}$ à la sortie : une fois $Q_{NP}$ bloqué en fin de transition, $P$ continue à tirer la sortie vers $V_{DD}$ à travers $R_P$ ; de même, $N$ et $R_N$ tirent la sortie vers la masse. L'excursion devient **pleine** (0 – $V_{DD}$) en régime établi, la commutation rapide restant assurée par les NPN : c'est la réponse au défaut d'excursion signalé par le support.
+
+Hypothèse de lecture : les connexions ont été lues sur le schéma de la feuille de TD ; en cas de doute sur une liaison, se reporter à [td-bicmos, p. 1]. La famille « Dynamic BiMOS » de l'annale [2019-2020](../annales/2019-2020-partiel.qmd#sec-ann1920-ex2) prolonge ce TD.
+:::
+::::
+
+## À retenir {#sec-retenir-familles}
+
+- Modèle simplifié du MOS : bloqué, linéaire, saturé ; $K_N = \frac12\mu_N C_{ox} W/L$ (@eq-kn, @def-modele-nmos).
+- Porte CMOS : pull-up PMOS, pull-down NMOS ; $V_{OL} = 0$, $V_{OH} = V_{DD}$, $I_{stat} = 0$ ; charge = capacité $C_L$ des grilles en aval (@def-cmos).
+- NAND : PMOS en parallèle, NMOS en série ; NOR : l'inverse (@fig-cmos-nand-nor) ; une porte CMOS simple est inverseuse (@sec-cmos-construction).
+- $t_{pHL} \propto C_L$, $1/V_{DD}$, $1/K_N$ (@eq-tphl-proportionnalite) ; modèle d'Elmore : NMOS de largeur $k$ → $R/k$, PMOS → $2R/k$, capacités $kC$ (@def-elmore).
+- $P_{stat} = I_{stat}V_{DD}$ (fuites sous le seuil, effet tunnel) ; $P_{dyn} = \alpha C_L V_{DD}^2 F$, indépendante du $W/L$ (@eq-pdyn).
+- Trois états (bus), portes de transmission ($out = in\cdot C$, NMOS + PMOS), pseudo-NMOS (logique à ratio, $I_{stat} \neq 0$), Dynamic-MOS (précharge/évaluation, $t_{pLH} = 0$) (@sec-autres-mos).
+- TTL : logique saturée, $Q_1$ multi-émetteur (NAND), sortie *totem-pole* ; TTL-S (Schottky) plus rapide, TTL faible consommation plus lente (@sec-ttl).
+- ECL : logique non saturée en courant, la plus rapide, consommation élevée mais stable (@sec-ecl).
+- BiCMOS : étage de sortie NPN rapide sur charge capacitive, excursion limitée à $V_{BE}$ – $V_{DD} - V_{BE}$ (@sec-bicmos).
+- Au-delà du CMOS planaire : SOI, FD-SOI (planaire), FinFET (3D, rupture), multi-grilles, SiGe (RF), OFET (@sec-evolution-technologies).

@@ -1,0 +1,255 @@
+# Flashcards — EANA2, chapitre 1 : Principe et caractéristiques de la conversion analogique-numérique.
+# Générées le 2026-11-19 à partir du cours validé (étape 8, validation déléguée). Format : conventions.md § 10.
+matiere: eana2
+chapitre: 1
+cours: cours/01-principe-caracteristiques-can.qmd
+ids-retires: []
+cartes:
+
+  - id: eana2-can-cna-definition
+    type: definition
+    question: |
+      Qu'est-ce qu'un CAN ? Qu'est-ce qu'un CNA ?
+    reponse: |
+      CAN (*ADC*) : circuit qui reçoit un signal analogique (le plus souvent une tension) et produit un nombre numérique correspondant. CNA (*DAC*) : circuit qui reçoit un nombre et produit le signal analogique correspondant (le plus souvent une tension).
+    ref: def-can-cna
+    source: officiel
+
+  - id: eana2-chaine-mesure
+    type: relation
+    question: |
+      Par quelles étapes passe-t-on d'un phénomène physique à une valeur en unités physiques exploitable ?
+    reponse: |
+      Phénomène physique → **capteur** → tension ou courant → **CAN** → codes numériques → **logiciel** → unités physiques.
+    ref: sec-analogique-numerique
+    source: officiel
+
+  - id: eana2-transducteur
+    type: definition
+    question: |
+      Qu'est-ce qu'un transducteur ?
+    reponse: |
+      Un dispositif qui convertit une forme d'énergie en une autre (électromécanique, photonique, électrique…), par exemple un phénomène physique en tension. Le terme évoque d'abord un capteur, mais tout convertisseur d'énergie en est un (microphone, haut-parleur, thermocouple, accéléromètre).
+    ref: sec-monde-analogique
+    source: officiel
+
+  - id: eana2-photocellule-constante-temps
+    type: piege
+    question: |
+      Photocellule CdS en pont avec $R \sim 50$-$200$ kΩ et $C \sim 20$ pF : ordre de grandeur de $t_{RC} = (R + R_R)C$ ?
+    reponse: |
+      $t_{RC} \approx 2$-$8\ \mu$s ($R + R_R \approx 2R$), soit $f_{RC} = 1/(2\pi t_{RC}) \approx 20$-$80$ kHz. Le support écrit 20-80 µs : erreur d'un facteur 10 (bloc tranché).
+    ref: exm-photocellule
+    source: complement
+
+  - id: eana2-pcm-rainey
+    type: resultat
+    question: |
+      Qu'a breveté Paul M. Rainey en 1921 ?
+    reponse: |
+      Une modulation par impulsions codées (MIC, *PCM*) sur 5 bits, pour numériser des données analogiques transmises par télégraphe.
+    ref: sec-historique-can
+    source: officiel
+
+  - id: eana2-deux-discretisations
+    type: definition
+    question: |
+      Quelles sont les deux discrétisations d'un CAN, et quels blocs les réalisent ?
+    reponse: |
+      Le **temps** (période d'échantillonnage $\Ts$) par l'**échantillonneur-bloqueur** cadencé à $f_{sampling} = 1/\Ts$ ; l'**amplitude** (quantum $q$) par le **quantificateur**.
+    ref: def-chaine-can
+    source: officiel
+
+  - id: eana2-choix-ts-q
+    type: methode
+    question: |
+      Quelles considérations guident le choix de $\Ts$ et de $q$ ?
+    reponse: |
+      La dynamique maximale du signal (la résolution a un prix) ; la fréquence maximale d'intérêt (le suréchantillonnage est préférable, attention à la bande passante) ; les performances maximales de la technologie et les spécifications du composant.
+    ref: sec-choix-ts-q
+    source: officiel
+
+  - id: eana2-plage-conversion
+    type: piege
+    question: |
+      Que se passe-t-il si la plage de conversion $[V_{r-}, V_{r+}]$ est trop petite ? trop grande ?
+    reponse: |
+      Trop petite : le signal sort de la plage et il est écrêté. Trop grande : le signal n'utilise qu'une petite partie des niveaux (résolution gaspillée). Idéale : le signal occupe toute la plage sans la dépasser.
+    ref: sec-choix-ts-q
+    source: officiel
+
+  - id: eana2-shannon-nyquist
+    type: formule
+    question: |
+      Énoncer le théorème de Shannon-Nyquist (condition et conclusion).
+    reponse: |
+      Si un signal à temps continu ne contient **aucune fréquence supérieure à $f_{max}$**, il est entièrement déterminé par ses échantillons pris à
+      $$f_{sampling} > 2\,f_{max}.$$
+    ref: eq-shannon
+    source: officiel
+
+  - id: eana2-cd-audio
+    type: exercice
+    question: |
+      L'oreille entend de 20 Hz à 20 kHz. Pourquoi les CD audio sont-ils échantillonnés à 44,1 kHz ?
+    reponse: |
+      Shannon impose $f_{sampling} > 2 \times 20$ kHz $= 40$ kHz ; 44,1 kHz respecte cette condition avec une marge.
+    ref: eq-shannon
+    source: officiel
+
+  - id: eana2-repliement
+    type: definition
+    question: |
+      Qu'est-ce que le repliement (*aliasing*), et quand se produit-il ?
+    reponse: |
+      En sous-échantillonnage ($f_{samp} \leq 2 f_{in}$), le signal reconstruit à partir des échantillons a une fréquence **trop basse** : une composante à $f_{in}$ se retrouve à une fréquence image plus faible.
+    ref: sec-repliement
+    source: officiel
+
+  - id: eana2-frequence-image
+    type: formule
+    question: |
+      Où réapparaît une composante de fréquence $f_{in}$ après échantillonnage à $f_{samp}$ ? Exemple : 30 kHz échantillonné à 44,1 kHz ?
+    reponse: |
+      En $|f_{in} - k f_{samp}|$ ($k$ entier) : le spectre échantillonné est périodique de période $f_{samp}$. 30 kHz se replie en $44{,}1 - 30 = 14{,}1$ kHz.
+    ref: sec-repliement
+    source: complement
+
+  - id: eana2-filtre-anti-repliement
+    type: methode
+    question: |
+      Comment se protège-t-on du repliement en pratique ?
+    reponse: |
+      Par un **filtre anti-repliement** (passe-bas) placé avant l'échantillonneur, qui supprime les composantes au-delà de $f_{samp}/2$.
+    ref: sec-repliement
+    source: complement
+
+  - id: eana2-quantum
+    type: formule
+    question: |
+      Expression du quantum d'un CAN de $N$ bits, de dynamique $DR = V_+ - V_-$ ? Nombre de niveaux sur 8 et 10 bits ?
+    reponse: |
+      $$q = \frac{DR}{2^N}$$
+      8 bits : $2^8 = 256$ niveaux ; 10 bits : $2^{10} = 1024$ niveaux.
+    ref: eq-quantum
+    source: officiel
+
+  - id: eana2-vin-vref
+    type: formule
+    question: |
+      Relation entre $V_{in}$, $V_{ref}$ et le mot $D_{out} = D_0 D_1 \dots D_{N-1}$ ? Quel bit est le MSB ?
+    reponse: |
+      $$V_{in} = V_{ref}\,(D_0\,2^{-1} + D_1\,2^{-2} + \dots + D_{N-1}\,2^{-N})$$
+      $D_0$ est le bit de poids fort.
+    ref: eq-vin-vref
+    source: officiel
+
+  - id: eana2-vlsb
+    type: definition
+    question: |
+      Que représente $V_{LSB}$ et que vaut-il ?
+    reponse: |
+      La plus petite différence de tension mesurable dans le cas idéal : $V_{LSB} = q = V_{ref}/2^N$. Alors $V_{in} = V_{LSB}\,(D_0\,2^{N-1} + \dots + D_{N-1}\,2^0)$.
+    ref: eq-vlsb
+    source: officiel
+
+  - id: eana2-mot-011
+    type: exercice
+    question: |
+      $N = 3$, $V_{ref} = 1$ V, $D_{out} = 011$ : que valent $V_{LSB}$ et $V_{in}$ ?
+    reponse: |
+      $V_{LSB} = 1/2^3 = 0{,}125$ V ; $V_{in} = 0{,}125 \times 3 = 0{,}375$ V (ou $1 \times (2^{-2} + 2^{-3})$).
+    ref: exm-vin-011
+    source: officiel
+
+  - id: eana2-delta-v-vfsr
+    type: definition
+    question: |
+      Que désignent $\Delta V$ et $V_{FSR}$ ?
+    reponse: |
+      $\Delta V$ : écart de tension entre deux niveaux logiques consécutifs (largeur d'une marche), égal à $V_{LSB}$ dans le cas idéal. $V_{FSR}$ (*full scale range*) : écart entre la plus haute et la plus basse tension mesurables.
+    ref: def-vlsb
+    source: officiel
+
+  - id: eana2-erreur-caracteristique-ideale
+    type: propriete
+    question: |
+      CAN idéal : bornes de l'erreur $E_i$ entre l'entrée et la valeur du mot, sans puis avec décalage de $V_{LSB}/2$ ?
+    reponse: |
+      Sans décalage : $0 < E_i < V_{LSB}$. Avec décalage de $V_{LSB}/2$ : l'erreur ne dépasse plus $V_{LSB}/2$ en valeur absolue (écart minimisé).
+    ref: sec-caracteristique-ideale
+    source: officiel
+
+  - id: eana2-temps-conversion
+    type: definition
+    question: |
+      Qu'est-ce que le temps de conversion d'un CAN, et pour quelles structures est-il surtout intéressant ?
+    reponse: |
+      La durée de conversion d'une valeur analogique en valeur numérique ; il intéresse surtout les structures pipeline et parallèles.
+    ref: sec-autres-grandeurs
+    source: officiel
+
+  - id: eana2-spectre-reconstruit
+    type: propriete
+    question: |
+      Simulation du support (sinusoïde à 0,25 GHz échantillonnée à 2 GHz) : qu'apparaît-il dans le spectre du signal reconstruit, en plus de la raie utile ?
+    reponse: |
+      Une composante continue, des harmoniques (HD2, HD3…) dues à la conversion, et une raie de repliement près de $f_{sampling}$.
+    ref: sec-simulation-conversion
+    source: officiel
+
+  - id: eana2-snr-sndr
+    type: definition
+    question: |
+      Différence entre SNR et SNDR ?
+    reponse: |
+      $SNR = P_{signal}/P_{noise}$ : bruit seul. $SNDR = P_{signal}/(P_{noise} + P_{HD})$ : bruit **et** distorsions (harmoniques), composante continue retirée.
+    ref: eq-sndr
+    source: officiel
+
+  - id: eana2-enob
+    type: formule
+    question: |
+      Expression de l'ENOB, et que représente-t-il ?
+    reponse: |
+      $$ENOB = \frac{SNDR|_{dB} - 1{,}76}{6{,}02}$$
+      La résolution effective : nombre de bits d'un CAN idéal qui aurait le même SNDR que le CAN réel (bruit et distorsions compris).
+    ref: eq-enob
+    source: officiel
+
+  - id: eana2-sfdr
+    type: definition
+    question: |
+      Définir le SFDR.
+    reponse: |
+      *Spurious Free Dynamic Range* : rapport de la puissance du signal à celle de la **plus grande raie parasite** du spectre, $SFDR = P_{signal}/P_{largest\ spur}$.
+    ref: eq-sfdr
+    source: officiel
+
+  - id: eana2-snr-ideal
+    type: formule
+    question: |
+      SNR d'un CAN idéal de $N$ bits pour une sinusoïde pleine échelle ?
+    reponse: |
+      $$SNR = 6{,}02\,N + 1{,}76\ \mathrm{dB}$$
+      Chaque bit apporte 6,02 dB (8 bits : 49,9 dB ; 12 bits : 74,0 dB).
+    ref: eq-snr-ideal
+    source: complement
+
+  - id: eana2-snr-ideal-demonstration
+    type: raisonnement
+    question: |
+      D'où vient $SNR_{idéal} = \frac32\,2^{2N}$ ?
+    reponse: |
+      Bruit de quantification uniforme sur $[-q/2, q/2]$ : puissance $q^2/12$. Sinusoïde pleine échelle d'amplitude $2^N q/2$ : puissance $2^{2N}q^2/8$. Rapport : $\frac{2^{2N}q^2/8}{q^2/12} = \frac32\,2^{2N}$, soit $6{,}02N + 1{,}76$ dB.
+    ref: eq-snr-ideal
+    source: complement
+
+  - id: eana2-enob-exercice
+    type: exercice
+    question: |
+      Un CAN 12 bits a un SNDR de 62 dB : ENOB ?
+    reponse: |
+      $(62 - 1{,}76)/6{,}02 \approx 10$ bits : il perd environ 2 bits par rapport à un CAN idéal (74 dB).
+    ref: exr-enob-12-bits
+    source: complement

@@ -1,0 +1,80 @@
+# Flashcards — AUTO1, chapitre 6 : Implantation d'un régulateur numérique.
+# Générées le 2026-11-21 à partir du cours validé (validation déléguée par Armand). Format : conventions.md § 10.
+matiere: auto1
+chapitre: 6
+cours: cours/06-implantation-regulateur-numerique.qmd
+ids-retires: []
+cartes:
+
+  - id: auto1-mise-en-forme-regulateur
+    type: propriete
+    question: |
+      Que faut-il faire d'un régulateur continu ou pseudo-continu avant de l'implanter ?
+    reponse: |
+      Le transformer (ou l'approximer) en régulateur à temps discret, puis le mettre en forme pour que l'implantation ne pose pas de problèmes d'origine numérique.
+    ref: sec-mise-en-forme
+    source: officiel
+
+  - id: auto1-problemes-numeriques
+    type: propriete
+    question: |
+      Deux types de problèmes numériques à l'implantation d'un régulateur ?
+    reponse: |
+      Mauvais arrondis des coefficients (conditionnement numérique) : comportement différent, voire régulateur instable ; arrondis lors des opérations avec accumulation de l'erreur.
+    ref: sec-problemes-implantation
+    source: officiel
+
+  - id: auto1-conditions-problemes-numeriques
+    type: condition
+    question: |
+      Quand les problèmes numériques d'implantation sont-ils les plus fréquents ?
+    reponse: |
+      Résolution du processeur faible ; régulateur d'ordre élevé ; fréquence d'échantillonnage bien plus grande que les fréquences transitionnelles du régulateur.
+    ref: prp-conditions-problemes-numeriques
+    source: officiel
+
+  - id: auto1-poles-proches-de-1
+    type: raisonnement
+    question: |
+      Pourquoi échantillonner très vite rend-il les coefficients sensibles aux arrondis ?
+    reponse: |
+      Un pôle continu $p_0$ devient $z_p = e^{p_0T} \approx 1 + p_0T$, très proche de 1 si $|p_0|T \ll 1$ : l'information est dans les derniers chiffres, et un arrondi au-delà de 1 rend le régulateur instable.
+    ref: sec-problemes-implantation
+    source: complement
+
+  - id: auto1-implantation-cascade
+    type: methode
+    question: |
+      Méthodologie de l'implantation en cascade, et son défaut ?
+    reponse: |
+      $C(w)$ → $C(z)$ par $w = \frac{z-1}{z+1}$ → équation récurrente par transformée en Z inverse. Une seule fraction d'ordre élevé : coefficients mal conditionnés (exemple : pôle en $1{,}000000000000944$, d'où instabilité).
+    ref: sec-implantation-cascade
+    source: officiel
+
+  - id: auto1-c2d-tustin-t2
+    type: piege
+    question: |
+      Pourquoi le support utilise-t-il `c2d(C, 2, 'tustin')` pour passer de $C(w)$ à $C(z)$ ?
+    reponse: |
+      Tustin avec $T = 2$ donne $s = \frac{z-1}{z+1}$ : c'est la transformation en W inverse ; la vraie période est déjà dans $C(w)$.
+    ref: sec-implantation-cascade
+    source: complement
+
+  - id: auto1-implantation-parallele
+    type: methode
+    question: |
+      Principe et avantages de l'implantation en parallèle ?
+    reponse: |
+      Décomposer le régulateur en éléments simples d'ordre 1 ou 2, transformer chacun, sommer leurs sorties. Meilleur conditionnement des coefficients, au plus 2 échantillons précédents par élément, pas d'accumulation à travers un polynôme d'ordre élevé.
+    ref: sec-implantation-parallele
+    source: officiel
+
+  - id: auto1-element-simple-w-z
+    type: formule
+    question: |
+      Image d'un élément simple $\frac{R}{w - P}$ par $w = \frac{z-1}{z+1}$ ?
+    reponse: |
+      $$\frac{R}{1-P}\,\frac{z+1}{z - \frac{1+P}{1-P}}$$
+      (exemple : $P = 0$, $R = 38{,}52$ donne $C_5(z) = \frac{38{,}52(z+1)}{z-1}$).
+    ref: sec-implantation-parallele
+    source: complement

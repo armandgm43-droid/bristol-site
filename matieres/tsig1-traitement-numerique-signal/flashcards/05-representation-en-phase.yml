@@ -1,0 +1,172 @@
+# Flashcards — TSIG1, chapitre 5 : SLI et représentation en phase.
+# Générées le 2026-11-21 à partir du cours validé (étape 8, validation déléguée par Armand). Format : conventions.md § 10.
+# Conversion : python scripts/flashcards.py (écrit revision/cartes/tsig1.json).
+matiere: tsig1
+chapitre: 5
+cours: cours/05-representation-en-phase.qmd
+ids-retires: []
+cartes:
+
+  # --- Retard de groupe ---
+
+  - id: tsig1-distorsion-phase
+    type: raisonnement
+    question: |
+      Pourquoi un filtre de module constant peut-il quand même déformer un signal $\cos(2\pi f_0 n) + \cos(2\pi f_1 n)$ ?
+    reponse: |
+      Chaque composante est retardée de $k_i = -\dfrac{\operatorname{Arg}(H(f_i))}{2\pi f_i}$ échantillons (retard de phase). Si $k_0 \neq k_1$, les composantes subissent des retards différents : c'est la **distorsion de phase**, même si $|H(f_0)| = |H(f_1)| = 1$.
+    ref: sec-retard-groupe
+    source: notes
+    tags: [retard-groupe]
+
+  - id: tsig1-retard-groupe-definition
+    type: definition
+    question: |
+      Définition du retard de groupe, et unité ?
+    reponse: |
+      $$\tau(H) = -\frac{\mathrm{d}\operatorname{Arg}\bigl(H(\omega)\bigr)}{\mathrm{d}\omega}, \qquad \omega = 2\pi f$$
+      Avec $\omega$ normalisée, $\tau$ est en échantillons ; on le multiplie par $T_e$ pour l'avoir en secondes.
+    ref: eq-retard-groupe
+    source: notes
+    tags: [retard-groupe]
+
+  - id: tsig1-retard-groupe-phase-lineaire
+    type: resultat
+    question: |
+      Retard de groupe d'un filtre de phase $\operatorname{Arg}(H(f)) = -2\pi D f + \beta$ ?
+    reponse: |
+      Constant : $-2\pi D f + \beta = -D\omega + \beta$ donne $\tau = D$ échantillons. Phase linéaire $\iff$ retard de groupe constant : pas de distorsion de phase.
+    ref: def-retard-groupe
+    source: notes
+    tags: [retard-groupe, phase-lineaire]
+
+  # --- Phase linéaire ---
+
+  - id: tsig1-filtre-phase-lineaire
+    type: definition
+    question: |
+      Forme d'un filtre à phase linéaire, et rôle du facteur $e^{-j2\pi D f}$ ?
+    reponse: |
+      $$H(f) = e^{j(-2\pi D f + \beta)}\, \tilde{H}(f)$$
+      $\tilde H$ est à phase nulle (réelle), de réponse $\tilde h[n]$ symétrique autour de 0, donc non causale ; le facteur $e^{-j2\pi D f}$ la décale de $D$ échantillons et rend $h[n]$ causale (cas d'un RIF).
+    ref: eq-phase-lineaire
+    source: notes
+    tags: [phase-lineaire]
+
+  - id: tsig1-rif-phase-lineaire-symetrie
+    type: condition
+    question: |
+      Condition sur les coefficients d'un RIF $h[0], \dots, h[M]$ pour qu'il soit à phase linéaire ? Retard de groupe ?
+    reponse: |
+      $$h[n] = \pm\, h[M - n]$$
+      (réponse symétrique ou antisymétrique). Pour une réponse symétrique de longueur $M + 1$, le retard de groupe vaut $D = M/2$ échantillons.
+    ref: eq-rif-symetrique
+    source: notes
+    tags: [phase-lineaire, rif]
+
+  - id: tsig1-zeros-paires-inverses
+    type: propriete
+    question: |
+      Propriété des zéros d'un RIF à phase linéaire, et démonstration ?
+    reponse: |
+      Ils vont par paires $\{z_l, z_l^{-1}\}$. Si $h[n] = h[M-n]$, le changement d'indice $m = M - n$ donne $H(z) = z^{-M} H(z^{-1})$ ; donc $H(z_l) = 0$ avec $z_l \neq 0$ entraîne $H(z_l^{-1}) = 0$.
+    ref: prp-rif-phase-lineaire-zeros
+    source: notes-externes
+    tags: [phase-lineaire, poles-zeros]
+
+  - id: tsig1-phase-nulle-symetrie
+    type: raisonnement
+    question: |
+      Pourquoi une réponse $\tilde h$ réelle et symétrique ($\tilde h[-2] = \tilde h[2]$) donne-t-elle une TF réelle ? Et si elle est antisymétrique ?
+    reponse: |
+      Les termes d'indices opposés se regroupent : $\tilde h[-2]\, e^{j4\pi f} + \tilde h[2]\, e^{-j4\pi f} = 2\,\tilde h[2]\cos(4\pi f)$, réel (phase nulle). Antisymétrique : $-2j\,\tilde h[2]\sin(4\pi f)$, imaginaire pur, d'où une phase constante de $\pm\frac{\pi}{2}$.
+    ref: sec-phase-lineaire
+    source: notes-externes
+    tags: [phase-lineaire]
+
+  - id: tsig1-gabarit-rif-symetrique
+    type: exercice
+    question: |
+      RIF causal symétrique de longueur 5 ($h[n] = h[4-n]$) avec $|H(e^{j0})| = 0$, $|H(e^{j\pi/2})| = 1$, $|H(e^{j\pi})| = 0$ : coefficients et module ?
+    reponse: |
+      $H(\omega) = e^{-j2\omega}\bigl[2h[0]\cos 2\omega + 2h[1]\cos\omega + h[2]\bigr]$ ; les conditions donnent $h[1] = 0$ et $h[2] = -2h[0]$ (signes opposés), d'où $h = \pm\bigl(\frac14, 0, -\frac12, 0, \frac14\bigr)$. $|H(\omega)| = \sin^2\omega$ : passe-bande centré sur $f_e/4$.
+    ref: ../td/td01-systemes-discrets-representation-frequence.qmd#exr-td-gabarit-rif-symetrique
+    source: complement
+    tags: [phase-lineaire, exercice]
+
+  # --- Minimum de phase et passe-tout ---
+
+  - id: tsig1-egalite-modules-zero-inverse
+    type: exercice
+    question: |
+      Avec $0 < a, b < 1$, montrer que $H_1(z) = \dfrac{z - b}{z + a}$ et $H_2(z) = \dfrac{bz - 1}{z + a}$ ont le même module.
+    reponse: |
+      Sur le cercle unité, il suffit de comparer les numérateurs :
+      $$|e^{j\omega} - b|^2 = (\cos\omega - b)^2 + \sin^2\omega = 1 - 2b\cos\omega + b^2$$
+      $$|b e^{j\omega} - 1|^2 = (b\cos\omega - 1)^2 + b^2\sin^2\omega = 1 - 2b\cos\omega + b^2$$
+      Un zéro en $b$ ou en $1/b$ donne le même module.
+    ref: sec-egalite-modules
+    source: notes
+    tags: [minimum-phase]
+
+  - id: tsig1-passe-tout-ordre-1
+    type: definition
+    question: |
+      Passe-tout du premier ordre reliant $H_2(z) = \dfrac{bz - 1}{z + a}$ à $H_1(z) = \dfrac{z - b}{z + a}$ ?
+    reponse: |
+      $$A(z) = \frac{b z - 1}{z - b}, \qquad H_2 = H_1\, A$$
+      $|A(\omega)| = 1$ pour tout $\omega$ (zéro en $1/b$, pôle en $b$).
+    ref: eq-passe-tout-ordre-1
+    source: notes
+    tags: [passe-tout]
+
+  - id: tsig1-retards-additifs
+    type: propriete
+    question: |
+      Retard de groupe d'une cascade $H_2 = H_1\, A$ ?
+    reponse: |
+      Les phases s'ajoutent, donc les retards de groupe aussi : $r_{H_2} = r_{H_1} + r_A$.
+    ref: eq-retards-additifs
+    source: notes
+    tags: [retard-groupe, passe-tout]
+
+  - id: tsig1-retard-groupe-passe-tout
+    type: resultat
+    question: |
+      Retard de groupe du passe-tout $A(z) = \dfrac{bz - 1}{z - b}$, $0 < b < 1$, et signe ?
+    reponse: |
+      $$r_A = \frac{1 - b^2}{1 - 2b\cos\omega + b^2} \geq 0$$
+      (dérivées d'arctangentes ; le dénominateur vaut $|e^{j\omega} - b|^2 > 0$).
+    ref: eq-retard-groupe-passe-tout
+    source: notes
+    tags: [retard-groupe, passe-tout]
+
+  - id: tsig1-retard-groupe-minimum
+    type: propriete
+    question: |
+      Entre deux filtres de même module, l'un avec un zéro en $b$, l'autre en $1/b$ ($0 < b < 1$), lequel a le plus petit retard de groupe ?
+    reponse: |
+      Celui dont le zéro est à l'intérieur du cercle unité ($b$) : $r_{H_2} = r_{H_1} + r_A$ avec $r_A \geq 0$, donc $r_{H_2} \geq r_{H_1}$.
+    ref: prp-retard-minimum
+    source: notes
+    tags: [minimum-phase, retard-groupe]
+
+  - id: tsig1-minimum-phase-definition
+    type: definition
+    question: |
+      Définition d'un filtre à minimum de phase ?
+    reponse: |
+      Un filtre dont les **zéros sont à l'intérieur du cercle unité** (les notes 2023 ajoutent les pôles, ce qui revient au même pour un filtre causal stable). À module donné, il a le retard de groupe minimal.
+    ref: def-minimum-phase
+    source: notes
+    tags: [minimum-phase]
+
+  - id: tsig1-decomposition-min-passe-tout
+    type: methode
+    question: |
+      Décomposition d'un filtre quelconque en minimum de phase et passe-tout : forme et méthode ?
+    reponse: |
+      $H(z) = H_\mathrm{min}(z)\, A(z)$, $|A| = 1$. Chaque zéro $z_0$ de $H$ hors du cercle unité est remplacé dans $H_\mathrm{min}$ par $1/z_0^*$ (à l'intérieur) ; le passe-tout $A$ compense. $|H_\mathrm{min}| = |H|$ à un facteur constant près.
+    ref: eq-decomposition-min-passe-tout
+    source: notes
+    tags: [minimum-phase, passe-tout]

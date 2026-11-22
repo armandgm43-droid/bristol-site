@@ -1,0 +1,290 @@
+# Flashcards — AUTO3, chapitre 1 : Introduction et rappels mathématiques.
+# Générées le 2026-11-19 à partir du cours validé (étape 8). Format : conventions.md § 10.
+matiere: auto3
+chapitre: 1
+cours: cours/01-introduction-rappels.qmd
+ids-retires: []
+cartes:
+
+  - id: auto3-optimisation-definition
+    type: definition
+    question: |
+      Que signifie « optimiser », au sens mathématique du cours ?
+    reponse: |
+      Trouver la valeur maximale ou minimale d'une fonction de plusieurs variables (le **critère**, ou fonction coût), soumise à un ensemble de **contraintes**, en agissant sur des **paramètres ajustables**.
+    ref: def-optimisation
+    source: officiel
+
+  - id: auto3-probleme-general
+    type: definition
+    question: |
+      Forme générale d'un problème d'optimisation, et nom de chaque élément ?
+    reponse: |
+      Minimiser $J(x)$ sous $g_i(x) = 0$ ($i = 1, \dots, p$) et $h_j(x) \leq 0$ ($j = 1, \dots, m$).
+      $x \in \mathbb{R}^n$ : variable d'optimisation ; $J$ : fonction objectif (coût) ; $g_i$ : contraintes d'égalité ; $h_j$ : contraintes d'inégalité.
+    ref: eq-probleme-general
+    source: officiel
+
+  - id: auto3-sup-inf
+    type: propriete
+    question: |
+      Comment ramener une maximisation à une minimisation ?
+    reponse: |
+      $\sup_{x \in K} f(x) \iff \inf_{x \in K} -f(x)$ : maximiser $f$ revient à minimiser $-f$.
+    ref: sec-vocabulaire
+    source: officiel
+
+  - id: auto3-exemple-pave
+    type: exercice
+    question: |
+      Mettre en équations : pavé droit de volume maximal parmi ceux de surface extérieure 6.
+    reponse: |
+      Côtés $a, b, c$ : $\sup V = abc$ sous $ab + ac + bc = 3$ et $a, b, c \geq 0$ (problème sous contraintes dans $\mathbb{R}^3$).
+    ref: eq-pave-volume-max
+    source: officiel
+
+  - id: auto3-apprentissage-cout
+    type: formule
+    question: |
+      Quelle fonction coût minimise l'entraînement supervisé d'un réseau de neurones sur $M$ couples $(x^m, y^m)$ ?
+    reponse: |
+      $$J(W, b) = \frac{1}{2}\sum_{m=1}^M \lVert y^m - \hat y^m \rVert^2$$
+      par rapport aux matrices de poids $W$ et aux biais $b$.
+    ref: exm-neurone
+    source: officiel
+
+  - id: auto3-dom-fonction
+    type: piege
+    question: |
+      $f : \mathbb{R}^n \to \mathbb{R}^m$ signifie-t-il que $f(x)$ est défini pour tout $x \in \mathbb{R}^n$ ?
+    reponse: |
+      Non : $f$ est définie sur $\operatorname{dom} f \subseteq \mathbb{R}^n$, avec $\operatorname{dom} f = \{x \mid f(x) < \infty\}$.
+    ref: sec-fonctions
+    source: officiel
+
+  - id: auto3-differentiabilite
+    type: definition
+    question: |
+      Quand une fonction $f$ de $n$ variables est-elle différentiable en $x$ ?
+    reponse: |
+      Si son accroissement s'écrit $\Delta f(x, \Delta x) = \mathrm{d}f(x, \Delta x) + g(x, \Delta x)\lVert \Delta x \rVert$, avec $\mathrm{d}f$ **linéaire** en $\Delta x$ et $g(x, \Delta x) \to 0$ quand $\lVert \Delta x \rVert \to 0$. $\mathrm{d}f$ est la différentielle.
+    ref: def-differentiabilite
+    source: officiel
+
+  - id: auto3-jacobienne
+    type: definition
+    question: |
+      Coefficients de la jacobienne $Df(x)$ de $f : \mathbb{R}^n \to \mathbb{R}^m$, et sa taille ?
+    reponse: |
+      $Df(x)_{ij} = \partial f_i(x)/\partial x_j$ ; matrice $m \times n$.
+    ref: def-jacobienne
+    source: officiel
+
+  - id: auto3-gradient-definition
+    type: definition
+    question: |
+      Lien entre le gradient et la dérivée d'une fonction $f : \mathbb{R}^n \to \mathbb{R}$ ?
+    reponse: |
+      $\nabla f(x) = Df(x)^T$ : la dérivée est un vecteur **ligne** de $\mathbb{R}^{1 \times n}$, le gradient le vecteur **colonne** des dérivées partielles $\partial f/\partial x_i$.
+    ref: eq-gradient
+    source: officiel
+
+  - id: auto3-derivees-partielles-piege
+    type: piege
+    question: |
+      L'existence des dérivées partielles garantit-elle la différentiabilité ?
+    reponse: |
+      Non, ni la différentiabilité ni même la continuité. En revanche, une fonction différentiable est continue et admet des dérivées dans toutes les directions.
+    ref: def-classe-ck
+    source: officiel
+
+  - id: auto3-derivee-directionnelle
+    type: formule
+    question: |
+      Dérivée directionnelle de $f$ en $x$ selon $v$ : définition, et expression si $f$ est différentiable ?
+    reponse: |
+      $$D_v f(x) = \lim_{\epsilon \to 0}\frac{f(x + \epsilon v) - f(x)}{\epsilon}$$
+      Si $f$ est différentiable : $D_v f(x) = \nabla f(x)^T v$.
+    ref: def-derivee-directionnelle
+    source: officiel
+
+  - id: auto3-gradient-courbes-niveau
+    type: propriete
+    question: |
+      Position du gradient par rapport aux courbes de niveau ?
+    reponse: |
+      Il leur est **perpendiculaire** : $\nabla f(x)^T v = 0$ pour tout $v$ tangent à la courbe de niveau en $x$ (et il pointe vers les valeurs croissantes).
+    ref: thm-gradient-courbes-niveau
+    source: officiel
+
+  - id: auto3-taylor-ordre-2
+    type: formule
+    question: |
+      Approximation de Taylor au second ordre de $f$ près de $x$ ?
+    reponse: |
+      $$\hat f(z) = f(x) + \nabla f(x)^T(z - x) + \frac{1}{2}(z - x)^T\nabla^2 f(x)(z - x)$$
+      avec $\nabla^2 f(x)_{ij} = \partial^2 f/\partial x_i\partial x_j$ (hessienne, symétrique si $f$ est $C^2$).
+    ref: eq-taylor-ordre-2
+    source: officiel
+
+  - id: auto3-coercive
+    type: definition
+    question: |
+      Qu'est-ce qu'une fonction coercive, et à quoi cela sert-il ?
+    reponse: |
+      $f(x) \to \infty$ quand $\lVert x \rVert \to \infty$. Une fonction continue et coercive sur $\mathbb{R}^n$ admet un minimum global.
+    ref: thm-continue-coercive
+    source: officiel
+
+  - id: auto3-existence-compact
+    type: resultat
+    question: |
+      Condition simple d'existence d'un minimum et d'un maximum globaux ?
+    reponse: |
+      Fonction **continue** sur un domaine **fermé et borné**.
+    ref: thm-continue-compact
+    source: officiel
+
+  - id: auto3-valeur-optimale
+    type: definition
+    question: |
+      Valeur optimale $p^*$ d'un problème : définition et valeurs particulières ?
+    reponse: |
+      $p^* = \inf\{J(x) \mid x \text{ admissible}\}$. $p^* = +\infty$ si le problème est irréalisable (infimum de l'ensemble vide) ; $p^* = -\infty$ s'il est non borné inférieurement.
+    ref: def-valeur-optimale
+    source: officiel
+
+  - id: auto3-valeur-non-atteinte
+    type: piege
+    question: |
+      La valeur optimale est-elle toujours atteinte ? Exemple.
+    reponse: |
+      Non : $J(x) = 1/x$ sur $\mathbb{R}_+^*$ a $p^* = 0$ mais aucun point optimal ($X_\mathrm{opt}$ vide). C'est toujours le cas d'un problème non borné inférieurement.
+    ref: exm-optimum-sans-contrainte
+    source: officiel
+
+  - id: auto3-contrainte-active
+    type: definition
+    question: |
+      Contrainte d'inégalité active, inactive en un point admissible $x$ ? Et les égalités ?
+    reponse: |
+      Active si $h_j(x) = 0$, inactive si $h_j(x) < 0$. Les contraintes d'égalité sont actives en tout point admissible.
+    ref: def-contrainte-active
+    source: officiel
+
+  - id: auto3-ensemble-convexe
+    type: definition
+    question: |
+      Définition d'un ensemble convexe ?
+    reponse: |
+      Pour tous $x_1, x_2 \in C$ et $\theta \in [0, 1]$, $\theta x_1 + (1 - \theta)x_2 \in C$ : le segment joignant deux points de l'ensemble y reste.
+    ref: def-ensemble-convexe
+    source: officiel
+
+  - id: auto3-union-intersection-convexe
+    type: propriete
+    question: |
+      L'intersection, l'union de deux ensembles convexes sont-elles convexes ?
+    reponse: |
+      Intersection : **oui**. Union : **non** en général ($[0, 1] \cup [2, 3]$).
+    ref: exr-convexite-ensembles
+    source: complement
+
+  - id: auto3-fonction-convexe
+    type: definition
+    question: |
+      Définition d'une fonction convexe $f : \mathbb{R}^n \to \mathbb{R}$ ? Et strictement convexe ?
+    reponse: |
+      $\operatorname{dom} f$ convexe et $f(\theta x + (1 - \theta)y) \leq \theta f(x) + (1 - \theta)f(y)$ pour tous $x, y$ et $\theta \in [0, 1]$. Stricte : inégalité stricte pour $x \neq y$, $0 < \theta < 1$.
+    ref: eq-convexite
+    source: officiel
+
+  - id: auto3-convexite-ordre-1
+    type: propriete
+    question: |
+      Condition de convexité du premier ordre (f différentiable, domaine ouvert convexe) et interprétation ?
+    reponse: |
+      $f(y) \geq f(x) + \nabla f(x)^T(y - x)$ pour tous $x, y$ : la tangente (approximation au premier ordre) est un **minorant global**. Équivalent : $\langle \nabla f(y) - \nabla f(x) | y - x \rangle \geq 0$.
+    ref: thm-convexite-ordre-1
+    source: officiel
+
+  - id: auto3-convexite-ordre-2
+    type: condition
+    question: |
+      Condition de convexité du second ordre pour $f$ deux fois différentiable ?
+    reponse: |
+      $f$ convexe $\iff$ $\operatorname{dom} f$ convexe et $\nabla^2 f(x) \succeq 0$ partout. Concave $\iff$ $\nabla^2 f \preceq 0$. $\nabla^2 f \succ 0$ partout $\Rightarrow$ strictement convexe.
+    ref: cor-convexite-ordre-2
+    source: officiel
+
+  - id: auto3-stricte-convexite-reciproque
+    type: piege
+    question: |
+      Une fonction strictement convexe a-t-elle forcément une hessienne définie positive ?
+    reponse: |
+      Non : $f(x) = x^4$ est strictement convexe mais $f''(0) = 0$. $\nabla^2 f \succ 0$ est suffisant, pas nécessaire.
+    ref: cor-convexite-ordre-2
+    source: complement
+
+  - id: auto3-domaine-convexe-piege
+    type: piege
+    question: |
+      Pourquoi $f(x) = 1/x^2$ sur $\mathbb{R}^*$ n'est-elle pas convexe, alors que $f'' > 0$ ?
+    reponse: |
+      Son domaine $\mathbb{R}^*$ n'est pas convexe : l'hypothèse « domaine convexe » ne peut pas être supprimée des conditions de convexité.
+    ref: cor-convexite-ordre-2
+    source: officiel
+
+  - id: auto3-forte-convexite
+    type: definition
+    question: |
+      Forte convexité de paramètre $\alpha$ : condition sur le gradient, et sur la hessienne ?
+    reponse: |
+      $\langle \nabla f(y) - \nabla f(x) | y - x \rangle \geq \alpha\lVert x - y \rVert^2$ ; pour $f$ deux fois différentiable (domaine convexe) : $\nabla^2 f(x) \succeq \alpha I$.
+    ref: eq-forte-convexite-gradient
+    source: officiel
+
+  - id: auto3-test-definie-positive
+    type: methode
+    question: |
+      Quatre façons de vérifier qu'une matrice symétrique $M$ est définie positive ?
+    reponse: |
+      $x^TMx > 0$ pour tout $x \neq 0$ ; toutes les valeurs propres $> 0$ ; tous les mineurs principaux **dominants** $> 0$ (Sylvester) ; $M = A^TA$ avec $A$ à colonnes indépendantes.
+    ref: def-definie-positive
+    source: officiel
+
+  - id: auto3-sylvester-negative
+    type: formule
+    question: |
+      Critère de Sylvester pour une matrice définie **négative** ?
+    reponse: |
+      $(-1)^k\Delta_k > 0$ pour $k = 1, \dots, n$ : mineurs principaux dominants de signes alternés, en commençant par $\Delta_1 < 0$.
+    ref: thm-sylvester
+    source: officiel
+
+  - id: auto3-semi-definie-mineurs
+    type: piege
+    question: |
+      Pour vérifier qu'une matrice est **semi**-définie positive par les mineurs, lesquels faut-il tester ?
+    reponse: |
+      **Tous** les mineurs principaux ($\geq 0$), pas seulement les dominants. Contre-exemple : $\operatorname{diag}(0, -1)$ a $\Delta_1 = \Delta_2 = 0$ mais n'est pas semi-définie positive.
+    ref: thm-sylvester
+    source: officiel
+
+  - id: auto3-quadratique-convexe
+    type: exercice
+    question: |
+      $f(x) = \frac{1}{2}x^TPx + q^Tx + r$, $P$ symétrique : gradient, hessienne, condition de convexité ?
+    reponse: |
+      $\nabla f = Px + q$, $\nabla^2 f = P$. Convexe $\iff P \succeq 0$ ; strictement convexe $\iff P \succ 0$.
+    ref: exr-fonction-quadratique
+    source: complement
+
+  - id: auto3-convexite-x4-5xy
+    type: exercice
+    question: |
+      $f(x, y) = x^4 - 5xy + y^2$ est-elle convexe sur $\mathbb{R}^2$ ?
+    reponse: |
+      Non : $\nabla^2 f = \begin{pmatrix} 12x^2 & -5 \\ -5 & 2 \end{pmatrix}$, de déterminant $24x^2 - 25 < 0$ pour $|x| < \sqrt{25/24}$ (hessienne indéfinie). Ni convexe ni concave.
+    ref: exr-etude-convexite
+    source: complement

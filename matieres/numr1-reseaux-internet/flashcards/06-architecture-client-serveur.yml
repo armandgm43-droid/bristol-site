@@ -1,0 +1,144 @@
+# Flashcards — NUMR1, chapitre 6 : L'architecture client/serveur et les sockets.
+# Générées le 2026-11-21 à partir du cours validé (validation déléguée). Format : conventions.md § 10.
+matiere: numr1
+chapitre: 6
+cours: cours/06-architecture-client-serveur.qmd
+ids-retires: []
+cartes:
+
+  - id: numr1-modele-client-serveur
+    type: definition
+    question: |
+      Qu'est-ce que le modèle client/serveur ?
+    reponse: |
+      Une communication par dialogue entre deux processus coopératifs et non identiques, le client et le serveur ; le service rendu est le traitement effectué par le serveur, qui peut avoir plusieurs clients simultanément.
+    ref: def-client-serveur
+    source: officiel
+
+  - id: numr1-middleware
+    type: definition
+    question: |
+      Quel est l'objectif du middleware (intergiciel) ?
+    reponse: |
+      Offrir aux applications une interface unifiée d'accès à l'ensemble des services du réseau : l'API (*Application Programming Interface*).
+    ref: def-middleware
+    source: officiel
+
+  - id: numr1-client-moins-complexe
+    type: propriete
+    question: |
+      Pourquoi une application cliente est-elle moins complexe qu'un serveur ?
+    reponse: |
+      Elle dialogue le plus souvent avec un unique serveur et s'exécute comme un processus conventionnel ; un serveur peut nécessiter des accès privilégiés au middleware et gérer plusieurs clients.
+    ref: sec-conception-client
+    source: officiel
+
+  - id: numr1-serveur-iteratif-parallele
+    type: definition
+    question: |
+      Différence entre serveur itératif et serveur parallèle ?
+    reponse: |
+      Itératif (séquentiel) : un seul client à la fois. Parallèle : mode concurrent, une nouvelle connexion peut être acceptée et traitée pendant le traitement des autres.
+    ref: def-serveur-iteratif-parallele
+    source: officiel
+
+  - id: numr1-integrite-serveur-parallele
+    type: raisonnement
+    question: |
+      Quand un serveur parallèle doit-il garantir l'intégrité des données ? Exemple du support ?
+    reponse: |
+      Quand les requêtes ont un impact les unes sur les autres : deux clients achètent la dernière place du même train, il faut éviter que le second obtienne une place déjà vendue. Des requêtes indépendantes (additions) ne demandent pas de précaution.
+    ref: sec-serveur-parallele
+    source: officiel
+
+  - id: numr1-syntaxe-imposee-serveur
+    type: propriete
+    question: |
+      Qui définit la syntaxe des dialogues client/serveur, et quelles précautions prend-il ?
+    reponse: |
+      Le serveur. Il limite les requêtes au strict minimum : pas de requêtes à risque (SELECT, DELETE), contrôle de tous les paramètres, pas de requêtes de maintenance exposées.
+    ref: sec-dialogues-client-serveur
+    source: officiel
+
+  - id: numr1-requete-http
+    type: definition
+    question: |
+      Forme d'une requête et d'une réponse HTTP (exemple du support) ?
+    reponse: |
+      Requête : ligne `GET /chemin?paramètres HTTP/1.1`, puis en-têtes (`Host`, `User-Agent`, `Accept`…). Réponse : `HTTP/1.1 200 OK`, en-têtes (`Content-Type`, `Date`, `Server`…), puis le contenu HTML.
+    ref: sec-dialogue-http
+    source: officiel
+
+  - id: numr1-commandes-pop3
+    type: definition
+    question: |
+      Rôle des commandes POP3 `USER`, `PASS`, `STAT`, `LIST` et `RETR n` ?
+    reponse: |
+      Identifiant du compte ; mot de passe ; nombre de messages et volume total ; liste des messages (numéro, taille) ; récupération du message n.
+    ref: tbl-commandes-pop3
+    source: officiel
+
+  - id: numr1-chiffrement-cle-publique
+    type: raisonnement
+    question: |
+      Lors de l'échange initial (en clair) de TLS, quelle clé client et serveur transmettent-ils, et pourquoi ?
+    reponse: |
+      Seulement la **clé publique** (qui sert à chiffrer) ; la clé privée, qui permet de déchiffrer, n'est jamais transmise puisque cette étape circule en clair.
+    ref: def-chiffrement-tls
+    source: officiel
+
+  - id: numr1-sockets-standard
+    type: definition
+    question: |
+      Qu'est-ce que l'API sockets, et comment UNIX traite-t-il les sockets ?
+    reponse: |
+      L'interface client/serveur née dans le monde UNIX et TCP/IP, standard de fait de la programmation réseau. Sous UNIX, une socket se manipule comme un fichier (descripteur, lecture, écriture, contrôle, fermeture).
+    ref: def-sockets-api
+    source: officiel
+
+  - id: numr1-appels-udp
+    type: methode
+    question: |
+      Enchaînement des appels en mode non connecté (UDP), côté serveur et côté client ?
+    reponse: |
+      Serveur : `socket`, `bind`, `recvfrom`, `sendto`.
+      Client : `socket`, `sendto`, `recvfrom`, `close`.
+    ref: sec-sockets-udp
+    source: officiel
+
+  - id: numr1-appels-tcp
+    type: methode
+    question: |
+      Enchaînement des appels en mode connecté (TCP), côté serveur et côté client ?
+    reponse: |
+      Serveur : `socket`, `bind`, `listen`, `accept`, `read`, `write`, `close`.
+      Client : `socket`, `connect`, `write`, `read`, `close`.
+    ref: fig-dialogue-sockets
+    source: officiel
+
+  - id: numr1-accept-nouvelle-socket
+    type: piege
+    question: |
+      Sur quelle socket le serveur TCP lit-il et écrit-il après `accept()` ?
+    reponse: |
+      Sur la **nouvelle** socket renvoyée par `accept()`, dédiée à la connexion ; la socket initiale reste à l'écoute de nouvelles connexions.
+    ref: sec-sockets-tcp
+    source: officiel
+
+  - id: numr1-une-requete-par-connexion
+    type: methode
+    question: |
+      Bonne pratique en mode connecté quand un client a plusieurs requêtes ?
+    reponse: |
+      Se déconnecter puis se reconnecter pour chaque requête : des requêtes multiples sur une même connexion font courir un risque de mauvais partage entre utilisateurs et de blocage.
+    ref: sec-bonnes-pratiques-tcp
+    source: officiel
+
+  - id: numr1-serveur-parallele-fork
+    type: methode
+    question: |
+      Comment réaliser un serveur TCP parallèle avec des processus ?
+    reponse: |
+      Après chaque `accept()`, le parent appelle `fork()` ; l'enfant traite la connexion puis fait `exit`, le parent retourne à `accept()`. (Variante : un thread par requête.)
+    ref: fig-serveur-fork
+    source: officiel

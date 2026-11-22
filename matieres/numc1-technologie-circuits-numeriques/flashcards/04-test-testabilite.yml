@@ -1,0 +1,214 @@
+# Flashcards — NUMC1, chapitre 4 : Test et testabilité des circuits intégrés numériques.
+# Générées le 2026-11-19 à partir du cours validé (étape 8, validation déléguée par Armand). Format : conventions.md § 10.
+matiere: numc1
+chapitre: 4
+cours: cours/04-test-testabilite.qmd
+ids-retires: []
+cartes:
+
+  - id: numc1-test-principe
+    type: definition
+    question: |
+      Principe du test d'un circuit intégré, quand est-il préparé et quand est-il réalisé ?
+    reponse: |
+      Appliquer des entrées et comparer les sorties mesurées aux sorties prévues. Il est préparé pendant la conception (DFT) et réalisé après la fabrication ; il détecte les défauts de fabrication.
+    ref: def-test-ci
+    source: officiel
+
+  - id: numc1-verification-vs-test
+    type: relation
+    question: |
+      Différences entre vérification et test ?
+    reponse: |
+      - Vérification : les fonctions conçues sont correctes ; simulation, émulation, preuve formelle ; une fois, à la conception ; évalue la conception.
+      - Test : les circuits fabriqués sont corrects ; génération par logiciel puis mesure ; $n$ fois (chaque circuit) ; évalue conception + fabrication.
+    ref: tbl-verification-test
+    source: officiel
+
+  - id: numc1-defaut-erreur-faute
+    type: definition
+    question: |
+      Définir défaut, faute et erreur, et leur lien.
+    reponse: |
+      - Défaut : différence entre ce qui est prévu et ce qui est fabriqué (cause) ;
+      - faute : impact fonctionnel du défaut (imperfection d'un état ou d'une fonction) ;
+      - erreur : signal incorrect produit par le circuit (effet).
+    ref: def-defaut-erreur-faute
+    source: officiel
+
+  - id: numc1-testabilite
+    type: definition
+    question: |
+      Qu'est-ce que la testabilité d'un circuit ?
+    reponse: |
+      La facilité à détecter ses fautes. Le test utilisateur est une évaluation, pas un diagnostic.
+    ref: def-testabilite
+    source: officiel
+
+  - id: numc1-collage-redondant
+    type: definition
+    question: |
+      Qu'est-ce qu'un collage redondant, et un collage non testable ?
+    reponse: |
+      Redondant : ne peut pas être testé et n'induit pas d'erreur fonctionnelle. Non testable : le simulateur de fautes ne peut pas simuler cette faute.
+    ref: sec-defauts-fautes
+    source: officiel
+
+  - id: numc1-roles-test
+    type: relation
+    question: |
+      Rôles du concepteur, du fabricant et du client dans le test ?
+    reponse: |
+      - Concepteur : circuit testable (DFT), modèles de fautes, simulateur de fautes, intégration matérielle du test ;
+      - fabricant : modèles de défauts fiables, réalisation du test ;
+      - client : achète une couverture de test et paie le test.
+    ref: sec-contrat-test
+    source: officiel
+
+  - id: numc1-test-reel
+    type: propriete
+    question: |
+      En quoi le test réel diffère-t-il du test idéal ?
+    reponse: |
+      Il ne couvre pas tout le circuit (coût du temps de test), seulement les défauts modélisables ; il rejette des circuits fonctionnels (perte de rendement) et laisse passer des circuits défectueux (taux de défauts).
+    ref: sec-contrat-test
+    source: officiel
+
+  - id: numc1-regle-des-dix
+    type: propriete
+    question: |
+      Énoncer la règle de dix du test.
+    reponse: |
+      Passer au niveau de test suivant (circuit intégré → circuit imprimé → système → système en fonctionnement) multiplie le coût du test par 10.
+    ref: prp-regle-des-dix
+    source: officiel
+
+  - id: numc1-methodes-test
+    type: relation
+    question: |
+      Que vérifient le test de caractérisation, le test de production et le test *burn-in* ?
+    reponse: |
+      - Caractérisation : le procédé de fabrication (structures de test sur le *wafer*, sous pointes) ;
+      - production : chaque circuit en usage standard, PASS/FAIL (paramétrique + fonctionnel) ;
+      - *burn-in* : le circuit en usage extrême (stress) ; détecte la mortalité infantile.
+    ref: sec-cout-methodes-test
+    source: officiel
+
+  - id: numc1-couverture-fautes
+    type: definition
+    question: |
+      Qu'est-ce que la couverture de fautes, et avec quel outil la calcule-t-on ?
+    reponse: |
+      Le pourcentage des fautes (des modèles de fautes) détectées par les vecteurs de test ; on la calcule avec un simulateur de fautes.
+    ref: def-couverture-fautes
+    source: officiel
+
+  - id: numc1-dft-bon-sens
+    type: methode
+    question: |
+      Règles de bon sens de la conception en vue du test : à faire et à éviter ?
+    reponse: |
+      À faire : *reset* des bascules, séparation analogique/numérique, points de test internes, mise en HZ. À éviter : logique asynchrone, monostables et *reset* internes, horloges multiples, grands *fan-in* et *fan-out*.
+    ref: tbl-dft-bon-sens
+    source: officiel
+
+  - id: numc1-scan-design
+    type: definition
+    question: |
+      Principe du *scan design* ?
+    reponse: |
+      Les bascules sont remplacées par des bascules *scan* chaînées : en mode test, on charge en série un état quelconque (contrôle), on applique un cycle normal, puis on décharge le nouvel état (observation).
+    ref: def-scan-design
+    source: officiel
+
+  - id: numc1-scan-cout
+    type: resultat
+    question: |
+      Coût typique du *scan design* en surface et en fréquence ?
+    reponse: |
+      Environ +10 % de surface et −5 % de fréquence maximale ; il augmente aussi la taille des vecteurs de test.
+    ref: sec-scan-design
+    source: officiel
+
+  - id: numc1-jtag
+    type: definition
+    question: |
+      Qu'est-ce que le JTAG : norme, signaux, usages ?
+    reponse: |
+      Le *boundary scan* (norme IEEE 1149.1, *Joint Test Action Group*) : chaîne de test *scan* dans un circuit ou entre circuits, avec 4 signaux TMS, TCK, TDI, TDO ; il sert aussi à configurer les FPGA.
+    ref: sec-scan-design
+    source: officiel
+
+  - id: numc1-bist
+    type: definition
+    question: |
+      Qu'est-ce que le BIST, et quels blocs matériels utilise-t-il ?
+    reponse: |
+      *Built-In Self-Test* : le contrôleur de test, le générateur de vecteurs et l'évaluateur de réponses sont intégrés sur la puce ; on utilise des LFSR (séquences pseudo-aléatoires) et des BILBO (bascules transformées en générateurs ou évaluateurs).
+    ref: def-bist
+    source: officiel
+
+  - id: numc1-rendement-couverture
+    type: formule
+    question: |
+      Rendement $Y$ en fonction de la couverture de test $T$, et signification des paramètres ?
+    reponse: |
+      $$Y(T) = \left(1 + \frac{TAF}{B}\right)^{-B}$$
+      $A$ : surface, $F$ : densité de fautes de collage, $B$ : paramètre de *clustering* (1 par défaut). $Y$ diminue quand $T$ augmente.
+    ref: eq-rendement-couverture
+    source: officiel
+
+  - id: numc1-defect-level
+    type: formule
+    question: |
+      Expression du taux de défauts $DL$ en fonction du rendement, et unité ?
+    reponse: |
+      $$DL(T) = 1 - \frac{Y(1)}{Y(T)}$$
+      Proportion de circuits défectueux non détectés, en ppm.
+    ref: eq-defect-level
+    source: officiel
+
+  - id: numc1-circuit-qualite
+    type: resultat
+    question: |
+      Critères d'un circuit « de qualité » en couverture de test et taux de défauts ?
+    reponse: |
+      $T \geq 99$ % et $DL < 500$ ppm.
+    ref: def-defect-level
+    source: officiel
+
+  - id: numc1-dft-rentable
+    type: raisonnement
+    question: |
+      Pourquoi le DFT reste-t-il rentable alors qu'il augmente la surface et baisse le rendement ?
+    reponse: |
+      Dans l'exemple du support, le coût d'un CI passe de 40 à 46 centimes (+10 % de surface, rendement 0,62 → 0,60), mais il faudrait sinon payer le traitement des circuits défectueux détectés chez le client, bien plus coûteux (règle de dix).
+    ref: exm-dft-rentable
+    source: officiel
+
+  - id: numc1-vecteur-test-collage
+    type: methode
+    question: |
+      Comment trouver un vecteur de test qui détecte le collage à 0 d'un signal $s$ ?
+    reponse: |
+      Choisir les entrées pour que $s$ vaille 1 dans le circuit sain (contrôle) et que sa valeur se propage jusqu'à une sortie (observation) : la sortie diffère alors entre circuit sain et circuit fautif.
+    ref: sec-defauts-fautes
+    source: complement
+
+  - id: numc1-scoap
+    type: definition
+    question: |
+      Que mesurent CC0, CC1 et CO dans l'analyse SCOAP ?
+    reponse: |
+      CC0 et CC1 : difficulté à forcer un signal à 0 ou à 1 depuis les entrées (contrôlabilité) ; CO : difficulté à observer le signal sur les sorties (observabilité). Plus la valeur est grande, plus c'est difficile.
+    ref: exr-td-scoap
+    source: officiel
+
+  - id: numc1-scoap-et
+    type: formule
+    question: |
+      Règles SCOAP pour une porte ET $z = a \cdot b$ (contrôlabilités de $z$, observabilité de $a$) ?
+    reponse: |
+      $CC0(z) = \min(CC0(a), CC0(b)) + 1$ ; $CC1(z) = CC1(a) + CC1(b) + 1$ ; $CO(a) = CO(z) + CC1(b) + 1$.
+    ref: tbl-scoap
+    source: officiel

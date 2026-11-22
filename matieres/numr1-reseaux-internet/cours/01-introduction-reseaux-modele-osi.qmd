@@ -1,0 +1,312 @@
+---
+title: "Introduction aux réseaux et modèle OSI"
+matiere: numr1
+chapitre: 1
+enseignants: ["Patrice Kadionik"]
+annee: "2026-2027"
+statut: flashcards
+date-modified: 2026-11-21
+sources:
+  - id: tcpip-1
+    fichier: support/tcpip-partie-1-v2-3.pdf
+    nature: officielle
+    version: "pk/enseirb-matmeca/2025 v2.3"
+    pages: "2-60, 232-234"
+  - id: notes-2023
+    fichier: notes/2023-notes-cours.pdf
+    nature: externe
+    pages: "1-2"
+---
+
+{{< include /_macros.qmd >}}
+
+Ce chapitre ouvre le cours : à quoi servent les réseaux, comment on les classe, pourquoi il a fallu les normaliser, puis le **modèle OSI**, architecture de référence en sept couches. Il se termine par les notions de service, d'entité et de protocole, et par le mécanisme d'**encapsulation** des données, sur lequel repose toute la suite du cours (Ethernet, IP, UDP, TCP).
+
+## Objectifs du cours {#sec-objectifs-cours}
+
+Le module poursuit trois objectifs [tcpip-1, p. 3] :
+
+- introduction aux réseaux de télécommunication, à Internet et à ses protocoles de communication ;
+- introduction à la programmation réseau ;
+- complément en informatique technique : maîtrise de la programmation des *sockets* en langage C, perfectionnement du langage C.
+
+La maîtrise des *sockets* liées à Internet impose d'aborder les thèmes suivants [tcpip-1, p. 4], qui forment le plan du cours :
+
+- introduction aux réseaux, le modèle OSI (ce chapitre) ;
+- introduction à Internet, à Internet embarqué et à l'Internet des objets ([chapitre 2](02-internet-objets-connectes.qmd)) ;
+- introduction à la norme Ethernet ([chapitre 3](03-ethernet-ieee-802-3.qmd)) ;
+- présentation des protocoles Internet : IP, TCP, UDP… ([chapitres 4](04-protocole-ip-arp-icmp.qmd) et [5](05-transport-udp-tcp.qmd)) ;
+- architecture client/serveur, par O. Villain ([chapitre 6](06-architecture-client-serveur.qmd)) ;
+- programmation réseau avec l'API *sockets* (API : *Application Programming Interface*), par O. Villain ([chapitre 7](07-api-sockets-c.qmd)).
+
+## Introduction aux réseaux {#sec-introduction-reseaux}
+
+### À quoi servent les réseaux ? {#sec-role-reseaux}
+
+Un réseau sert [tcpip-1, p. 6] :
+
+- au **partage de ressources** : programmes, équipements ;
+- à l'**échange de données** : fiabilité, systèmes distribués.
+
+### Topologie {#sec-topologie}
+
+Un **nœud** du réseau est un ordinateur, un commutateur, un routeur… [tcpip-1, p. 7]. On classe les réseaux selon leur étendue :
+
+| Type | Nom | Étendue | Exemples |
+|---|---|---|---|
+| PAN | *Personal Area Network* | inférieur à 10-100 m | Bluetooth, réseaux de capteurs… |
+| LAN | *Local Area Network* | de 100 m à quelques kilomètres | Ethernet… |
+| MAN | *Metropolitan Area Network* | de 10 à 100 km | réseau fibre optique… |
+| WAN | *Wide Area Network* | de 100 km à la terre entière | Internet, réseau téléphonique commuté (RTC), ADSL… |
+
+: Classement des réseaux selon leur étendue [tcpip-1, p. 7]. {#tbl-etendue-reseaux}
+
+Deux grandes familles de topologie sont adaptées au transfert de l'information [tcpip-1, p. 8] :
+
+- la transmission en mode **point à point** (téléphone filaire…) : topologies en étoile, en maillage régulier, en arbre ;
+- la **diffusion** (radio, télévision…) : réseaux **multipoint** en bus, en anneau, par satellite.
+
+![Topologies des réseaux point à point (étoile, maillage régulier, arbre) et multipoint (bus, anneau, satellite). D'après le support [tcpip-1, p. 9-10], redessinée.](../figures/01-topologies.svg){#fig-topologies}
+
+### Quelques chiffres {#sec-quelques-chiffres}
+
+**Unités** [tcpip-1, p. 11] :
+
+- le **baud** (Bd) mesure la **rapidité de modulation** ;
+- le **bit par seconde** (b/s) mesure le **débit de source** : kb/s, Mb/s, Gb/s, Tb/s.
+
+Attention [tcpip-1, p. 11] : 1 octet = 8 bits ; 1 K = 1024 ($2^{10}$) ; 1 k = 1000. Dans les télécoms, on utilise préférentiellement les **puissances de 10**.
+
+::: {.complement}
+Baud et bit par seconde ne coïncident que si chaque symbole transmis porte un seul bit. Avec $M$ symboles possibles, chaque symbole porte $\log_2 M$ bits et le débit vaut (rapidité de modulation) $\times \log_2 M$.
+:::
+
+Ordres de grandeur des débits [tcpip-1, p. 12] :
+
+| Liaison | Débit |
+|---|---|
+| Connexion série sur un PC | de 75 b/s à 115 200 b/s |
+| Connexion Internet par modem bas débit sur RTC | de 300 b/s à 56 kb/s |
+| Réseau local | de 10 Mb/s à 1000 Mb/s |
+| Épines dorsales des réseaux (*backbone*) | de quelques centaines de Mb/s à quelques centaines de Gb/s |
+
+: Ordres de grandeur des débits [tcpip-1, p. 12]. {#tbl-ordres-grandeur-debits}
+
+### Le besoin de normalisation {#sec-besoin-normalisation}
+
+Pour qu'une machine A envoie un fichier à une machine B à travers un réseau de communication, les deux machines doivent s'entendre sur des règles communes : d'où la question « pourquoi des protocoles et des architectures de réseaux ? » [tcpip-1, p. 13].
+
+Il faut définir des **protocoles normalisés ou standardisés** afin d'assurer l'**interopérabilité** ; seule l'implémentation peut changer [tcpip-1, p. 14]. Il existe des standards de fait ou définis par des organismes privés. Les organismes les plus connus sont :
+
+- **ISO** : *International Organisation for Standardisation* ;
+- **ITU** : *International Telecommunication Union* ;
+- **IEEE** : *Institute of Electrical and Electronic Engineers* ;
+- **AFNOR**.
+
+## Le modèle OSI {#sec-modele-osi}
+
+### L'ISO et la genèse du modèle {#sec-iso-genese-osi}
+
+L'**ISO** est une fédération mondiale d'organismes nationaux de normalisation de quelque 140 pays, à raison d'un organisme par pays. C'est une organisation non gouvernementale créée en 1947, dont la mission est de favoriser le développement de la normalisation dans le monde, pour faciliter les échanges de biens et de services entre les nations et développer la coopération dans les domaines intellectuel, scientifique, technique et économique [tcpip-1, p. 16].
+
+Dans les années 1970 apparaît la nécessité de systèmes (matériel et logiciel) **ouverts**, par opposition aux systèmes **propriétaires** (IBM, BULL, DEC…). Un système ouvert se caractérise par sa **portabilité** et son **interopérabilité**. Le but d'un modèle est de proposer aux constructeurs un schéma sur lequel bâtir leurs solutions : en s'appuyant sur un modèle normalisé, ils s'assurent d'un produit ouvert aux autres systèmes conformes à la même norme [tcpip-1, p. 17].
+
+- **1977** : l'ISO démarre une réflexion sur une architecture de réseau en couches.
+- **1984** : définition du modèle **OSI** (*Open System Interconnection*) [tcpip-1, p. 18].
+
+::: {#def-modele-osi}
+## Modèle OSI
+
+Modèle d'architecture de réseau défini par l'ISO en 1984 [tcpip-1, p. 18] :
+
+- *Open* : systèmes ouverts à la communication avec d'autres systèmes ;
+- *System* : ensemble des moyens informatiques (matériel et logiciel) contribuant au traitement et au transfert de l'information ;
+- *Interconnection*.
+
+C'est la conceptualisation de ce que doit être un réseau de transmission de données [tcpip-1, p. 234].
+:::
+
+### Terminologie {#sec-terminologie-osi}
+
+Le modèle OSI repose sur trois concepts : les **couches**, les **protocoles** et les **interfaces** [tcpip-1, p. 19]. On distingue deux grands groupes de couches :
+
+- les couches **1 à 3** sont les **couches basses**, orientées **transmission** des données ;
+- les couches **4 à 7** sont les **couches hautes**, orientées **traitement** des données.
+
+Chaque couche rend des services à la couche immédiatement supérieure et utilise les services de la couche immédiatement inférieure : les couches ne communiquent qu'avec les couches qui leur sont adjacentes [tcpip-1, p. 20].
+
+::: {#def-protocole-communication}
+## Protocole de communication
+
+Règles qui définissent le dialogue entre couches **de même niveau** de deux systèmes différents. Les règles et conventions utilisées lors du dialogue entre deux couches $n$ sont appelées **protocole de communication de couche $n$** [tcpip-1, p. 20].
+:::
+
+::: {#def-interface-osi}
+## Interface
+
+Ensemble de services proposés par une couche aux autres couches [tcpip-1, p. 20].
+:::
+
+### Architecture en couches {#sec-architecture-couches}
+
+Le concept de couches s'impose en informatique dès qu'il s'agit de subdiviser les tâches d'un système ; il est aussi utilisé dans les systèmes d'exploitation, et on le retrouve dans la conception des réseaux [tcpip-1, p. 21]. Chaque couche [tcpip-1, p. 22] :
+
+- offre des services à celle qui lui est directement supérieure ;
+- lui masque les détails de son implémentation ;
+- utilise les services de la couche directement inférieure.
+
+Une couche inférieure est plus proche du **matériel**, une couche supérieure plus proche des **applications**.
+
+**Avantages des systèmes en couches** [tcpip-1, p. 23] :
+
+- décomposition en modules relativement simples ;
+- possibilité de modifier un module sans devoir adapter les autres ;
+- abstraction de la complexité d'un module pour les concepteurs des autres modules ;
+- inutile de comprendre tous les détails pour comprendre l'ensemble ;
+- développement, corrections, modifications et évolutions facilités.
+
+### Protocole {#sec-protocole}
+
+Un protocole regroupe les conventions entre entités pour échanger des données. Il gère des **informations de contrôle** qui accompagnent les blocs de données, dans le but de [tcpip-1, p. 24] :
+
+- identifier le début et la fin de chaque élément d'un bloc ;
+- assurer des fonctions de commande : initialisation, interrogation, identification des équipements ;
+- détecter les erreurs de transmission.
+
+### Les sept couches {#sec-sept-couches}
+
+| N° | Couche | Rôle (résumé) | Unité de données |
+|---|---|---|---|
+| 7 | Application | interface directe avec le reste du modèle OSI par des applications réseau | |
+| 6 | Présentation | formatage, chiffrement, compression des données | |
+| 5 | Session | ouverture, fermeture et contrôle du dialogue entre tâches distantes | |
+| 4 | Transport | contrôle du transport de bout en bout ; QoS | |
+| 3 | Réseau | acheminement (adressage, routage) des données | paquet |
+| 2 | Liaison | transmission sans erreur, méthode d'accès au support | trame |
+| 1 | Physique | support physique qui assure le transport des données | bit |
+
+: Les sept couches du modèle OSI [tcpip-1, p. 25, 30-39, 234]. {#tbl-sept-couches-osi}
+
+Chaque système d'extrémité implémente les sept couches ; un **routeur**, placé entre deux systèmes, n'implémente que les trois couches basses (@fig-osi-routeur). Les couches 4 à 7 ne sont donc traitées qu'aux extrémités.
+
+![Modèle OSI : deux systèmes d'extrémité A et C reliés par un routeur, qui n'implémente que les couches 1 à 3. D'après le support [tcpip-1, p. 26-27], redessinée ; les flèches de dialogue entre couches homologues sont ajoutées (en pointillés gris).](../figures/01-osi-routeur.svg){#fig-osi-routeur}
+
+**Cas des bus de terrain.** Les bus de terrain sont des réseaux utilisés pour les automatismes, où le respect des contraintes temporelles est important (ex. : bus CAN, *Control Area Network*). Ils n'utilisent que trois couches [tcpip-1, p. 28-29] : couche 7 spécifiée par l'utilisateur ; couches 3 à 6 vides ; couche 2 : protocole CAN… ; couche 1 : libre choix.
+
+::: {.complement}
+Supprimer les couches intermédiaires réduit le traitement et l'en-tête ajoutés à chaque message, donc la latence : c'est ce qui permet de respecter les contraintes temporelles des automatismes.
+:::
+
+### Rôle de chaque couche {#sec-role-couches}
+
+**Couche 1, physique.** Elle décrit les caractéristiques électriques, logiques et physiques de la connexion de la station au réseau : câbles, connecteurs, cartes réseau. Elle définit les aspects physiques du raccordement : interfaces mécanique et électrique, protocole d'échange des éléments binaires, caractéristiques du support de transmission (paire torsadée…), méthode de transmission (bande de base…), débits et types de transmission (synchrone/asynchrone) [tcpip-1, p. 30]. En résumé : tout ce qui constitue le support physique qui assure le transport des données. **L'unité de données est le bit** [tcpip-1, p. 31].
+
+**Couche 2, liaison.** Elle définit des règles pour l'émission et la réception de données à travers la connexion physique de deux systèmes : transmettre les données **sans erreurs** et déterminer la **méthode d'accès** au support de transmission. Elle utilise des protocoles d'accès au support **déterministes** ou **probabilistes** [tcpip-1, p. 32]. En résumé : elle contrôle la transmission des données afin de les transmettre sans erreur. **L'unité de données est la trame** [tcpip-1, p. 33].
+
+**Couche 3, réseau.** Elle gère l'acheminement des données à travers le réseau en assurant le **routage** des paquets entre les nœuds : si un nœud est surchargé ou hors service, les données sont routées vers un autre nœud. Elle assure l'adressage et le routage, ainsi que le contrôle des flux au niveau des nœuds (engorgement, perte de paquets…) [tcpip-1, p. 34]. En résumé : elle est responsable de l'acheminement des données de manière à ce qu'elles arrivent à la bonne adresse. **L'unité de données est le paquet** [tcpip-1, p. 35].
+
+**Couche 4, transport.** Elle est responsable du contrôle du transport **de bout en bout** à travers le réseau et assure l'adressage, le découpage et le réassemblage des données. La qualité de service (QoS, *Quality of Service*) est souvent utilisée pour décrire son utilité. La couche transport de l'émetteur fragmente les messages en paquets ; celle du récepteur reconstitue les messages en défragmentant les paquets dans le bon ordre. Elle permet aussi de **multiplexer** plusieurs flux d'informations sur le même support [tcpip-1, p. 36].
+
+**Couche 5, session.** Première couche orientée traitement, elle permet l'ouverture et la fermeture d'une session de travail entre deux systèmes distants. Elle met en place et contrôle le dialogue entre les tâches distantes (connexion, gestion, déconnexion…) et en assure la synchronisation [tcpip-1, p. 37].
+
+**Couche 6, présentation.** Elle assure trois fonctions principales : le **formatage** des données (présentation), leur **chiffrement** et leur **compression**. Elle formate les données dans un format compréhensible par les deux systèmes distants [tcpip-1, p. 38].
+
+**Couche 7, application.** Elle crée une interface **directe** avec le reste du modèle OSI par le biais d'applications réseau normalisées ou non (navigateur Web, messagerie électronique, ftp, telnet…), ou une interface **indirecte** par le biais d'applications autonomes (traitement de texte, tableurs…) [tcpip-1, p. 39].
+
+::: {.notes-externes}
+Les notes de 2023 résument les couches de la même façon [notes-2023, p. 1] : couche 1 « tout ce qui constitue le support physique qui assure le transport des données », unité le bit ; couche 2 « émission et réception des données à travers la connexion physique de deux systèmes », transmettre sans erreurs, méthode d'accès au support avec deux types de protocoles (déterministes ou probabilistes), unité la trame ; couche 3 responsable de l'acheminement « de manière à ce qu'elles arrivent à la bonne adresse », unité le paquet ; couche 4 « QoS = Quality of Service », transport de bout en bout ; couche 5 mise en place et contrôle du dialogue, première couche orientée traitement ; couche 6 trois fonctions (formatage, chiffrement, compression) ; couche 7 interface directe avec le reste du modèle OSI.
+:::
+
+## Service, entité, protocole {#sec-service-entite-protocole}
+
+Dans chaque machine, la couche $n$ contient une **entité $n$**. Elle rend le **service $n$** à la couche $n+1$ et utilise le **service $n-1$** de la couche inférieure. Les entités $n$ de deux machines dialoguent selon le **protocole $n$** [tcpip-1, p. 40].
+
+Exemples de services : connexion, échange de données, déconnexion [tcpip-1, p. 41].
+
+::: {#def-primitive-service}
+## Primitive de service
+
+Une demande de service se fait par le biais d'une **primitive**. Quatre primitives permettent à un utilisateur du service de s'adresser à une entité, ou à une entité de répondre à un utilisateur [tcpip-1, p. 42] :
+
+| Côté | Primitive | Rôle |
+|---|---|---|
+| Émission | `REQUEST` | demande d'émission |
+| Émission | `CONFIRM` | confirmation d'émission |
+| Réception | `INDICATION` | indication de réception |
+| Réception | `RESPONSE` | confirmation de traitement des données reçues |
+:::
+
+::: {#def-sap}
+## Point d'accès au service (SAP)
+
+Une entité de la couche $n$ qui désire utiliser un service de la couche $n-1$ par le biais d'une primitive doit préciser ce service. Elle le fait grâce à un identificateur unique appelé **point d'accès au service** $(n-1)$-SAP (*Service Access Point*) [tcpip-1, p. 43].
+:::
+
+::: {#def-pdu-sdu-pci}
+## SDU, PCI, PDU
+
+Jargon du modèle OSI [tcpip-1, p. 44] :
+
+- $n$-SDU (*Service Data Unit*) : données de service de la couche $n$ ;
+- $n$-PCI (*Protocol Control Information*) : information de contrôle de la couche $n$ ;
+- $n$-PDU (*Protocol Data Unit*) : unité de données de la couche $n$.
+
+Ces unités sont liées par :
+
+$$
+(n+1)\text{-PDU} = n\text{-SDU}, \qquad n\text{-PDU} = n\text{-PCI} + n\text{-SDU}, \qquad n\text{-PDU} = (n-1)\text{-SDU}.
+$$ {#eq-pdu-sdu-pci}
+:::
+
+::: {.notes-externes}
+Notes de 2023 sur ce passage [notes-2023, p. 2] : exemples de services : connexion, échange de données, déconnexion ; demande de service grâce à une primitive, « 4 possibles » : « 2 descendantes : émission de données ; 2 montantes : réception de données », avec en regard « objectif : limiter la taille des données de contrôle » ; une couche $n$ qui utilise un service d'une couche $(n-1)$ nécessite un identificateur unique, le SAP (*Service Access Point*) ; jargon : SDU (données de service de la couche $n$), PCI (information de la couche $n$), PDU (unité de données de la couche $n$).
+:::
+
+::: {.complement}
+Dans le support, la remarque sur la taille des données de contrôle n'accompagne pas les primitives : elle porte sur le **rendement** du protocole (p. 45, ci-dessous).
+:::
+
+## Encapsulation et désencapsulation {#sec-encapsulation}
+
+Une conséquence de cette structuration est [tcpip-1, p. 45] :
+
+- l'**encapsulation** des données à l'émission ;
+- la **désencapsulation** des données à la réception.
+
+::: {#def-encapsulation}
+## Encapsulation, désencapsulation
+
+À l'**émission**, l'entité $n$ reçoit de la couche $n+1$ la $(n+1)$-PDU, qui devient sa $n$-SDU ; elle y **insère** son information de contrôle $n$-PCI pour former la $n$-PDU, qui devient la $(n-1)$-SDU de la couche inférieure, et ainsi de suite. À la **réception**, chaque entité **extrait** la PCI de sa couche et remonte la SDU à la couche supérieure [tcpip-1, p. 46-47].
+:::
+
+Les données de contrôle d'un protocole ne doivent pas être trop volumineuses par rapport aux données utiles : c'est le **rendement du protocole** [tcpip-1, p. 45].
+
+::: {.complement}
+On peut quantifier ce rendement par le rapport $\eta = \dfrac{\text{données utiles}}{\text{données utiles} + \text{données de contrôle}}$. Exemple avec les valeurs des chapitres suivants : 100 octets de données applicatives transportés par TCP (en-tête de 20 octets) sur IP (20 octets) donnent $\eta = 100/140 \approx 71\ \%$, avant même l'ajout de la trame Ethernet ([chapitre 5](05-transport-udp-tcp.qmd#sec-entete-tcp)).
+:::
+
+### Exemple de transmission de données {#sec-exemple-transmission}
+
+Le support déroule un exemple complet, couche par couche [tcpip-1, p. 48-60] (@fig-encapsulation) :
+
+1. l'application (couche 7) produit un message $m$ ;
+2. à l'interface 6/7, la couche présentation le transforme en message $M$ ;
+3. le message $M$ traverse l'interface 5/6 (couche session) ;
+4. la couche transport **fragmente** $M$ en deux morceaux $M_1$ et $M_2$, et ajoute à chacun son en-tête $H_4$ ;
+5. la couche réseau ajoute l'en-tête $H_3$ ;
+6. la couche liaison ajoute l'en-tête $H_2$ et une fin de trame $T_2$ (*trailer*) ;
+7. la couche physique transmet les bits sur le support.
+
+H désigne un *header* (en-tête), T un *trailer* (fin). En réception, les opérations sont inverses : chaque couche dialogue avec son homologue selon son protocole (couche 1, puis 2, 3, 4…), retire son en-tête, et la couche 4 **défragmente** pour reconstituer $M$, qui remonte jusqu'à l'application sous la forme $m$.
+
+![Exemple de transmission : encapsulation et fragmentation d'un message, côté émission. D'après le support [tcpip-1, p. 48-60], redessinée (le support montre aussi le côté réception, symétrique).](../figures/01-encapsulation.svg){#fig-encapsulation}
+
+## À retenir {#sec-retenir-osi}
+
+- Réseaux : partage de ressources et échange de données ; classement par étendue PAN, LAN, MAN, WAN (@tbl-etendue-reseaux) ; topologies point à point (étoile, maillage, arbre) et multipoint (bus, anneau, satellite).
+- Baud : rapidité de modulation ; b/s : débit. 1 octet = 8 bits ; 1 K = 1024, 1 k = 1000 ; en télécoms, puissances de 10.
+- La normalisation (ISO, ITU, IEEE, AFNOR) assure l'interopérabilité.
+- Modèle OSI (ISO, 1984) : couches, protocoles, interfaces (@def-modele-osi) ; 7 couches (@tbl-sept-couches-osi) ; couches 1-3 basses (transmission), 4-7 hautes (traitement). Unités : bit (1), trame (2), paquet (3).
+- Une couche rend des services à la couche supérieure et utilise ceux de la couche inférieure ; un protocole $n$ régit le dialogue entre couches $n$ de deux systèmes (@def-protocole-communication). Un routeur n'implémente que les couches 1 à 3.
+- Quatre primitives : `REQUEST`, `CONFIRM` (émission), `INDICATION`, `RESPONSE` (réception) (@def-primitive-service) ; le service est désigné par un SAP (@def-sap).
+- $n$-PDU = $n$-PCI + $n$-SDU, $(n+1)$-PDU = $n$-SDU (@eq-pdu-sdu-pci) : encapsulation à l'émission, désencapsulation à la réception (@def-encapsulation) ; rendement du protocole.

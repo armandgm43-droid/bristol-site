@@ -4,8 +4,8 @@ matiere: tsig1
 chapitre: 3
 enseignants: ["Yannick Berthoumieu"]
 annee: "2026-2027"
-statut: verifie
-date-modified: 2026-10-31
+statut: flashcards
+date-modified: 2026-11-21
 sources:
   - id: notes
     fichier: notes/date-inconnue.pdf
@@ -171,7 +171,7 @@ $$
 Cette écriture et @eq-tfd donnent le même résultat : les termes $n = N, \dots, M-1$ sont nuls. Le « suréchantillonnage » porte sur l'axe des fréquences (pas $\Delta f = f_e/M$ plus fin) ; il n'améliore pas la résolution (voir le complément ci-dessus).
 :::
 
-::: {.a-verifier #av-tfd-ecriture-exponentielle}
+::: {.a-verifier .tranche #av-tfd-ecriture-exponentielle}
 **Source** [notes, f. 6 v°] : en tête de page, « $X(f) = \sum_{n=0}^{N-1} x(nT_e)\exp(-2\pi f n T_e)$ » ; dans la ligne « Attention », le signe de l'exponentielle de la TFSD est peu lisible (lu « $\exp(+j2\pi f n T_e)$ » ou « $\exp(-j2\pi f n T_e)$ »).
 
 **Problème** : il manque le $j$ dans la première formule ; la TFSD a été définie avec $e^{-j2\pi f n T_e}$ (f. 6 r°).
@@ -179,6 +179,8 @@ Cette écriture et @eq-tfd donnent le même résultat : les termes $n = N, \dots
 **Proposition** : $e^{-j2\pi f n T_e}$ dans les deux cas, comme dans @eq-tfsd.
 
 **Autres sources** : les notes 2023 écrivent la TFSD et la somme sur $N$ points avec $e^{-j2\pi f n T_e}$ (avec $j$, signe moins) [notes-2023-ch03, p. 1-2] et la TFD avec $e^{-j2\pi kn/M}$ [notes-2023-ch03, p. 3], comme la fiche de rappels [fiche-rappels, p. 3].
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
 :::
 
 ### Exemple avec Matlab {#sec-exemple-matlab-tfd}
@@ -199,7 +201,7 @@ plot(f, fftshift(abs(X)))
 ```
 :::
 
-::: {.a-verifier #av-matlab-linspace}
+::: {.a-verifier .tranche #av-matlab-linspace}
 **Source** [notes, f. 6 v°] :
 
 - « `f = linspace(1/(2Te), 1/(2Te), M)` » (borne de gauche sans signe moins visible, nombre de points noté `M`) ;
@@ -208,6 +210,8 @@ plot(f, fftshift(abs(X)))
 **Problème** : avec deux bornes égales, l'axe serait constant. `fftshift` place les fréquences négatives à gauche : l'axe va de $-f_e/2$ à $f_e/2$, avec $M = 512$ points (la taille de la FFT). Sans `f0`, le signal serait un cosinus de 1 Hz, et `f0` ne servirait à rien.
 
 **Proposition** : `f = linspace(-1/(2*Te), 1/(2*Te), 512)` et `x = cos(2*pi*f0*n*Te)` (formes retenues dans le code ci-dessus et dans @fig-tfd-cosinus).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
 :::
 
 ::: {.complement}
@@ -313,17 +317,11 @@ Module : $|H(f)|^2 = (1 - 0{,}5\cos 2\pi f T_e)^2 + (0{,}5\sin 2\pi f T_e)^2 = 1
 :::
 
 ::: {.notes}
-**Choix de la fenêtre** (remarque notée à cet endroit) : fenêtre rectangulaire ; **fenêtre de Blackman** : baisse de la résolution fréquentielle, mais meilleure prise en compte des lobes secondaires [notes, f. 7 v°].
+**Choix de la fenêtre** (remarque notée à cet endroit) : fenêtre rectangulaire ; **fenêtre de Blackman** : baisse de la résolution fréquentielle, mais prise en compte des lobes secondaires [notes, f. 7 v°].
 :::
 
-::: {.a-verifier #av-blackman-lobes-secondaires}
-**Source** [notes, f. 7 v°] : « Fenêtre de Blackman : baisse de la résolution fréquentielle mais p… en comptes des lobes secondaires » (mot partiellement lisible, lu « prise »).
-
-**Problème** : lecture incertaine du sens exact.
-
-**Proposition** : par rapport à la fenêtre rectangulaire, la fenêtre de Blackman a un lobe principal plus large (résolution moins bonne) mais des lobes secondaires beaucoup plus faibles (moins de fuite spectrale).
-
-**Autres sources** : les notes 2023 ne parlent pas de Blackman. Le support de l'enseignant donne la fenêtre de Blackman et un exemple où elle fait apparaître une sinusoïde très faible, invisible avec la fenêtre rectangulaire, avec un sommet plus large autour des raies fortes [illustrations, p. 3-4] (voir plus bas) : le sens proposé y correspond ; le mot manuscrit reste illisible.
+::: {.complement}
+Sens de la remarque : par rapport à la fenêtre rectangulaire, la fenêtre de Blackman a un lobe principal plus large (résolution fréquentielle moins bonne) mais des lobes secondaires beaucoup plus faibles (moins de fuite spectrale). C'est ce que montre l'exemple du support d'illustrations plus bas [illustrations, p. 3-4].
 :::
 
 Le support d'illustrations donne quatre fenêtres de pondération [illustrations, p. 3] :
@@ -332,7 +330,7 @@ Le support d'illustrations donne quatre fenêtres de pondération [illustrations
 |---|---|
 | Bartlett | $1 - \dfrac{|n|}{M + 1}$ |
 | Hann | $\dfrac{1}{2}\left[1 + \cos\left(\dfrac{2\pi n}{2M + 1}\right)\right]$ |
-| « Hanning » | $0{,}54 + 0{,}46\cos\left(\dfrac{2\pi n}{2M + 1}\right)$ |
+| Hamming (« Hanning » dans le support) | $0{,}54 + 0{,}46\cos\left(\dfrac{2\pi n}{2M + 1}\right)$ |
 | Blackman | $0{,}42 + 0{,}5\cos\left(\dfrac{2\pi n}{2M + 1}\right) + 0{,}08\cos\left(\dfrac{4\pi n}{2M + 1}\right)$ |
 
 Le spectre du signal pondéré s'écrit $\tilde{S}(f) = \sum_{n=0}^{N-1} w[n]\, s[n]\, e^{-j2\pi f n}$ (fréquence normalisée) [illustrations, p. 3].
@@ -345,12 +343,14 @@ Lecture de l'exemple : avec la fenêtre rectangulaire, la sinusoïde d'amplitude
 Le support ne précise pas l'intervalle de $n$ ; les expressions (en $|n|$, cosinus pairs, maximum en $n = 0$) sont celles de fenêtres centrées, définies pour $-M \leq n \leq M$ (longueur $2M + 1$). Elles sont donc écrites centrées alors que la somme $\tilde{S}(f)$ porte sur $n = 0, \dots, N-1$ : en pratique, la fenêtre est décalée de $M$ échantillons pour couvrir les $N = 2M + 1$ points. Dans les tracés Matlab, l'axe « *Normalized Frequency* ($\times\pi$ rad/sample) » va de 0 à 1 : la valeur 1 correspond à $f_n = \frac{1}{2}$ (soit $f_e/2$).
 :::
 
-::: {.a-verifier #av-fenetre-hanning-hamming}
+::: {.a-verifier .tranche #av-fenetre-hanning-hamming}
 **Source** [illustrations, p. 3] : « Hanning $w(n) = 0.54 + 0.46\cos\left(\frac{2\pi n}{2M+1}\right)$ », sur la ligne qui suit « Hann $w(n) = \frac{1}{2}\left[1 + \cos\left(\frac{2\pi n}{2M+1}\right)\right]$ ».
 
 **Problème** : les coefficients $0{,}54$ et $0{,}46$ sont ceux de la fenêtre de **Hamming** (celle que la diapositive suivante appelle `hamming` sous Matlab). « Hanning » est d'ordinaire un autre nom de la fenêtre de **Hann**, déjà donnée à la ligne précédente.
 
 **Proposition** : nommer cette ligne « Hamming ».
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21) ; la ligne du tableau est nommée « Hamming », avec le nom du support entre parenthèses.
 :::
 
 ### Exemple : moyenne de deux échantillons {#sec-exemple-moyenne}
@@ -365,7 +365,7 @@ $$ {#eq-h-moyenne}
 Par la méthode 2 : $Y(f) = 0{,}5\,X(f) + 0{,}5\,X(f)\, e^{-j2\pi f T_e}$ [notes, f. 7 v°].
 :::
 
-::: {.a-verifier #av-exemple-moyenne-ecriture}
+::: {.a-verifier .tranche #av-exemple-moyenne-ecriture}
 **Source** [notes, f. 7 v° et f. 8 r°] :
 
 - « $X(f) = \sum_{n=0} y(nT_e)\exp(-j2\pi f n T_e)$ » pour la réponse en fréquence de l'exemple ;
@@ -375,6 +375,8 @@ Par la méthode 2 : $Y(f) = 0{,}5\,X(f) + 0{,}5\,X(f)\, e^{-j2\pi f T_e}$ [notes
 **Problème** : il s'agit de $H(f)$ (et non $X(f)$), de la moyenne $x[n] + x[n-1]$, et le facteur $X(f)$ manque devant l'exponentielle.
 
 **Proposition** : $H(f) = 0{,}5\,[1 + e^{-j2\pi f T_e}]$ et $Y(f) = 0{,}5\,X(f)\,[1 + e^{-j2\pi f T_e}]$.
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
 :::
 
 ### Fréquence normalisée {#sec-frequence-normalisee}
@@ -415,7 +417,7 @@ Autre nom : **fréquence réduite**, notée aussi $f_r$. La TFSD $H(f) = \sum_n 
 **Attention :** l'écriture **classique** est $H(f) = \sum_n h[n]\, e^{-j2\pi f n}$, où $f$ désigne alors la fréquence réduite [notes-2023-ch03, p. 4-5] [fiche-rappels, p. 3].
 :::
 
-::: {.a-verifier #av-phase-moyenne-signe}
+::: {.a-verifier .tranche #av-phase-moyenne-signe}
 **Source** [notes, f. 8 r°] : graphe de $\operatorname{Arg}(H(f))$ tracé comme une droite **croissante** passant par l'origine, jusqu'à $f = 1/2$.
 
 **Problème** : d'après @eq-h-moyenne-normalisee, $H(f) = e^{-j\pi f}\cos(\pi f)$ avec $\cos(\pi f) \geq 0$ sur $[-\frac12, \frac12]$ : la phase vaut $-\pi f$, droite **décroissante**.
@@ -423,9 +425,11 @@ Autre nom : **fréquence réduite**, notée aussi $f_r$. La TFSD $H(f) = \sum_n 
 **Proposition** : $\operatorname{Arg}(H(f)) = -\pi f$ pour $f \in [-\frac12, \frac12]$ (tracé de @fig-moyenne-module-phase).
 
 **Autres sources** : aucun tracé de phase dans les notes 2023. Pour $y[n] = x[n] + x[n-1]$, elles écrivent « $H(f) = e^{-j2\pi f}\, 2\cos(\pi f)$ » [notes-2023-ch04, p. 1] : facteur de phase à exposant **négatif**, donc phase décroissante (appui indirect ; l'exposant lui-même est discuté au [chapitre 4](04-implementation-equations-differences.qmd#av-rif-somme-cosinus-exposant)).
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
 :::
 
-::: {.a-verifier #av-phase-lineaire-retard-groupe}
+::: {.a-verifier .tranche #av-phase-lineaire-retard-groupe}
 **Source** [notes, f. 8 r°] : « Phase linéaire → Pas de retard de groupe ».
 
 **Problème** : les notes du f. 12 r° (chapitre 5) disent au contraire qu'une phase linéaire donne un retard de groupe **constant**. Avec $\operatorname{Arg}(H) = -\pi f$ et la définition $\tau = -\frac{\mathrm{d}\operatorname{Arg}(H)}{\mathrm{d}\omega}$, $\omega = 2\pi f$ ([chapitre 5](05-representation-en-phase.qmd#eq-retard-groupe)), on trouve $\tau = \frac{1}{2}$ échantillon, soit $T_e/2$ : retard non nul.
@@ -433,6 +437,8 @@ Autre nom : **fréquence réduite**, notée aussi $f_r$. La TFSD $H(f) = \sum_n 
 **Proposition** : « Phase linéaire → retard de groupe constant (ici $T_e/2$) : pas de distorsion de phase ». Voir [chapitre 5](05-representation-en-phase.qmd#sec-retard-groupe).
 
 **Autres sources** : les notes 2023 rangent le retard de groupe $\tau(H) = -\frac{\mathrm{d}\operatorname{Arg}(H(\omega))}{\mathrm{d}\omega}$ sous le titre « Distorsion de phase » [notes-2023-ch03, p. 7] et écrivent en encadré « phase linéaire équivalent à un retard de groupe constant » [notes-2023-ch05, p. 3] ; la fiche de rappels associe « Retard de groupe constant » à la « propriété de linéarité de phase », RIF symétrique $h(n) = \pm h(M-n)$ [fiche-rappels, p. 3]. Aucune source externe ne dit « pas de retard de groupe ».
+
+**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
 :::
 
 ### Stabilité et réponse en fréquence {#sec-stabilite-reponse-frequence}

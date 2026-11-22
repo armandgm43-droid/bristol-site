@@ -1,0 +1,163 @@
+# Flashcards — TSIG1, chapitre 1 : Échantillonnage et signal discret.
+# Générées le 2026-11-21 à partir du cours validé (étape 8, validation déléguée par Armand). Format : conventions.md § 10.
+# Conversion : python scripts/flashcards.py (écrit revision/cartes/tsig1.json).
+matiere: tsig1
+chapitre: 1
+cours: cours/01-echantillonnage-signal-discret.qmd
+ids-retires: []
+cartes:
+
+  # --- Échantillonnage ---
+
+  - id: tsig1-echantillonnage-definition
+    type: definition
+    question: |
+      Qu'est-ce que l'échantillonnage d'un signal $x(t)$ ? Définir $T_e$, $f_e$ et l'échantillon $x[n]$.
+    reponse: |
+      Le relevé de $x(t)$ à une période régulière $T_e$ (période d'échantillonnage, en s) ; $f_e = 1/T_e$ est la fréquence d'échantillonnage (en Hz). L'échantillon d'indice $n$ est $x[n] = x(nT_e)$, avec $n \in \mathbb{Z}$.
+    ref: def-echantillonnage
+    source: notes
+    tags: [echantillonnage]
+
+  - id: tsig1-indices-entiers-relatifs
+    type: piege
+    question: |
+      Dans $x[n] = x(nT_e)$, à quel ensemble appartient l'indice $n$ ?
+    reponse: |
+      $n \in \mathbb{Z}$ : les indices négatifs existent ($x[-1] = x(-T_e)$) et toutes les sommes du cours vont de $-\infty$ à $+\infty$. Les notes écrivaient $n \in \mathbb{N}$ : erreur corrigée.
+    ref: def-echantillonnage
+    source: notes
+    tags: [echantillonnage, piege]
+
+  - id: tsig1-signal-echantillonne-peigne
+    type: formule
+    question: |
+      Modèle du signal échantillonné $x_m(t)$ à l'aide du peigne de Dirac ?
+    reponse: |
+      $$x_m(t) = x_a(t)\, \text{Ш}_{T_e}(t) = \sum_{n=-\infty}^{+\infty} x_a(nT_e)\, \delta(t - nT_e)$$
+      avec $\text{Ш}_{T_e}(t) = \sum_n \delta(t - nT_e)$, en utilisant $\delta(t - \tau)\, f(t) = f(\tau)\, \delta(t - \tau)$.
+    ref: eq-signal-echantillonne
+    source: notes
+    tags: [echantillonnage, dirac]
+
+  - id: tsig1-tfsd-signal-echantillonne
+    type: relation
+    question: |
+      Que vaut la transformée de Fourier $X_m(f)$ du signal échantillonné, écrite avec les échantillons ?
+    reponse: |
+      $$X_m(f) = \sum_{n=-\infty}^{+\infty} x_a(nT_e)\, e^{-j2\pi f n T_e}$$
+      C'est la transformée de Fourier de la séquence discrète (TFSD), étudiée au chapitre 3.
+    ref: eq-tfsd-origine
+    source: notes
+    tags: [echantillonnage, tfsd]
+
+  - id: tsig1-tf-peigne-dirac
+    type: formule
+    question: |
+      Transformée de Fourier $S_{T_e}(f)$ du peigne de Dirac $\text{Ш}_{T_e}(t)$, et méthode pour l'obtenir ?
+    reponse: |
+      $$S_{T_e}(f) = \frac{1}{T_e} \sum_{k=-\infty}^{+\infty} \delta(f - k f_e)$$
+      Le peigne est périodique : on le développe en série de Fourier, tous les coefficients valent $c_k = \frac{1}{T_e}$.
+    ref: eq-tf-peigne
+    source: notes
+    tags: [echantillonnage, dirac]
+
+  - id: tsig1-periodisation-spectre
+    type: propriete
+    question: |
+      Relation entre le spectre $X_m(f)$ du signal échantillonné et le spectre $X_a(f)$ du signal analogique ?
+    reponse: |
+      $$X_m(f) = \frac{1}{T_e} \sum_{k=-\infty}^{+\infty} X_a(f - k f_e)$$
+      L'échantillonnage répète le spectre tous les $f_e$ (périodisation) ; produit par le peigne dans le temps, convolution par $S_{T_e}$ en fréquence.
+    ref: eq-periodisation
+    source: notes
+    tags: [echantillonnage, spectre]
+
+  # --- Shannon et reconstruction ---
+
+  - id: tsig1-shannon-nyquist
+    type: condition
+    question: |
+      Théorème de Shannon-Nyquist : énoncé et hypothèse ? Que se passe-t-il s'il n'est pas respecté ?
+    reponse: |
+      Pour un signal à bande limitée ($X_a(f) = 0$ pour $|f| > f_{\max}$), l'échantillonnage conserve l'intégrité du signal si
+      $$f_e \geq 2 f_{\max}$$
+      Sinon les motifs du spectre périodisé se chevauchent : **repliement spectral** (*aliasing*, « recouvrement spectral »).
+    ref: thm-shannon
+    source: notes
+    tags: [shannon]
+
+  - id: tsig1-sinusoide-cas-limite
+    type: piege
+    question: |
+      Une sinusoïde $\cos(2\pi f_0 t)$ échantillonnée à exactement $f_e = 2f_0$ est-elle correctement représentée ?
+    reponse: |
+      Pas forcément : deux échantillons par période peuvent tomber sur les passages par zéro, et la suite est alors identiquement nulle. Pour une sinusoïde pure, il faut $f_e > 2f_0$ strictement.
+    ref: sec-signaux-discrets
+    source: complement
+    tags: [shannon, piege]
+
+  - id: tsig1-filtre-reconstruction
+    type: definition
+    question: |
+      Filtre de reconstruction idéal : réponse en fréquence $H_\mathrm{rec}(f)$, et pourquoi ce gain ?
+    reponse: |
+      $H_\mathrm{rec}(f) = T_e$ pour $-\frac{f_e}{2} \leq f \leq \frac{f_e}{2}$, $0$ sinon. Il ne garde que le motif central (Shannon respecté) ; le gain $T_e$ compense le facteur $\frac{1}{T_e}$ de la périodisation.
+    ref: eq-filtre-reconstruction
+    source: notes
+    tags: [reconstruction]
+
+  - id: tsig1-h-rec-sinc
+    type: resultat
+    question: |
+      Réponse impulsionnelle $h_\mathrm{rec}(t)$ du filtre de reconstruction idéal (convention du sinus cardinal) ?
+    reponse: |
+      $$h_\mathrm{rec}(t) = T_e\, \frac{\sin(\pi f_e t)}{\pi t} = \sinc(f_e t)$$
+      avec $\sinc(x) = \dfrac{\sin(\pi x)}{\pi x}$ ; obtenue par TF inverse de la porte de hauteur $T_e$ sur $[-f_e/2, f_e/2]$. Filtre non causal, de durée infinie.
+    ref: eq-h-rec
+    source: notes
+    tags: [reconstruction]
+
+  - id: tsig1-interpolation-shannon
+    type: formule
+    question: |
+      Formule de reconstruction (interpolation de Shannon) de $x_a(t)$ à partir de ses échantillons ?
+    reponse: |
+      $$x_\mathrm{rec}(t) = \sum_{n=-\infty}^{+\infty} x_a(nT_e)\, \sinc\bigl(f_e (t - nT_e)\bigr)$$
+      Somme de sinus cardinaux centrés sur les instants d'échantillonnage ; égale à $x_a(t)$ si Shannon est respecté.
+    ref: eq-interpolation-shannon
+    source: notes-externes
+    tags: [reconstruction]
+
+  - id: tsig1-debit-numerique
+    type: exercice
+    question: |
+      Débit d'un flux audio échantillonné à $f_e = 96$ kHz sur 16 bits (une voie) ?
+    reponse: |
+      $D = f_e \cdot B$ ($B$ : nombre de bits par échantillon), soit $96\,000 \times 16 = 1{,}536$ Mbit/s.
+    ref: sec-reconstruction
+    source: notes
+    tags: [echantillonnage]
+
+  # --- Signaux discrets ---
+
+  - id: tsig1-echelon-impulsion-discrets
+    type: definition
+    question: |
+      Définir l'échelon discret $u[n]$ et l'impulsion discrète $\delta[n]$.
+    reponse: |
+      $u[n] = 1$ pour $n \geq 0$, $0$ pour $n < 0$. $\delta[n] = 1$ si $n = 0$, $0$ ailleurs : elle vaut 1 (ce n'est pas une distribution de Dirac).
+    ref: def-echelon-impulsion
+    source: notes
+    tags: [signaux-discrets]
+
+  - id: tsig1-decomposition-impulsions
+    type: propriete
+    question: |
+      Décomposition d'une séquence $x[n]$ sur les impulsions discrètes ?
+    reponse: |
+      $$x[n] = \sum_{k=-\infty}^{+\infty} x[k]\, \delta[n - k]$$
+      Exemple : $x[0] = 1$, $x[1] = 2$, $x[2] = -1$ donne $x[n] = \delta[n] + 2\delta[n-1] - \delta[n-2]$.
+    ref: eq-decomposition-impulsions
+    source: notes
+    tags: [signaux-discrets]

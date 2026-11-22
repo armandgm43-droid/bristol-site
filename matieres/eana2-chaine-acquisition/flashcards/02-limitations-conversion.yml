@@ -1,0 +1,191 @@
+# Flashcards — EANA2, chapitre 2 : Limitations de la conversion.
+# Générées le 2026-11-19 à partir du cours validé (étape 8, validation déléguée). Format : conventions.md § 10.
+matiere: eana2
+chapitre: 2
+cours: cours/02-limitations-conversion.qmd
+ids-retires: []
+cartes:
+
+  - id: eana2-erreur-quantification-definition
+    type: definition
+    question: |
+      Qu'est-ce que l'erreur de quantification d'un CAN, et existe-t-elle pour un CAN idéal ?
+    reponse: |
+      Pour une rampe d'entrée de pente 1, c'est la différence entre l'entrée et l'équivalent analogique du code de sortie. Elle existe **même pour un CAN idéal** : la plage continue d'entrée est transformée en un nombre fini de codes.
+    ref: def-erreur-quantification
+    source: officiel
+
+  - id: eana2-borne-erreur-quantification
+    type: piege
+    question: |
+      Entre quelles bornes reste l'erreur de quantification $\varepsilon$ sans décalage, puis avec le décalage de $V_{LSB}/2$ ? Quel piège contient l'écriture « $0 < E_i < V_{LSB}/2$ » du support ?
+    reponse: |
+      Sans décalage : $0 \leq |\varepsilon| < V_{LSB}$. Avec décalage : $-V_{LSB}/2 \leq \varepsilon \leq V_{LSB}/2$, soit $|\varepsilon| \leq V_{LSB}/2$. Après le décalage, l'erreur prend **les deux signes** et peut être nulle : il faut une valeur absolue et des inégalités larges.
+    ref: av-borne-erreur-quantification
+    source: complement
+
+  - id: eana2-bruit-quantification-puissance
+    type: formule
+    question: |
+      Quelle est la puissance du bruit de quantification d'un CAN de quantum $q$, et sous quelle hypothèse ?
+    reponse: |
+      $P = q^2/12$ (valeur efficace $q/\sqrt{12} \approx 0{,}29\,q$), si l'erreur est uniformément répartie sur $[-q/2, q/2]$ (signal parcourant de nombreux niveaux, caractéristique décalée de $V_{LSB}/2$).
+    ref: sec-erreur-quantification
+    source: complement
+
+  - id: eana2-decalage-demi-lsb-offset
+    type: raisonnement
+    question: |
+      Sans décalage de $V_{LSB}/2$, que valent la moyenne et la valeur quadratique moyenne de l'erreur de quantification ? Qu'apporte le décalage ?
+    reponse: |
+      Erreur répartie sur $[0, q]$ : moyenne $q/2$ (un offset) et valeur quadratique moyenne $q^2/3$, quatre fois $q^2/12$. Le décalage de $V_{LSB}/2$ supprime cet offset.
+    ref: sec-erreur-quantification
+    source: complement
+
+  - id: eana2-echantillonneur-bloqueur
+    type: definition
+    question: |
+      De quoi se compose un échantillonneur-bloqueur, et quel est son rôle ?
+    reponse: |
+      Un **interrupteur** et un **condensateur** de maintien ; il maintient le signal constant pendant la conversion.
+    ref: def-echantillonneur-bloqueur
+    source: officiel
+
+  - id: eana2-erreurs-echantillonneur
+    type: propriete
+    question: |
+      Quelles exigences un échantillonneur-bloqueur doit-il satisfaire, et quelle erreur correspond à chacune ?
+    reponse: |
+      - établissement RC rapide, à moins de 1 LSB ;
+      - instant de commutation exact : erreur d'ouverture (*aperture*), gigue (*jitter*) si l'instant est aléatoire ;
+      - tension stable pendant le maintien : erreur de décroissance (*droop*) ;
+      - pas d'injection de charge par l'interrupteur (*hold step*).
+    ref: def-echantillonneur-bloqueur
+    source: officiel
+
+  - id: eana2-gigue-erreur-tension
+    type: raisonnement
+    question: |
+      Pourquoi la gigue d'échantillonnage pénalise-t-elle surtout les signaux rapides ?
+    reponse: |
+      Une sinusoïde $A\sin(2\pi f_{in}t)$ a une pente maximale $2\pi f_{in}A$ : une erreur d'instant $\Delta t$ donne une erreur de tension jusqu'à $2\pi f_{in}A\,\Delta t$, proportionnelle à $f_{in}$.
+    ref: sec-echantillonneur-bloqueur
+    source: complement
+
+  - id: eana2-dithering
+    type: methode
+    question: |
+      Quel est le principe du *dithering* ?
+    reponse: |
+      Un bruit aléatoire (uniforme) ajouté au signal fait basculer le code autour d'une transition ; la proportion des résultats égaux à 1 et à 0 situe la tension **à l'intérieur d'une marche**. La moyenne de nombreuses mesures améliore la résolution effective.
+    ref: sec-dithering
+    source: officiel
+
+  - id: eana2-erreur-offset
+    type: definition
+    question: |
+      Qu'est-ce que l'erreur d'offset d'un CAN, et quelle en est la cause ?
+    reponse: |
+      Une **translation parallèle** de toute la caractéristique, due à la différence des potentiels de masse. Le décalage volontaire de $\frac12$ LSB y est parfois compté.
+    ref: def-erreur-offset
+    source: officiel
+
+  - id: eana2-erreur-gain
+    type: definition
+    question: |
+      Qu'est-ce que l'erreur de gain (de pleine échelle) d'un CAN, comment la mesure-t-on, et quelle en est la cause ?
+    reponse: |
+      Différence entre la transition idéale et la transition réelle vers le code le plus élevé, **une fois l'offset annulé** : marches toutes égales mais trop petites ou trop grandes. Cause : $V_{ref}$ trop petite ou trop grande.
+    ref: def-erreur-gain
+    source: officiel
+
+  - id: eana2-dnl-definition
+    type: definition
+    question: |
+      Qu'est-ce que la DNL d'un CAN ? En quelle unité, après quelle correction, et quelle en est la cause ?
+    reponse: |
+      La non-linéarité différentielle : pire écart de la largeur réelle d'une marche $\Delta V$ à la largeur idéale $V_{LSB}$, **en LSB**, définie **après suppression de l'erreur de gain**. Cause : désappariement des éléments de référence.
+    ref: def-dnl
+    source: officiel
+
+  - id: eana2-inl-definition
+    type: definition
+    question: |
+      Qu'est-ce que l'INL d'un CAN, et par rapport à quelle droite la mesure-t-on ?
+    reponse: |
+      La non-linéarité intégrale : écart de la fonction de transfert (tensions de transition) à une droite, **en LSB**. Droite : meilleure droite d'ajustement ou droite des extrémités (*endpoints*).
+    ref: def-inl
+    source: officiel
+
+  - id: eana2-inl-cumul-dnl
+    type: relation
+    question: |
+      Quelle relation lie l'INL à la DNL, et d'où vient le mot « intégrale » ?
+    reponse: |
+      L'INL en une transition est la **somme des DNL de tous les codes précédents** :
+      $$INL_k = \frac{V_k - V_{k,idéal}}{V_{LSB}} = \sum_{j<k} DNL_j, \qquad DNL_k = \frac{V_{k+1} - V_k}{V_{LSB}} - 1.$$
+    ref: eq-dnl-inl
+    source: complement
+
+  - id: eana2-code-manquant-condition
+    type: piege
+    question: |
+      À quelle condition un code manque-t-il ? Que garantit $|DNL| < 1$ LSB ?
+    reponse: |
+      Un code manque quand sa marche a une **largeur nulle** ($DNL = -1$ LSB). $|DNL| < 1$ LSB garantit l'absence de code manquant. Les conditions du support (DNL > 1 LSB, INL > 0,5 LSB) sont des situations à risque, pas des conditions suffisantes.
+    ref: av-codes-manquants-condition
+    source: complement
+
+  - id: eana2-non-monotonie
+    type: definition
+    question: |
+      Qu'est-ce que la non-monotonie d'un CAN, et quelle conséquence a-t-elle ?
+    reponse: |
+      Un code de sortie **plus faible pour une tension d'entrée plus élevée** : un même code peut alors provenir de deux plages de tension disjointes.
+    ref: def-non-monotonie
+    source: officiel
+
+  - id: eana2-specifications-pire-cas
+    type: propriete
+    question: |
+      Que signifie une spécification « INL = ±0,25 LSB » ? Quelles grandeurs sont « les spécifications » d'un CAN ?
+    reponse: |
+      Une valeur de **pire cas** : le composant ne s'écarte jamais de plus de 0,25 LSB de l'idéal, à condition de fonctionner dans les limites spécifiées (température, tensions, courant). **L'INL et la DNL sont les spécifications.**
+    ref: sec-synthese-erreurs
+    source: officiel
+
+  - id: eana2-offset-gain-etalonnage
+    type: raisonnement
+    question: |
+      Pourquoi l'offset et le gain ne suffisent-ils pas à caractériser la précision d'un CAN, contrairement à la DNL et à l'INL ?
+    reponse: |
+      Offset et gain sont des erreurs **linéaires**, corrigées par un simple étalonnage (soustraction d'une constante, multiplication par un facteur). DNL et INL ne se corrigent pas ainsi : elles mesurent la précision intrinsèque, d'où leur définition après suppression de l'offset et du gain.
+    ref: sec-synthese-erreurs
+    source: complement
+
+  - id: eana2-espace-applications
+    type: propriete
+    question: |
+      Comment se répartissent les applications dans le plan vitesse / résolution des CAN ?
+    reponse: |
+      Rapides (oscilloscopes, radar, défense) : 6-10 bits au-delà de 100 MHz ; vidéo, imagerie, sans fil au milieu ; précision (IRM, audio, pesage, mesure) : 16-24 bits à basse fréquence. Une frontière des hautes performances interdit d'avoir à la fois très grande vitesse et très grande résolution.
+    ref: sec-specifier-conversion
+    source: officiel
+
+  - id: eana2-bruit-sous-lsb
+    type: exercice
+    question: |
+      Pour que la conversion ait un sens, que doit vérifier le bruit ? Application : $V_{LSB}$ sous $V_{ref} = 5$ V pour 10 bits et 16 bits ?
+    reponse: |
+      Tout bruit doit rester **inférieur à $V_{LSB}$**. 10 bits : $5/1024 = 4{,}9$ mV ; 16 bits : $5/65536 = 76\ \mu$V.
+    ref: exm-bruit-lsb
+    source: officiel
+
+  - id: eana2-dnl-inl-exercice
+    type: exercice
+    question: |
+      CAN 3 bits, $V_{LSB} = 1$ mV, transitions mesurées $0{,}5 ; 1{,}5 ; 2{,}0 ; 3{,}5 ; 4{,}5 ; 5{,}5 ; 6{,}5$ mV. DNL des codes 1 à 6 ? Code manquant ?
+    reponse: |
+      Largeurs $1{,}0 ; 0{,}5 ; 1{,}5 ; 1{,}0 ; 1{,}0 ; 1{,}0$ mV, d'où $DNL = 0 ; -0{,}5 ; +0{,}5 ; 0 ; 0 ; 0$ LSB ; INL de la 3e transition $-0{,}5$ LSB (les autres nulles). Aucune marche nulle : pas de code manquant.
+    ref: exr-dnl-inl-mesure
+    source: complement

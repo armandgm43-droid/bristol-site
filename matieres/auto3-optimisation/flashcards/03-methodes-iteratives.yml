@@ -1,0 +1,272 @@
+# Flashcards — AUTO3, chapitre 3 : Méthodes itératives d'optimisation.
+# Générées le 2026-11-19 à partir du cours validé (étape 8). Format : conventions.md § 10.
+matiere: auto3
+chapitre: 3
+cours: cours/03-methodes-iteratives.qmd
+ids-retires: []
+cartes:
+
+  - id: auto3-methode-descente-forme
+    type: definition
+    question: |
+      Forme générale d'une méthode de descente, et principe ?
+    reponse: |
+      $x^{(k+1)} = x^{(k)} + \rho^{(k)}d^{(k)}$ ($\rho$ : pas, $d$ : direction de descente), en s'arrangeant pour que $J(x^{(k+1)}) \leq J(x^{(k)})$.
+    ref: eq-methode-descente
+    source: officiel
+
+  - id: auto3-minima-locaux-algorithmes
+    type: piege
+    question: |
+      Les méthodes de descente trouvent-elles le minimum global ?
+    reponse: |
+      Non : elles trouvent des minima **locaux**, qui dépendent de l'initialisation (d'où l'intérêt de multiples initialisations).
+    ref: sec-methodes-descente
+    source: officiel
+
+  - id: auto3-recherche-pas
+    type: raisonnement
+    question: |
+      Pourquoi s'intéresser à l'optimisation en dimension 1 ?
+    reponse: |
+      La direction $d^{(k)}$ étant choisie, le meilleur pas résout $\inf_\rho J(x^{(k)} + \rho d^{(k)})$, problème à une variable.
+    ref: sec-recherche-pas
+    source: officiel
+
+  - id: auto3-section-doree-rapport
+    type: formule
+    question: |
+      Dans la méthode de la section dorée, quel rapport entre les sous-intervalles, et d'où vient-il ?
+    reponse: |
+      $b/a = (1 + \sqrt{5})/2 \approx 1{,}618$, racine de $(b/a)^2 - b/a = 1$, obtenue en gardant les mêmes proportions ($c/a = a/b$ et $c/(b - c) = a/b$).
+    ref: eq-nombre-or
+    source: officiel
+
+  - id: auto3-section-doree-principe
+    type: methode
+    question: |
+      Principe d'une itération de la section dorée sur $[x_1, x_3]$ avec $f(x_2) < f(x_1), f(x_3)$ ?
+    reponse: |
+      On évalue $f$ en $x_4 \in [x_2, x_3]$ : si $f(x_4) > f(x_2)$, le minimum est dans $[x_1, x_4]$ ; sinon dans $[x_2, x_3]$. L'intervalle est réduit d'un facteur $0{,}618$ avec une seule évaluation (fonction unimodale).
+    ref: sec-recherche-pas
+    source: officiel
+
+  - id: auto3-newton-raphson
+    type: formule
+    question: |
+      Itération de Newton-Raphson pour résoudre $f(x) = 0$, et son principe ?
+    reponse: |
+      $$x_{k+1} = x_k - \nabla f(x_k)^{-1}f(x_k)$$
+      On annule l'approximation linéaire tangente $f(x_k) + \nabla f(x_k)(x - x_k)$ ; $f : \mathbb{R}^n \to \mathbb{R}^n$, $\nabla f$ jacobienne. En dimension 1 : $x_k - f(x_k)/f'(x_k)$.
+    ref: eq-newton-raphson
+    source: officiel
+
+  - id: auto3-convergence-quadratique
+    type: exercice
+    question: |
+      Newton-Raphson sur $f(x) = x^2 - 9$ : expression de $x_{k+1} - 3$ et conclusion ?
+    reponse: |
+      $x_{k+1} - 3 = (x_k - 3)^2/(2x_k)$ : l'erreur est élevée au carré à chaque itération, convergence **quadratique**.
+    ref: exr-convergence-quadratique
+    source: complement
+
+  - id: auto3-newton-raphson-initialisation
+    type: piege
+    question: |
+      Sur $f(x) = 0{,}1x + \sin x$, que montre la méthode de Newton-Raphson ?
+    reponse: |
+      Elle converge vers des zéros **différents** selon le point d'initialisation ($-3{,}5$, $0$, $3{,}5$…).
+    ref: exm-newton-raphson-solutions-locales
+    source: officiel
+
+  - id: auto3-newton-optimisation
+    type: formule
+    question: |
+      Itération de Newton en optimisation, et comment on l'obtient ?
+    reponse: |
+      $$x_{k+1} = x_k - \nabla^2 J(x_k)^{-1}\nabla J(x_k)$$
+      On annule le gradient de l'approximation de Taylor au second ordre de $J$ en $x_k$.
+    ref: eq-newton-optimisation
+    source: officiel
+
+  - id: auto3-newton-zero-gradient
+    type: relation
+    question: |
+      Lien entre la méthode de Newton (optimisation) et Newton-Raphson ?
+    reponse: |
+      C'est Newton-Raphson appliqué à $\nabla J$ (jacobienne = hessienne) : elle cherche un point **stationnaire**, minimum, maximum ou point selle.
+    ref: sec-newton-optimisation
+    source: complement
+
+  - id: auto3-newton-maximum
+    type: piege
+    question: |
+      Que se passe-t-il si $\nabla^2 J(x_k) \prec 0$ dans la méthode de Newton ?
+    reponse: |
+      Le critère est localement concave : l'algorithme peut converger vers un **maximum** local (exemple : $0{,}1(x - 1)^2 + \cos x$ depuis $x_0 = -1$, convergence vers $-0{,}253$).
+    ref: exr-newton-cosinus
+    source: officiel
+
+  - id: auto3-newton-hypotheses
+    type: condition
+    question: |
+      Deux limites de la méthode de Newton pure ?
+    reponse: |
+      Elle suppose $\nabla^2 J(x_k)$ inversible à chaque itération ; rien ne garantit $J(x_{k+1}) \leq J(x_k)$.
+    ref: sec-newton-optimisation
+    source: officiel
+
+  - id: auto3-criteres-arret
+    type: methode
+    question: |
+      Trois critères d'arrêt d'un algorithme itératif ?
+    reponse: |
+      $\lVert x_{k+1} - x_k \rVert \leq \varepsilon_1$ ; $\lVert \nabla J(x_k) \rVert \leq \varepsilon_2$ ; nombre maximal d'itérations $k_\mathrm{max}$ (la convergence n'est pas toujours assurée).
+    ref: sec-criteres-arret
+    source: officiel
+
+  - id: auto3-regularisation
+    type: methode
+    question: |
+      Régularisation de la méthode de Newton : principe ?
+    reponse: |
+      Tant que $H = \nabla^2 J(x_k)$ n'est pas définie positive, $H \leftarrow H + \beta I$ ($\beta > 0$ petit) ; puis $\Delta x = -H^{-1}\nabla J(x_k)$. Évite la convergence vers un maximum.
+    ref: sec-regularisation
+    source: officiel
+
+  - id: auto3-armijo
+    type: formule
+    question: |
+      Règle d'Armijo (recherche linéaire par rebroussement) ?
+    reponse: |
+      Partir de $\alpha = 1$ ; tant que $J(x + \alpha\Delta x) > J(x) + b\,\alpha\,\nabla J(x)^T\Delta x$, faire $\alpha \leftarrow c\alpha$. Typiquement $c = 0{,}5$, $b \in [10^{-4}, 0{,}1]$.
+    ref: eq-armijo
+    source: officiel
+
+  - id: auto3-armijo-role
+    type: relation
+    question: |
+      Quel problème la règle d'Armijo corrige-t-elle après régularisation ?
+    reponse: |
+      Le **dépassement** (*overshoot*) de l'optimum : elle réduit le pas tant que la baisse de $J$ n'atteint pas une fraction $b$ de la baisse prévue par l'approximation linéaire.
+    ref: sec-armijo
+    source: officiel
+
+  - id: auto3-gradient-iteration
+    type: formule
+    question: |
+      Itération de la descente de gradient ?
+    reponse: |
+      $$x_{k+1} = x_k - \alpha_k\nabla J(x_k)$$
+      La hessienne de Newton est remplacée par un pas scalaire $\alpha_k > 0$.
+    ref: eq-descente-gradient
+    source: officiel
+
+  - id: auto3-gradient-direction
+    type: raisonnement
+    question: |
+      Pourquoi la direction $-\nabla J$ fait-elle décroître $J$ pour un petit pas ?
+    reponse: |
+      $J(x_{k+1}) - J(x_k) = -\alpha_k\lVert \nabla J(x_k) \rVert^2 + o(\alpha_k) < 0$ pour $\alpha_k$ assez petit (si $\nabla J(x_k) \neq 0$).
+    ref: lem-descente-gradient
+    source: officiel
+
+  - id: auto3-gradient-lemme-piege
+    type: piege
+    question: |
+      Le lemme du support « convergence assurée si le pas est assez petit » prouve-t-il la convergence ?
+    reponse: |
+      Non : sa preuve établit seulement la **décroissance** $J(x_{k+1}) < J(x_k)$ ; c'est une méthode de descente, la convergence demande plus d'hypothèses.
+    ref: lem-descente-gradient
+    source: complement
+
+  - id: auto3-choix-pas-gradient
+    type: methode
+    question: |
+      Trois choix de pas pour le gradient, et effet d'un pas trop petit ou trop grand ?
+    reponse: |
+      Constant, adaptatif, optimal ($\min_\alpha J(x_k - \alpha\nabla J(x_k))$). Trop petit : convergence lente ; trop grand : oscillations autour de l'optimum, voire divergence.
+    ref: sec-choix-pas
+    source: officiel
+
+  - id: auto3-garde-fou-gradient
+    type: methode
+    question: |
+      Garde-fou simple sur le pas du gradient (version antérieure du cours) ?
+    reponse: |
+      Si $J(x^{(k+1)}) \leq J(x^{(k)})$, on accepte l'itéré ; sinon on revient à l'itéré précédent, on divise le pas par 2 et on recommence.
+    ref: sec-choix-pas
+    source: officiel
+
+  - id: auto3-moindres-carres-non-lineaires
+    type: definition
+    question: |
+      Problème des moindres carrés non linéaires ?
+    reponse: |
+      Minimiser $J(x) = \frac{1}{2}\sum_{i=1}^N\varepsilon_i^2(x)$ avec des résidus $\varepsilon_i(x)$ non linéaires en $x$ (fréquent en identification : $\varepsilon_i = y_i - \hat y_i(x)$).
+    ref: eq-moindres-carres-non-lineaires
+    source: officiel
+
+  - id: auto3-gauss-newton-hessienne
+    type: formule
+    question: |
+      Hessienne approchée de Gauss-Newton ?
+    reponse: |
+      $$\nabla^2 J \approx \sum_{i=1}^N\left(\frac{\partial\varepsilon_i}{\partial x}\right)^T\frac{\partial\varepsilon_i}{\partial x}$$
+      On néglige le terme $\sum_i\frac{\partial^2\varepsilon_i}{\partial x^2}\varepsilon_i$.
+    ref: eq-hessienne-gauss-newton
+    source: officiel
+
+  - id: auto3-gauss-newton-avantages
+    type: propriete
+    question: |
+      Avantages et inconvénient de Gauss-Newton ?
+    reponse: |
+      Avantages : hessienne approchée toujours semi-définie positive, pas de dérivées secondes. Inconvénient : convergence non garantie.
+    ref: sec-gauss-newton
+    source: officiel
+
+  - id: auto3-gauss-newton-condition
+    type: condition
+    question: |
+      Quand l'approximation de Gauss-Newton est-elle valable ?
+    reponse: |
+      Quand $\sum(\partial\varepsilon_i/\partial x)^T(\partial\varepsilon_i/\partial x) \gg \sum(\partial^2\varepsilon_i/\partial x^2)\varepsilon_i$ : résidus $\varepsilon_i$ petits (près du minimum) ou faiblement non linéaires.
+    ref: sec-gauss-newton
+    source: officiel
+
+  - id: auto3-gauss-newton-singularite
+    type: piege
+    question: |
+      Modèle $y = au/(b + u)$ : pourquoi Gauss-Newton « plante » depuis $(0, 0)$ ?
+    reponse: |
+      En $a = 0$, $\partial y/\partial b = 0$ : la jacobienne a une colonne nulle, la hessienne approchée $\begin{pmatrix} 7 & 0 \\ 0 & 0 \end{pmatrix}$ est singulière. Remède : Levenberg-Marquardt.
+    ref: exm-michaelis-menten
+    source: complement
+
+  - id: auto3-levenberg
+    type: formule
+    question: |
+      Hessienne approchée de Levenberg, et rôle de $\lambda$ ?
+    reponse: |
+      $\sum(\partial\varepsilon_i/\partial x)^T(\partial\varepsilon_i/\partial x) + \lambda I_n$, $\lambda \geq 0$ : petit $\lambda$ $\to$ Gauss-Newton ; grand $\lambda$ $\to$ descente de gradient.
+    ref: eq-levenberg
+    source: officiel
+
+  - id: auto3-levenberg-marquardt
+    type: formule
+    question: |
+      Amélioration de Marquardt par rapport à Levenberg ?
+    reponse: |
+      $\lambda$ multiplie la **diagonale** de la hessienne de Gauss-Newton au lieu de l'identité : $H_{GN} + \lambda\operatorname{diag}(H_{GN})$, ce qui tient compte de la courbure dans chaque direction.
+    ref: eq-levenberg-marquardt
+    source: officiel
+
+  - id: auto3-exercice-newton-iteration
+    type: exercice
+    question: |
+      Première itération de Newton pour $f = e^{x_1 + x_2 - 2} + (x_1 - x_2)^2$ depuis $(1, 1)$ ?
+    reponse: |
+      $\nabla f = (1, 1)^T$, $\nabla^2 f = \begin{pmatrix} 3 & -1 \\ -1 & 3 \end{pmatrix}$, d'où $x^{(1)} = (0{,}5 ; 0{,}5)$. Mais $f$ n'a pas de minimum (infimum 0 non atteint).
+    ref: exr-newton-iteration
+    source: notes-externes
