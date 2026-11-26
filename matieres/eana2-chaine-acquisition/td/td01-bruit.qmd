@@ -1,0 +1,247 @@
+---
+title: "TD — Initiation aux bruits en électronique (corrigé)"
+subtitle: "EANA2 (ex-EA233), T. Taris · bruit du montage source commune, du miroir de courant et d'un amplificateur à AOP"
+matiere: eana2
+date-modified: 2026-11-26
+sources:
+  - id: td-bruit
+    fichier: td/td-bruit.pdf
+    nature: officielle
+    version: "Module EA 233, TD « Initiation aux bruits en électronique » (sans corrigé)"
+    pages: "1-4"
+  - id: bruit
+    fichier: support/cours-initiation-bruit-taris.pdf
+    nature: officielle
+    version: "Initiation au bruit en électronique, EA233 (diapositives datées du 13 mars 2014)"
+    pages: "33-44"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.complement}
+Aucun corrigé officiel ni correction de séance : **les solutions de cette page sont rédigées par Claude** et vérifiées par le calcul, à relire (et à compléter par la correction faite en séance). Énoncé découpé question par question [td-bruit] ; pages du PDF.
+
+Modèles utilisés : ceux des rappels de l'énoncé ([fin de page](#sec-td-bruit-rappels)), repris dans le cours : [modèles usuels de bruit](../cours/05-bruit-composants-facteur-bruit.qmd#prp-modeles-bruit). Sauf mention contraire, la résistance $r_{ds}$ des transistors est négligée et les sources de bruit sont **non corrélées** : on additionne les DSP, jamais les valeurs efficaces.
+
+Cours associé : [Bruit des composants, rapport signal à bruit et facteur de bruit](../cours/05-bruit-composants-facteur-bruit.qmd) (chapitre 5) et, pour la bande équivalente de bruit, [chapitre 4](../cours/04-bruit-outils-types.qmd). Le support annonce 1 h 20 de TD et 2 h 50 de TP sous TINA [bruit, p. 44] ; les TP ne sont pas traités dans Bristol.
+:::
+
+## Exercice 1 : montage source commune {#sec-td-ex1}
+
+![](sujets/td01-ex1.png){fig-alt="Objectif du TD : étudier le bruit de circuits fondamentaux de l'électronique analogique. Exercice 1 : le montage source commune (SC) avec charge résistive ou active. Figure 1a : transistor NMOS, source à la masse, vin sur la grille, résistance RL entre l'alimentation et le drain, sortie vout sur le drain. Figure 1b : même transistor M1 avec pour charge un PMOS M2 dont la grille est à vpol ; sortie vout et courant iout au drain commun."}
+
+::: {#exr-td-source-commune-resistive}
+## Source commune à charge résistive [td-bruit, p. 1]
+
+Questions 1 à 4 ci-dessous (figure 1a).
+:::
+
+![](sujets/td01-ex1-q1.png){fig-alt="Étude de la charge résistive. Q1 : quel est le gain en tension du montage SC à charge résistive ?"}
+
+:::: {.complement}
+::: {.solution}
+$A_v = \dfrac{v_{out}}{v_{in}} = -g_{m1}R_L$ (avec $r_{ds}$ : $-g_{m1}(R_L \parallel r_{ds})$).
+:::
+::::
+
+![](sujets/td01-ex1-q2.png){fig-alt="Q2 : faire un schéma équivalent en bruit du circuit."}
+
+:::: {.complement}
+::: {.solution}
+$M_1$ sans bruit avec $\overline{v_{MOS1}^2} = 4kT\frac{2}{3g_{m1}}$ en série sur la grille ; $R_L$ sans bruit avec $\overline{v_{RL}^2} = 4kTR_L$ en série (l'alimentation est une masse pour les petits signaux).
+:::
+::::
+
+![](sujets/td01-ex1-q3.png){fig-alt="Q3 : exprimer la DSP de tension de bruit d'entrée équivalente vineq²(f)."}
+
+:::: {.complement}
+::: {.solution}
+En sortie : $\overline{v_{out}^2} = g_{m1}^2R_L^2\,\overline{v_{MOS1}^2} + 4kTR_L$. On divise par $|A_v|^2 = g_{m1}^2R_L^2$ :
+$$\overline{v_{ineq}^2}(f) = 4kT\left(\frac{2}{3g_{m1}} + \frac{1}{g_{m1}^2R_L}\right).$$
+:::
+::::
+
+![](sujets/td01-ex1-q4.png){fig-alt="Q4 : quelles sont les conditions pour que ce circuit soit faible bruit, c'est-à-dire vineq²(f) petit ?"}
+
+:::: {.complement}
+::: {.solution}
+Il faut un **$g_{m1}$ élevé** (transistor large et fortement polarisé) et un **gain $g_{m1}R_L$ élevé** : le terme de $R_L$ vaut alors $\frac{3}{2g_{m1}R_L}$ fois celui du transistor et devient négligeable ; il reste $4kT\frac{2}{3g_{m1}}$.
+:::
+::::
+
+::: {#exr-td-source-commune-active}
+## Source commune à charge active [td-bruit, p. 1]
+
+Questions 5 à 8 ci-dessous (figure 1b) ; $\overline{v_1^2}(f)$ et $\overline{v_2^2}(f)$ sont les DSP des générateurs de bruit de grille de $M_1$ et $M_2$.
+:::
+
+![](sujets/td01-ex1-q5.png){fig-alt="Étude de la charge active. Q5 : faire un schéma équivalent en bruit du SC à charge active."}
+
+:::: {.complement}
+::: {.solution}
+$M_1$ et $M_2$ sans bruit, chacun avec son générateur de grille : $\overline{v_1^2} = 4kT\frac{2}{3g_{m1}}$ et $\overline{v_2^2} = 4kT\frac{2}{3g_{m2}}$ ($v_{pol}$ est une masse pour les petits signaux).
+:::
+::::
+
+![](sujets/td01-ex1-q6.png){fig-alt="Q6 : exprimer la DSP de courant de bruit de sortie iout²(f) en fonction de v1²(f), v2²(f), gm1 et gm2."}
+
+:::: {.complement}
+::: {.solution}
+Sortie en court-circuit : chaque générateur produit un courant de drain $g_m v$ ; sources non corrélées :
+$$\overline{i_{out}^2}(f) = g_{m1}^2\,\overline{v_1^2} + g_{m2}^2\,\overline{v_2^2} = 4kT\,\frac23\,(g_{m1} + g_{m2}).$$
+:::
+::::
+
+![](sujets/td01-ex1-q7.png){fig-alt="Q7 : exprimer la DSP de tension de bruit d'entrée équivalente."}
+
+:::: {.complement}
+::: {.solution}
+Le signal d'entrée donne $i_{out} = g_{m1}v_{in}$, donc
+$$\overline{v_{ineq}^2}(f) = \frac{\overline{i_{out}^2}}{g_{m1}^2} = \overline{v_1^2} + \left(\frac{g_{m2}}{g_{m1}}\right)^2\overline{v_2^2} = 4kT\,\frac{2}{3g_{m1}}\left(1 + \frac{g_{m2}}{g_{m1}}\right).$$
+:::
+::::
+
+![](sujets/td01-ex1-q8.png){fig-alt="Q8 : quelles sont les conditions pour que ce circuit soit faible bruit, c'est-à-dire vineq²(f) petit ?"}
+
+:::: {.complement}
+::: {.solution}
+**$g_{m1}$ élevé** et **$g_{m2} \ll g_{m1}$** : le transistor de charge doit avoir une faible transconductance pour le même courant (transistor long et étroit, forte tension de commande). La charge active ajoute au minimum le bruit d'un transistor ; avec $g_{m2} = g_{m1}$, le bruit d'entrée double.
+:::
+::::
+
+## Exercice 2 : miroir de courant {#sec-td-ex2}
+
+::: {#exr-td-miroir-courant}
+## Miroir de courant [td-bruit, p. 2]
+
+![](sujets/td01-ex2.png){fig-alt="Exercice 2 : le miroir de courant. Figure 2 : résistance R0 reliée à l'alimentation, alimentant le transistor NMOS M0 câblé en diode ; M1 a la même grille et recopie le courant Iout."}
+:::
+
+![](sujets/td01-ex2-q1.png){fig-alt="Q1 : rappeler le fonctionnement du circuit avec la relation entre I0 et I1 à partir des dimensions de chaque transistor."}
+
+:::: {.complement}
+::: {.solution}
+$M_0$, câblé en diode, fixe la tension $V_{GS}$ commune aux deux grilles ; le courant de référence vaut $I_0 = (V_{dd} - V_{GS})/R_0$. En saturation, à même $V_{GS}$ (et en négligeant la modulation de longueur de canal), les courants sont proportionnels aux rapports de dimensions : $\dfrac{I_1}{I_0} = \dfrac{(W/L)_1}{(W/L)_0}$, avec $I_1 = I_{out}$.
+:::
+::::
+
+![](sujets/td01-ex2-q2.png){fig-alt="Q2 : établir le schéma équivalent en bruit du circuit."}
+
+:::: {.complement}
+::: {.solution}
+$R_0$ : $\overline{i_{R0}^2} = 4kT/R_0$ entre le nœud de grille et la masse (petits signaux) ; $M_0$ en diode : $\overline{i_{M0}^2} = 4kT\frac23 g_{m0}$ sur le même nœud, et impédance $1/g_{m0}$ ; $M_1$ saturé : $\overline{i_{M1}^2} = 4kT\frac23 g_{m1}$ en sortie (ou $\overline{v_{MOS1}^2} = 4kT\frac{2}{3g_{m1}}$ sur sa grille).
+:::
+::::
+
+![](sujets/td01-ex2-q3.png){fig-alt="Q3 : exprimer la DSP de tension de bruit veq²(f) sur la grille de M1."}
+
+:::: {.complement}
+::: {.solution}
+Les deux courants de bruit du nœud traversent l'impédance $R_0 \parallel \frac{1}{g_{m0}}$ :
+$$\overline{v_{eq}^2}(f) = \frac{4kT\left(\frac1{R_0} + \frac23 g_{m0}\right)}{\left(\frac1{R_0} + g_{m0}\right)^2}.$$
+:::
+::::
+
+![](sujets/td01-ex2-q4.png){fig-alt="Q4 : exprimer la DSP de courant de bruit iout²(f) en sortie du miroir."}
+
+:::: {.complement}
+::: {.solution}
+$\overline{i_{out}^2}(f) = g_{m1}^2\,\overline{v_{eq}^2}(f) + 4kT\,\frac23\,g_{m1}$.
+:::
+::::
+
+![](sujets/td01-ex2-q5.png){fig-alt="Q5 : en mettant iout²(f) sous la forme iout²(f) = 4kT·gm1·Kmiroir, donner l'expression de Kmiroir. Quelle est sa dimension et que représente-t-il ?"}
+
+:::: {.complement}
+::: {.solution}
+$$K_{miroir} = \frac23 + g_{m1}\,\frac{\frac1{R_0} + \frac23 g_{m0}}{\left(\frac1{R_0} + g_{m0}\right)^2}.$$
+$K_{miroir}$ est **sans dimension** (des S²/S² × S/S) : c'est le bruit de sortie du miroir rapporté à $4kT\,g_{m1}$, un **facteur d'excès de bruit** ; il vaudrait $\frac23$ si seul $M_1$ bruitait, et le reste vient de la branche de référence, amplifiée par le gain en courant du miroir.
+:::
+::::
+
+![](sujets/td01-ex2-q6.png){fig-alt="Q6 : calculer I0, I1, Ymiroir = I1/(I0 + I1), Kmiroir et iout²(f) pour les deux cas suivants, et conclure. Cas 1 : (W/L)0 = 20/0,25 µm, (W/L)1 = 100/0,25 µm, gm0 = 5 mS, gm1 = 20 mS, Vdd = 2,5 V, VGS = 1,5 V, R0 = 200 Ω. Cas 2 : (W/L)0 = 2/0,25 µm, (W/L)1 = 100/0,25 µm, gm0 = 0,5 mS, gm1 = 20 mS, Vdd = 2,5 V, VGS = 2 V, R0 = 1 kΩ."}
+
+:::: {.complement}
+::: {.solution}
+Avec $4kT = 1{,}656 \times 10^{-20}$ J :
+
+| | Cas 1 | Cas 2 |
+|---|---|---|
+| $I_0 = (V_{dd} - V_{GS})/R_0$ | 5 mA | 0,5 mA |
+| $I_1 = I_0\,(W/L)_1/(W/L)_0$ | 25 mA (× 5) | 25 mA (× 50) |
+| $Y_{miroir}$ | 0,833 | 0,980 |
+| $K_{miroir}$ | 2,33 | 12,5 |
+| $\overline{i_{out}^2}(f)$ | $7{,}7 \times 10^{-22}\ \mathrm{A^2/Hz}$ | $4{,}1 \times 10^{-21}\ \mathrm{A^2/Hz}$ |
+
+**Conclusion** : le cas 2 est plus **économe** (98 % du courant consommé sert la sortie, contre 83 %), mais son bruit de sortie est **5,4 fois plus grand** : le fort rapport de recopie amplifie le bruit de la branche de référence. Un miroir faible bruit demande une branche de référence assez « forte » ($g_{m0}$ et $1/R_0$ non négligeables devant $g_{m1}$) : compromis **consommation / bruit**.
+
+Remarque : les $g_m$ donnés ne suivent pas exactement la loi quadratique (à même $V_{GS}$, on attendrait $g_{m1}/g_{m0} = I_1/I_0$, soit 5 et 50, au lieu de 4 et 40) ; les valeurs de l'énoncé sont utilisées telles quelles.
+:::
+::::
+
+## Exercice 3 : amplificateur à AOP {#sec-td-ex3}
+
+::: {#exr-td-amplificateur-aop}
+## Amplificateur à base d'AOP [td-bruit, p. 3]
+
+![](sujets/td01-ex3.png){fig-alt="Exercice 3 : amplificateur opérationnel. Figure 3 : Vin attaque l'entrée moins de l'AOP à travers R1 ; R2 relie la sortie Vout à l'entrée moins ; l'entrée plus est à la masse."}
+:::
+
+![](sujets/td01-ex3-q1.png){fig-alt="Étude de la fonction. Q1 : quel est le gain en tension Av1 ? Proposer des valeurs pour |Av1| = 100."}
+
+:::: {.complement}
+::: {.solution}
+Montage inverseur : $A_{v1} = -\dfrac{R_2}{R_1}$ ; par exemple $R_1 = 1$ kΩ (valeur de la question 6) et $R_2 = 100$ kΩ.
+:::
+::::
+
+![](sujets/td01-ex3-q2.png){fig-alt="Q2 : proposer un schéma pour un montage non inverseur et rappeler son gain en tension Av2."}
+
+:::: {.complement}
+::: {.solution}
+Non inverseur : $V_{in}$ sur l'entrée $+$, $R_1$ entre l'entrée $-$ et la masse, $R_2$ entre la sortie et l'entrée $-$ : $A_{v2} = 1 + \dfrac{R_2}{R_1}$.
+:::
+::::
+
+![](sujets/td01-ex3-q3.png){fig-alt="Étude en bruit. Q3 : faire un schéma équivalent en bruit de l'amplificateur de la figure 3, à l'aide des modèles ; on négligera les générateurs de courant de bruit de l'AOP."}
+
+:::: {.complement}
+::: {.solution}
+AOP sans bruit avec $\overline{e_n^2}$ en série sur l'entrée $+$ ; $R_1$ avec $4kTR_1$ en série ; $R_2$ avec $4kTR_2$ en série ; l'entrée $V_{in}$ est court-circuitée (source idéale).
+:::
+::::
+
+![](sujets/td01-ex3-q4.png){fig-alt="Q4 : exprimer le générateur de tension de bruit équivalent en sortie vout²(f)."}
+
+:::: {.complement}
+::: {.solution}
+Superposition des DSP (sources non corrélées) : le bruit de $R_1$ est amplifié comme le signal ($-R_2/R_1$), celui de $R_2$ apparaît tel quel en sortie (gain 1), celui de l'AOP voit le gain non inverseur :
+$$\overline{v_{out}^2}(f) = 4kTR_1\left(\frac{R_2}{R_1}\right)^2 + 4kTR_2 + \overline{e_n^2}\left(1 + \frac{R_2}{R_1}\right)^2.$$
+:::
+::::
+
+![](sujets/td01-ex3-q5.png){fig-alt="Q5 : conclure sur les deux sources principales de bruit de ce montage lorsqu'il réalise une amplification de tension."}
+
+:::: {.complement}
+::: {.solution}
+Avec $G = R_2/R_1 \gg 1$ : la contribution de $R_1$ ($4kTR_1G^2$) est $G$ fois plus grande que celle de $R_2$ ($4kTR_2 = 4kTR_1G$) ; celle de l'AOP vaut environ $\overline{e_n^2}G^2$. Les deux sources principales sont donc **$R_1$** et le **générateur $e_n$ de l'AOP** ; ramené à l'entrée, le bruit vaut environ $4kTR_1 + \overline{e_n^2}$ (@fig-td-ao-contributions).
+:::
+::::
+
+![Contributions au bruit de sortie (DSP) de l'amplificateur inverseur de l'exercice 3 en fonction du gain $R_2/R_1$, pour $R_1 = 1$ kΩ à 300 K, avec un AOP de $e_n = 3\ \mathrm{nV/\sqrt{Hz}}$ (ordre de grandeur de l'OPA227 [bruit, p. 37]). La contribution de $R_2$ croît comme le gain, celles de $R_1$ et de l'AOP comme son carré. Calcul de Claude (Complément).](../figures/05-td-ao-contributions.svg){#fig-td-ao-contributions}
+
+![](sujets/td01-ex3-q6.png){fig-alt="Q6 : calculer le rapport signal à bruit en sortie lorsqu'on applique en entrée un signal sinusoïdal d'amplitude 1 mV. Le bruit de l'AOP peut être négligé. R1 = 1 kΩ ; BWcircuit = 1 MHz (type ordre 1, définie par le GBW fourni dans la datasheet de l'AOP)."}
+
+:::: {.complement}
+::: {.solution}
+$G = 100$, $R_2 = 100$ kΩ, AOP négligé : $\overline{v_{out}^2}(f) = 1{,}656 \times 10^{-20} \times (10^3 \times 10^4 + 10^5) = 1{,}67 \times 10^{-13}\ \mathrm{V^2/Hz}$. Bande de bruit d'un ordre 1 ([chapitre 4](../cours/04-bruit-outils-types.qmd#eq-bnoise-ordre1)) : $B_{noise} = \frac{\pi}{2} \times 1\ \mathrm{MHz} = 1{,}57$ MHz, d'où $VQM = 2{,}63 \times 10^{-7}\ \mathrm{V^2}$ (513 µV efficaces). Signal de sortie : amplitude 100 mV, puissance $\frac{0{,}1^2}{2} = 5 \times 10^{-3}\ \mathrm{V^2}$.
+$$SNR_{out} = \frac{5 \times 10^{-3}}{2{,}63 \times 10^{-7}} \approx 1{,}9 \times 10^4, \quad \text{soit environ } 42{,}8\ \mathrm{dB}.$$
+(En prenant directement 1 MHz comme bande de bruit, on trouverait 44,8 dB : l'écart vient du facteur $\pi/2$.)
+:::
+::::
+
+## Rappels de l'énoncé : modèles usuels de bruit {#sec-td-bruit-rappels}
+
+![](sujets/td01-rappels.png){fig-alt="Rappels : modèles usuels de bruit (à connaître), 4kT = 1,656·10⁻²⁰ J à 300 K. Résistance : iR²(f) = 4kT/R en parallèle ou vR²(f) = 4kTR en série. Diode passante : id²(f) = 2qID en parallèle. Transistor MOS saturé : vMOS²(f) = 4kT·2/(3gm) en série sur la grille. Transistor MOS câblé en diode : iMOS²(f) = 4kT·(2/3)·gm en parallèle. Amplificateur opérationnel : en²(f) en série sur l'entrée plus, in²(f) sur chaque entrée."}
+
+Ces modèles sont repris et commentés dans le cours : [modèles usuels de bruit](../cours/05-bruit-composants-facteur-bruit.qmd#prp-modeles-bruit). Pour d'autres exercices corrigés (bruit équivalent, ENBW, facteur de bruit, température équivalente) : annales [2016-2017](../annales/2016-2017-partiel-initiation-bruit.qmd) et [2015-2016](../annales/2015-2016-partiel-initiation-bruit.qmd).

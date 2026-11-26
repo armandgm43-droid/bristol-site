@@ -10,7 +10,7 @@
 |---|---|
 | Code | AUTO3 (EEL7-AUTO3 ; ancien code : AU213) |
 | UE | EEL7FE-UEC Automatique et Signal |
-| Enseignant | Rachid Malti (Université de Bordeaux) |
+| Enseignant | Tudor Bogdan en 2026-2027 (précision d'Armand, 26 novembre 2026) ; support rédigé par Rachid Malti (Université de Bordeaux) |
 | Année | 2026-2027 (support en anglais, « Introduction to Optimization », 129 p.) |
 | Organisation (version antérieure) | 9 séances de cours et TD intégrés, 1 examen |
 

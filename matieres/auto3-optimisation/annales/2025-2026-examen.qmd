@@ -1,0 +1,162 @@
+---
+title: "Examen 2025-2026 — corrigé"
+subtitle: "Épreuve d'optimisation EE7AU213 (AUTO3), jeudi 18 décembre 2025, 8 h 00 – 9 h 30 · calculatrice et une feuille A4 manuscrite autorisées"
+matiere: auto3
+date-modified: 2026-11-26
+sources:
+  - id: corr-2526
+    fichier: corriges/2025-2026-corrige-examen.pdf
+    nature: officielle
+    pages: "1-6"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.complement}
+**Origine des solutions.** `2025-2026-corrige-examen.pdf` [corr-2526] est le sujet de l'épreuve (PDF net) dans lequel le **corrigé manuscrit officiel** est écrit dans les cadres de réponse et sur la figure 1. Les images de l'énoncé sont rendues **sans** ces annotations. Le corrigé officiel est transcrit fidèlement (texte normal, précédé de « Corrigé officiel ») ; les explications, les étapes manquantes et les vérifications ajoutées sont de Claude (blocs *Complément*), vérifiées par le calcul (numpy, sympy). À relire avec un œil critique ; signaler toute erreur.
+
+**C'est l'épreuve la plus récente** : même format que l'[examen 2024-2025](2024-2025-examen.qmd) (1 h 30, trois blocs : conditions d'optimalité, moindres carrés littéraux, KKT avec lecture graphique). Rappels de cours : conditions d'optimalité et moindres carrés au [chapitre 2](../cours/02-conditions-optimalite-moindres-carres.qmd), KKT au [chapitre 4](../cours/04-optimisation-sous-contraintes.qmd).
+:::
+
+## Exercice 1 : conditions d'optimalité {#sec-ann2526-ex1}
+
+![](sujets/2025-2026-examen-ex1.png){fig-alt="Exercice 1 – Conditions d'optimalités : f0 de R² dans R, f0(x, y) = x³/3 − x + x y²/2 + y²/4."}
+
+![](sujets/2025-2026-examen-ex1-q1.png){fig-alt="Q1 : déterminer les points critiques de f0."}
+
+Corrigé officiel [corr-2526, p. 1] : « $\nabla f_0(x, y) = \begin{bmatrix} x^2 - 1 + y^2/2 \\ xy + y/2 \end{bmatrix}$. Pts. critiques : $\nabla f_0(x^*, y^*) = \begin{bmatrix} 0 \\ 0 \end{bmatrix} \Rightarrow \begin{cases} x^{*2} - 1 + \frac{y^{*2}}{2} = 0 & ① \\ \left(x^* + \frac{1}{2}\right)y^* = 0 & ② \end{cases}$
+② : $y^* = 0 \overset{①}{\Rightarrow} x^{*2} = 1 \Rightarrow x^* = \pm 1$.
+② : $x^* = -\frac{1}{2} \overset{①}{\Rightarrow} y^{*2} = 2\left(1 - \frac{1}{4}\right) = 2 \cdot \frac{3}{4} = \frac{3}{2} \Rightarrow y^* = \pm\sqrt{\frac{3}{2}}$. »
+
+::: {.complement}
+**Quatre points critiques** : $(-1, 0)$, $(1, 0)$, $\left(-\frac{1}{2}, \sqrt{3/2}\right)$, $\left(-\frac{1}{2}, -\sqrt{3/2}\right)$.
+
+Méthode : l'équation ② est un **produit nul** ; on traite chaque facteur, puis on reporte dans ①. Ne pas oublier les deux signes des racines.
+:::
+
+![](sujets/2025-2026-examen-ex1-q2.png){fig-alt="Q2 : déterminer la nature de chaque point critique."}
+
+Corrigé officiel [corr-2526, p. 1-2] : « $\nabla^2 f_0(x, y) = \begin{bmatrix} 2x & y \\ y & x + \frac{1}{2} \end{bmatrix}$.
+
+a) $x^* = -1$, $y^* = 0 \Rightarrow \nabla^2 f_0(x^*, y^*) = \begin{bmatrix} -2 & 0 \\ 0 & -\frac{1}{2} \end{bmatrix}$ : pt. de maximum local.
+
+b) $x^* = 1$, $y^* = 0 \Rightarrow \nabla^2 f_0(x^*, y^*) = \begin{bmatrix} 2 & 0 \\ 0 & \frac{3}{2} \end{bmatrix} \succ 0$ : pt. de minimum local.
+
+c) d) $x^* = -\frac{1}{2}$, $y^* = \pm\sqrt{\frac{3}{2}} \Rightarrow \nabla^2 f_0(x^*, y^*) = \begin{bmatrix} -1 & \pm\sqrt{\frac{3}{2}} \\ \pm\sqrt{\frac{3}{2}} & 0 \end{bmatrix}$. Val. propres : $|\lambda I - \nabla^2 f_0(x^*, y^*)| = 0 \Rightarrow \begin{vmatrix} \lambda + 1 & \mp\sqrt{3/2} \\ \mp\sqrt{3/2} & \lambda \end{vmatrix} = \lambda^2 + \lambda - \frac{3}{2} = 0 \iff 2\lambda^2 + 2\lambda - 3 = 0$ ; $\Delta = 4 + 4 \cdot 2 \cdot 3 = 4 \cdot 7$ ; $\lambda_{1,2} = \frac{-2 \pm 2\sqrt{7}}{4} = -\frac{1}{2} \pm \frac{1}{2}\sqrt{7}$ : $\lambda_1 = -\frac{1}{2}(1 - \sqrt{7}) > 0$, $\lambda_2 = -\frac{1}{2}(1 + \sqrt{7}) < 0$. Pt. selle. »
+
+::: {.complement}
+Récapitulatif (valeurs de $f_0$ ajoutées) :
+
+| Point | Hessienne | Nature | $f_0$ |
+|---|---|---|---|
+| $(-1, 0)$ | valeurs propres $-2$, $-\frac{1}{2}$ : définie négative | maximum local | $\frac{2}{3}$ |
+| $(1, 0)$ | valeurs propres $2$, $\frac{3}{2}$ : définie positive | minimum local | $-\frac{2}{3}$ |
+| $\left(-\frac{1}{2}, \pm\sqrt{3/2}\right)$ | valeurs propres de signes opposés | points selles | $\frac{11}{24}$ |
+
+**Raccourci en dimension 2** : $\det \nabla^2 f_0 = -\frac{3}{2} < 0$ aux deux derniers points suffit à conclure (le déterminant est le produit des valeurs propres : signes opposés), sans calculer les valeurs propres. Si $\det > 0$, le signe de la trace (ou du terme diagonal) tranche entre minimum et maximum.
+
+Aucun de ces extrema n'est global : $f_0(x, 0) = \frac{x^3}{3} - x \to \pm\infty$ quand $x \to \pm\infty$.
+:::
+
+## Exercice 2 : moindres carrés {#sec-ann2526-ex2}
+
+![](sujets/2025-2026-examen-ex2.png){fig-alt="Exercice 2 – Moindres carrés : prédire le temps de maintenance y de moteurs d'avion à partir de x1 (heures de vol), x2 (cycles de vol), x3 (codes d'erreur) ; N observations, table 1 d'exemple à ne pas utiliser ; modèle y(k) = β0 + β1 x1(k) + β2 x2(k) + β3 x3(k) + ε(k) ; critère f0(θ) = somme de k = 1 à N de ε(k)², θᵀ = [β0, β1, β2, β3]."}
+
+![](sujets/2025-2026-examen-ex2-q3.png){fig-alt="Q3 : exprimer le critère f0 sous une forme matricielle/vectorielle en mettant en évidence le vecteur de paramètres θ ainsi que la matrice de régression."}
+
+Corrigé officiel [corr-2526, p. 3] : « $\varepsilon(k) = y(k) - \underbrace{[\beta_0\ \beta_1 \dots \beta_3]}_{= \theta^T} \underbrace{\begin{bmatrix} 1 \\ x_1(k) \\ \vdots \\ x_3(k) \end{bmatrix}}_{= \varphi(k)} = y(k) - \varphi(k)^T\theta$
+$$E = \begin{bmatrix} \varepsilon(1) \\ \varepsilon(2) \\ \vdots \\ \varepsilon(N) \end{bmatrix} = \begin{bmatrix} y(1) - \varphi(1)^T\theta \\ \vdots \\ y(N) - \varphi(N)^T\theta \end{bmatrix} = \underbrace{\begin{bmatrix} y(1) \\ \vdots \\ y(N) \end{bmatrix}}_{Y} - \underbrace{\begin{bmatrix} \varphi(1)^T \\ \vdots \\ \varphi(N)^T \end{bmatrix}}_{\Phi\ =\ \text{matrice de régression}} \theta$$
+$f_0(\theta) = E^TE = (Y - \Phi\theta)^T(Y - \Phi\theta) = Y^TY - Y^T\Phi\theta - \theta^T\Phi^TY + \theta^T\Phi^T\Phi\theta$. »
+
+::: {.complement}
+Explicitement, $\Phi \in \mathbb{R}^{N \times 4}$ : la ligne $k$ est $\begin{pmatrix} 1 & x_1(k) & x_2(k) & x_3(k) \end{pmatrix}$. La **colonne de 1** porte l'ordonnée à l'origine $\beta_0$ : c'est l'oubli classique. $Y^T\Phi\theta$ et $\theta^T\Phi^TY$ sont des scalaires égaux, d'où $f_0(\theta) = Y^TY - 2\theta^T\Phi^TY + \theta^T\Phi^T\Phi\theta$.
+:::
+
+![](sujets/2025-2026-examen-ex2-q4.png){fig-alt="Q4 : donner l'expression de la solution optimale (analytique, sans calcul numérique)."}
+
+Corrigé officiel [corr-2526, p. 3] : « $\nabla_\theta f_0(\theta) = -2\Phi^TY + 2\Phi^T\Phi\theta$ ; Pt. critique : $\nabla_\theta f_0(\theta^*) = 0 \Rightarrow \theta^* = (\Phi^T\Phi)^{-1}\Phi^TY$ ».
+
+::: {.complement}
+Étape intermédiaire : les **équations normales** $\Phi^T\Phi\,\theta^* = \Phi^TY$. L'inverse existe si $\Phi^T\Phi$ (matrice $4 \times 4$) est inversible, c'est-à-dire si les colonnes de $\Phi$ sont linéairement indépendantes (il faut au moins $N \geq 4$ observations, non dégénérées).
+:::
+
+![](sujets/2025-2026-examen-ex2-q5.png){fig-alt="Q5 : montrer que le critère f0 est convexe et déduire la nature de l'optimum (maximum ou minimum)."}
+
+Corrigé officiel [corr-2526, p. 4] : « $\nabla^2_\theta f_0(\theta) = \Phi^T\Phi \succ 0$ si les colonnes de la matrice de régression sont indépendantes $\Rightarrow$ Pt. optimum global ».
+
+::: {.a-verifier #av-ann2526-facteur-hessienne}
+**Source** [corr-2526, p. 4] : « $\nabla^2_\theta f_0(\theta) = \Phi^T\Phi$ ».
+
+**Problème** : en dérivant le gradient de la question 4, $\nabla_\theta f_0 = -2\Phi^TY + 2\Phi^T\Phi\theta$, on obtient $2\Phi^T\Phi$ (c'est d'ailleurs la forme utilisée dans le corrigé 2024-2025). Le facteur 2 ne change pas la conclusion (même signe).
+
+**Proposition** : $\nabla^2_\theta f_0(\theta) = 2\Phi^T\Phi$.
+:::
+
+::: {.complement}
+Justification complète de la convexité : pour tout $v$, $v^T(2\Phi^T\Phi)v = 2\|\Phi v\|^2 \geq 0$, donc la hessienne est **semi-définie positive** et $f_0$ est **convexe** dans tous les cas. Si les colonnes de $\Phi$ sont indépendantes, $\Phi v \neq 0$ pour $v \neq 0$ : hessienne **définie positive**, $f_0$ strictement convexe, et $\theta^*$ est l'**unique minimum global** (et non un maximum : la question attend le mot « minimum »).
+:::
+
+## Exercice 3 : optimisation sous contraintes {#sec-ann2526-ex3}
+
+![](sujets/2025-2026-examen-ex3.png){fig-alt="Exercice 3 – Optimisation sous contraintes : min sur R² de f0(x, y) = (x − 1)²/2 + 2(y + 2)² sous les contraintes x² + (y + 1)² ≥ 4 et y ≤ −1 − x ; figure 1 : courbes iso-critères de f0 pour x de −4 à 6 et y de −6 à 2, ellipses centrées en (1, −2), niveaux 0,5 à 40."}
+
+Corrigé officiel [corr-2526, p. 4], en marge de la contrainte $x^2 + (y + 1)^2 \geq 4$ : « ext. du cercle $(0, -1)$ et rayon 2 ».
+
+![](sujets/2025-2026-examen-ex3-q6.png){fig-alt="Q6 : délimiter sur la figure 1 l'espace de recherche contraint par (5)."}
+
+Corrigé officiel [corr-2526, p. 5] : sur la figure 1, le cercle de centre $(0, -1)$ et de rayon 2 et la droite $y = -1 - x$ sont tracés ; la zone hachurée est **sous la droite et hors du cercle**.
+
+::: {.complement}
+- $x^2 + (y + 1)^2 \geq 4$ : **extérieur** (bord compris) du cercle de centre $(0, -1)$, rayon 2 ;
+- $y \leq -1 - x$ : demi-plan **sous** la droite de pente $-1$ passant par $(0, -1)$ — elle passe donc par le **centre** du cercle.
+
+Le minimum libre $(1, -2)$ (centre des ellipses) est **sur** la droite mais **dans** le cercle ($1 + 1 = 2 < 4$) : il n'est pas admissible.
+:::
+
+![](sujets/2025-2026-examen-ex3-q7.png){fig-alt="Q7 : indiquer sur la figure 1 l'emplacement de l'optimum contraint ainsi que la valeur approximative du critère à cet optimum."}
+
+Corrigé officiel [corr-2526, p. 5] : point marqué à l'intersection du cercle et de la droite, en bas à droite (vers $(1{,}4 ;\ -2{,}4)$), « optimum contraint $f_0(x^*, y^*) \approx 0{,}5$ ».
+
+::: {.complement}
+Lecture graphique : on cherche le point admissible qui touche la courbe de niveau **la plus basse** ; c'est le coin bas-droit de la région, à l'intersection du cercle et de la droite. Valeur exacte (question 10) : $f_0 = \frac{5}{2}(3 - 2\sqrt{2}) \approx 0{,}43$, juste à l'intérieur de l'ellipse de niveau 0,5 ; la lecture « ≈ 0,5 » du corrigé suffit pour cette question.
+:::
+
+![](sujets/2025-2026-examen-ex3-q8.png){fig-alt="Q8 : quelle(s) contrainte(s) est (sont) active(s) à l'optimum ?"}
+
+Corrigé officiel [corr-2526, p. 4] : « Les deux contraintes sont actives. »
+
+![](sujets/2025-2026-examen-ex3-q9.png){fig-alt="Q9 : écrire le Lagrangien puis donner les conditions d'optimalité de Karush-Kuhn-Tucker (KKT)."}
+
+Corrigé officiel [corr-2526, p. 5] : « $\min_{(x,y)} f_0(x, y) = \frac{1}{2}(x - 1)^2 + 2(y + 2)^2$ s.c. $\begin{cases} 4 - x^2 - (y + 1)^2 \leq 0 \\ 1 + x + y \leq 0 \end{cases}$
+$$\mathcal{L}(x, y, \mu_1, \mu_2) = \tfrac{1}{2}(x - 1)^2 + 2(y + 2)^2 + \mu_1\big(4 - x^2 - (y + 1)^2\big) + \mu_2(1 + x + y)$$
+Cond. KKT : $\nabla_{(x,y)}\mathcal{L}(x^*, y^*) = \begin{bmatrix} x^* - 1 - 2\mu_1^*x^* + \mu_2^* \\ 4(y^* + 2) - 2\mu_1^*(y^* + 1) + \mu_2^* \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix}$ ①② ; $\mu_1^*, \mu_2^* > 0$, $4 - x^{*2} - (y^* + 1)^2 = 0$ ③, $1 + x^* + y^* = 0$ ④ ».
+
+::: {.complement}
+Même remarque qu'en [2024-2025](2024-2025-examen.qmd#sec-ann2425-ex2) : en général $\mu_i \geq 0$ et $\mu_i f_i = 0$ ; le corrigé écrit directement le cas « deux contraintes actives » ($f_1 = f_2 = 0$) annoncé à la question 8. Attention au **signe** de la contrainte du cercle : « $\geq 4$ » devient $4 - x^2 - (y + 1)^2 \leq 0$.
+:::
+
+![](sujets/2025-2026-examen-ex3-q10.png){fig-alt="Q10 : en déduire la solution du problème contraint."}
+
+Corrigé officiel [corr-2526, p. 6] : « ④ $\Rightarrow x^* = -1 - y^* \overset{③}{\Rightarrow} 4 - (1 + 2y^* + y^{*2}) - (y^{*2} + 2y^* + 1) = 0 \Rightarrow 2 - 4y^* - 2y^{*2} = 0 \Rightarrow y^{*2} + 2y^* - 1 = 0$, $\Delta = 4 + 4 = 8$ ; $y^*_{1,2} = \frac{-2 \pm 2\sqrt{2}}{2} = -1 \pm \sqrt{2} \Rightarrow x^*_{1,2} = \mp\sqrt{2}$.
+
+ⓐ $x_1^* = -\sqrt{2}$, $y_1^* = -1 + \sqrt{2}$ : ①② $\Rightarrow \begin{cases} -\sqrt{2} - 1 - 2\mu_1^*(-\sqrt{2}) + \mu_2^* = 0 \\ 4(1 + \sqrt{2}) - 2\mu_1^*(\sqrt{2}) + \mu_2^* = 0 \end{cases}$ ; en sommant : $3\sqrt{2} + 3 + 2\mu_2^* = 0 \Rightarrow \mu_2^* < 0$ (ne convient pas).
+
+ⓑ $x_2^* = \sqrt{2}$, $y_2^* = -1 - \sqrt{2}$ : ①② $\Rightarrow \begin{cases} \sqrt{2} - 1 - 2\mu_1^*(\sqrt{2}) + \mu_2^* = 0 \\ 4(1 - \sqrt{2}) - 2\mu_1^*(-\sqrt{2}) + \mu_2^* = 0 \end{cases}$ ; en sommant : $3 - 3\sqrt{2} + 2\mu_2^* = 0 \Rightarrow \mu_2^* = \frac{3\sqrt{2} - 3}{2} > 0$ ;
+$\mu_1^* = \frac{\mu_2^* + \sqrt{2} - 1}{2\sqrt{2}} = \frac{\frac{3\sqrt{2} - 3}{2} + \sqrt{2} - 1}{2\sqrt{2}} = \frac{3\sqrt{2} - 3 + 2\sqrt{2} - 2}{4\sqrt{2}} = \frac{5(\sqrt{2} - 1)}{4\sqrt{2}} > 0$. »
+
+::: {.complement}
+**Conclusion** (implicite dans le corrigé) :
+$$(x^*, y^*) = \left(\sqrt{2},\ -1 - \sqrt{2}\right) \approx (1{,}414 ;\ -2{,}414), \qquad \mu_1^* = \frac{5(\sqrt{2} - 1)}{4\sqrt{2}} \approx 0{,}366, \quad \mu_2^* = \frac{3(\sqrt{2} - 1)}{2} \approx 0{,}621,$$
+$$f_0(x^*, y^*) = \tfrac{1}{2}(\sqrt{2} - 1)^2 + 2(1 - \sqrt{2})^2 = \tfrac{5}{2}(3 - 2\sqrt{2}) \approx 0{,}429.$$
+C'est bien le point de la figure (en bas à droite). Le point ⓐ, en haut à gauche, est l'autre intersection cercle-droite : $\mu_2 < 0$ le rejette (et $f_0 \approx 14{,}6$ y est bien plus grand).
+
+**Pourquoi « en sommant »** : les deux équations ①② contiennent $\mu_1^*$ avec des coefficients opposés ($\mp 2\sqrt{2}$) au point considéré ; les additionner élimine $\mu_1^*$.
+
+**Vérification que c'est l'optimum global** (non demandée, utile car le domaine **n'est pas convexe** — extérieur d'un cercle — : les KKT ne sont alors que nécessaires) :
+
+- aucune contrainte active : le minimum libre $(1, -2)$ n'est pas admissible ;
+- seule la droite active ($\mu_1 = 0$) : le minimum de $f_0$ sur la droite est encore $(1, -2)$, dans le cercle ;
+- seul le cercle actif ($\mu_2 = 0$) : les deux points KKT obtenus, $\approx (1{,}66 ;\ -2{,}11)$ et $\approx (-0{,}20 ;\ 0{,}99)$, sont **au-dessus** de la droite, donc non admissibles.
+
+Le seul point KKT admissible est ⓑ ; comme $f_0$ est coercive et le domaine fermé, un minimum existe : c'est ⓑ. Contrôle numérique par balayage du domaine : minimum $\approx 0{,}433$ trouvé en $(1{,}413 ;\ -2{,}417)$ sur une grille de pas $0{,}003$.
+:::
