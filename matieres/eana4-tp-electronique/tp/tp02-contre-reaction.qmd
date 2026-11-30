@@ -1,0 +1,196 @@
+---
+title: "TP 2 — Propriétés de la contre-réaction"
+subtitle: "EANA4 (ex EA208), J.-M. Vinassa · préparation corrigée et mesures de séance (émetteur commun TIP31C, contre-réaction tension-parallèle et courant-série, mesure de gain et d'impédances)"
+matiere: eana4
+date-modified: 2026-11-30
+sources:
+  - id: poly
+    fichier: tp/poly-tp-2026-vinassa.pdf
+    nature: officielle
+    version: "2026"
+    pages: "19-30"
+  - id: cr-armand
+    fichier: travaux/cr-armand/tp02-contre-reaction-cr-armand.pdf
+    nature: personnelle
+    seance: 2026-09-30
+    pages: "1-11"
+  - id: cr-2023-tp2
+    fichier: corriges/2023-tp02-cr.pdf
+    nature: externe
+    pages: "1-9"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.complement}
+**Mode d'emploi.** Même organisation que les autres pages de TP : énoncé résumé (texte normal), réponses et valeurs théoriques de Claude (*Complément*, toutes recalculées), mesures d'Armand et remarques du correcteur (*Notes de cours*, [cr-armand] : p. 2-4 préparation du montage 1, p. 5-9 mesures, p. 10-11 préparation du montage 2), mesures d'un binôme de 2023 (*Notes externes*, [cr-2023-tp2]). Le compte rendu d'Armand ne contient pas les mesures du montage 2.
+
+Cours associé : [EANA3, chapitre 2 — Amplificateurs en contre-réaction](../../eana3-circuits-integres/cours/02-amplificateurs-contre-reaction.qmd). Méthodes de mesure (gain, bande passante, impédances) : annexes 4 et 5 du poly, résumées dans la [fiche de révision](../fiches/fiche-revision-examen-tp.qmd#sec-fr-methodes).
+:::
+
+**Platine** [poly, p. 19 et 24] : transistor NPN TIP31C, $V_{cc} = 10$ V, $R_b = 470\ \mathrm{k\Omega}$ (polarisation de base), $R_c = 2{,}2\ \mathrm{k\Omega}$ ; générateur de résistance interne $R_g = 50\ \Omega$ suivi d'une résistance de 1 Ω vers la masse ; $C_1 = C_2 = 100\ \mathrm{\mu F}$ (liaison) ; travail à 1 kHz. Emplacements enfichables : $R_2$ (collecteur → base, contre-réaction des montages 1 et 3), $R_3$ (émetteur ; court-circuit pour le montage 1, 220 Ω pour le montage 2), CV1 (relie $C_3 = 1000\ \mathrm{\mu F}$ en parallèle sur $R_3$), REtest et RStest (mesure des impédances).
+
+## Montage n° 1 : contre-réaction par $R_2$ {#sec-tp2-montage1}
+
+### Préparation {#sec-tp2-prep1}
+
+Énoncé [poly, p. 19] : point de repos ($\beta \approx 100$, $V_{BE} \approx 0{,}6$ V) ; schéma-blocs (générateur, charge, $A$, $B$) ; nature de la contre-réaction et effet prévu sur le gain et les impédances ; expressions et valeurs du gain et des impédances sans puis avec contre-réaction ; rôle de la résistance de 1 Ω et orientation de $C_1$, $C_2$ ; amplitude crête maximale de $e_g$.
+
+::: {.complement}
+**Point de repos** (en continu, $R_2$ ne fixe pas le courant de base, $C_2$ l'isolant du collecteur d'après la préparation d'Armand [cr-armand, p. 2] : seule $R_b$ fixe $I_B$) :
+
+$$I_B = \frac{V_{cc} - V_{BE}}{R_b} = \frac{9{,}4}{470\ \mathrm{k\Omega}} = 20\ \mathrm{\mu A}, \quad I_C = \beta I_B = 2{,}0\ \mathrm{mA}, \quad V_{CE} = V_{cc} - R_c I_C = 5{,}6\ \mathrm{V}.$$
+
+$V_{CE} > V_{BE}$ : la jonction base-collecteur est en inverse, le transistor est en **régime linéaire** (saturé = les deux jonctions en direct).
+
+**Paramètres petits signaux** : $g_m = I_C/U_T = 80$ mS ; $r_{be} = \beta/g_m = 1{,}25\ \mathrm{k\Omega}$ ; $r_{ce} = V_A/I_C = 75\ \mathrm{k\Omega}$ ($V_A = 150$ V) ; $R'_c = R_c \parallel r_{ce} = 2{,}14\ \mathrm{k\Omega}$ ($r_{ce} \approx 35\,R_c$ : on peut la négliger).
+
+**Nature de la contre-réaction** : $R_2$ prélève la **tension** de sortie et réinjecte un **courant** sur la base : contre-réaction **tension-parallèle** (*shunt-shunt*). Elle est négative (l'émetteur commun inverse). Grandeur stabilisée : la transrésistance $v_s/i_e \approx -R_2$. Effets prévus : **impédances d'entrée et de sortie divisées** par $1 + A\beta$, bande passante élargie, gain (de transrésistance) réduit.
+
+**Expressions** (source de tension idéale à l'entrée) :
+
+| Grandeur | Sans CR | Avec CR ($R_2$) | $R_2 = 47\ \mathrm{k\Omega}$ | $R_2 = 2{,}2\ \mathrm{k\Omega}$ |
+|---|---|---|---|---|
+| Gain $v_s/v_e$ | $\mu_0 = -g_m R'_c = -171$ | $\mu_1^* = -\left(g_m - \frac{1}{R_2}\right)(R'_c \parallel R_2)$ | −164 | −86 |
+| $z_e$ | $r_{be} \parallel R_b \approx 1{,}25\ \mathrm{k\Omega}$ | $r'_{be} \parallel \dfrac{R_2}{1 - \mu_1^*}$ | 232 Ω | 25 Ω |
+| $z_s$ | $R'_c = 2{,}14\ \mathrm{k\Omega}$ | $R'_c \parallel R_2$ | 2,04 kΩ | 1,08 kΩ |
+
+($r'_{be} = r_{be} \parallel R_b$ ; $R_2/(1 - \mu)$ est la résistance de Miller de $R_2$ vue de la base.)
+
+**Résistance de 1 Ω.** Avec $R_g = 50\ \Omega$, elle forme un diviseur : $v_e = e_g/51$. On règle $e_g$ à quelques centaines de mV (précis et lisible) pour obtenir quelques mV sur la base, et l'entrée est attaquée par une source de résistance ≈ 1 Ω, **quasi idéale en tension**.
+
+**Condensateurs polarisés** : la borne + au potentiel continu le plus élevé. $C_1$ : générateur (0 V) / base (0,6 V) → + côté base ; $C_2$ : collecteur (5,6 V) / sortie (0 V) → + côté collecteur. Inversés, ils fuient (décalage de la polarisation) et peuvent être détruits.
+
+**Amplitude maximale de $e_g$.** Linéarité de la jonction base-émetteur : $\hat v_{be} \le U_T/10 = 2{,}5$ mV. Excursion de sortie : $\hat v_s \le \min(V_{CE} - V_{CE,sat}\,;\ R_c I_C) \approx 4{,}4$ V, soit $\hat v_e \le 4{,}4/171 = 26$ mV : moins sévère. On retient $\hat v_e \approx 2{,}5$ mV, soit $\hat e_g \le 51 \times 2{,}5\ \mathrm{mV} \approx 130$ mV.
+:::
+
+::: {.notes}
+Préparation d'Armand [cr-armand, p. 2-4] : mêmes résultats (point de repos, prévisions, rôle de la résistance de 1 Ω, orientation des condensateurs, $\hat e_g \approx 130$ mV). Remarque du correcteur : nommer les contre-réactions **tension-parallèle** (montage 1) et **courant-série** (montage 2), et non « parallèle-parallèle » et « série-série ».
+:::
+
+### 1° Paramètres statiques du transistor {#sec-tp2-statique}
+
+Énoncé [poly, p. 20] : cavalier en $R_3$, autres composants retirés ; relever $V_{base}$ et $V_{coll}$ ; saturé ou non ? En déduire $I_C$, $I_B$, $\beta_{sta}$, $g_m$, $r_{ce}$ ($V_A = 150$ V).
+
+::: {.notes}
+**Mesures d'Armand** [cr-armand, p. 5] :
+
+| Grandeur | Expression | Théorie | Mesure |
+|---|---|---|---|
+| $V_B$ | — | 0,6 V | 590 mV |
+| $V_C$ | $V_{cc} - R_cI_C$ | 5,6 V | 6,5 V |
+| $I_B$ | $(V_{cc} - V_B)/R_b$ | 20 µA | 20 µA |
+| $I_C$ | $(V_{cc} - V_C)/R_c$ | 2,0 mA | 1,59 mA |
+| $\beta_{sta}$ | $I_C/I_B$ | 100 | 79,5 |
+| $g_m$ | $I_C/U_T$ | 80 mS | 63,6 mS |
+| $r_{ce}$ | $V_A/I_C$ | 75 kΩ | 94,4 kΩ |
+:::
+
+::: {.complement}
+Le seul écart vient de $\beta$ (79,5 au lieu de 100 ; le modèle SPICE donne $BF = 83{,}6$ [poly, p. 26]) : $I_C$ plus faible, donc $V_C$ plus haut et $g_m$ plus faible. Pour le reste du TP, recalculer les prévisions **avec les valeurs mesurées** donne un bien meilleur accord (voir plus bas).
+:::
+
+### 2° Petits signaux sans contre-réaction {#sec-tp2-sans-cr}
+
+Énoncé [poly, p. 20] : cavaliers en Rtest et R1, $R_2$ enlevée, 1 kHz, sondes vérifiées et générateur en **High Z** ; schéma de mesure pour chaque mesure. Mesurer $\mu_0$, $z_{e0}$ (méthode de la tension moitié avec une résistance à la place du cavalier Rtest), $z_{s0}$, la bande passante (jusqu'à 2 MHz) ; en déduire $r_{be}$ et $g_m$.
+
+::: {.notes}
+**Mesures d'Armand** [cr-armand, p. 5-7] : sonde d'entrée en ×1, sonde de sortie en ×10 (signal 100 fois plus grand). $v_e = 7{,}52$ mV, $v_s = 800$ mV, opposition de phase : $\mu_0 = -105$. $z_{e0} = 1{,}5\ \mathrm{k\Omega}$, $z_{s0} = 2{,}2\ \mathrm{k\Omega}$ (méthode de la tension moitié). Bande passante : $f_{-3\,\mathrm{dB}} = 1{,}5$ MHz. $r_{be} = z_{e0} = 1{,}5\ \mathrm{k\Omega}$, d'où $g_m = \beta/r_{be} = 79{,}5/1{,}5\ \mathrm{k\Omega} = 53$ mS.
+:::
+
+::: {.complement}
+Prévision avec les valeurs mesurées : $\mu_0 = -g_m R'_c = -0{,}053 \times 2{,}14\ \mathrm{k\Omega} \approx -113$, proche des −105 mesurés. Avec les valeurs de la préparation ($\beta = 100$) on attendait −171.
+
+**Attention à la bande passante** : −3 dB correspond à une amplitude divisée par $\sqrt2$ (0,707), **pas par 2** (−6 dB).
+:::
+
+::: {.a-verifier #av-tp2-mu0-theorique}
+**Source** [cr-armand, p. 7] : dans le tableau récapitulatif, $\mu_0$ théorique $= -\beta_0 (R_c \parallel r_{ce})/r_{be} = -17{,}9$ (même valeur dans [cr-2023-tp2, p. 7]).
+
+**Problème** : $\beta_0 (R_c \parallel r_{ce})/r_{be} = g_m R'_c = 0{,}08 \times 2137 = 171$ ; la préparation d'Armand donne d'ailleurs $-171$ [cr-armand, p. 3]. Erreur d'un facteur 10 (probablement recopiée du compte rendu de 2023).
+
+**Proposition** : $\mu_0 = -171$ (théorie avec $\beta = 100$), −113 avec les paramètres mesurés.
+:::
+
+::: {.a-verifier #av-tp2-methode-bp}
+**Source** [cr-armand, p. 6-7] : « on cherche la bande passante à −3 dB donc amplitude divisée par 2 ».
+
+**Problème** : −3 dB correspond à un facteur $1/\sqrt2$ sur l'amplitude ; un facteur 1/2 correspond à −6 dB. La fréquence relevée (1,5 MHz) est donc probablement au-delà de la vraie coupure à −3 dB.
+
+**Proposition** : refaire la mesure en cherchant $v_s = v_{s,max}/\sqrt2$ (à l'examen, c'est le réflexe à avoir).
+:::
+
+::: {.notes-externes}
+2023 : $\mu_0 = -94$, $z_{e0} = 2{,}2\ \mathrm{k\Omega}$, $z_{s0} = 1\ \mathrm{k\Omega}$, bande passante 1,5 MHz (même erreur « amplitude divisée par 2 ») [cr-2023-tp2, p. 6-7].
+:::
+
+### 3° Avec contre-réaction {#sec-tp2-avec-cr}
+
+Énoncé [poly, p. 20-21] : $R_2 = 47\ \mathrm{k\Omega}$ : mesurer $\mu_1^*$ (a-t-il beaucoup changé ? pourquoi ?), $z_{e1}^*$, $z_{s1}^*$, la fréquence de coupure ; puis $R_2 = 2{,}2\ \mathrm{k\Omega}$ : gain, impédance de sortie, bande passante. Tableau récapitulatif et conclusion.
+
+::: {.notes}
+**Mesures d'Armand** [cr-armand, p. 8] :
+
+| | $R_2 = 47\ \mathrm{k\Omega}$ : théorie | mesure | $R_2 = 2{,}2\ \mathrm{k\Omega}$ : théorie | mesure |
+|---|---|---|---|---|
+| $\mu_1^*$ | −165 | −105 | −86 | −45 |
+| $z_{e1}^*$ | 470 Ω | 370 Ω | — | — |
+| $z_{s1}^*$ | 2 kΩ | 2 050 Ω | 1,1 kΩ | 1 kΩ |
+| Bande passante | — | 1,8 MHz | — | 10 MHz |
+
+Conclusion d'Armand [cr-armand, p. 8-9] : la contre-réaction tension-parallèle abaisse les impédances d'entrée et de sortie et élargit la bande passante au prix du gain ; l'effet croît quand $R_2$ diminue ($|\beta| = 1/R_2$ augmente). Avec une source quasi idéale de tension, le gain $v_s/v_e$ n'est pas la grandeur stabilisée : il ne varie que par la charge $R_2$ ajoutée en sortie ; la contre-réaction parallèle n'agit pleinement qu'avec une source de grande résistance interne, et stabilise alors la transrésistance $v_s/i_e \approx -R_2$. Le correcteur a mis un point d'interrogation sur la formulation « la source de 1 Ω impose $v_e$ et absorbe le courant envoyé par $R_2$ ».
+:::
+
+::: {.complement}
+**Pourquoi le gain change peu avec 47 kΩ.** $v_e$ est imposée par une source de ≈ 1 Ω : le courant renvoyé par $R_2$ ne peut pas modifier $v_e$, il est absorbé par la source. Vu de la sortie, $R_2$ n'est qu'une charge de plus en parallèle sur $R'_c$ ($R_2 \approx 22\,R_c$ : effet faible). Avec 2,2 kΩ, la charge $R_2 \parallel R'_c$ divise $R'_c$ par deux : le gain est divisé par deux, l'impédance de sortie aussi.
+
+**Prévisions avec les paramètres mesurés** ($g_m = 53$ mS, $r_{be} = 1{,}5\ \mathrm{k\Omega}$) : $R_2 = 47$ kΩ : $\mu_1^* \approx -111$, $z_{e1}^* \approx 340\ \Omega$ ; $R_2 = 2{,}2$ kΩ : $\mu_1^* \approx -58$. L'accord avec les mesures (−105, 370 Ω, −45) est bon.
+
+**Bande passante.** Le produit gain × bande reste du même ordre : $105 \times 1{,}8\ \mathrm{MHz} \approx 190$ MHz ; $45 \times 10\ \mathrm{MHz} = 450$ MHz (l'impédance de sortie plus faible repousse aussi le pôle de sortie).
+:::
+
+::: {.a-verifier #av-tp2-ze1-theorique}
+**Source** [cr-armand, p. 4 et 8] : $z_{e1}^*$ théorique $= r'_{be} \parallel R_2/(1 - \mu_1^*) = 470\ \Omega$ (même valeur dans [cr-2023-tp2, p. 7]).
+
+**Problème** : avec $r'_{be} = 1{,}25\ \mathrm{k\Omega}$, $R_2 = 47\ \mathrm{k\Omega}$ et $\mu_1^* = -164$ : $R_2/(1 - \mu_1^*) = 285\ \Omega$ et $1{,}25\ \mathrm{k\Omega} \parallel 285\ \Omega = 232\ \Omega$.
+
+**Proposition** : $z_{e1}^* \approx 232\ \Omega$ avec les valeurs de la préparation, ≈ 340 Ω avec les paramètres mesurés (cohérent avec les 370 Ω mesurés).
+:::
+
+::: {.notes-externes}
+2023 : $R_2 = 47$ kΩ : $\mu_1^* = -65$, $z_{e1}^* = 470\ \Omega$, $z_{s1}^* = 1\ \mathrm{k\Omega}$, 1,8 MHz ; $R_2 = 2{,}2$ kΩ : $\mu_1^* = -42$, $z_{s1}^* = 1\ \mathrm{k\Omega}$, 9 MHz [cr-2023-tp2, p. 7].
+:::
+
+## Montage n° 2 : contre-réaction par $R_3$ {#sec-tp2-montage2}
+
+Énoncé [poly, p. 22-23] : cavaliers en R1 et Rtest, $R_3 = 220\ \Omega$, cavalier CV1 ($C_3 = 1000\ \mathrm{\mu F}$ découple $R_3$ à 1 kHz : masse dynamique sur l'émetteur). Préparation : schéma-blocs, nature de la contre-réaction ($C_3$ non connecté), expressions de $\mu_2$, $z_{e2}$, $z_{s2}$ sans puis avec contre-réaction. Mesures : vérifier que $R_3$ modifie peu la polarisation ; $\mu_2$, $z_{e2}$, $z_{s2}$ avec $C_3$ ; puis sans CV1 (contre-réaction active) ; vérifier que les impédances ont augmenté.
+
+::: {.complement}
+**Nature** : $R_3$ est traversée par le courant de sortie ($i_e \approx i_c$) et sa tension se **soustrait** à $v_e$ en série dans la maille d'entrée : contre-réaction **courant-série** (*series-series*). Grandeur stabilisée : la transconductance $i_s/v_e \approx 1/R_3$. Effets : **impédances d'entrée et de sortie multipliées** par $1 + g_m R_3$, gain en tension réduit.
+
+**Polarisation** : $V_E = R_3 I_C \approx 0{,}44$ V ; $I_B = (V_{cc} - V_{BE} - V_E)/R_b$ ne baisse que de 5 % : polarisation peu modifiée.
+
+| Grandeur | Sans CR ($C_3$ connecté) | Avec CR ($C_3$ déconnecté) | Valeur ($\beta = 100$) |
+|---|---|---|---|
+| Gain | $\mu_2 = -g_m R'_c \approx -171$ | $\mu_2^* = -\dfrac{\beta R'_c}{r_{be} + (\beta + 1)R_3} \approx -\dfrac{R_c}{R_3}$ | −9,1 (≈ −10) |
+| $z_e$ | $r_{be} \parallel R_b \approx 1{,}25\ \mathrm{k\Omega}$ | $R_b \parallel \big(r_{be} + (\beta + 1)R_3\big)$ | 22,4 kΩ |
+| $z_s$ | $R_c \parallel r_{ce} = 2{,}14\ \mathrm{k\Omega}$ | $R_c \parallel r_{ce}(1 + g_m R_3)$ | ≈ $R_c$ = 2,2 kΩ |
+
+**Point subtil sur $z_s$.** La résistance vue au collecteur **du transistor seul** passe de $r_{ce} = 75$ kΩ à $r_{ce}(1 + g_m R_3) \approx 1{,}4$ MΩ : elle augmente bien, comme le prévoit la contre-réaction courant-série. Mais l'impédance de sortie **du montage** inclut $R_c$ en parallèle et reste ≈ 2,2 kΩ : la mesure ne le montre presque pas.
+:::
+
+::: {.notes}
+Préparation d'Armand [cr-armand, p. 10-11] : contre-réaction courant-série ; $A_0 = -g_m R_c = -171$, $z_{e2} = 1{,}25\ \mathrm{k\Omega}$, $z_{s2} = 2{,}14\ \mathrm{k\Omega}$ ; avec contre-réaction : $A^* = -9{,}7$, $z_{e2}^* = 22{,}4\ \mathrm{k\Omega}$, $z_{s2}^* = 2{,}1\ \mathrm{k\Omega}$.
+:::
+
+::: {.notes-externes}
+2023 : même identification ($A = g_m$, $z_{e2} = r_{be}$, $z_{s2} = r_{ce}$ sans contre-réaction ; $A\beta_F = g_m R_3$) [cr-2023-tp2, p. 9].
+:::
+
+## À retenir {#sec-retenir-tp2}
+
+- **Tension-parallèle** ($R_2$ collecteur → base) : $z_e$ et $z_s$ **divisées** par $1 + A\beta$, transrésistance stabilisée à $-R_2$ ; avec une source idéale de tension, le gain $v_s/v_e$ ne change que par la charge $R_2$.
+- **Courant-série** ($R_3$ d'émetteur non découplée) : $z_e$ et $z_s$ (du transistor) **multipliées** par $1 + g_m R_3$, gain $\approx -R_c/R_3$.
+- Contre-réaction : gain × bande à peu près conservé ; moins de gain, plus de bande.
+- Mesures : $z_e$ et $z_s$ par la **tension moitié** (résistance série en entrée, résistance de charge en sortie avec condensateur de liaison) ; bande passante à $v_{s,max}/\sqrt2$ ; jamais de voltmètre pour un gain ou une impédance dynamique.
+- Toujours recalculer les prévisions avec $\beta$ et $g_m$ **mesurés** avant de comparer.

@@ -1,0 +1,68 @@
+---
+title: "TSIG3 — TP de communications numériques (MATLAB)"
+subtitle: "Fiche matière"
+matiere: tsig3
+enseignants: ["non indiqué"]
+annee: "2026-2027"
+number-sections: false
+---
+
+{{< include /_macros.qmd >}}
+
+## Informations
+
+| | |
+|---|---|
+| Code | TSIG3 (EEL7-TSIG3) |
+| Intitulé | non donné par le site du cours ; titre de cette fiche choisi d'après le contenu (à confirmer) |
+| Enseignants | non indiqués sur le site (contact du site : J. Saussereau) |
+| Année | 2026-2027 |
+| Nature | matière de travaux pratiques sous MATLAB (Communications Toolbox) |
+| Support | site du cours : [cours.pages.bordeaux-inp.fr/courses/eel7-tsig3](https://cours.pages.bordeaux-inp.fr/courses/eel7-tsig3/fr/) |
+
+**Organisation** (page « Introduction » du site) : trois séances de 2 h 40, deux de préparation et une d'évaluation, sur les machines de l'école en mode examen : il s'agit de compléter un **Live Script MATLAB à trous** avec ses propres modules, figures et observations. Les noms et arguments des fonctions des énoncés (`mod_psk`, `shaping`, `recepteur_optimal`…) sont **imposés**, car le Live Script les appelle. Il y a plus de TP en ligne que de séances : le reste se fait à la maison.
+
+**Objectif** : construire et analyser, bloc par bloc, une chaîne de communication numérique en bande de base puis sur porteuse. Théorie : [TS227](../ts227-communications-numeriques/index.qmd) (communications numériques) et [EARF1](../earf1-modulations-communications/index.qmd) (modulations).
+
+## TP
+
+Plan du site du cours. Matière de TP : pas de chapitre de cours. Numérotation Bristol : ordre du site, TP unitaires (1 à 9) puis TP composites (10 à 16).
+
+| N° | TP du site | Page Bristol |
+|---|---|---|
+| 1-4 | TP unitaires « Modulations numériques » : BPSK, QPSK, M-PSK, M-QAM | — |
+| 5 | TP unitaire « Filtres de mise en forme » : filtre rectangulaire | — |
+| 6 | TP unitaire « Filtres de mise en forme » : racine de cosinus surélevé | [préparation, codes et trame de CR](tp/tp06-racine-cosinus-sureleve.qmd) |
+| 7 | TP unitaire « Canal à bruit additif blanc gaussien » | — |
+| 8-9 | TP unitaires « Outils d'analyse » : DSP (`pwelch`), périodogramme moyenné | — |
+| 10-12 | TP composites : chaîne en bande de base sans bruit, diagramme de l'œil, densité spectrale de puissance | — |
+| 13 | TP composite « Codage de Gray » | [préparation, codes, Live Script et trame de CR](tp/tp13-codage-gray.qmd) |
+| 14-16 | TP composites : taux d'erreur binaire, transposition sur porteuse, facteur de sur-échantillonnage | — |
+
+Armand a déjà ses codes pour les modulations PSK et le filtre rectangulaire (dossier personnel, hors Bristol) ; ses fonctions `shaping` et `recepteur_optimal` passent les tests du TP 6.
+
+## Notations
+
+Notations du site du cours, reprises dans les pages :
+
+| Grandeur | Notation | Code MATLAB |
+|---|---|---|
+| Temps symbole | $\Ts$ | `Ts` |
+| Fréquence et période d'échantillonnage | $F_e$, $T_e = 1/F_e$ | `Fe`, `Te` |
+| Facteur de sur-échantillonnage | $F_{se} = \Ts/T_e$ | `Fse` |
+| Filtre de mise en forme (échantillonné) | $g[n] = g(nT_e)$ | `g` |
+| Filtre adapté (causal) | $g_a[n] = g^*[N_g - 1 - n]$ | `conj(fliplr(g))` |
+| Symboles ; nombre de symboles | $s_m$ ; $N_s$ | `s` ; `Ns` |
+| Signal émis ; reçu ; après filtre adapté | $s_l$ ; $y_l$ ; $r_l$ | `sl`, `y_l`, `r_l` |
+| Échantillons de décision | $r_n$ | `r_n` |
+| Autocorrélation de $g$ en 0 (énergie) | $R_g(0)$ | `sum(abs(g).^2)` |
+| Facteur de retombée ; retard de groupe | $\alpha$ ; $T_g$ | `alpha` ; `Tg` |
+
+## Sources
+
+| id | Source | Nature | Remarque |
+|---|---|---|---|
+| `web-rcos` | page « Racine de cosinus surélevé » du site du cours | officielle | page web, consultée le 30 novembre 2026 (aucun PDF dans `sources/tsig3/`) |
+| `web-gray` | page « Codage de Gray » du site du cours | officielle | page web, consultée le 30 novembre 2026 |
+| `web-awgn` | page « Canal à bruit additif blanc gaussien » (spécification de `canal_awgn`) | officielle | page web, consultée le 30 novembre 2026 |
+| `travaux-armand` | `Documents/Enseirb/2A/TSIG2-examen-cle/TSIG3_agibertminai/` | personnelle | codes des TP 1 à 5 (hors Bristol, jamais publiés) |

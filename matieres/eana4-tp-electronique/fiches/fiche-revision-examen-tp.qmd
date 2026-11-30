@@ -1,0 +1,160 @@
+---
+title: "Fiche de révision — Examen de TP d'électronique"
+subtitle: "EANA4 · réflexes de paillasse, les cinq TP en une page chacun, valeurs attendues, remarques du correcteur"
+matiere: eana4
+date-modified: 2026-11-30
+sources:
+  - id: poly
+    fichier: tp/poly-tp-2026-vinassa.pdf
+    nature: officielle
+    version: "2026"
+    pages: "1-69"
+  - id: cr-armand
+    fichier: travaux/cr-armand/
+    nature: personnelle
+    seance: inconnue
+    pages: "TP 1 à 5"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.complement}
+**Fiche rédigée par Claude** pour l'examen individuel de TP (2 h, 50 % de la note de la matière [poly, p. 1]), passé **sur paillasse**. Elle s'appuie sur l'énoncé, sur les pages des cinq TP et sur les comptes rendus corrigés d'Armand [cr-armand] (valeurs mesurées et remarques du correcteur). Les valeurs « attendues » sont celles de la séance : à l'examen, les composants et les réglages peuvent différer, ce sont les **ordres de grandeur et les méthodes** qui comptent.
+
+Pages détaillées : [TP 1](../tp/tp01-commutation-diode-mosfet.qmd) · [TP 2](../tp/tp02-contre-reaction.qmd) · [TP 3](../tp/tp03-mosfet-hautes-frequences.qmd) · [TP 4/5](../tp/tp04-modulations-am-fm.qmd) · [TP 5/4](../tp/tp05-oscillateur-lc.qmd).
+:::
+
+## Ce qui fait perdre des points {#sec-fr-correcteur}
+
+::: {.notes}
+**Remarques du correcteur relevées sur les cinq comptes rendus** [cr-armand], regroupées :
+
+- **Commenter chaque relevé** : un oscillogramme ou une valeur sans phrase d'analyse est pénalisé (« Commentez », « analysez ce que vous observez », TP 4) ;
+- **justifier les choix de réglage** : amplitude du GBF (TP 3, TP 5), fréquence de travail ;
+- **expression littérale avant l'application numérique** (TP 1, pertes de la BY229) ; développer et mettre les fonctions de transfert **sous forme canonique** (TP 3) ;
+- **expliquer un écart** théorie/mesure par des causes précises, pas seulement « du même ordre de grandeur » (TP 3 : $C_{gd}$, gain $A$ différents) ;
+- **faire le schéma de chaque montage** (TP 3, cascode) et de chaque mesure (où sont branchés le GBF, les sondes, la masse) ;
+- **assez de chiffres significatifs** : « 5 V » pour un point de repos, c'est trop peu (TP 5) ;
+- vérifier que le **point de repos ne bouge pas** quand on charge la sortie, sinon ajouter un condensateur de liaison (TP 5) ;
+- vocabulaire exact : contre-réaction **tension-parallèle**, **courant-série** (TP 2) ; une sonde ×10 **atténue** (TP 1) ; pertes quasi nulles **par commutation** pour une Schottky, il reste les pertes **en conduction** (TP 1) ;
+- ne pas oublier le gain $K$ du multiplieur dans les amplitudes du spectre AM (TP 4) ;
+- rédaction lisible : une préparation « très difficile à déchiffrer » coûte des points (TP 5).
+:::
+
+## Réflexes de paillasse {#sec-fr-methodes}
+
+::: {.complement}
+**Avant de câbler**
+
+1. Alimentation continue : régler la **tension à vide**, puis la **limite de courant** (1 A au plus au TP 1), alimentation coupée pendant le câblage ; vérifier les tensions à la carte avant d'injecter un signal.
+2. GBF en **High Z** dès que la charge est à haute impédance (sinon l'amplitude réelle est le double de l'affichage) ; vérifier l'offset (DC) et la forme.
+3. Sondes en **×10, compensées** sur le créneau de calibration de l'oscilloscope ; régler le facteur ×10 dans le menu de la voie ; **masses** des sondes sur la masse du montage.
+4. Sonde de courant : **zéro** avant chaque mesure, sens de la flèche, calibre.
+
+**Mesurer un gain** : sinusoïde petits signaux dans la bande, sortie **non déformée** (le vérifier et l'écrire) ; mesurer $v_e$ et $v_s$ (crête ou crête à crête, les deux pareil) ; noter le **déphasage** (signe du gain). Jamais au voltmètre.
+
+**Bande passante à −3 dB** : chercher la fréquence où $v_s = v_{s,max}/\sqrt2$ (0,707), **pas $v_{s,max}/2$** (c'est −6 dB). Pour vérifier un 1^er^ ordre : déphasage de ±45° à la coupure et pente de 20 dB/décade.
+
+**Impédance d'entrée** (méthode de la tension moitié) : relever $v_s$ ; insérer une résistance variable $R$ en série à l'entrée (avec condensateur de liaison) et l'ajuster jusqu'à $v_s/2$ : $z_e = R$. On regarde $v_s$ (amplifiée) plutôt que $v_e$ (quelques mV).
+
+**Impédance de sortie** : $v_s$ à vide, puis charge $R$ par condensateur de liaison ; à $v_s/2$, $z_s = R$. Avec une charge fixe $R_c$ : $z_s = R_c\,(v_{vide} - v_{charge})/v_{charge}$. Vérifier que la polarisation n'a pas bougé.
+
+**Mesurer une capacité** : $f_c = 1/(2\pi R C)$ d'un passe-bas connu ; ou attaque en courant par une grande résistance et mesure d'admittance $Y = G + jC\omega$.
+
+**Oscilloscope** : couplage DC pour voir le point de repos, AC pour un petit signal sur un continu ; déclencher sur le signal **le plus lent** (le modulant en AM, pas la porteuse) ; curseurs pour $t_{rr}$, dépassements ; fonction math $u \times i$ pour une puissance ; mode **XY** pour le trapèze AM ; fonction mémoire pour comparer deux réglages.
+
+**Analyseur de spectre** : vérifier le niveau maximal admissible ; régler centre et *span*, **RBW** plus petite que l'écart entre raies, niveau de référence, 10 dB/div ; les niveaux sont en **dBm** ($P_{dBm} = 10\log(P/1\ \mathrm{mW})$ ; 50 mV efficaces sur 50 Ω : −13 dBm) ; seuls les **écarts relatifs** sont fiables quand il y a un atténuateur.
+:::
+
+## TP 1 — Commutation de diode et de MOSFET {#sec-fr-tp1}
+
+::: {.complement}
+| Manip | Ce qu'on doit voir | Ordre de grandeur (séance) | Explication |
+|---|---|---|---|
+| Blocage 1N4007, $R = 5\ \Omega$, ±5 V | courant qui s'inverse jusqu'à $I_{RM}$, puis revient à 0 | $I_F = 750$ mA, $I_{RM} = -870$ mA, $t_{rr} = 2{,}5$ µs | évacuation de la charge stockée $Q_r \approx I_F\tau$ |
+| $V_{cc}$ 5 → 10 V | $t_{rr}$ et $Q_r$ augmentent | 3,5 µs | $Q_r$ croît avec $I_F$ |
+| $V_{ss}$ −5 → −10 V | $I_{RM}$ augmente, $t_{rr}$ diminue | 2,3 µs | charge évacuée plus vite ; pertes $\propto |V_{ss}|$ |
+| BY229 (*soft recovery*) | recouvrement court et doux | $t_{rr} = 300$ ns ($\le 135$ ns datasheet) | diode rapide |
+| Schottky 1N5819 | pas de recouvrement, petites oscillations | $t_{on} = 50$ ns, $t_{off} = 100$ ns | porteurs majoritaires, seulement $C_j$ |
+| MOSFET sans driver | plateau de Miller sur $V_{GS}$, fronts lents | centaines de ns | sortie CMOS faible courant, $C_{gd}$ × Miller |
+| MOSFET avec driver TC4420 | fronts rapides, un peu de suroscillation | dizaines de ns | courant de grille de l'ordre de l'ampère |
+| Charge inductive sans diode | surtension et oscillations amorties sur $V_{DS}$ | $F_0 \approx 1$ MHz ($L = 100$ µH, $C_{oss}$) | $L\,\mathrm{d}i/\mathrm{d}t$, résonance $L$–$C_{oss}$ ; limite : avalanche (100 V) |
+| Avec diode de roue libre | plus de surtension | $V_{DS} \le V_{DD} + V_F$ | le courant de $L$ circule dans la diode ; elle doit être **rapide** |
+
+**Formules** : $P_{blocage} = Q_r\,|V_{ss}|\,f$ avec $Q_r \approx \tfrac12 |I_{RM}|\,t_{rr}$ ; $D_1 = e^{-\pi z/\sqrt{1 - z^2}}$, $F_p = F_0\sqrt{1 - z^2}$, $C = 1/(L\,(2\pi F_0)^2)$.
+:::
+
+## TP 2 — Contre-réaction {#sec-fr-tp2}
+
+::: {.complement}
+| Montage | Gain | $z_e$ | $z_s$ | Bande |
+|---|---|---|---|---|
+| Sans CR | $-g_mR'_c$ ; −171 prévu, **−105 mesuré** | $r_{be}$ ≈ 1,25 kΩ ; 1,5 kΩ | $R_c$ ; 2,2 kΩ | 1,5 MHz |
+| $R_2 = 47$ kΩ (tension-parallèle) | $-(g_m - 1/R_2)(R'_c \parallel R_2)$ ; −105 | $r'_{be} \parallel \frac{R_2}{1 - \mu}$ ; 370 Ω | $R'_c \parallel R_2$ ; 2,05 kΩ | 1,8 MHz |
+| $R_2 = 2{,}2$ kΩ | −45 | — | 1 kΩ | 10 MHz |
+| $R_3 = 220\ \Omega$ non découplée (courant-série) | $\approx -R_c/R_3 \approx -10$ | $R_b \parallel (r_{be} + (\beta+1)R_3)$ ≈ 22 kΩ | ≈ $R_c$ | élargie |
+
+**Point de repos** (mesuré) : $V_B = 0{,}59$ V, $V_C = 6{,}5$ V, $I_C = 1{,}59$ mA, $\beta = 79{,}5$ ; d'où $g_m = I_C/U_T$, $r_{be} = \beta/g_m$, $r_{ce} = V_A/I_C$. **Recalculer les prévisions avec $\beta$ mesuré** : l'écart −171 / −105 disparaît presque (−113).
+
+**Questions classiques** : pourquoi le gain change peu avec 47 kΩ (source de ≈ 1 Ω quasi idéale : la CR parallèle n'agit pas sur $v_e$, $R_2$ ne fait que charger la sortie) ; rôle de la résistance de 1 Ω ($v_e = e_g/51$) ; sens des condensateurs polarisés (+ au potentiel continu le plus haut) ; $\hat e_g$ max ≈ 130 mV ($\hat v_{be} \le U_T/10$).
+:::
+
+## TP 3 — MOSFET en hautes fréquences {#sec-fr-tp3}
+
+::: {.complement}
+| Grandeur | Formule | Théorie | Mesure |
+|---|---|---|---|
+| Polarisation | $V_{cc} = (R_D + R_S)I_{D0} + V_{DS0}$ | 10,7 V | $V_{e0} = 2{,}97$ V |
+| Gain | $-g_m R_D$ | −47 | −49 ($g_m = 104$ mS) |
+| $F_{CB}$ | $(1 + g_mR_S)/(2\pi R_SC_S)$ | 17,5 Hz | 14 Hz |
+| $F_{CH}$ | $1/(2\pi R_G[C_{gs} + C_{gd}(1 + g_mR_D)])$ | 20 kHz | 11,2 kHz |
+| Coupure de l'entrée, drain libre | → $C_{eq}$ | — | 11,3 kHz → 14,1 nF |
+| Drain court-circuité (1 µF) | → $C_{iss}$ | ≈ 900 pF | 191 kHz → 830 pF |
+| $C_{gd}$, $C_{gs}$ | $(C_{eq} - C_{iss})/|A_V|$ | 150, 750 pF | 271, 559 pF |
+| Cascode | même gain, $C_{gs} + 2C_{gd}$ | 152 kHz | −53,5 ; 165 kHz |
+
+**Écart sur $F_{CH}$** : $C_{gd}$ réelle presque double de la valeur lue, multipliée par 50 par l'effet Miller ; avec les capacités mesurées, la théorie redonne 11,3 kHz.
+:::
+
+## TP 4/5 — Modulations AM et FM {#sec-fr-tp4}
+
+::: {.notes}
+**Mesures d'Armand** [cr-armand, TP 4, p. 3-9] : porteuse 455 kHz ; multiplieur $K \approx 0{,}12\ \mathrm{V^{-1}}$ (0,1 nominal pour l'AD633) ; $m = 0{,}8$ visé avec $X_m = 2$ V, d'où $X_0 = 2{,}5$ V ; trapèze en XY : $AA' = 0{,}8$ V, $BB' = 5{,}6$ V, $BB'/AA' = 7$, d'où $m = 0{,}75$ ; détecteur d'enveloppe : déclencher sur le modulant (1 kHz), et pour $m > 1$ on récupère $|x(t)|$ (surmodulation) ; OOK (carré 1 kHz, 4 V crête à crête, offset 2 V) : raies espacées de 1 kHz, enveloppe en sinus cardinal, raies de rang pair nulles ; rapport cyclique 20 % : premier zéro à 5 kHz. FM : porteuse non modulée −36 dBm (−33 dBm prévus) ; $m = 2{,}405$ (porteuse éteinte, $J_0 = 0$) : raies conformes à Bessel, bande occupée 6 kHz (Carson 6,8 kHz) ; $m = 10$ : 24 kHz (Carson 22 kHz) ; NBFM $m = 0{,}4$ ($\Delta f = 400$ Hz) : spectre semblable à l'AM, raie de rang 1 à −49 dBm, soit $J_1 = 0{,}170$, contre 0,191 par la formule approchée du compte rendu ($J_1(0{,}4) = 0{,}196$ exactement) ; bande occupée ≈ 2 kHz.
+:::
+
+::: {.complement}
+**Formules à savoir sans les chercher** :
+
+- AM : $s(t) = KAX_0\,(1 + m\cos\omega t)\cos\Omega_0 t$, $m = X_m/X_0$ ; raies à $f_0$ (amplitude $KAX_0$) et $f_0 \pm f$ (amplitude $KAX_0\,m/2$) ; trapèze : $m = \dfrac{BB' - AA'}{BB' + AA'}$ ; détecteur d'enveloppe : $1/f_0 \ll RC \ll 1/f$ et $m < 1$.
+- OOK (créneau de rapport cyclique $\alpha$, période $T$) : raies tous les $1/T$, enveloppe $|\mathrm{sinc}(\alpha T f)|$, zéros tous les $1/(\alpha T)$.
+- FM : $m = \Delta f/f_m$ ; raie $n$ d'amplitude $|J_n(m)|$ relativement à la porteuse non modulée, soit $\Delta_{dB} = -20\log|J_n(m)|$ ; $J_0(2{,}405) = 0$ ; Carson $B \approx 2(\Delta f + f_m)$ ; NBFM ($m \ll 1$) : seulement $f_0$ et $f_0 \pm f_m$, $J_1(m) \approx m/2$.
+- Puissance : $P_{dBm} = 10\log\dfrac{V_{eff}^2/R}{1\ \mathrm{mW}}$.
+:::
+
+## TP 5/4 — Oscillateur LC {#sec-fr-tp5}
+
+::: {.notes}
+**Mesures d'Armand** [cr-armand, TP 5, p. 4-8] : point de repos $V_{out} \approx 5$ V ($V_{cc}/2$, grâce à $R_1$) ; $|A_v| = 15{,}6$ à 10 kHz (204 mV en entrée) ; $V_{vide} = 3{,}78$ V, $V_{charge} = 2{,}45$ V sur 10 kΩ, d'où $R_s$ ; bobine : $Q_0 = 88$ à 455 kHz, $r = L\omega/Q_0 = 7{,}15\ \Omega$ ; prévision $F_0 = 392$ kHz, $G_0 = 4{,}18$. Boucle ouverte : maximum à 400 kHz, bande à −3 dB ≈ 361-421 kHz, $G_0 = 753/206 = 3{,}65$ ; $C_4 = 1$ nF : 497 kHz, $G_0 = 10{,}7$ ; 4.3 : $V_R = V_{in}$ à 2,7 V. Boucle fermée : 395 kHz ; harmoniques $A_2$ à −40 dB, $A_3$ à −20 dB. Résonateur céramique : $F_s = 447{,}1$ kHz, $F_p = 457{,}5$ kHz, oscillation mesurée à 446,3 kHz.
+:::
+
+::: {.a-verifier #av-fr-rs-tp5}
+**Source** [cr-armand, TP 5, p. 4] : $R_s = \dfrac{R_c V_{vide} - R_c V_{charge}}{V_{charge}} = \dfrac{10 \times 10^3 \times 3{,}78 - 10 \times 10^3 \times 2{,}45}{2{,}45} = 2{,}98\ \mathrm{k\Omega}$ (valeur reprise dans la page du TP 5/4).
+
+**Problème** : l'application numérique de cette expression donne $13{,}3\ \mathrm{k\Omega\cdot V}/2{,}45\ \mathrm{V} = 5{,}43\ \mathrm{k\Omega}$. Soit une tension a été mal lue sur la photo ou mal reportée (2,98 kΩ correspond à $V_{charge} \approx 2{,}91$ V), soit le calcul est faux ; $g_m = |A_v|/(2R_s)$, $F_0$ et $G_0$ en dépendent.
+
+**Proposition** : vérifier $V_{charge}$ sur la feuille de séance ; avec 2,45 V, $R_s = 5{,}43\ \mathrm{k\Omega}$ et $g_m = 15{,}6/(2 \times 5{,}43\ \mathrm{k\Omega}) = 1{,}44$ mS.
+:::
+
+::: {.complement}
+**Formules** : inverseur CMOS $A_v = -g_m R_s$ ($g_m = g_{m1} + g_{m2}$, $R_s = r_{ds}/2$) ; bobine $r = L\omega/Q$ ; oscillation $F_0 = \dfrac{1}{2\pi\sqrt{L\,C_3C_4/(C_3 + C_4)}}$ (387 kHz avec 220 µH, 1 nF, 3,3 nF ; ±10 % si $L$ et $C$ à 10 %) ; démarrage $G_0 = |A_v|\,C_3/C_4 \ge 1$ (Barkhausen : $T = +1$, phase 0, $|T| \ge 1$ pour démarrer) ; augmenter $G_0$ (par exemple $C_4 = 1$ nF) rend la sortie plus écrêtée, donc plus riche en harmoniques. Résonateur céramique : oscillation entre $F_s$ et $F_p$, très stable.
+:::
+
+## Le jour de l'examen {#sec-fr-jour-j}
+
+::: {.complement}
+1. **Lire tout le sujet** (5 min) et repérer les mesures qui demandent un montage différent.
+2. Pour chaque mesure : **schéma de branchement** (GBF, sondes ×10, masse), réglages (amplitude justifiée, fréquence, couplage, déclenchement), puis la mesure.
+3. **Prévoir l'ordre de grandeur avant de mesurer** (une ligne de calcul) : une valeur aberrante se voit tout de suite (sonde en ×1 au lieu de ×10, GBF pas en High Z, −6 dB au lieu de −3 dB).
+4. Chaque résultat : **valeur + unité + 2-3 chiffres significatifs + une phrase d'interprétation** (accord ou écart, et pourquoi).
+5. En fin d'épreuve : alimentation coupée, poste rangé (le comportement compte dans le contrôle continu [poly, p. 1]).
+:::

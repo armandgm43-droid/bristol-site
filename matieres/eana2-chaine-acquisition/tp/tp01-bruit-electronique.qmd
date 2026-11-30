@@ -1,0 +1,341 @@
+---
+title: "TP — Initiation au bruit en électronique"
+subtitle: "EANA2 (ex-EA233), T. Taris · préparation corrigée et trame de compte rendu (simulations TINA : résistance, modèle de bruit de l'OPA227, amplificateurs, filtrage)"
+matiere: eana2
+date-modified: 2026-11-30
+sources:
+  - id: tp-bruit
+    fichier: tp/tp-bruit.pdf
+    nature: officielle
+    version: "EA233, Travaux pratiques « Initiation au bruit en électronique » (PDF du 11 octobre 2023)"
+    pages: "1-13"
+  - id: bruit
+    fichier: support/cours-initiation-bruit-taris.pdf
+    nature: officielle
+    version: "Initiation au bruit en électronique, EA233 (diapositives datées du 13 mars 2014)"
+    pages: "18, 36-40"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.complement}
+**Mode d'emploi.** TP de simulation sous **TINA** (machine virtuelle *winstd*). La page suit l'ordre de l'énoncé [tp-bruit] (pages du PDF) :
+
+- les questions de l'énoncé sont résumées en texte normal (support officiel) ;
+- les réponses et les **prévisions** sont **rédigées par Claude** (blocs *Complément*) ; toutes les valeurs numériques ont été recalculées par script ;
+- les tableaux **« Trame du CR »** donnent la prévision et laissent la colonne *Simulation* vide, à remplir en séance.
+
+Aucun corrigé ni compte rendu d'une autre année n'est disponible.
+
+**Modèle de l'OPA227 utilisé pour les prévisions** (annexe 1 de l'énoncé [tp-bruit, p. 12-13]) : $e_n = 3\ \mathrm{nV/\sqrt{Hz}}$ (blanc), avec un coin $1/f$ vers 3 Hz ; $i_n = 0{,}4\ \mathrm{pA/\sqrt{Hz}}$ (blanc), avec un coin $1/f$ vers 300 Hz (lus sur la courbe) ; gain en boucle ouverte 160 dB, $GBW = 8$ MHz (un pôle). Le macro-modèle Spice de TINA peut différer un peu : c'est justement ce que vérifie la partie II. Sauf mention contraire, les VQM sont **intégrées de 1 Hz à 1 MHz** (bande de la question I.2, et limite recommandée par l'énoncé en IV), à $T = 300$ K, soit $4kT = 1{,}657 \times 10^{-20}$ J.
+
+Cours associé : [outils et types de bruit](../cours/04-bruit-outils-types.qmd) (chapitre 4 : VQM, DSP, bande équivalente de bruit, bruit thermique) et [bruit des composants](../cours/05-bruit-composants-facteur-bruit.qmd) (chapitre 5 : modèles de la résistance et de l'AOP, SNR) ; exercice voisin : [TD, exercice 3](../td/td01-bruit.qmd#sec-td-ex3) (amplificateur inverseur à AOP).
+:::
+
+**Mode opératoire TINA** [tp-bruit, p. 4] : placer un voltmètre (ou un ampèremètre) au point de mesure et cocher *output* dans ses caractéristiques ; puis *Analysis* → *Noise Analysis* et choisir :
+
+- *Output noise* : **DSP** de bruit (en fait sa racine, en V/√Hz) ;
+- *Total noise* : **valeur efficace** du bruit (racine de la VQM) ;
+- *Signal to Noise* : **SNR**, après avoir entré la **valeur efficace** du signal dans *S/N Signal Amplitude*.
+
+Fonction de transfert : *Analysis* → *AC Analysis* → *AC Transfer Function*. Température d'une résistance : mode *absolute*, en °C (300 K = 26,85 °C).
+
+::: {.complement}
+**Avant de lancer une analyse de bruit**, noter la plage de fréquences choisie dans la fenêtre *Noise Analysis* (début, fin) : la valeur efficace et le SNR en dépendent directement. Garder **1 Hz à 1 MHz** partout permet de comparer les montages entre eux et avec les prévisions de cette page.
+:::
+
+## I. Résistance : DSP, VQM et rapport signal à bruit {#sec-tp01-resistance}
+
+**Montage** [tp-bruit, p. 5, figure I.1] : générateur VG1 en série avec $R_3 = 10\ \mathrm{k\Omega}$, voltmètre VM1 en sortie.
+
+::: {.complement}
+VG1 est une source de tension **idéale** (impédance nulle, sans bruit) et le voltmètre est idéal (impédance infinie, aucun courant) : la tension lue est le signal de VG1 plus la tension de bruit de $R_3$. On utilise donc le modèle série de la résistance ([chapitre 5](../cours/05-bruit-composants-facteur-bruit.qmd#def-modele-resistance)) : générateur $\overline{v_R^2}(f) = 4kTR$.
+:::
+
+**I.1** Vérifier la DSP de bruit de la résistance à 300 K.
+
+::: {.complement}
+$$\overline{v_R^2}(f) = 4kTR = 1{,}657 \times 10^{-20} \times 10^4 = 1{,}657 \times 10^{-16}\ \mathrm{V^2/Hz}, \qquad \sqrt{4kTR} = 12{,}9\ \mathrm{nV/\sqrt{Hz}}.$$ {#eq-tp01-dsp-resistance}
+
+Bruit **blanc** : TINA doit afficher une droite horizontale à 12,9 nV/√Hz sur toute la plage (TINA affiche la racine de la DSP).
+:::
+
+**I.2** Valeur efficace du bruit de $R = 10\ \mathrm{k\Omega}$ dans la bande $[1\ ;\ 10^6]$ Hz.
+
+::: {.complement}
+DSP constante, donc ([VQM d'un bruit blanc](../cours/04-bruit-outils-types.qmd#sec-vqm)) :
+
+$$VQM = 4kTR\,(f_2 - f_1) = 1{,}657 \times 10^{-16} \times (10^6 - 1) = 1{,}657 \times 10^{-10}\ \mathrm{V^2}, \qquad V_{eff} = \sqrt{VQM} = 12{,}9\ \mathrm{\mu V}.$$ {#eq-tp01-vqm-resistance}
+
+(La borne inférieure de 1 Hz ne change rien.)
+:::
+
+**I.3** DSP au zéro absolu ?
+
+::: {.complement}
+**Nulle** : $4kTR \propto T$ ([bruit thermique](../cours/04-bruit-outils-types.qmd#def-bruit-thermique)). Sous TINA : température −273,15 °C en mode *absolute* ; la courbe doit disparaître (ou tomber au plancher numérique du simulateur).
+:::
+
+**I.4** SNR en sortie du montage I.1 pour un signal sinusoïdal d'amplitude 1 mV et de fréquence 1 MHz, résistance à 300 K.
+
+::: {.complement}
+Le bruit étant blanc, la fréquence du signal ne joue pas (il suffit qu'elle soit dans la plage d'analyse). Avec l'amplitude prise comme valeur **crête** : $V_{eff} = 1/\sqrt2 = 0{,}707$ mV, puissance $\overline{v_s^2} = 5 \times 10^{-7}\ \mathrm{V^2}$, et ([SNR](../cours/05-bruit-composants-facteur-bruit.qmd#def-snr-bruit)) :
+
+$$SNR = \frac{5 \times 10^{-7}}{1{,}657 \times 10^{-10}} = 3{,}02 \times 10^{3}, \qquad SNR|_{dB} = 34{,}8\ \mathrm{dB}.$$ {#eq-tp01-snr-resistance}
+
+Dans TINA, entrer **0,707 mV** dans *S/N Signal Amplitude* (le logiciel attend la valeur efficace). Si l'on entre 1 mV, on obtient 37,8 dB (+3 dB) : voir le bloc ci-dessous.
+:::
+
+::: {.a-verifier #av-tp01-amplitude-signal}
+**Source** [tp-bruit, p. 5] : « Amplitude : 1mV » ; et [tp-bruit, p. 4] : « Entrer la valeur efficace du signal dans : S/N Signal Amplitude ».
+
+**Problème** : « amplitude » désigne d'ordinaire la valeur crête (c'est la lecture retenue dans le [TD, exercice 3](../td/td01-bruit.qmd#sec-td-ex3)), mais le libellé de TINA (*Signal Amplitude*) pousse à entrer directement 1 mV comme valeur efficace. Les deux lectures diffèrent de 3 dB : 34,8 dB (crête) ou 37,8 dB (efficace).
+
+**Proposition** : amplitude = valeur crête, donc 0,707 mV efficaces et 34,8 dB ; indiquer dans le CR la valeur entrée dans TINA.
+:::
+
+### Trame du CR — partie I {#sec-tp01-cr-resistance}
+
+| Grandeur | Prévision | Simulation | Commentaire |
+|---|---|---|---|
+| Plage de l'analyse de bruit | 1 Hz à 1 MHz | | |
+| I.1 Racine de DSP de $R_3$ (300 K) | 12,9 nV/√Hz (DSP $1{,}66 \times 10^{-16}$ V²/Hz), plate | | |
+| I.2 Valeur efficace, 1 Hz-1 MHz | 12,9 µV | | |
+| I.3 DSP à 0 K (−273,15 °C) | 0 | | |
+| I.4 Valeur entrée dans *S/N Signal Amplitude* | 0,707 mV (efficace) | | |
+| I.4 SNR | 34,8 dB (37,8 dB si 1 mV efficace) | | |
+
+## II. Vérification du modèle de bruit des AOP {#sec-tp01-modele-aop}
+
+**Montages** [tp-bruit, p. 7, figure II.1] : OPA227 (onglet *Spice Macros* → *Operational Amplifiers*), alimenté en ±5 V, monté en **suiveur** (sortie reliée à l'entrée −), VG1 sur l'entrée + :
+
+- (a) voltmètre VM1 en sortie ;
+- (b) ampèremètre AM1 entre VG1 et l'entrée + ;
+- (c) ampèremètre AM1 dans la liaison sortie → entrée −.
+
+Pour chaque montage, déduire de la simulation la densité spectrale demandée **à 10 kHz** et la comparer à la fiche technique (annexe 1).
+
+::: {.complement}
+Modèle de l'AOP ([chapitre 5](../cours/05-bruit-composants-facteur-bruit.qmd#def-modele-aop)) : AOP sans bruit, générateur de tension $e_n$ en série avec l'entrée +, générateurs de courant $i_{n+}$ et $i_{n-}$ entre chaque entrée et la masse. Chaque montage isole un générateur :
+
+- **(a) $e_n$** : en suiveur, $v_s = v_+$. La source VG1 étant idéale, $i_{n+}$ s'écoule dans VG1 sans créer de tension ; $i_{n-}$ circule dans la liaison de sortie (impédance nulle) sans effet. Il reste $v_s = e_n$ : la sortie donne directement **$e_n$**.
+- **(b) $i_{n+}$** : l'entrée + est reliée à VG1 (impédance nulle) à travers l'ampèremètre : tout le courant $i_{n+}$ passe par AM1. $e_n$ ne crée aucun courant (impédance d'entrée infinie).
+- **(c) $i_{n-}$** : le courant $i_{n-}$ est fourni par la sortie de l'AOP à travers la liaison sortie → entrée −, donc par AM1.
+
+**Valeurs attendues à 10 kHz** (bruit blanc, au-delà des coins $1/f$) [tp-bruit, p. 12-13] :
+
+- $e_n \approx 3\ \mathrm{nV/\sqrt{Hz}}$ (tableau : 3 nV/√Hz à 100 Hz et 1 kHz ; courbe plate au-delà de 20 Hz) ;
+- $i_{n+} \approx i_{n-} \approx 0{,}4\ \mathrm{pA/\sqrt{Hz}}$ (tableau : 0,4 pA/√Hz à 1 kHz ; la courbe, en fA/√Hz, se stabilise vers 400-450 fA/√Hz au-dessus de 1 kHz).
+
+En DSP : $\overline{e_n^2} = 9 \times 10^{-18}\ \mathrm{V^2/Hz}$, $\overline{i_n^2} = 1{,}6 \times 10^{-25}\ \mathrm{A^2/Hz}$. **Unité** : en (b) et (c), TINA affiche des V/√Hz, mais ce sont des **A/√Hz** [tp-bruit, p. 7].
+
+Un tracé de 1 Hz à 1 MHz permet aussi de retrouver les **coins $1/f$** (vers 3 Hz pour $e_n$, quelques centaines de Hz pour $i_n$) et de les comparer à la courbe de l'annexe.
+:::
+
+::: {.a-verifier #av-tp01-legende-figure-ii1}
+**Source** [tp-bruit, p. 7, légende de la figure II.1] : « la caractérisation du générateur de tension de bruit in+(f) (b) la caractérisation du générateur de tension de bruit in-(f) (c) ».
+
+**Problème** : $i_{n+}$ et $i_{n-}$ sont des générateurs de **courant** de bruit, comme l'écrivent les questions II.2 et II.3 et le cours ([modèle de l'AOP](../cours/05-bruit-composants-facteur-bruit.qmd#def-modele-aop)).
+
+**Proposition** : lire « générateur de **courant** de bruit $i_{n+}(f)$ (b) » et « générateur de **courant** de bruit $i_{n-}(f)$ (c) ».
+:::
+
+### Trame du CR — partie II {#sec-tp01-cr-aop}
+
+| Grandeur (à 10 kHz) | Fiche technique (prévision) | Simulation | Écart, commentaire |
+|---|---|---|---|
+| II.1 $e_n$ (montage a) | ≈ 3 nV/√Hz | | |
+| II.2 $i_{n+}$ (montage b) | ≈ 0,4 pA/√Hz (affiché en « V/√Hz ») | | |
+| II.3 $i_{n-}$ (montage c) | ≈ 0,4 pA/√Hz | | |
+| Coin $1/f$ de $e_n$ (facultatif) | quelques Hz | | |
+| Coin $1/f$ de $i_n$ (facultatif) | quelques centaines de Hz | | |
+
+## III. Bruit des montages amplificateurs à AOP {#sec-tp01-amplificateurs}
+
+**Montage inverseur** [tp-bruit, p. 9, figure III.1(a)] : VG1 → $R_1$ → entrée −, $R_2$ de la sortie à l'entrée −, $R_3$ de l'entrée + à la masse ($R_3$ réduit l'offset ; **prise nulle dans cette partie**), OPA227 sous ±5 V, voltmètre en sortie. Cahier des charges : résistance d'entrée 1 kΩ ; gain en tension dans la bande passante : 100.
+
+**III.1** Calculer $R_1$ et $R_2$.
+
+::: {.complement}
+Pour l'inverseur, l'entrée − est une masse virtuelle : la résistance d'entrée vaut $R_1$, et le gain $-R_2/R_1$.
+
+$$R_1 = R_{in} = 1\ \mathrm{k\Omega}, \qquad \frac{R_2}{R_1} = 100 \ \Rightarrow\ R_2 = 100\ \mathrm{k\Omega}.$$
+:::
+
+**III.2** Simuler la fonction de transfert ; en déduire la bande passante à −3 dB et le produit gain-bande ; comparer à la fiche technique.
+
+::: {.complement}
+L'AOP à un pôle dominant donne un montage du 1^er^ ordre dont la fréquence de coupure est fixée par le **gain de bruit** $1 + R_2/R_1 = 101$ (inverse du taux de retour $\beta = R_1/(R_1 + R_2)$) :
+
+$$f_{-3dB} = \frac{GBW}{1 + R_2/R_1} = \frac{8\ \mathrm{MHz}}{101} = 79{,}2\ \mathrm{kHz}.$$ {#eq-tp01-bande-inverseur}
+
+Produit déduit de la simulation : $|G| \times f_{-3dB} = 100 \times 79{,}2\ \mathrm{kHz} = 7{,}92$ MHz, ou exactement 8 MHz avec le gain de bruit (101). Fiche technique : $GBW = 8$ MHz (tableau) ; la courbe de gain en boucle ouverte croise 0 dB un peu au-delà (vers 10 MHz) : une bande simulée entre 80 et 100 kHz reste cohérente.
+:::
+
+**III.3** Valeur efficace du bruit en sortie si les résistances étaient sans bruit.
+
+::: {.complement}
+Schéma équivalent en bruit comme au [TD, exercice 3](../td/td01-bruit.qmd#sec-td-ex3) (VG1 idéale court-circuitée). Seuls restent les générateurs de l'AOP ; DSP de sortie dans la bande :
+
+$$\overline{v_s^2}(f)\Big|_{AOP} = \overline{e_n^2}\left(1 + \frac{R_2}{R_1}\right)^2 + \overline{i_{n-}^2}\,R_2^2 \quad (\overline{i_{n+}^2}\,R_3^2 = 0 \text{ car } R_3 = 0).$$ {#eq-tp01-dsp-aop-inverseur}
+
+Valeurs : $e_n$ : $(3 \times 101\ \mathrm{nV})^2 = 9{,}18 \times 10^{-14}\ \mathrm{V^2/Hz}$ (303 nV/√Hz) ; $i_{n-}R_2 = 40\ \mathrm{nV/\sqrt{Hz}}$, soit $1{,}6 \times 10^{-15}\ \mathrm{V^2/Hz}$, négligeable.
+
+**Bande de bruit.** Toutes les contributions sont filtrées par le même 1^er^ ordre à $f_c = 79{,}2$ kHz. Intégré de 1 Hz à 1 MHz (et non jusqu'à l'infini), le carré du module donne
+
+$$B = f_c\left[\arctan\frac{10^6}{f_c} - \arctan\frac{1}{f_c}\right] = 118\ \mathrm{kHz}.$$ {#eq-tp01-bande-bruit-inverseur}
+
+(Jusqu'à l'infini, on retrouverait la [bande équivalente d'un 1^er^ ordre](../cours/04-bruit-outils-types.qmd#eq-bnoise-ordre1), $\frac{\pi}{2}f_c = 124$ kHz.)
+
+D'où $V_{eff} = \sqrt{9{,}18 \times 10^{-14} \times 1{,}18 \times 10^5} \approx$ **104 µV** pour $e_n$ seul, **105 µV** avec $i_{n-}$ (calcul complet, avec les bruits en $1/f$ : 105 µV).
+
+**Sous TINA** : les résistances ne peuvent pas être rendues « sans bruit » simplement ; les mettre à **0 K** (−273,15 °C, comme en I.3) en gardant l'AOP à 300 K.
+:::
+
+**III.4** Valeur efficace du bruit total en sortie à 300 K.
+
+::: {.complement}
+On ajoute les résistances ($R_1$ amplifiée comme le signal, $R_2$ en sortie avec un gain 1) :
+
+$$\overline{v_s^2}(f) = 4kTR_1\left(\frac{R_2}{R_1}\right)^2 + 4kTR_2 + \overline{e_n^2}\left(1 + \frac{R_2}{R_1}\right)^2 + \overline{i_{n-}^2}R_2^2$$ {#eq-tp01-dsp-inverseur}
+
+$$= (1{,}657 + 0{,}017 + 0{,}918 + 0{,}016) \times 10^{-13} = 2{,}61 \times 10^{-13}\ \mathrm{V^2/Hz} \quad (511\ \mathrm{nV/\sqrt{Hz}}).$$
+
+$$V_{eff} = \sqrt{2{,}61 \times 10^{-13} \times 1{,}18 \times 10^5} \approx \mathbf{176\ \mu V}.$$
+
+Répartition (@fig-tp01-contributions) : $R_1$ 64 %, $e_n$ 35 %, $R_2$ et $i_{n-}$ moins de 1 % chacun. On retrouve la conclusion du TD : **$R_1$ et $e_n$** dominent. La DSP remonte un peu sous 10 Hz (bruit en $1/f$ de $e_n$ et $i_n$), sans effet visible sur la valeur efficace.
+:::
+
+**III.5** Valeur efficace $E$ du signal d'entrée pour un SNR en sortie d'au moins 40 dB à 300 K. TINA calcule le SNR à l'endroit du voltmètre : il faut entrer la valeur efficace du signal **de sortie**.
+
+::: {.complement}
+$40\ \mathrm{dB} \Leftrightarrow SNR = 10^4$ en puissance, soit un rapport 100 en valeurs efficaces :
+
+$V_{s,eff} \ge 100 \times 176\ \mathrm{\mu V} = 17{,}6$ mV, d'où
+
+$$E = \frac{V_{s,eff}}{|G|} \ge \frac{17{,}6\ \mathrm{mV}}{100} = 176\ \mathrm{\mu V},$$ {#eq-tp01-signal-minimal}
+
+soit **$E \ge 176$ µV efficaces** (environ 250 µV crête). Dans TINA, entrer **17,6 mV** dans *S/N Signal Amplitude* et vérifier qu'on lit 40 dB ; si la simulation donne un bruit différent, refaire le calcul avec la valeur simulée ($E = V_{n,eff}$ simulée, puisque $100/|G| = 1$).
+:::
+
+**III.6** Montage **non inverseur** [tp-bruit, p. 9, figure III.1(b)] : VG1 sur l'entrée +, $R_3$ de l'entrée + à la masse, $R_1$ de l'entrée − à la masse, $R_2$ de la sortie à l'entrée −. Même cahier des charges ; valeur efficace du bruit en sortie à 300 K ?
+
+::: {.complement}
+**Dimensionnement** (choix par défaut, l'énoncé ne précise pas) : la résistance d'entrée est celle vue par VG1, c'est-à-dire $R_3$ en parallèle avec l'entrée de l'AOP ($10^9\ \Omega$ en mode commun) : $R_3 = 1\ \mathrm{k\Omega}$. Gain $1 + R_2/R_1 = 100$ : on garde $R_1 = 1\ \mathrm{k\Omega}$, d'où $R_2 = 99\ \mathrm{k\Omega}$.
+
+**Bruit.** VG1 idéale court-circuite $R_3$ : ni le bruit de $R_3$ ni $i_{n+}$ n'atteignent la sortie. Il reste
+
+$$\overline{v_s^2}(f) = \overline{e_n^2}\left(1 + \frac{R_2}{R_1}\right)^2 + 4kTR_1\left(\frac{R_2}{R_1}\right)^2 + 4kTR_2 + \overline{i_{n-}^2}R_2^2,$$
+
+la **même expression** qu'en @eq-tp01-dsp-inverseur, avec un gain de bruit de 100 au lieu de 101 ($f_{-3dB} = 8\ \mathrm{MHz}/100 = 80$ kHz). Résultat : $V_{eff} \approx$ **175 µV**, pratiquement identique à l'inverseur.
+
+**Conclusion à tirer** : à gain égal et avec les mêmes $R_1$ et $R_2$, les deux montages ont le même bruit de sortie. Mais le non-inverseur a l'avantage que sa résistance d'entrée ne dépend pas de $R_1$ : on peut réduire $R_1$ et $R_2$ (par exemple $R_1 = 100\ \Omega$, $R_2 = 9{,}9\ \mathrm{k\Omega}$), ce qui divise par 10 la contribution de $R_1$ : $V_{eff} \approx 113$ µV, dominé alors par $e_n$. Pour l'inverseur, $R_1$ est imposée par la résistance d'entrée.
+:::
+
+![Racine de la DSP de bruit en sortie des amplificateurs inverseurs de gain 100 du TP, prévue avec le modèle de l'OPA227 de l'annexe ($e_n = 3\ \mathrm{nV/\sqrt{Hz}}$, $i_n = 0{,}4\ \mathrm{pA/\sqrt{Hz}}$, $GBW = 8$ MHz). III : sans filtre, coupure à 79 kHz. IV, filtre 1 : $C_2$ en parallèle sur $R_2$ ; au-delà de quelques centaines de kHz, la DSP remonte vers un plancher, car $e_n$ et le bruit de $R_3$ voient un gain de bruit qui tend vers 1. IV, filtre 2 : filtre $R_4C$ passif en sortie, sans plancher. Calcul de Claude (Complément).](../figures/tp01-dsp-sortie.svg){#fig-tp01-dsp-sortie}
+
+### Trame du CR — partie III {#sec-tp01-cr-amplificateurs}
+
+| Grandeur | Prévision | Simulation | Commentaire |
+|---|---|---|---|
+| III.1 $R_1$ ; $R_2$ | 1 kΩ ; 100 kΩ | | |
+| III.2 Gain dans la bande | 100 (40 dB), déphasage 180° | | |
+| III.2 $f_{-3dB}$ | 79,2 kHz (80 à 100 kHz selon le modèle) | | |
+| III.2 $GBW = \lvert G\rvert \cdot f_{-3dB}$ | 7,9 à 8 MHz (fiche : 8 MHz) | | |
+| III.3 Bruit efficace, résistances à 0 K | 105 µV | | |
+| III.4 Racine de DSP en sortie, à 1 kHz | 511 nV/√Hz | | |
+| III.4 Bruit efficace total, 300 K | 176 µV | | |
+| III.5 $V_{s,eff}$ entrée dans TINA ; SNR lu | 17,6 mV ; 40 dB | | |
+| III.5 $E$ minimal (efficace) | 176 µV | | |
+| III.6 $R_1$ ; $R_2$ ; $R_3$ (non inverseur) | 1 kΩ ; 99 kΩ ; 1 kΩ | | |
+| III.6 $f_{-3dB}$ | 80 kHz | | |
+| III.6 Bruit efficace total, 300 K | 175 µV | | |
+
+## IV. Bruit dans un filtre passe-bas du 1^er^ ordre {#sec-tp01-filtrage}
+
+**But** [tp-bruit, p. 11] : étudier l'effet de la bande passante sur la VQM, sur deux versions d'un inverseur à OPA227 (±5 V). Cahier des charges : résistance d'entrée 1 kΩ ; gain dans la bande 100 ; offset de sortie minimisé ($R_3 = R_1$) ; bande passante à −3 dB : 1 kHz. **Simuler jusqu'à 1 MHz** (au-delà, réponse non cohérente du simulateur).
+
+- **Filtre 1** (figure IV.1(a)) : condensateur en parallèle sur $R_2$, $R_3$ de l'entrée + à la masse.
+- **Filtre 2** (figure IV.1(b)) : inverseur sans condensateur, suivi d'un filtre passif $R_4$ (10 kΩ) en série et d'un condensateur vers la masse, voltmètre aux bornes du condensateur.
+
+::: {.a-verifier #av-tp01-nom-condensateur}
+**Source** [tp-bruit, p. 11] : le texte demande « R1, R2 et C2 » (IV.1) puis « R1, R2, R4 (10K) et C2 » (IV.3) ; sur les deux schémas de la figure IV.1, le condensateur est étiqueté **C1**.
+
+**Problème** : contradiction de nom entre le texte et la figure (dans les deux montages, il n'y a qu'un condensateur).
+
+**Proposition** : le « $C_2$ » du texte désigne le condensateur étiqueté C1 sur chaque schéma. Cette page suit le texte : $C_2$ (filtre 1) et $C$ (filtre 2).
+:::
+
+**IV.1** Calculer $R_1$, $R_2$ et $C_2$ (filtre 1) ; saisir et vérifier le dimensionnement.
+
+::: {.complement}
+$R_1 = 1\ \mathrm{k\Omega}$ et $R_2 = 100\ \mathrm{k\Omega}$ comme en III ; $R_3 = R_1 = 1\ \mathrm{k\Omega}$ (cahier des charges). Le gain devient $-Z_2/R_1$ avec $Z_2 = R_2 \parallel C_2$ : un 1^er^ ordre de coupure $1/(2\pi R_2C_2)$ :
+
+$$C_2 = \frac{1}{2\pi R_2 f_{-3dB}} = \frac{1}{2\pi \times 10^5 \times 10^3} = 1{,}59\ \mathrm{nF}.$$ {#eq-tp01-c2}
+
+Simulation attendue : 40 dB dans la bande, $f_{-3dB} \approx$ **988 Hz** (le pôle de l'AOP à 79 kHz retire un peu plus de 1 %).
+
+**Remarque sur $R_3$.** L'offset dû aux courants de polarisation est annulé quand les deux entrées voient la même résistance continue : $R_3 = R_1 \parallel R_2 = 990\ \Omega$. L'énoncé arrondit à $R_3 = R_1$ (1 % d'écart, sans conséquence sur le bruit : 26,4 au lieu de 26,5 µV).
+:::
+
+**IV.2** Valeur efficace du bruit en sortie à 300 K (filtre 1).
+
+::: {.complement}
+Deux nouveautés par rapport à III : $R_3$ n'est plus nulle (son bruit $4kTR_3$ et $i_{n+}R_3$ s'ajoutent à $e_n$, avec le même gain), et le gain de bruit $1 + Z_2/R_1$ **ne tend pas vers 0** en haute fréquence mais vers **1**.
+
+- **Dans la bande** (DSP plate), avec $G = R_2/R_1 = 100$ :
+$$4kTR_1 G^2 + 4kTR_2 + \left(\overline{e_n^2} + 4kTR_3\right)(1 + G)^2$$
+$$= (1{,}66 + 0{,}02 + 2{,}61) \times 10^{-13} = 4{,}28 \times 10^{-13}\ \mathrm{V^2/Hz}$$
+(654 nV/√Hz) ; filtrée au 1^er^ ordre à 1 kHz, bande équivalente $\frac{\pi}{2} \times 1\ \mathrm{kHz} = 1{,}57$ kHz : $6{,}7 \times 10^{-10}\ \mathrm{V^2}$.
+- **Plancher haute fréquence** : $\overline{e_n^2} + 4kTR_3 = 2{,}56 \times 10^{-17}\ \mathrm{V^2/Hz}$ (5,1 nV/√Hz, @fig-tp01-dsp-sortie) jusqu'à 1 MHz : $2{,}6 \times 10^{-11}\ \mathrm{V^2}$.
+
+$$V_{eff} \approx \sqrt{6{,}7 \times 10^{-10} + 0{,}26 \times 10^{-10}} \approx \mathbf{26{,}5\ \mu V}$$ {#eq-tp01-bruit-filtre1}
+
+soit **6,6 fois moins** qu'en III (176 µV) : rapport $\approx \sqrt{118\ \mathrm{kHz}/1{,}57\ \mathrm{kHz}} \approx 8{,}7$ sur la bande, réduit par l'ajout du bruit de $R_3$ et par le plancher. Répartition (@fig-tp01-contributions) : $R_3$ 40 %, $R_1$ 37 %, $e_n$ 22 %. Le bruit de $R_3$ est le **prix de la compensation d'offset** : un condensateur en parallèle sur $R_3$ le filtrerait sans changer l'offset (non demandé).
+:::
+
+**IV.3** Filtre 2 : calculer $R_1$, $R_2$, $R_4$ (10 kΩ) et $C_2$ ; saisir et vérifier par simulation.
+
+::: {.complement}
+Inverseur : $R_1 = 1\ \mathrm{k\Omega}$, $R_2 = 100\ \mathrm{k\Omega}$, $R_3 = 1\ \mathrm{k\Omega}$ ; filtre passif chargé par le voltmètre seul (impédance infinie), donc gain 100 conservé :
+
+$$C = \frac{1}{2\pi R_4 f_{-3dB}} = \frac{1}{2\pi \times 10^4 \times 10^3} = 15{,}9\ \mathrm{nF}.$$ {#eq-tp01-c-filtre2}
+
+Simulation attendue : 40 dB, $f_{-3dB} \approx$ **1,00 kHz** (le pôle de l'inverseur à 79 kHz est négligeable). Attention : le moindre appareil branché en sortie chargerait le filtre (impédance de sortie 10 kΩ) ; ce n'est pas le cas en simulation.
+:::
+
+**IV.4** Nouvelle valeur efficace du bruit en sortie à 300 K.
+
+::: {.complement}
+Le filtre passif coupe **toutes** les sources de l'amplificateur au-dessus de 1 kHz, sans plancher (@fig-tp01-dsp-sortie). Il ajoute le bruit de $R_4$, filtré par $C$ : sa VQM vaut $kT/C$ (résultat indépendant de $R_4$) :
+
+$$\frac{kT}{C} = \frac{4{,}14 \times 10^{-21}}{15{,}9 \times 10^{-9}} = 2{,}6 \times 10^{-13}\ \mathrm{V^2} \ \ (0{,}51\ \mathrm{\mu V}),$$
+
+négligeable. Total : $\sqrt{6{,}7 \times 10^{-10}} \approx$ **26,0 µV**.
+
+**Comparaison des deux filtres** : le filtre 2 supprime le plancher du filtre 1, mais le gain est faible **jusqu'à 1 MHz** (26,5 → 26,0 µV, 2 %), car le plancher (5,1 nV/√Hz) est environ 130 fois plus bas, en racine de DSP, que le niveau dans la bande (654 nV/√Hz). Il pèserait davantage si l'on intégrait plus loin : jusqu'à 10 MHz, le filtre 1 donnerait environ 29 µV (le plancher s'étend jusqu'au $GBW$ de l'AOP), le filtre 2 toujours 26 µV. Message du TP : **c'est la bande passante qui fixe la VQM** ; limiter la bande au strict nécessaire (×6,6 de bruit efficace en moins ici), et de préférence par un filtre placé **après** l'amplificateur.
+:::
+
+![Part de chaque source dans la VQM de bruit en sortie (intégrée de 1 Hz à 1 MHz) et valeur efficace totale, pour l'inverseur de la partie III et les deux filtres de la partie IV. Même modèle que la @fig-tp01-dsp-sortie. Calcul de Claude (Complément).](../figures/tp01-contributions.svg){#fig-tp01-contributions}
+
+### Trame du CR — partie IV {#sec-tp01-cr-filtrage}
+
+| Grandeur | Prévision | Simulation | Commentaire |
+|---|---|---|---|
+| IV.1 $R_1$ ; $R_2$ ; $R_3$ ; $C_2$ | 1 kΩ ; 100 kΩ ; 1 kΩ ; 1,59 nF | | |
+| IV.1 Gain dans la bande ; $f_{-3dB}$ | 40 dB ; 988 Hz | | |
+| IV.2 Racine de DSP à 10 Hz / 1 MHz | ≈ 750 nV/√Hz / 5,1 nV/√Hz | | |
+| IV.2 Bruit efficace total, 300 K | 26,5 µV | | |
+| IV.3 $R_1$ ; $R_2$ ; $R_3$ ; $R_4$ ; $C$ | 1 kΩ ; 100 kΩ ; 1 kΩ ; 10 kΩ ; 15,9 nF | | |
+| IV.3 Gain dans la bande ; $f_{-3dB}$ | 40 dB ; 1,00 kHz | | |
+| IV.4 Bruit efficace total, 300 K | 26,0 µV | | |
+| Rapport III / IV (bruit efficace) | ≈ 6,6 | | |
+
+## Synthèse pour la conclusion du CR {#sec-tp01-synthese}
+
+::: {.complement}
+- Le bruit thermique d'une résistance est **blanc** et proportionnel à $T$ : $\sqrt{4kTR}$ = 12,9 nV/√Hz pour 10 kΩ à 300 K ; la valeur efficace croît comme la racine de la bande.
+- Le modèle de bruit d'un AOP (un générateur $e_n$, deux générateurs $i_n$) se vérifie par trois montages simples, chacun isolant un générateur.
+- Dans un amplificateur, le bruit de sortie est fixé par le **gain de bruit** $1 + R_2/R_1$ (pour $e_n$ et la résistance de l'entrée +), par $R_1$ (amplifiée comme le signal) et par la **bande passante**. À gain 100 avec $R_1$ = 1 kΩ, $R_1$ et $e_n$ dominent ; inverseur et non-inverseur sont équivalents à résistances égales.
+- Réduire la bande de 79 kHz à 1 kHz divise le bruit efficace par environ 6,6 ; un filtre passif en sortie évite le plancher dû au gain de bruit unitaire du filtre actif.
+:::
