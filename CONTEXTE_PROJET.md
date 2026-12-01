@@ -6,7 +6,7 @@
 > Phrase de démarrage type :
 > « Lis `CONTEXTE_PROJET.md`, `conventions.md` et `ETAT_PROJET.md`, puis reprends le projet à partir de son état actuel. »
 >
-> Dernière mise à jour : 25 octobre 2026 (site publié sur GitHub Pages, accès public).
+> Dernière mise à jour : 1er décembre 2026 (règle Git pour Claude Code, § 15.1 ; « État actuel » mis à jour). Précédente : 25 octobre 2026 (site publié sur GitHub Pages, accès public).
 
 ---
 
@@ -832,6 +832,7 @@ Chapitre 2 : 61 cartes (`flashcards/02-communication-sans-bruit.yml`, 7 octobre 
 Chapitre 3 : 56 cartes (`flashcards/03-dsp-signaux-codes-en-ligne.yml`, 7 octobre 2026).
 Chapitre 1 : 12 cartes (`flashcards/01-introduction.yml`, 7 octobre 2026).
 Chapitre 4 : 57 cartes (`flashcards/04-transmission-presence-bruit.yml`, 7 octobre 2026).
+Chapitres 5 et 6 : 23 et 27 cartes (validation déléguée, 21 novembre 2026).
 
 ---
 
@@ -1034,13 +1035,16 @@ Tous ont été générés **avant** la méthode Bristol. Ils sont à considérer
 - [x] Flashcards du chapitre de test (61 cartes, 7 octobre 2026)
 - [x] Chapitre 3 : rédigé, vérifié, validé, flashcards (56 cartes, 7 octobre 2026)
 - [x] Chapitres 1 et 4 : rédigés, vérifiés, validés, flashcards (12 et 57 cartes, 7 octobre 2026)
+- [x] Chapitres 5 et 6 : rédigés, validation déléguée, flashcards (23 et 27 cartes, 21 novembre 2026)
 
 ## Matières du S7
 - [x] 16 matières mises en place (fiches, inventaires, plans proposés), 19 octobre 2026
-- [ ] Plans proposés à valider par Armand
+- [x] Plans proposés adoptés (19 novembre 2026) ; tous les cours ayant une source rédigés jusqu'aux flashcards (19 et 21 novembre 2026, validation déléguée)
+- [ ] Matières de TP ou de projet (AUTO2, EANA4, NUME3, PROJ1, TSIG2, TSIG3) : pages de TP, fiches et annales au fil des séances
 
 ## Prochaines étapes
-1. Réviser les cartes des chapitres 1 à 4 avec `quarto preview` (http://localhost:4848/revision/) et signaler les cartes à reprendre.
-2. Écrire `scripts/verifier.py` (vérifications de `architecture.md` § 7).
-3. Analyse du chapitre suivant de TS227 (chapitre 5, transmission sur fréquence porteuse).
-4. Avant toute publication : accès réservé, accord des enseignants, page « À propos », export et import de la progression.
+Le détail des tâches en cours est dans `ETAT_PROJET.md` § 3 et `TODO.md`.
+1. Armand : trancher les blocs *À vérifier* ouverts des pages de TP (EANA4, EANA2) et des annales, relire les cours à validation déléguée.
+2. Armand : contrôler le rendu et les cartes avec `quarto preview` (http://localhost:4848/revision/), puis push.
+3. Écrire `scripts/verifier.py` (vérifications de `architecture.md` § 7).
+4. Avant d'ouvrir le site à la promo : accès réservé, accord des enseignants, page « À propos », export et import de la progression.

@@ -2,7 +2,16 @@
 
 > Tâches concrètes, classées par priorité. Cocher puis reporter dans `ETAT_PROJET.md` en fin de session.
 >
-> Dernière mise à jour : 19 octobre 2026 (archive 2A redistribuée, 14 matières du S7 mises en place).
+> Dernière mise à jour : 1er décembre 2026 (tâches faites cochées d'après `ETAT_PROJET.md` ; section « En cours » ajoutée). Précédente : 19 octobre 2026 (archive 2A redistribuée, 14 matières du S7 mises en place).
+
+## En cours (décembre 2026) — à faire par Armand
+
+- [ ] **EANA4, examen de TP sur paillasse** : relire `fiches/fiche-revision-examen-tp.qmd` et les pages des TP 1 à 3, trancher les 8 blocs ouverts (`av-tp1-pertes-blocage`, `av-tp1-palier-miller`, `av-tp2-mu0-theorique`, `av-tp2-methode-bp`, `av-tp2-ze1-theorique`, `av-tp3-fcb`, `av-tp3-coss`, `av-fr-rs-tp5`) ; noter la date de l'examen.
+- [ ] **EANA2, TP bruit** : relire la page, remplir les colonnes *Simulation* en séance, trancher les 3 blocs *À vérifier*.
+- [ ] **TSIG3** : confirmer l'intitulé et l'enseignant, relire les pages des TP 6 et 13, vérifier que les `.mlx` s'ouvrent dans MATLAB, remplir les colonnes *Obtenu* ; ajouter `is_gray` à son `cstl_psk.m` et écrire `canal_awgn.m`.
+- [ ] **EANA4, TP 4/5 et 5/4** : trancher les 5 blocs *À vérifier* (relever $L_1$, $C_3$, $C_4$ sur la maquette).
+- [ ] Relire les cours à validation déléguée (blocs tranchés et *Compléments* en priorité) ; confirmer la nature des pages manuscrites d'AUTO1 (p. 71-91) ; décider pour EANA1 ch. 2-5.
+- [ ] Contrôler le rendu avec `quarto preview`, puis push.
 
 ## Priorité 1 — Avant le premier chapitre
 
@@ -60,13 +69,13 @@
 
 - [x] Mise en place : sources triées (`sources/eana3/`), arborescence, fiche matière, `_quarto.yml`, accueil, paquet vide, inventaire et plan (7 octobre 2026).
 - [x] Q1 de l'inventaire : notes `notes-2023` et `tableau-2020` = sources externes, pas celles d'Armand (7 octobre 2026).
-- [ ] **Armand** : confirmer la présentation des notes externes (blocs `.notes` avec citation de la source, ou étiquette distincte « Notes externes ») et, si tu le sais, l'auteur de `tableau-2020` (tableau de F. Rivet ?).
+- [x] **Armand** : confirmer la présentation des notes externes (blocs `.notes` avec citation de la source, ou étiquette distincte « Notes externes ») et, si tu le sais, l'auteur de `tableau-2020` (tableau de F. Rivet ?). *Présentation tranchée le 8 octobre 2026 (classe `.notes-externes`) ; auteur de `tableau-2020` toujours inconnu.*
 - [ ] **Armand** : fournir tes notes de 2026-2027 dès que tu les as (une par séance, `notes/AAAA-MM-JJ.pdf`).
 - [ ] **Armand** : revoir le plan en 5 chapitres et les choix par défaut (inventaire § 4 et § 7), dont le nommage des jeux de notes non datés (à inscrire ensuite dans `conventions.md` § 2).
 - [ ] Fournir si possible : tes notes de 2026-2027, une version 2026 du support, les énoncés manquants (TD « amplificateur à contre-réaction », TD « mode commun », annale 2017-2018).
 - [ ] Contrôler avec `quarto preview` la barre latérale EANA3, la fiche matière et le paquet vide dans l'application.
 - [x] Chapitre 1 : analyse, rédaction, figures (8 octobre 2026) ; statut `redige`.
-- [ ] **Armand** : répondre aux 7 questions du rapport du chapitre 1 (§ 14), puis vérification (étape 6) et validation.
+- [x] **Armand** : répondre aux 7 questions du rapport du chapitre 1 (§ 14), puis vérification (étape 6) et validation (blocs traités le 18 octobre 2026).
 - [x] Chapitre 2 : analyse, rédaction, figures, TD 1 (8 octobre 2026) ; statut `redige` ; aucune question bloquante (2 demandes non bloquantes, rapport § 14).
 - [x] Chapitre 3 : analyse, rédaction, figures, exercices guidés et 4 TD (8 octobre 2026) ; statut `redige` ; 2 questions (rapport § 14).
 - [ ] **Armand** : relire en priorité les solutions proposées des TD du chapitre 3 (aucun corrigé dans les sources) ; fournir les corrigés officiels s'ils existent.
@@ -74,27 +83,29 @@
 - [ ] **Armand** : relire les solutions proposées du TD 6 et du sujet 2021 (chapitre 4, sans corrigé) ; signaler si le cours 2026-2027 traite les classes A, B et C.
 - [x] Chapitre 5 : analyse, rédaction, 9 figures, TD 5, sujet Brokaw 2025 (partie Deval), sujet 2026 (8 octobre 2026) ; statut `redige` ; 3 questions (rapport § 14).
 - [ ] **Armand** : relire les solutions proposées du chapitre 5 (TD 5 version SOI, Brokaw, générateur de courant : aucun corrigé) ; confirmer ce que l'enseignant appelle « bandgap fractionnaire ».
-- [ ] Après les réponses d'Armand : vérification (étape 6) et flashcards des chapitres 1 à 5 ; contrôle `quarto preview` des 5 chapitres (clair et sombre).
+- [x] Après les réponses d'Armand : vérification (étape 6) et flashcards des chapitres 1 à 5 (150 cartes, 18 octobre 2026).
+- [ ] Contrôle `quarto preview` des 5 chapitres d'EANA3 (clair et sombre).
 - [ ] Contrôler avec `quarto preview` le rendu du chapitre 1 et des blocs `✎ Notes externes` (clair et sombre).
 
 ## Priorité 2 quinquies — Matières du S7 (archive 2A, 19 octobre 2026)
 
 - [x] Redistribuer `sources/2A.zip` : 413 fichiers rangés dans `sources/<code>/`, copies vérifiées (MD5) ; fiches matières, inventaires et plans proposés des 14 nouvelles matières ; barres latérales, accueil, paquets vides (19 octobre 2026).
 - [x] Contrôler le rendu de l'accueil, des 14 barres latérales et des fiches matières (Claude, Quarto 1.10.19, 19 octobre 2026) ; reste à voir chez Armand : polices et formules.
-- [ ] **Armand** : valider ou corriger les plans proposés (AUTO1 6 ch., AUTO3 4, EAEP1 7, EANA2 5, EARF1 4, NUMC1 6 ; TSIG1 : fait, plan des notes d'Armand) avant l'analyse des premiers chapitres.
+- [x] **Armand** : valider ou corriger les plans proposés (AUTO1 6 ch., AUTO3 4, EAEP1 7, EANA2 5, EARF1 4, NUMC1 6 ; TSIG1 : fait, plan des notes d'Armand) avant l'analyse des premiers chapitres. *Plans adoptés le 19 novembre 2026.*
 - [ ] **Armand** : confirmer deux rattachements par défaut : annales « Initiation aux bruits » (EA222) → EANA2 ; TD VHDL rangés dans NUMC1 (et non NUME3).
 - [ ] **Armand** : fournir le support d'EANA1 (aucun support officiel dans l'archive) et, pour TSIG1, le support de cours s'il existe (seules 6 p. d'illustrations reçues).
 - [ ] **Armand** : compléter les enseignants manquants (EANA1, NUME3, PROJ1).
-- [ ] NUMR1 : établir le plan à partir des deux parties du cours (368 p.) ; décider du sort du paquet hérité `reseaux.json` (question ouverte 6).
+- [x] NUMR1 : établir le plan à partir des deux parties du cours (368 p.) : 7 chapitres (21 novembre 2026).
+- [ ] NUMR1 : décider du sort du paquet hérité `reseaux.json` (question ouverte 6).
 - [ ] TS227 : exploiter les notes externes `notes-2023` (16 p.) dans les chapitres 1 à 4, et les TP 1 à 3 (phase 2).
 - [ ] **Armand** : supprimer `sources/2A.zip` (contenu redistribué).
-- [ ] Choisir l'ordre des matières à traiter ensuite (suggestion : celles dont l'examen arrive en premier).
+- [x] Choisir l'ordre des matières à traiter ensuite : sans objet, tous les cours ayant une source ont été traités (19 et 21 novembre 2026).
 
 ## Priorité 2 sexies — TSIG1 (partiel le 22 octobre 2026)
 
 - [x] Notes d'Armand rangées et transcrites ; 5 chapitres rédigés et vérifiés (statut `verifie`), TD 1 à 3 intégrés (20 octobre 2026).
-- [ ] **Armand** : relire les 5 chapitres et trancher les 30 blocs *À vérifier* (1/4/9/11/5), en priorité `av-phase-moyenne-signe`, `av-phase-lineaire-retard-groupe`, `av-module-passe-tout` et les `av-td-…` (erreurs des corrigés 2023).
-- [ ] Après la relecture : statut `valide`, flashcards définitives (`flashcards/0N-*.yml`, identifiants `tsig1-…`), `scripts/flashcards.py`, retrait du paquet provisoire `tsig1-partiel.json` (préfixe `tsig1p-` réservé).
+- [x] **Armand** : relire les 5 chapitres et trancher les 30 blocs *À vérifier* (1/4/9/11/5), en priorité `av-phase-moyenne-signe`, `av-phase-lineaire-retard-groupe`, `av-module-passe-tout` et les `av-td-…` (erreurs des corrigés 2023). *Tranchés ou levés sur délégation le 21 novembre 2026.*
+- [x] Après la relecture : statut `valide`, flashcards définitives (`flashcards/0N-*.yml`, identifiants `tsig1-…`), `scripts/flashcards.py`, retrait du paquet provisoire `tsig1-partiel.json` (préfixe `tsig1p-` réservé). *Fait le 21 novembre 2026 (84 cartes) ; le fichier `tsig1-partiel.json` est conservé, supprimable par Armand.*
 - [ ] Contrôler le rendu des 5 chapitres avec `quarto preview` (formules, clair et sombre).
 - [x] Annales : 9 sujets corrigés en images découpées par question (20 octobre 2026), dont le corrigé 2022-2023.
 - [ ] **Armand** : relire les corrigés des annales et trancher les 11 blocs `av-ann…` (notamment `av-ann13-pulsation-3pi4`, `av-ann22-gain-conception`).

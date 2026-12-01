@@ -4,7 +4,7 @@
 > À lire avec `CONTEXTE_PROJET.md` (le *pourquoi*) et `ETAT_PROJET.md` (l'état du projet).
 > Ces conventions s'appliquent à **toutes les matières**. Ce qui est propre à une matière (notations, convention de la TF…) va dans sa fiche matière, pas ici.
 >
-> Dernière mise à jour : 28 octobre 2026 (refonte complète de la direction artistique, § 13 ; classe `.attention` proposée, § 6).
+> Dernière mise à jour : 1er décembre 2026 (§ 11 : renvoi vers la règle Git de `CONTEXTE_PROJET.md` § 15.1). Précédentes : 31 octobre 2026 (TD corrigés dans des pages à part, § 12) ; 28 octobre 2026 (refonte complète de la direction artistique, § 13 ; classe `.attention` proposée, § 6).
 
 Toute nouvelle convention est **proposée explicitement** avant d'être appliquée, puis ajoutée ici et dans le [journal des conventions](#12-journal-des-conventions).
 
