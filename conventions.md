@@ -375,6 +375,7 @@ Le paquet généré est le **contenu complet** de la matière : ne jamais le mod
 - Messages au format *Conventional Commits*, en anglais : `feat:`, `fix:`, `docs:`, `refactor:`, `chore:`.
 - Portée facultative entre parenthèses : `feat(ts227): add chapter 2`.
 - Un commit = une étape logique. Les sources brutes ne sont jamais commitées (`sources/` est dans `.gitignore`).
+- Qui peut lancer quelles commandes Git (Claude Code ou Cowork) : `CONTEXTE_PROJET.md` § 15.1.
 
 ---
 

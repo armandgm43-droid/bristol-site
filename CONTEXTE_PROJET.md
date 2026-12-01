@@ -712,6 +712,17 @@ refactor: move shared macros to _macros.qmd
 - Une étiquette (tag) par année universitaire permet de retrouver l'état des cours d'une année donnée.
 - Les sources brutes (PDF, scans) ne sont pas versionnées dans un dépôt public.
 
+### 15.1 Qui lance les commandes Git
+
+Règle d'Armand du 1er décembre 2026 (remplace l'interdiction générale) :
+
+| Environnement | Règle |
+|---|---|
+| **Claude Code** (tourne directement sur le PC Windows d'Armand) | **Lecture libre** : `git status`, `git diff`, `git log`. **Commit seulement avec l'accord d'Armand**, après lui avoir proposé le message. **Jamais de push ni d'opération destructrice** (`reset --hard`, `clean`, `push --force`, réécriture d'historique : `rebase`, `commit --amend`, `filter-branch`…) sans son accord explicite. |
+| **Cowork et claude.ai** (accès au dossier par une connexion distante) | **Aucune commande Git**, même en lecture (`git status` compris) : la connexion au dossier ne peut pas supprimer les fichiers `.lock` de Git, qui bloqueraient ensuite le dépôt. Claude propose seulement un message de commit ; c'est Armand qui lance Git. |
+
+Le détail pour Claude Code est repris dans `CLAUDE.md` (§ 2).
+
 ---
 
 ## 16. Gestion des erreurs et vérification
@@ -953,6 +964,7 @@ Tous ont été générés **avant** la méthode Bristol. Ils sont à considérer
 | 2026-10-19 | Les 16 matières du S7 sont dans Bristol (archive 2A redistribuée) ; sources : dossiers `tp/` et `travaux/` (travaux personnels, jamais publiés) ; documents d'un ancien élève en nature `externe` | Centraliser toute l'année ; voir `conventions.md` § 2 et `ETAT_PROJET.md` |
 | 2026-10-31 | Synchronisation de la progression entre appareils par **Supabase** (connexion par lien e-mail, table `bristol_paquets` protégée par RLS, fusion carte par carte, `revision/sync-config.js`) ; `localStorage` reste la copie de travail ; inactive dans la version claude.ai | Choix d'Armand (question 8) : réviser sur PC et téléphone avec la même progression ; Supabase plutôt qu'un Gist pour que la promo puisse aussi s'en servir (`architecture.md` § 6.1) |
 | 2026-10-28 | Refonte complète de l'interface (DA « Bristol 2026 », accueil généré par `scripts/catalogue.ts`, page Annales, contexte et « Pour continuer » sur les chapitres, application de révision en mode concentration) ; quatre catégories et contenus inchangés | Demande d'Armand : rendre Bristol moderne et agréable à utiliser tous les jours (`conventions.md` § 13) |
+| 2026-12-01 | Git : **Claude Code** peut lire (`status`, `diff`, `log`) et commiter avec l'accord d'Armand (message proposé avant) ; ni push ni opération destructrice sans son accord explicite. **Cowork / claude.ai** : aucune commande Git (§ 15.1) | Choix d'Armand : Claude Code tourne directement sur Windows ; la connexion de Cowork ne peut pas supprimer les fichiers `.lock` de Git |
 
 ---
 
