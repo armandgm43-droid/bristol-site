@@ -6,751 +6,876 @@
       "key": "auto1-systeme-dynamique",
       "chap": "Ch. 01 — Introduction, objectifs de la commande et rappels de modélisation",
       "front": "Qu'est-ce qu'un système dynamique, et quelle classe de systèmes étudie le cours AUTO1 ?",
-      "back": "Un système dont le fonctionnement est régi par des **équations différentielles**. Le cours porte sur les systèmes monovariables, linéaires, stationnaires, à temps continu et discret."
+      "back": "Un système dont le fonctionnement est régi par des **équations différentielles**. Le cours porte sur les systèmes monovariables, linéaires, stationnaires, à temps continu et discret.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/01-introduction-modelisation.html#def-systeme-dynamique"
     },
     {
       "key": "auto1-interet-boucle-fermee",
       "chap": "Ch. 01 — Introduction, objectifs de la commande et rappels de modélisation",
       "front": "Quels sont les trois intérêts d'une commande en boucle fermée cités par le cours ?",
-      "back": "Rejeter les perturbations ; stabiliser un système instable en boucle ouverte (lanceur, pendule inversé…) ; contrôler le système malgré les incertitudes."
+      "back": "Rejeter les perturbations ; stabiliser un système instable en boucle ouverte (lanceur, pendule inversé…) ; contrôler le système malgré les incertitudes.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/01-introduction-modelisation.html#sec-objectifs-commande"
     },
     {
       "key": "auto1-boucle-ouverte-perturbation",
       "chap": "Ch. 01 — Introduction, objectifs de la commande et rappels de modélisation",
       "front": "En boucle ouverte, que devient une perturbation de sortie en échelon ?",
-      "back": "Elle se retrouve intégralement sur la sortie : rien ne la corrige, puisque la commande ne dépend pas de la sortie mesurée."
+      "back": "Elle se retrouve intégralement sur la sortie : rien ne la corrige, puisque la commande ne dépend pas de la sortie mesurée.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/01-introduction-modelisation.html#sec-commande-bo"
     },
     {
       "key": "auto1-regulation-asservissement",
       "chap": "Ch. 01 — Introduction, objectifs de la commande et rappels de modélisation",
       "front": "Quelles sont les deux fonctions d'une boucle de commande ?",
-      "back": "**Régulation** : la sortie ne suit pas les perturbations. **Asservissement** : la sortie suit la consigne."
+      "back": "**Régulation** : la sortie ne suit pas les perturbations. **Asservissement** : la sortie suit la consigne.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/01-introduction-modelisation.html#def-regulation-asservissement"
     },
     {
       "key": "auto1-six-specifications",
       "chap": "Ch. 01 — Introduction, objectifs de la commande et rappels de modélisation",
       "front": "Quelles sont les six spécifications du cahier des charges, dans l'ordre du cours ?",
-      "back": "1 rejet des perturbations ; 2 précision statique ; 3 degré de stabilité (premier dépassement) ; 4 rapidité ; 5 saturation ($u \\leq U_{\\max}$) ; 6 filtrage du bruit de commande."
+      "back": "1 rejet des perturbations ; 2 précision statique ; 3 degré de stabilité (premier dépassement) ; 4 rapidité ; 5 saturation ($u \\leq U_{\\max}$) ; 6 filtrage du bruit de commande.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/01-introduction-modelisation.html#tbl-six-specifications"
     },
     {
       "key": "auto1-specification-regulation",
       "chap": "Ch. 01 — Introduction, objectifs de la commande et rappels de modélisation",
       "front": "Parmi les six spécifications, laquelle relève de la fonction régulation ?",
-      "back": "La spécification 1 : que les perturbations influencent le moins possible la sortie, donc soient rejetées le plus rapidement possible. Les cinq autres relèvent de l'asservissement."
+      "back": "La spécification 1 : que les perturbations influencent le moins possible la sortie, donc soient rejetées le plus rapidement possible. Les cinq autres relèvent de l'asservissement.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/01-introduction-modelisation.html#tbl-six-specifications"
     },
     {
       "key": "auto1-degre-liberte",
       "chap": "Ch. 01 — Introduction, objectifs de la commande et rappels de modélisation",
       "front": "Quel est le degré de liberté de l'automaticien pour obtenir les performances du cahier des charges, et de quoi a-t-il besoin pour le régler ?",
-      "back": "Le régulateur $C(p)$. Il faut un modèle du procédé, son étude temporelle et fréquentielle, les fonctions de transfert de la boucle, l'influence de $C(j\\omega)$ sur chaque spécification et une méthodologie de synthèse."
+      "back": "Le régulateur $C(p)$. Il faut un modèle du procédé, son étude temporelle et fréquentielle, les fonctions de transfert de la boucle, l'influence de $C(j\\omega)$ sur chaque spécification et une méthodologie de synthèse.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/01-introduction-modelisation.html#sec-demarche-synthese"
     },
     {
       "key": "auto1-objectif-cours",
       "chap": "Ch. 01 — Introduction, objectifs de la commande et rappels de modélisation",
       "front": "Quel est l'objectif du cours AUTO1 ?",
-      "back": "Apprendre et maîtriser la méthodologie de synthèse d'un régulateur **PIDF** à temps continu et à temps discret."
+      "back": "Apprendre et maîtriser la méthodologie de synthèse d'un régulateur **PIDF** à temps continu et à temps discret.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/01-introduction-modelisation.html#sec-demarche-synthese"
     },
     {
       "key": "auto1-c1-erreur-statique",
       "chap": "Ch. 01 — Introduction, objectifs de la commande et rappels de modélisation",
       "front": "Boucle à retour unitaire avec $C(p) = 1$ et un procédé de gain statique 1 : erreur statique pour un échelon de consigne unité ?",
-      "back": "$\\varepsilon_s = \\dfrac{1}{1 + \\beta_0} = \\dfrac{1}{1 + 1} = 0{,}5$ : la sortie ne rejoint que la moitié de la consigne."
+      "back": "$\\varepsilon_s = \\dfrac{1}{1 + \\beta_0} = \\dfrac{1}{1 + 1} = 0{,}5$ : la sortie ne rejoint que la moitié de la consigne.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/01-introduction-modelisation.html#fig-reponses-boucle-fermee"
     },
     {
       "key": "auto1-depassement-second-ordre",
       "chap": "Ch. 01 — Introduction, objectifs de la commande et rappels de modélisation",
       "front": "Premier dépassement d'un second ordre en fonction de $z$, et condition d'application ?",
-      "back": "$$D_1 = e^{-\\pi z/\\sqrt{1 - z^2}}$$\nRégime oscillant : $0 < z < 1$."
+      "back": "$$D_1 = e^{-\\pi z/\\sqrt{1 - z^2}}$$\nRégime oscillant : $0 < z < 1$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/01-introduction-modelisation.html#eq-second-ordre"
     },
     {
       "key": "auto1-pseudo-pulsation",
       "chap": "Ch. 01 — Introduction, objectifs de la commande et rappels de modélisation",
       "front": "Pseudo-pulsation et instant du premier dépassement d'un second ordre ($0 < z < 1$) ?",
-      "back": "$\\omega_p = \\omega_n\\sqrt{1 - z^2} = 2\\pi/T_p$ ; $t_1 = \\dfrac{\\pi}{\\omega_n\\sqrt{1 - z^2}}$."
+      "back": "$\\omega_p = \\omega_n\\sqrt{1 - z^2} = 2\\pi/T_p$ ; $t_1 = \\dfrac{\\pi}{\\omega_n\\sqrt{1 - z^2}}$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/01-introduction-modelisation.html#eq-second-ordre"
     },
     {
       "key": "auto1-resonance-second-ordre",
       "chap": "Ch. 01 — Introduction, objectifs de la commande et rappels de modélisation",
       "front": "Facteur et pulsation de résonance d'un second ordre, et condition d'existence ?",
-      "back": "$Q = \\dfrac{1}{2z\\sqrt{1 - z^2}}$, $\\omega_r = \\omega_n\\sqrt{1 - 2z^2}$ ; résonance seulement si $z < 1/\\sqrt{2} \\approx 0{,}707$."
+      "back": "$Q = \\dfrac{1}{2z\\sqrt{1 - z^2}}$, $\\omega_r = \\omega_n\\sqrt{1 - 2z^2}$ ; résonance seulement si $z < 1/\\sqrt{2} \\approx 0{,}707$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/01-introduction-modelisation.html#eq-second-ordre"
     },
     {
       "key": "auto1-bo-bf",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Expressions de la boucle ouverte $\\beta(p)$ et de la boucle fermée $H(p)$ en fonction de $C(p)$ et $G(p)$ ?",
-      "back": "$\\beta(p) = C(p)\\,G(p)$ ; $H(p) = \\dfrac{\\beta(p)}{1 + \\beta(p)}$ (retour unitaire)."
+      "back": "$\\beta(p) = C(p)\\,G(p)$ ; $H(p) = \\dfrac{\\beta(p)}{1 + \\beta(p)}$ (retour unitaire).",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#def-boucle-ouverte-fermee"
     },
     {
       "key": "auto1-sortie-globale",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Expression de $S(p)$ en fonction de $E$, $P_u$ et $P_s$ ?",
-      "back": "$$S = \\frac{\\beta}{1 + \\beta}E + \\frac{G}{1 + \\beta}P_u + \\frac{1}{1 + \\beta}P_s$$\n(superposition, système linéaire)."
+      "back": "$$S = \\frac{\\beta}{1 + \\beta}E + \\frac{G}{1 + \\beta}P_u + \\frac{1}{1 + \\beta}P_s$$\n(superposition, système linéaire).",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#eq-sortie-globale"
     },
     {
       "key": "auto1-ft-regulation",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Fonctions régulation $S/P_u$ et $S/P_s$ ?",
-      "back": "$S/P_u = \\dfrac{G}{1 + \\beta}$ ; $S/P_s = \\dfrac{1}{1 + \\beta}$."
+      "back": "$S/P_u = \\dfrac{G}{1 + \\beta}$ ; $S/P_s = \\dfrac{1}{1 + \\beta}$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#sec-ft-sortie"
     },
     {
       "key": "auto1-sensibilite-consigne",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Fonction de sensibilité de la commande par rapport à la consigne ?",
-      "back": "$\\dfrac{U(p)}{E(p)} = \\dfrac{C(p)}{1 + \\beta(p)}$"
+      "back": "$\\dfrac{U(p)}{E(p)} = \\dfrac{C(p)}{1 + \\beta(p)}$",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#eq-sensibilites"
     },
     {
       "key": "auto1-sensibilite-perturbations",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Fonctions de sensibilité $U/P_u$ et $U/P_s$ ?",
-      "back": "$U/P_u = -\\dfrac{CG}{1 + \\beta}$ ; $U/P_s = -\\dfrac{C}{1 + \\beta}$."
+      "back": "$U/P_u = -\\dfrac{CG}{1 + \\beta}$ ; $U/P_s = -\\dfrac{C}{1 + \\beta}$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#eq-sensibilites"
     },
     {
       "key": "auto1-denominateur-commun",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Quel point commun ont toutes les fonctions de transfert de la boucle, et pourquoi est-il important ?",
-      "back": "Le même dénominateur $1 + \\beta(p)$, dont les zéros sont les pôles de la boucle fermée : une seule équation caractéristique décide de la stabilité de toutes."
+      "back": "Le même dénominateur $1 + \\beta(p)$, dont les zéros sont les pôles de la boucle fermée : une seule équation caractéristique décide de la stabilité de toutes.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#sec-ft-sensibilite"
     },
     {
       "key": "auto1-bo-forme-canonique",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Forme canonique de la boucle ouverte utilisée pour l'analyse de la précision, et comportement pour $p \\to 0$ ?",
-      "back": "$\\beta(p) = \\dfrac{\\beta_0}{p^i}\\dfrac{(1 + p/\\omega_{cn1})\\cdots}{(1 + p/\\omega_{cd1})\\cdots}$, avec $i$ intégrations et $\\beta_0$ gain statique de la boucle ouverte ; $\\beta(p) \\sim \\beta_0/p^i$."
+      "back": "$\\beta(p) = \\dfrac{\\beta_0}{p^i}\\dfrac{(1 + p/\\omega_{cn1})\\cdots}{(1 + p/\\omega_{cd1})\\cdots}$, avec $i$ intégrations et $\\beta_0$ gain statique de la boucle ouverte ; $\\beta(p) \\sim \\beta_0/p^i$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#eq-bo-canonique"
     },
     {
       "key": "auto1-erreur-valeur-finale",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Comment calcule-t-on l'erreur en régime permanent ?",
-      "back": "Théorème de la valeur finale : $\\varepsilon_\\infty = \\lim_{p \\to 0} p\\,\\dfrac{1}{1 + \\beta(p)}E(p)$, avec $\\beta \\sim \\beta_0/p^i$."
+      "back": "Théorème de la valeur finale : $\\varepsilon_\\infty = \\lim_{p \\to 0} p\\,\\dfrac{1}{1 + \\beta(p)}E(p)$, avec $\\beta \\sim \\beta_0/p^i$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#eq-erreur-valeur-finale"
     },
     {
       "key": "auto1-erreur-statique-i0",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Erreur statique pour un échelon $e_0$ quand la boucle n'a aucune intégration ?",
-      "back": "$\\varepsilon_s = \\dfrac{e_0}{1 + \\beta_0}$ ; elle est nulle dès qu'il y a une intégration."
+      "back": "$\\varepsilon_s = \\dfrac{e_0}{1 + \\beta_0}$ ; elle est nulle dès qu'il y a une intégration.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#prp-erreurs-permanentes"
     },
     {
       "key": "auto1-erreur-trainage",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Erreur de traînage et retard pour une rampe de pente $e_0$, selon le nombre $i$ d'intégrations ?",
-      "back": "$i = 0$ : infinie ; $i = 1$ : $\\varepsilon_t = e_0/\\beta_0$, retard $T = 1/\\beta_0$ ; $i = 2$ : nulle."
+      "back": "$i = 0$ : infinie ; $i = 1$ : $\\varepsilon_t = e_0/\\beta_0$, retard $T = 1/\\beta_0$ ; $i = 2$ : nulle.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#prp-erreurs-permanentes"
     },
     {
       "key": "auto1-role1-integration",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Qu'est-ce qui assure la précision statique ? (1er rôle de l'action intégrale)",
-      "back": "Le **nombre d'intégrations dans la boucle** : une intégration annule l'erreur statique, deux annulent aussi l'erreur de traînage."
+      "back": "Le **nombre d'intégrations dans la boucle** : une intégration annule l'erreur statique, deux annulent aussi l'erreur de traînage.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#prp-erreurs-permanentes"
     },
     {
       "key": "auto1-rejet-perturbation-sortie",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Condition pour qu'une perturbation de sortie en échelon soit rejetée ?",
-      "back": "Au moins une intégration **dans la boucle**, dans $G(p)$ ou dans $C(p)$ : $\\lim_{p\\to 0}\\dfrac{p_{s0}}{1 + \\beta_0/p^i} = 0 \\iff i \\geq 1$."
+      "back": "Au moins une intégration **dans la boucle**, dans $G(p)$ ou dans $C(p)$ : $\\lim_{p\\to 0}\\dfrac{p_{s0}}{1 + \\beta_0/p^i} = 0 \\iff i \\geq 1$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#sec-rejet-sortie"
     },
     {
       "key": "auto1-rejet-perturbation-commande",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Condition pour qu'une perturbation de commande en échelon soit rejetée ?",
-      "back": "Au moins une intégration **dans le régulateur** $C(p)$ : l'effet résiduel vaut $p_{u0}\\lim_{p\\to 0} p^k/C_0$, nul si $k \\geq 1$."
+      "back": "Au moins une intégration **dans le régulateur** $C(p)$ : l'effet résiduel vaut $p_{u0}\\lim_{p\\to 0} p^k/C_0$, nul si $k \\geq 1$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#eq-rejet-commande"
     },
     {
       "key": "auto1-integration-procede-pu",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Le procédé contient une intégration. Une perturbation de commande en échelon est-elle rejetée avec un régulateur proportionnel ?",
-      "back": "Non : l'intégration du procédé est placée **après** le point d'application de $p_u$. Il reste $v_s(\\infty) = p_{u0}/C_0$ ; il faut une intégration dans $C(p)$."
+      "back": "Non : l'intégration du procédé est placée **après** le point d'application de $p_u$. Il reste $v_s(\\infty) = p_{u0}/C_0$ ; il faut une intégration dans $C(p)$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#prp-rejet-perturbation"
     },
     {
       "key": "auto1-regle-rejet",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Règle générale de rejet d'une perturbation indicielle (2e rôle de l'action intégrale) ?",
-      "back": "Il faut une intégration placée **avant son point d'application**."
+      "back": "Il faut une intégration placée **avant son point d'application**.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#prp-rejet-perturbation"
     },
     {
       "key": "auto1-methodes-stabilite",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Trois méthodes d'étude de la stabilité de la boucle fermée ?",
-      "back": "1 pôles de $H$ (zéros de $1 + \\beta = 0$, à partie réelle négative) ; 2 critère de Routh sur le polynôme de $1 + \\beta$ ; 3 étude de $\\beta(j\\omega)$ par rapport au point critique $-1$ (Bode, Nichols, plan complexe). Les deux premières se compliquent dès l'ordre 3."
+      "back": "1 pôles de $H$ (zéros de $1 + \\beta = 0$, à partie réelle négative) ; 2 critère de Routh sur le polynôme de $1 + \\beta$ ; 3 étude de $\\beta(j\\omega)$ par rapport au point critique $-1$ (Bode, Nichols, plan complexe). Les deux premières se compliquent dès l'ordre 3.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#sec-methodes-stabilite"
     },
     {
       "key": "auto1-point-critique",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Que représente le point critique en boucle ouverte ?",
-      "back": "$\\beta(j\\omega) = -1$, soit $|\\beta(j\\omega)|_\\mathrm{dB} = 0$ et $\\operatorname{Arg}[\\beta(j\\omega)] = -180°$ : solutions de l'équation caractéristique $1 + \\beta = 0$ en régime sinusoïdal."
+      "back": "$\\beta(j\\omega) = -1$, soit $|\\beta(j\\omega)|_\\mathrm{dB} = 0$ et $\\operatorname{Arg}[\\beta(j\\omega)] = -180°$ : solutions de l'équation caractéristique $1 + \\beta = 0$ en régime sinusoïdal.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#sec-methodes-stabilite"
     },
     {
       "key": "auto1-marge-phase",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Définition de la marge de phase et condition de stabilité associée ?",
-      "back": "$M_\\varphi = \\operatorname{Arg}[\\beta(j\\omega_u)] - (-180°)$, à la pulsation au gain unité $\\omega_u$ ($|\\beta(j\\omega_u)| = 1$). Stable si elle existe et est positive."
+      "back": "$M_\\varphi = \\operatorname{Arg}[\\beta(j\\omega_u)] - (-180°)$, à la pulsation au gain unité $\\omega_u$ ($|\\beta(j\\omega_u)| = 1$). Stable si elle existe et est positive.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#eq-marge-phase"
     },
     {
       "key": "auto1-marge-gain",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Définition de la marge de gain ?",
-      "back": "$M_{G\\mathrm{dB}} = 0 - |\\beta(j\\omega_{-180})|_\\mathrm{dB}$, à la pulsation où $\\operatorname{Arg}[\\beta] = -180°$. Stable si elle existe et est positive."
+      "back": "$M_{G\\mathrm{dB}} = 0 - |\\beta(j\\omega_{-180})|_\\mathrm{dB}$, à la pulsation où $\\operatorname{Arg}[\\beta] = -180°$. Stable si elle existe et est positive.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#def-marges"
     },
     {
       "key": "auto1-degre-stabilite",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Que traduit une augmentation des marges de stabilité sur la réponse de la boucle fermée ?",
-      "back": "Un degré de stabilité plus grand : facteur d'amortissement $z$ plus grand, facteur de résonance $Q_\\mathrm{dB}$ et premier dépassement $D_1$ plus faibles."
+      "back": "Un degré de stabilité plus grand : facteur d'amortissement $z$ plus grand, facteur de résonance $Q_\\mathrm{dB}$ et premier dépassement $D_1$ plus faibles.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#sec-degre-stabilite"
     },
     {
       "key": "auto1-d1-marge-phase",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Ordres de grandeur du cours entre premier dépassement et marge de phase ?",
-      "back": "$D_1 = 25\\ \\%$ ↔ $M_\\varphi = 45°$ ; $D_1 = 10\\ \\%$ ↔ $M_\\varphi = 60°$."
+      "back": "$D_1 = 25\\ \\%$ ↔ $M_\\varphi = 45°$ ; $D_1 = 10\\ \\%$ ↔ $M_\\varphi = 60°$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#prp-depassement-marge"
     },
     {
       "key": "auto1-action-marge-phase",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Quelle action du régulateur règle la marge de phase ?",
-      "back": "L'action **avance de phase**, c'est-à-dire l'action dérivée (D)."
+      "back": "L'action **avance de phase**, c'est-à-dire l'action dérivée (D).",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#sec-degre-stabilite"
     },
     {
       "key": "auto1-retard-stabilite",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Quel est l'effet d'un retard pur $e^{-\\tau p}$ dans la boucle sur la marge de phase ?",
-      "back": "Il ne change pas le gain mais retranche $\\tau\\omega_u$ (rad) à l'argument : la marge de phase diminue (TD 2 : de 22° à 12° environ avec $\\tau = 0{,}03$ s)."
+      "back": "Il ne change pas le gain mais retranche $\\tau\\omega_u$ (rad) à l'argument : la marge de phase diminue (TD 2 : de 22° à 12° environ avec $\\tau = 0{,}03$ s).",
+      "ref": "matieres/auto1-commande-systemes-lineaires/td/td02-abaque-nichols.html#sec-td2-black"
     },
     {
       "key": "auto1-wu-bande-passante",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Que fixe-t-on en choisissant la pulsation au gain unité $\\omega_u$ de la boucle ouverte ?",
-      "back": "La bande passante de la boucle fermée ($\\omega_u$ voisine de sa coupure à $-6$ dB, ordre de grandeur), donc la rapidité et le temps de réponse à ±5 %."
+      "back": "La bande passante de la boucle fermée ($\\omega_u$ voisine de sa coupure à $-6$ dB, ordre de grandeur), donc la rapidité et le temps de réponse à ±5 %.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#sec-rapidite"
     },
     {
       "key": "auto1-temps-reponse",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Relation entre temps de réponse à ±5 % et $\\omega_u$, et domaine de validité ?",
-      "back": "$t_r = 3/\\omega_u$, établie pour un second ordre : ordre de grandeur (une action intégrale lente allonge la convergence)."
+      "back": "$t_r = 3/\\omega_u$, établie pour un second ordre : ordre de grandeur (une action intégrale lente allonge la convergence).",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#eq-temps-reponse"
     },
     {
       "key": "auto1-action-rapidite",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Quelle action du régulateur fixe la rapidité ?",
-      "back": "L'action **proportionnelle** : le gain de $C(j\\omega)$ fixe le gain de $\\beta(j\\omega)$, donc $\\omega_u$."
+      "back": "L'action **proportionnelle** : le gain de $C(j\\omega)$ fixe le gain de $\\beta(j\\omega)$, donc $\\omega_u$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#sec-rapidite"
     },
     {
       "key": "auto1-pic-commande",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Pic de commande pour un échelon de consigne $e_0$, et hypothèse utilisée ?",
-      "back": "$u(0^+) = e_0\\lim_{p \\to \\infty} C(p)$ : amplitude de la consigne × gain HF du régulateur. Hypothèse : procédé passe-bas ($G \\to 0$ en HF). Il faut $u_0 < U_{\\max}$."
+      "back": "$u(0^+) = e_0\\lim_{p \\to \\infty} C(p)$ : amplitude de la consigne × gain HF du régulateur. Hypothèse : procédé passe-bas ($G \\to 0$ en HF). Il faut $u_0 < U_{\\max}$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#prp-pic-commande"
     },
     {
       "key": "auto1-pic-commande-demo",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Quel théorème donne le pic de commande, et à partir de quelle fonction de transfert ?",
-      "back": "Le théorème de la valeur initiale, $u_0 = \\lim_{p\\to\\infty} p\\,U(p)$, appliqué à $U = \\dfrac{C}{1 + \\beta}E$ avec $E = e_0/p$ ; on écrit $\\dfrac{C}{1 + CG} = \\dfrac{1}{1/C + G}$."
+      "back": "Le théorème de la valeur initiale, $u_0 = \\lim_{p\\to\\infty} p\\,U(p)$, appliqué à $U = \\dfrac{C}{1 + \\beta}E$ avec $E = e_0/p$ ; on écrit $\\dfrac{C}{1 + CG} = \\dfrac{1}{1/C + G}$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#sec-saturation"
     },
     {
       "key": "auto1-action-filtrage-role",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Pourquoi ajoute-t-on une action de filtrage au régulateur ?",
-      "back": "Pour éviter que le bruit présent sur le signal de commande soit appliqué à l'entrée du procédé : filtrage en hautes fréquences (spécification 6)."
+      "back": "Pour éviter que le bruit présent sur le signal de commande soit appliqué à l'entrée du procédé : filtrage en hautes fréquences (spécification 6).",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#sec-filtrage"
     },
     {
       "key": "auto1-quatre-actions",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "Associer chaque action P, I, D, F à la spécification qu'elle règle.",
-      "back": "P → rapidité ($\\omega_u$) ; I → précision et rejet des perturbations ; D → degré de stabilité ($M_\\varphi$, $D_1$) ; F → bruit de commande. La saturation est une vérification."
+      "back": "P → rapidité ($\\omega_u$) ; I → précision et rejet des perturbations ; D → degré de stabilité ($M_\\varphi$, $D_1$) ; F → bruit de commande. La saturation est une vérification.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.html#tbl-specifications-actions"
     },
     {
       "key": "auto1-td3-precision",
       "chap": "Ch. 02 — Analyse de la commande en boucle fermée",
       "front": "$G(p) = \\dfrac{4}{p(1 + p/10)(1 + 0{,}01p)}$, régulateur de gain statique $C_0$ sans intégration : erreur statique, erreur de traînage (rampe $v_{e0}$) et retard ?",
-      "back": "$i = 1$, $\\beta_0 = 4C_0$ : $\\varepsilon_s = 0$ ; $\\varepsilon_t = v_{e0}/(4C_0)$ ; $T = 1/(4C_0)$."
+      "back": "$i = 1$, $\\beta_0 = 4C_0$ : $\\varepsilon_s = 0$ ; $\\varepsilon_t = v_{e0}/(4C_0)$ ; $T = 1/(4C_0)$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/td/td03-suite-cdc-pi-pid.html#exr-td3-rejet-precision"
     },
     {
       "key": "auto1-conditions-synthese-wu",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Quelles sont les deux conditions de synthèse imposées à la pulsation au gain unité désirée $\\omega_u$ ?",
-      "back": "$|C(j\\omega_u)G(j\\omega_u)| = 1$ (0 dB) et $\\operatorname{Arg}[C(j\\omega_u)G(j\\omega_u)] = -180° + M_\\varphi$."
+      "back": "$|C(j\\omega_u)G(j\\omega_u)| = 1$ (0 dB) et $\\operatorname{Arg}[C(j\\omega_u)G(j\\omega_u)] = -180° + M_\\varphi$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#eq-conditions-wu"
     },
     {
       "key": "auto1-structure-pidf",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Structure du régulateur PIDF, en nommant chaque facteur ?",
-      "back": "$$C(p) = C_0 \\cdot \\frac{1 + p/\\omega_i}{p/\\omega_i} \\cdot \\frac{1 + p/\\omega_b}{1 + p/\\omega_h} \\cdot \\frac{1}{1 + p/\\omega_f}$$\nP, I (intégrateur tronqué), D (avance de phase), F (filtre)."
+      "back": "$$C(p) = C_0 \\cdot \\frac{1 + p/\\omega_i}{p/\\omega_i} \\cdot \\frac{1 + p/\\omega_b}{1 + p/\\omega_h} \\cdot \\frac{1}{1 + p/\\omega_f}$$\nP, I (intégrateur tronqué), D (avance de phase), F (filtre).",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#def-pidf"
     },
     {
       "key": "auto1-forme-produit",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Pourquoi le cours écarte-t-il la forme somme $C_P + C_I/p + C_D\\,p$ au profit d'une forme produit ?",
-      "back": "Avec une somme, les actions ne se règlent pas de façon **découplée** ; la forme produit, réglée dans le domaine fréquentiel, permet de régler chaque action séparément."
+      "back": "Avec une somme, les actions ne se règlent pas de façon **découplée** ; la forme produit, réglée dans le domaine fréquentiel, permet de régler chaque action séparément.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#sec-principe-pidf"
     },
     {
       "key": "auto1-troncature-integrale",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Pourquoi tronquer l'action intégrale en hautes fréquences ?",
-      "back": "L'intégrateur pur $1/p$ apporte $-90°$ à toutes les fréquences, notamment à $\\omega_u$, ce qui ruinerait la marge de phase. Tronqué, il ne déphase presque plus au-delà de $\\omega_i$."
+      "back": "L'intégrateur pur $1/p$ apporte $-90°$ à toutes les fréquences, notamment à $\\omega_u$, ce qui ruinerait la marge de phase. Tronqué, il ne déphase presque plus au-delà de $\\omega_i$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#sec-integrale-pure"
     },
     {
       "key": "auto1-troncature-derivee",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Pourquoi tronquer le dérivateur $p$ en basses et en hautes fréquences ?",
-      "back": "Gain nul en BF (il compenserait une intégration), gain croissant sans limite en HF (amplification du bruit), et pas plus de $+90°$ d'avance. On utilise $\\dfrac{1 + p/\\omega_b}{1 + p/\\omega_h}$."
+      "back": "Gain nul en BF (il compenserait une intégration), gain croissant sans limite en HF (amplification du bruit), et pas plus de $+90°$ d'avance. On utilise $\\dfrac{1 + p/\\omega_b}{1 + p/\\omega_h}$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#sec-principe-pidf"
     },
     {
       "key": "auto1-p-rapidite",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Régulateur P : comment régler $C_0$ pour fixer la rapidité ?",
-      "back": "$\\omega_u = 3/t_r$, puis $C_0 = 1/|G(j\\omega_u)|$ (ou $C_{0\\,\\mathrm{dB}} = -|G(j\\omega_u)|_\\mathrm{dB}$). On en déduit $M_\\varphi = \\operatorname{Arg}[G(j\\omega_u)] + 180°$ et la précision."
+      "back": "$\\omega_u = 3/t_r$, puis $C_0 = 1/|G(j\\omega_u)|$ (ou $C_{0\\,\\mathrm{dB}} = -|G(j\\omega_u)|_\\mathrm{dB}$). On en déduit $M_\\varphi = \\operatorname{Arg}[G(j\\omega_u)] + 180°$ et la précision.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#prp-synthese-p"
     },
     {
       "key": "auto1-p-marge",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Régulateur P : comment régler $C_0$ pour fixer la marge de phase ?",
-      "back": "Chercher $\\omega_u$ tel que $\\operatorname{Arg}[G(j\\omega_u)] = -180° + M_\\varphi$ (le gain ne change pas la phase), puis $C_0 = 1/|G(j\\omega_u)|$ ; en déduire $t_r = 3/\\omega_u$ et la précision."
+      "back": "Chercher $\\omega_u$ tel que $\\operatorname{Arg}[G(j\\omega_u)] = -180° + M_\\varphi$ (le gain ne change pas la phase), puis $C_0 = 1/|G(j\\omega_u)|$ ; en déduire $t_r = 3/\\omega_u$ et la précision.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#prp-synthese-p"
     },
     {
       "key": "auto1-p-erreur-statique",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Régulateur P, procédé sans intégration de gain statique $G_0$ : erreur statique pour un échelon $e_0$ ? (la note de cours p. 38 contient une coquille)",
-      "back": "$\\varepsilon_s = \\dfrac{e_0}{1 + C_0G_0}$. La p. 38 écrit $\\dfrac{C_0G_0}{1 + C_0G_0}$, qui est la valeur finale de la sortie (échelon unité), pas l'erreur."
+      "back": "$\\varepsilon_s = \\dfrac{e_0}{1 + C_0G_0}$. La p. 38 écrit $\\dfrac{C_0G_0}{1 + C_0G_0}$, qui est la valeur finale de la sortie (échelon unité), pas l'erreur.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#av-erreur-statique-p"
     },
     {
       "key": "auto1-integrale-tronquee",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Fonction de transfert de l'action intégrale tronquée, et ses paramètres ?",
-      "back": "$C(p) = C_0\\,\\dfrac{1 + p/\\omega_i}{p/\\omega_i}$, paramètres $C_0$ et $\\omega_i = 1/\\tau_i$."
+      "back": "$C(p) = C_0\\,\\dfrac{1 + p/\\omega_i}{p/\\omega_i}$, paramètres $C_0$ et $\\omega_i = 1/\\tau_i$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#def-action-integrale"
     },
     {
       "key": "auto1-integrale-phase-wu",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Module et argument de l'intégrateur tronqué à $\\omega_u$ ?",
-      "back": "$|C(j\\omega_u)| = C_0\\,\\dfrac{\\sqrt{1 + (\\omega_u/\\omega_i)^2}}{\\omega_u/\\omega_i}$ ; $\\operatorname{Arg}[C(j\\omega_u)] = -90° + \\arctan(\\omega_u/\\omega_i)$."
+      "back": "$|C(j\\omega_u)| = C_0\\,\\dfrac{\\sqrt{1 + (\\omega_u/\\omega_i)^2}}{\\omega_u/\\omega_i}$ ; $\\operatorname{Arg}[C(j\\omega_u)] = -90° + \\arctan(\\omega_u/\\omega_i)$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#eq-integrale-frequence"
     },
     {
       "key": "auto1-integrale-valeurs",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Déphasage de l'intégrateur tronqué à $\\omega_u$ pour $\\omega_i = \\omega_u/10$, $\\omega_u/5$, $\\omega_u/2$ ?",
-      "back": "$-5{,}7°$, $-11{,}3°$, $-26{,}6°$ (module quasi 0 dB, $+1$ dB pour $\\omega_u/2$)."
+      "back": "$-5{,}7°$, $-11{,}3°$, $-26{,}6°$ (module quasi 0 dB, $+1$ dB pour $\\omega_u/2$).",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#sec-integrateur-tronque"
     },
     {
       "key": "auto1-pi-c0",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Condition qui donne $C_0$ dans la synthèse d'un PI ?",
-      "back": "$$C_0\\,\\frac{\\sqrt{1 + (\\omega_u/\\omega_i)^2}}{\\omega_u/\\omega_i}\\,|G(j\\omega_u)| = 1$$"
+      "back": "$$C_0\\,\\frac{\\sqrt{1 + (\\omega_u/\\omega_i)^2}}{\\omega_u/\\omega_i}\\,|G(j\\omega_u)| = 1$$",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#eq-c0-pi"
     },
     {
       "key": "auto1-pi-trois-methodes",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Trois méthodes de synthèse d'un PI : que fixe-t-on dans chacune ?",
-      "back": "1 on choisit $\\omega_i$ et on en déduit $M_\\varphi$ ; 2 on fixe le déphasage $\\operatorname{Arg}[C(j\\omega_u)]$, d'où $\\omega_i$ ; 3 on fixe $M_\\varphi$, d'où $\\operatorname{Arg}[C(j\\omega_u)] = -180° + M_\\varphi - \\operatorname{Arg}[G(j\\omega_u)]$, puis $\\omega_i$. Dans les trois cas, $C_0$ par la condition de module."
+      "back": "1 on choisit $\\omega_i$ et on en déduit $M_\\varphi$ ; 2 on fixe le déphasage $\\operatorname{Arg}[C(j\\omega_u)]$, d'où $\\omega_i$ ; 3 on fixe $M_\\varphi$, d'où $\\operatorname{Arg}[C(j\\omega_u)] = -180° + M_\\varphi - \\operatorname{Arg}[G(j\\omega_u)]$, puis $\\omega_i$. Dans les trois cas, $C_0$ par la condition de module.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#prp-synthese-pi"
     },
     {
       "key": "auto1-pi-limite",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Quand la 3e méthode de synthèse d'un PI (marge de phase imposée) n'a-t-elle pas de solution ?",
-      "back": "Quand $\\operatorname{Arg}[G(j\\omega_u)] \\leq -180° + M_\\varphi$ : le PI ne peut que retarder la phase ; il faut ajouter une avance de phase (D)."
+      "back": "Quand $\\operatorname{Arg}[G(j\\omega_u)] \\leq -180° + M_\\varphi$ : le PI ne peut que retarder la phase ; il faut ajouter une avance de phase (D).",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#prp-synthese-pi"
     },
     {
       "key": "auto1-pulsations-pd",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Position des pulsations $\\omega_b$ et $\\omega_h$ de l'action dérivée par rapport à $\\omega_u$ ?",
-      "back": "$\\omega_u$ est la pulsation centrale : $\\omega_b = \\omega_u/\\sqrt{a}$, $\\omega_h = \\omega_u\\sqrt{a}$, avec $a = \\omega_h/\\omega_b$."
+      "back": "$\\omega_u$ est la pulsation centrale : $\\omega_b = \\omega_u/\\sqrt{a}$, $\\omega_h = \\omega_u\\sqrt{a}$, avec $a = \\omega_h/\\omega_b$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#eq-pulsations-d"
     },
     {
       "key": "auto1-a-phim",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Relation entre l'avance de phase $\\phi_m$ apportée à $\\omega_u$ et $a = \\omega_h/\\omega_b$ ?",
-      "back": "$$a = \\frac{1 + \\sin\\phi_m}{1 - \\sin\\phi_m}$$\n(calculer le sinus avec $\\phi_m$ en degrés)."
+      "back": "$$a = \\frac{1 + \\sin\\phi_m}{1 - \\sin\\phi_m}$$\n(calculer le sinus avec $\\phi_m$ en degrés).",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#eq-a-phim"
     },
     {
       "key": "auto1-a-phim-demo",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Étape clé pour établir $a = (1 + \\sin\\phi_m)/(1 - \\sin\\phi_m)$ ?",
-      "back": "$\\phi_m = \\arctan\\sqrt{a} - \\arctan(1/\\sqrt{a})$ donne $\\tan\\phi_m = \\dfrac{a - 1}{2\\sqrt{a}}$, soit $\\sin\\phi_m = \\dfrac{a - 1}{a + 1}$, que l'on inverse."
+      "back": "$\\phi_m = \\arctan\\sqrt{a} - \\arctan(1/\\sqrt{a})$ donne $\\tan\\phi_m = \\dfrac{a - 1}{2\\sqrt{a}}$, soit $\\sin\\phi_m = \\dfrac{a - 1}{a + 1}$, que l'on inverse.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#sec-caracterisation-d"
     },
     {
       "key": "auto1-module-d",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Module de $C_D = \\dfrac{1 + p/\\omega_b}{1 + p/\\omega_h}$ à $\\omega_u$ et en hautes fréquences ?",
-      "back": "$\\sqrt{a}$ à $\\omega_u$ (soit $10\\log a$ dB) ; $a$ en HF (soit $20\\log a$ dB)."
+      "back": "$\\sqrt{a}$ à $\\omega_u$ (soit $10\\log a$ dB) ; $a$ en HF (soit $20\\log a$ dB).",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#eq-module-d"
     },
     {
       "key": "auto1-pd-methode",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Étapes de la synthèse d'un PD pour $\\omega_u$ et $M_\\varphi$ imposés ?",
-      "back": "$\\phi_m = -180° + M_\\varphi - \\operatorname{Arg}[G(j\\omega_u)]$ ; $a = \\frac{1 + \\sin\\phi_m}{1 - \\sin\\phi_m}$ ; $\\omega_b = \\omega_u/\\sqrt{a}$, $\\omega_h = \\omega_u\\sqrt{a}$ ; $C_0 = \\dfrac{1}{\\sqrt{a}\\,|G(j\\omega_u)|}$."
+      "back": "$\\phi_m = -180° + M_\\varphi - \\operatorname{Arg}[G(j\\omega_u)]$ ; $a = \\frac{1 + \\sin\\phi_m}{1 - \\sin\\phi_m}$ ; $\\omega_b = \\omega_u/\\sqrt{a}$, $\\omega_h = \\omega_u\\sqrt{a}$ ; $C_0 = \\dfrac{1}{\\sqrt{a}\\,|G(j\\omega_u)|}$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#prp-synthese-pd"
     },
     {
       "key": "auto1-pd-c0-db",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Condition de module en dB qui fixe $C_0$ dans un PD ?",
-      "back": "$20\\log C_0 + 10\\log a + |G(j\\omega_u)|_\\mathrm{dB} = 0$ dB."
+      "back": "$20\\log C_0 + 10\\log a + |G(j\\omega_u)|_\\mathrm{dB} = 0$ dB.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#eq-c0-pd"
     },
     {
       "key": "auto1-pd-limite-70",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Avance de phase maximale d'une cellule PD, en théorie et en pratique, et pourquoi la limite pratique ?",
-      "back": "$+90°$ en théorie, $+70°$ en pratique : au-delà, $a$ et donc le gain HF $C_0\\,a$ deviennent trop grands (bruit amplifié, pic de commande, saturation)."
+      "back": "$+90°$ en théorie, $+70°$ en pratique : au-delà, $a$ et donc le gain HF $C_0\\,a$ deviennent trop grands (bruit amplifié, pic de commande, saturation).",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#sec-limitations-pd"
     },
     {
       "key": "auto1-pic-pd",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Pic de commande d'un régulateur PD (ou PID) pour un échelon $e_0$ ?",
-      "back": "$u(0^+) = C_0\\,a\\,e_0$ (gain HF du régulateur × amplitude de la consigne)."
+      "back": "$u(0^+) = C_0\\,a\\,e_0$ (gain HF du régulateur × amplitude de la consigne).",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#eq-pic-pd"
     },
     {
       "key": "auto1-pic-critere",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "À quoi sert le calcul du pic de commande dans la synthèse ?",
-      "back": "C'est le critère de **validité** (pas de saturation, $u_0 < U_{\\max}$) et d'**optimalité** de la commande (choix de $\\omega_u$… : un pic très inférieur à $U_{\\max}$ signale une commande sous-exploitée)."
+      "back": "C'est le critère de **validité** (pas de saturation, $u_0 < U_{\\max}$) et d'**optimalité** de la commande (choix de $\\omega_u$… : un pic très inférieur à $U_{\\max}$ signale une commande sous-exploitée).",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#sec-limitations-pd"
     },
     {
       "key": "auto1-n-avances",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Comment réaliser une avance de phase totale $\\phi'_m$ trop grande pour une seule cellule ?",
-      "back": "Avec $n$ cellules identiques $\\left(\\frac{1 + p/\\omega_b}{1 + p/\\omega_h}\\right)^n$, chacune apportant $\\phi_m = \\phi'_m/n < 70°$."
+      "back": "Avec $n$ cellules identiques $\\left(\\frac{1 + p/\\omega_b}{1 + p/\\omega_h}\\right)^n$, chacune apportant $\\phi_m = \\phi'_m/n < 70°$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#prp-n-avances"
     },
     {
       "key": "auto1-n-avances-formules",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Avec $n$ cellules d'avance de phase : expressions de $C_0$ et du pic de commande ?",
-      "back": "$C_0 = \\dfrac{1}{(\\sqrt{a})^n|G(j\\omega_u)|}$ ; $u(0^+) = C_0\\,a^n\\,e_0$."
+      "back": "$C_0 = \\dfrac{1}{(\\sqrt{a})^n|G(j\\omega_u)|}$ ; $u(0^+) = C_0\\,a^n\\,e_0$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#eq-n-avances"
     },
     {
       "key": "auto1-avance-totale",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Avance de phase totale à apporter à $\\omega_u$ (sans actions I et F) ?",
-      "back": "$\\phi'_m = \\operatorname{Arg}[C(j\\omega_u)G(j\\omega_u)] - \\operatorname{Arg}[G(j\\omega_u)] = -180° + M_\\varphi - \\operatorname{Arg}[G(j\\omega_u)]$."
+      "back": "$\\phi'_m = \\operatorname{Arg}[C(j\\omega_u)G(j\\omega_u)] - \\operatorname{Arg}[G(j\\omega_u)] = -180° + M_\\varphi - \\operatorname{Arg}[G(j\\omega_u)]$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#prp-n-avances"
     },
     {
       "key": "auto1-filtre",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Action de filtrage : fonction de transfert et argument à $\\omega_u$ ?",
-      "back": "$C(p) = \\dfrac{1}{1 + p/\\omega_f}$ ; $\\operatorname{Arg}[C(j\\omega_u)] = -\\arctan(\\omega_u/\\omega_f)$, soit $-5{,}7°$ pour $\\omega_f = 10\\,\\omega_u$."
+      "back": "$C(p) = \\dfrac{1}{1 + p/\\omega_f}$ ; $\\operatorname{Arg}[C(j\\omega_u)] = -\\arctan(\\omega_u/\\omega_f)$, soit $-5{,}7°$ pour $\\omega_f = 10\\,\\omega_u$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#def-action-filtrage"
     },
     {
       "key": "auto1-pidf-choix-wi-wf",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Dans la synthèse d'un PIDF, où place-t-on habituellement $\\omega_i$ et $\\omega_f$, et que coûtent-elles en phase à $\\omega_u$ ?",
-      "back": "$\\omega_i = \\omega_u/10$ et $\\omega_f = 10\\,\\omega_u$ : environ $-5{,}7°$ chacune, à compenser par l'avance de phase."
+      "back": "$\\omega_i = \\omega_u/10$ et $\\omega_f = 10\\,\\omega_u$ : environ $-5{,}7°$ chacune, à compenser par l'avance de phase.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#sec-methodologie-pidf"
     },
     {
       "key": "auto1-pidf-avance",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Avance de phase totale à apporter dans un PIDF ?",
-      "back": "$\\phi'_m = -180° + M_\\varphi - \\left(\\operatorname{Arg}[G(j\\omega_u)] + \\operatorname{Arg}[C_I(j\\omega_u)] + \\operatorname{Arg}[C_F(j\\omega_u)]\\right)$."
+      "back": "$\\phi'_m = -180° + M_\\varphi - \\left(\\operatorname{Arg}[G(j\\omega_u)] + \\operatorname{Arg}[C_I(j\\omega_u)] + \\operatorname{Arg}[C_F(j\\omega_u)]\\right)$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#sec-methodologie-pidf"
     },
     {
       "key": "auto1-pidf-mesures",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Quelles sont les deux grandeurs à mesurer sur le procédé pour synthétiser un PIDF ?",
-      "back": "$|G(j\\omega_u)|_\\mathrm{dB}$ et $\\operatorname{Arg}[G(j\\omega_u)]$, module et argument du procédé à la pulsation $\\omega_u$ désirée."
+      "back": "$|G(j\\omega_u)|_\\mathrm{dB}$ et $\\operatorname{Arg}[G(j\\omega_u)]$, module et argument du procédé à la pulsation $\\omega_u$ désirée.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#sec-methodologie-pidf"
     },
     {
       "key": "auto1-reduire-pic",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Le pic de commande d'un PIDF fait saturer. Quels leviers permettent de le réduire ?",
-      "back": "Diminuer $C_0\\,a^n$ : répartir l'avance sur plusieurs cellules ($n = 2$), réduire la marge de phase ou $\\omega_u$, écarter les actions I et F de $\\omega_u$ pour qu'elles déphasent moins."
+      "back": "Diminuer $C_0\\,a^n$ : répartir l'avance sur plusieurs cellules ($n = 2$), réduire la marge de phase ou $\\omega_u$, écarter les actions I et F de $\\omega_u$ pour qu'elles déphasent moins.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#tbl-solutions-pidf"
     },
     {
       "key": "auto1-optimiser-avance",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Pourquoi accélérer l'intégration, filtrer plus tôt, réduire $D_1$ ou $t_r$ augmente-t-il le pic de commande ?",
-      "back": "Chacun de ces choix demande une **avance de phase plus grande** à $\\omega_u$ (plus de déphasage de I ou F, plus de marge, ou $|\\operatorname{Arg} G|$ plus grand), donc un $a$ et un gain HF plus grands."
+      "back": "Chacun de ces choix demande une **avance de phase plus grande** à $\\omega_u$ (plus de déphasage de I ou F, plus de marge, ou $|\\operatorname{Arg} G|$ plus grand), donc un $a$ et un gain HF plus grands.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#sec-exemple-pidf-optimisation"
     },
     {
       "key": "auto1-pic-filtre",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Avec l'action F, $\\lim_{p\\to\\infty} C(p) = 0$. Que vaut alors l'estimation $u(0^+) = C_0\\,a\\,e_0$ ?",
-      "back": "C'est le gain du palier entre $\\omega_h$ et $\\omega_f$ : une **majoration** du pic, qui se produit juste après $0^+$ (filtre établi). Si $\\omega_f$ est proche de $\\omega_h$, le pic réel est plus faible."
+      "back": "C'est le gain du palier entre $\\omega_h$ et $\\omega_f$ : une **majoration** du pic, qui se produit juste après $0^+$ (filtre établi). Si $\\omega_f$ est proche de $\\omega_h$, le pic réel est plus faible.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#sec-exemple-pidf-initial"
     },
     {
       "key": "auto1-exemple-pidf-donnees",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "$t_r = 0{,}15$ s, $D_1 = 10\\ \\%$, $\\operatorname{Arg}[G(j\\omega_u)] = -160°$, $|G(j\\omega_u)|_\\mathrm{dB} = -8$ dB, $\\omega_i = \\omega_u/10$, $\\omega_f = 10\\,\\omega_u$ : $\\omega_u$, $M_\\varphi$ et avance de phase totale ?",
-      "back": "$\\omega_u = 3/0{,}15 = 20$ rad/s ; $M_\\varphi = 60°$ ; $\\phi'_m = -120° - (-160° - 6° - 6°) = 52°$."
+      "back": "$\\omega_u = 3/0{,}15 = 20$ rad/s ; $M_\\varphi = 60°$ ; $\\phi'_m = -120° - (-160° - 6° - 6°) = 52°$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#sec-exemple-pidf-initial"
     },
     {
       "key": "auto1-exemple-pidf-reglage",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "Suite : avec $\\phi'_m = 52°$ en une cellule, $\\omega_u = 20$ rad/s et $|G(j\\omega_u)| = -8$ dB, calculer $a$, $C_0$ et le pic de commande.",
-      "back": "$a = 8{,}43$, $\\omega_b = 6{,}9$ rad/s, $\\omega_h = 58$ rad/s ; $C_0 = 1/(\\sqrt{8{,}43} \\times 10^{-8/20}) = 0{,}87$ ; $u(0^+) = 0{,}87 \\times 8{,}43\\,e_0 = 7{,}3\\,e_0$ : saturation dès $e_0 > 1{,}37$ V si $U_{\\max} = 10$ V."
+      "back": "$a = 8{,}43$, $\\omega_b = 6{,}9$ rad/s, $\\omega_h = 58$ rad/s ; $C_0 = 1/(\\sqrt{8{,}43} \\times 10^{-8/20}) = 0{,}87$ ; $u(0^+) = 0{,}87 \\times 8{,}43\\,e_0 = 7{,}3\\,e_0$ : saturation dès $e_0 > 1{,}37$ V si $U_{\\max} = 10$ V.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.html#sec-exemple-pidf-initial"
     },
     {
       "key": "auto1-td1-p-marge60",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "TD 1 : $\\operatorname{Arg}[G(j\\omega)] = -120°$ à 25,3 rad/s, où $|G| = +32{,}7$ dB. Régulateur P pour $M_\\varphi = 60°$ ?",
-      "back": "$\\omega_u = 25{,}3$ rad/s ; $C_0 = 10^{-32{,}7/20} = 1/43{,}15 = 0{,}023$."
+      "back": "$\\omega_u = 25{,}3$ rad/s ; $C_0 = 10^{-32{,}7/20} = 1/43{,}15 = 0{,}023$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/td/td01-1-synthese-pi.html#sec-td1-1-q2"
     },
     {
       "key": "auto1-td1-pi-marge60",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "TD 1 : à $\\omega_u = 18{,}4$ rad/s, $\\operatorname{Arg}[G] = -100°$, $|G| = 62{,}37$. PI pour $M_\\varphi = 60°$ ?",
-      "back": "$\\operatorname{Arg}[C(j\\omega_u)] = -20°$, donc $\\arctan(\\omega_u/\\omega_i) = 70°$ : $\\omega_i = 18{,}4/\\tan 70° = 6{,}7$ rad/s ; $C_0 = 1/(1{,}06 \\times 62{,}37) = 0{,}015$."
+      "back": "$\\operatorname{Arg}[C(j\\omega_u)] = -20°$, donc $\\arctan(\\omega_u/\\omega_i) = 70°$ : $\\omega_i = 18{,}4/\\tan 70° = 6{,}7$ rad/s ; $C_0 = 1/(1{,}06 \\times 62{,}37) = 0{,}015$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/td/td01-1-synthese-pi.html#sec-td1-1-q7"
     },
     {
       "key": "auto1-td1-pd",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "TD 1-2 : à $\\omega_u = 70$ rad/s, on donne $|G| = +10$ dB et $\\operatorname{Arg}[G] = -160°$. PD pour $M_\\varphi = 45°$ ?",
-      "back": "$\\phi_m = 25°$, $a = 2{,}46$, $\\omega_b = 44{,}6$ rad/s, $\\omega_h = 109{,}8$ rad/s, $C_0 = 1/(\\sqrt{a} \\times 3{,}16) = 0{,}20$. (Ces données ne correspondent pas au $G(p)$ du TD : méthode seulement.)"
+      "back": "$\\phi_m = 25°$, $a = 2{,}46$, $\\omega_b = 44{,}6$ rad/s, $\\omega_h = 109{,}8$ rad/s, $C_0 = 1/(\\sqrt{a} \\times 3{,}16) = 0{,}20$. (Ces données ne correspondent pas au $G(p)$ du TD : méthode seulement.)",
+      "ref": "matieres/auto1-commande-systemes-lineaires/td/td01-2-synthese-pd.html#exr-td1-pd"
     },
     {
       "key": "auto1-td3-pi",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "TD 3 : $G = \\dfrac{4}{p(1 + p/10)(1 + 0{,}01p)}$, $t_r = 0{,}4$ s, $M_\\varphi = 45°$. Structure minimale, $\\omega_u$ et régulateur ?",
-      "back": "PI (intégration exigée par le rejet de $p_u$). $\\omega_u = 7{,}5$ rad/s, $|G| = 0{,}43$, $\\operatorname{Arg} G = -131°$ ; $\\operatorname{Arg} C = -4°$ : $\\omega_i = 0{,}52$ rad/s, $C_0 = 2{,}33$ ; pic $2{,}33\\,e_0$, pas de saturation à 1 V."
+      "back": "PI (intégration exigée par le rejet de $p_u$). $\\omega_u = 7{,}5$ rad/s, $|G| = 0{,}43$, $\\operatorname{Arg} G = -131°$ ; $\\operatorname{Arg} C = -4°$ : $\\omega_i = 0{,}52$ rad/s, $C_0 = 2{,}33$ ; pic $2{,}33\\,e_0$, pas de saturation à 1 V.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/td/td03-suite-cdc-pi-pid.html#sec-td3-synthese"
     },
     {
       "key": "auto1-td3-pid-saturation",
       "chap": "Ch. 03 — Synthèse d'un régulateur PIDF en temps continu",
       "front": "TD 3, 2e partie : PID avec $C_0 = 4{,}01$ et $a = 3{,}16$, entrée limitée à ±10 V. La commande sature-t-elle pour un échelon de 0,1 V ? de 1 V ?",
-      "back": "$u(0^+) = C_0\\,a\\,e_0 \\approx 12{,}7\\,e_0$ : 1,27 V pour 0,1 V (pas de saturation) ; 12,7 V pour 1 V : **saturation**."
+      "back": "$u(0^+) = C_0\\,a\\,e_0 \\approx 12{,}7\\,e_0$ : 1,27 V pour 0,1 V (pas de saturation) ; 12,7 V pour 1 V : **saturation**.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/td/td03-suite-cdc-pi-pid.html#sec-td3-synthese"
     },
     {
       "key": "auto1-signal-echantillonne",
       "chap": "Ch. 04 — Signaux échantillonnés et transformée en Z",
       "front": "Expression du signal échantillonné $s^*(t)$ associé à $s(t)$, période $T$ ?",
-      "back": "$$s^*(t) = \\sum_m s(mT)\\,\\delta(t - mT) = s(t)\\sum_m \\delta(t - mT)$$\nImpulsions de Dirac de poids $s(mT)$ ; produit de $s(t)$ par le peigne de Dirac."
+      "back": "$$s^*(t) = \\sum_m s(mT)\\,\\delta(t - mT) = s(t)\\sum_m \\delta(t - mT)$$\nImpulsions de Dirac de poids $s(mT)$ ; produit de $s(t)$ par le peigne de Dirac.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/04-signaux-echantillonnes-transformee-z.html#def-signal-echantillonne"
     },
     {
       "key": "auto1-representations-echantillonneur",
       "chap": "Ch. 04 — Signaux échantillonnés et transformée en Z",
       "front": "Deux représentations de l'échantillonneur de période $T$ ?",
-      "back": "En automatique : un interrupteur fermé aux instants $mT$. En signal : un multiplieur par le peigne $\\delta_T(t) = \\sum_m \\delta(t - mT)$."
+      "back": "En automatique : un interrupteur fermé aux instants $mT$. En signal : un multiplieur par le peigne $\\delta_T(t) = \\sum_m \\delta(t - mT)$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/04-signaux-echantillonnes-transformee-z.html#sec-signal-echantillonne"
     },
     {
       "key": "auto1-laplace-echantillonne",
       "chap": "Ch. 04 — Signaux échantillonnés et transformée en Z",
       "front": "Transformée de Laplace $S^*(p)$ d'un signal échantillonné ?",
-      "back": "$$S^*(p) = \\sum_m s(mT)\\,e^{-mTp}$$\ncar $\\mathcal{L}[\\delta(t - mT)] = e^{-mTp}$."
+      "back": "$$S^*(p) = \\sum_m s(mT)\\,e^{-mTp}$$\ncar $\\mathcal{L}[\\delta(t - mT)] = e^{-mTp}$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/04-signaux-echantillonnes-transformee-z.html#eq-laplace-echantillonne"
     },
     {
       "key": "auto1-definition-transformee-z",
       "chap": "Ch. 04 — Signaux échantillonnés et transformée en Z",
       "front": "Définition de la transformée en Z de la séquence $\\{s(mT)\\}$, et lien avec $S^*(p)$ ?",
-      "back": "$S(z) = \\sum_m s(mT)\\,z^{-m}$, et $S(z) = S^*(p)$ avec $z = e^{Tp}$ : c'est la transformée de Laplace du signal échantillonné."
+      "back": "$S(z) = \\sum_m s(mT)\\,z^{-m}$, et $S(z) = S^*(p)$ avec $z = e^{Tp}$ : c'est la transformée de Laplace du signal échantillonné.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/04-signaux-echantillonnes-transformee-z.html#def-transformee-z"
     },
     {
       "key": "auto1-operateur-retard-z",
       "chap": "Ch. 04 — Signaux échantillonnés et transformée en Z",
       "front": "Que représentent $z$ et $z^{-1}$ ? Que vaut $\\mathcal{Z}[s((m-1)T)]$ ?",
-      "back": "$z = e^{Tp}$ : avance d'une période ; $z^{-1} = e^{-Tp}$ : retard d'une période. $\\mathcal{Z}[s((m-1)T)] = z^{-1}S(z)$."
+      "back": "$z = e^{Tp}$ : avance d'une période ; $z^{-1} = e^{-Tp}$ : retard d'une période. $\\mathcal{Z}[s((m-1)T)] = z^{-1}S(z)$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/04-signaux-echantillonnes-transformee-z.html#prp-retard-avance-z"
     },
     {
       "key": "auto1-produit-transformees-z",
       "chap": "Ch. 04 — Signaux échantillonnés et transformée en Z",
       "front": "A-t-on $\\mathcal{Z}[S_1(p)S_2(p)] = S_1(z)S_2(z)$ ? Que vaut $\\mathcal{Z}[F(p)E^*(p)]$ ?",
-      "back": "Non : la transformée en Z d'un produit n'est pas le produit des transformées. En revanche, si l'entrée est échantillonnée, $\\mathcal{Z}[F(p)E^*(p)] = F(z)E(z)$."
+      "back": "Non : la transformée en Z d'un produit n'est pas le produit des transformées. En revanche, si l'entrée est échantillonnée, $\\mathcal{Z}[F(p)E^*(p)] = F(z)E(z)$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/04-signaux-echantillonnes-transformee-z.html#eq-produit-echantillonne"
     },
     {
       "key": "auto1-blocs-serie-sans-echantillonneur",
       "chap": "Ch. 04 — Signaux échantillonnés et transformée en Z",
       "front": "Deux blocs $F_1(p)$, $F_2(p)$ en série sans échantillonneur entre eux, entrée échantillonnée : transformée en Z de la sortie ?",
-      "back": "$\\mathcal{Z}[F_1(p)F_2(p)]\\,E(z)$, et non $F_1(z)F_2(z)E(z)$ : on ne multiplie des transformées en Z qu'entre deux échantillonneurs."
+      "back": "$\\mathcal{Z}[F_1(p)F_2(p)]\\,E(z)$, et non $F_1(z)F_2(z)E(z)$ : on ne multiplie des transformées en Z qu'entre deux échantillonneurs.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/04-signaux-echantillonnes-transformee-z.html#eq-blocs-serie-z"
     },
     {
       "key": "auto1-table-z-echelon-rampe",
       "chap": "Ch. 04 — Signaux échantillonnés et transformée en Z",
       "front": "Transformées en Z de l'échelon ($1/p$) et de la rampe ($1/p^2$) ?",
-      "back": "$\\frac{1}{p} \\to \\frac{z}{z-1}$ ; $\\frac{1}{p^2} \\to \\frac{Tz}{(z-1)^2}$."
+      "back": "$\\frac{1}{p} \\to \\frac{z}{z-1}$ ; $\\frac{1}{p^2} \\to \\frac{Tz}{(z-1)^2}$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/04-signaux-echantillonnes-transformee-z.html#tbl-transformees-z"
     },
     {
       "key": "auto1-table-z-exponentielle",
       "chap": "Ch. 04 — Signaux échantillonnés et transformée en Z",
       "front": "Transformées en Z de $\\frac{1}{p+a}$ et de $\\frac{a}{p(p+a)}$ ?",
-      "back": "$\\frac{1}{p+a} \\to \\frac{z}{z - e^{-aT}}$ ; $\\frac{a}{p(p+a)} \\to \\frac{z(1 - e^{-aT})}{(z-1)(z - e^{-aT})}$."
+      "back": "$\\frac{1}{p+a} \\to \\frac{z}{z - e^{-aT}}$ ; $\\frac{a}{p(p+a)} \\to \\frac{z(1 - e^{-aT})}{(z-1)(z - e^{-aT})}$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/04-signaux-echantillonnes-transformee-z.html#tbl-transformees-z"
     },
     {
       "key": "auto1-z-sinus-amorti",
       "chap": "Ch. 04 — Signaux échantillonnés et transformée en Z",
       "front": "Transformée en Z de $s(mT) = A\\,e^{-amT}\\sin(m\\omega_0T + \\varphi)$, $m \\geq 0$ ?",
-      "back": "$$S(z) = A\\,z\\,\\frac{\\sin(\\varphi)\\,z + e^{-aT}\\sin(\\omega_0T - \\varphi)}{z^2 - 2\\,e^{-aT}\\cos(\\omega_0T)\\,z + e^{-2aT}}$$\nSert à identifier un terme du second ordre lors d'une transformée inverse."
+      "back": "$$S(z) = A\\,z\\,\\frac{\\sin(\\varphi)\\,z + e^{-aT}\\sin(\\omega_0T - \\varphi)}{z^2 - 2\\,e^{-aT}\\cos(\\omega_0T)\\,z + e^{-2aT}}$$\nSert à identifier un terme du second ordre lors d'une transformée inverse.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/04-signaux-echantillonnes-transformee-z.html#eq-z-sinus-amorti"
     },
     {
       "key": "auto1-methode-z-inverse",
       "chap": "Ch. 04 — Signaux échantillonnés et transformée en Z",
       "front": "Méthode pour calculer une transformée en Z inverse ?",
-      "back": "Décomposition en éléments simples, puis transformée inverse de chaque terme avec la table (décalage d'indice par $z$ si besoin) ; vérifier sur les premiers échantillons par l'équation récurrente."
+      "back": "Décomposition en éléments simples, puis transformée inverse de chaque terme avec la table (décalage d'indice par $z$ si besoin) ; vérifier sur les premiers échantillons par l'équation récurrente.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/td/td02-2023-transformee-z.html#sec-td2-transformee-z"
     },
     {
       "key": "auto1-reponse-frequentielle-discrete",
       "chap": "Ch. 04 — Signaux échantillonnés et transformée en Z",
       "front": "Réponse en fréquences d'un filtre numérique $F(z)$ stable ; réponse permanente à $e(mT) = \\sin(m\\omega T)$ ?",
-      "back": "$F(e^{j\\omega T})$ ; en régime permanent $s(mT) = A\\sin(m\\omega T + \\phi)$ avec $A = |F(e^{j\\omega T})|$ et $\\phi = \\operatorname{Arg} F(e^{j\\omega T})$."
+      "back": "$F(e^{j\\omega T})$ ; en régime permanent $s(mT) = A\\sin(m\\omega T + \\phi)$ avec $A = |F(e^{j\\omega T})|$ et $\\phi = \\operatorname{Arg} F(e^{j\\omega T})$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/04-signaux-echantillonnes-transformee-z.html#def-reponse-frequentielle-discrete"
     },
     {
       "key": "auto1-periodicite-reponse-discrete",
       "chap": "Ch. 04 — Signaux échantillonnés et transformée en Z",
       "front": "Pourquoi la réponse en fréquences d'un système discret ne s'étudie-t-elle pas comme un Bode continu ?",
-      "back": "$z = e^{j\\omega T}$ parcourt le cercle unité : $F(e^{j\\omega T})$ est périodique de période $\\omega_e = 2\\pi/T$ et s'étudie sur $[0, \\omega_e/2]$. D'où les transformations en W et de Tustin."
+      "back": "$z = e^{j\\omega T}$ parcourt le cercle unité : $F(e^{j\\omega T})$ est périodique de période $\\omega_e = 2\\pi/T$ et s'étudie sur $[0, \\omega_e/2]$. D'où les transformations en W et de Tustin.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/04-signaux-echantillonnes-transformee-z.html#sec-reponse-frequentielle-discrete"
     },
     {
       "key": "auto1-choix-frequence-echantillonnage",
       "chap": "Ch. 04 — Signaux échantillonnés et transformée en Z",
       "front": "Règle de choix de la fréquence d'échantillonnage du cours, et principe ?",
-      "back": "Échantillonner toutes les fréquences significatives : $10 \\times (10 f_c) \\leq f_e \\leq 100 \\times (10 f_c)$, soit 100 à 1000 fois la fréquence de référence. Exemple : $f_c = 1{,}6$ Hz, $f_e = 1000$ Hz."
+      "back": "Échantillonner toutes les fréquences significatives : $10 \\times (10 f_c) \\leq f_e \\leq 100 \\times (10 f_c)$, soit 100 à 1000 fois la fréquence de référence. Exemple : $f_c = 1{,}6$ Hz, $f_e = 1000$ Hz.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/04-signaux-echantillonnes-transformee-z.html#eq-choix-fe"
     },
     {
       "key": "auto1-fe-au-dela-shannon",
       "chap": "Ch. 04 — Signaux échantillonnés et transformée en Z",
       "front": "Pourquoi échantillonner bien plus vite que ne l'exige Shannon en commande ?",
-      "back": "Le bloqueur du CNA retarde d'environ $T/2$ : déphasage $\\omega T/2$ dans la boucle (1,8° à $\\omega_u$ pour $f_e = 100 f_u$) ; l'approximation en $\\Delta$ demande aussi $T$ petite."
+      "back": "Le bloqueur du CNA retarde d'environ $T/2$ : déphasage $\\omega T/2$ dans la boucle (1,8° à $\\omega_u$ pour $f_e = 100 f_u$) ; l'approximation en $\\Delta$ demande aussi $T$ petite.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/04-signaux-echantillonnes-transformee-z.html#sec-choix-te"
     },
     {
       "key": "auto1-modeles-can-cna",
       "chap": "Ch. 05 — Commande à temps discret et synthèse fréquentielle d'un régulateur discret",
       "front": "Modèles du CAN et du CNA dans le schéma d'étude d'une commande numérique ?",
-      "back": "CAN : échantillonneur de période $T$. CNA : échantillonneur de même période suivi d'un bloqueur d'ordre zéro $B_0(p)$."
+      "back": "CAN : échantillonneur de période $T$. CNA : échantillonneur de même période suivi d'un bloqueur d'ordre zéro $B_0(p)$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.html#sec-schema-etude-numerique"
     },
     {
       "key": "auto1-bloqueur-ordre-zero",
       "chap": "Ch. 05 — Commande à temps discret et synthèse fréquentielle d'un régulateur discret",
       "front": "Rôle et transmittance du bloqueur d'ordre zéro ?",
-      "back": "Il maintient la commande constante entre $mT$ et $(m+1)T$ ; $b_0(t) = u(t) - u(t-T)$ (échelons), d'où\n$$B_0(p) = \\frac{1 - e^{-Tp}}{p}$$"
+      "back": "Il maintient la commande constante entre $mT$ et $(m+1)T$ ; $b_0(t) = u(t) - u(t-T)$ (échelons), d'où\n$$B_0(p) = \\frac{1 - e^{-Tp}}{p}$$",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.html#eq-bloqueur-ordre-zero"
     },
     {
       "key": "auto1-g0z-procede-echantillonne",
       "chap": "Ch. 05 — Commande à temps discret et synthèse fréquentielle d'un régulateur discret",
       "front": "Transmittance discrète $G_0(z)$ du procédé vu du calculateur ?",
-      "back": "$$G_0(z) = \\mathcal{Z}\\{B_0(p)G(p)\\} = (1 - z^{-1})\\,\\mathcal{Z}\\left\\{\\frac{G(p)}{p}\\right\\}$$"
+      "back": "$$G_0(z) = \\mathcal{Z}\\{B_0(p)G(p)\\} = (1 - z^{-1})\\,\\mathcal{Z}\\left\\{\\frac{G(p)}{p}\\right\\}$$",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.html#eq-g0z"
     },
     {
       "key": "auto1-bloqueur-retard",
       "chap": "Ch. 05 — Commande à temps discret et synthèse fréquentielle d'un régulateur discret",
       "front": "À quel retard équivaut le bloqueur d'ordre zéro ? Conséquence sur la phase ?",
-      "back": "Environ $T/2$ : déphasage $-\\omega T/2$ (dans l'exemple, $-2°$ à $\\omega_u = 6$ rad/s avec $T = 0{,}01$ s)."
+      "back": "Environ $T/2$ : déphasage $-\\omega T/2$ (dans l'exemple, $-2°$ à $\\omega_u = 6$ rad/s avec $T = 0{,}01$ s).",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.html#sec-schema-etude-numerique"
     },
     {
       "key": "auto1-ft-boucle-discrete",
       "chap": "Ch. 05 — Commande à temps discret et synthèse fréquentielle d'un régulateur discret",
       "front": "Fonction de transfert discrète d'une boucle à retour unitaire avec bloqueur et procédé $G(p)$ ($C = 1$) ?",
-      "back": "$$H(z) = \\frac{\\mathcal{Z}[B_0(p)G(p)]}{1 + \\mathcal{Z}[B_0(p)G(p)]}$$\nAvec un régulateur $C(z)$ : remplacer $\\mathcal{Z}[B_0G]$ par $C(z)\\,\\mathcal{Z}[B_0G]$."
+      "back": "$$H(z) = \\frac{\\mathcal{Z}[B_0(p)G(p)]}{1 + \\mathcal{Z}[B_0(p)G(p)]}$$\nAvec un régulateur $C(z)$ : remplacer $\\mathcal{Z}[B_0G]$ par $C(z)\\,\\mathcal{Z}[B_0G]$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.html#eq-h-discrete"
     },
     {
       "key": "auto1-td4-periode-mal-choisie",
       "chap": "Ch. 05 — Commande à temps discret et synthèse fréquentielle d'un régulateur discret",
       "front": "TD 4 : $G(p) = 2/(p(1 + 0{,}1p))$, $T = 0{,}1$ s. Allure de la réponse indicielle et conclusion ?",
-      "back": "Réponse oscillatoire amortie (1,26 puis 1,40, environ 40 % de dépassement, 4 échantillons par pseudo-période), erreur statique nulle. $f_c = 1{,}6$ Hz et $f_e = 10$ Hz : $f_e$ n'est pas $\\gg f_c$, période mal choisie."
+      "back": "Réponse oscillatoire amortie (1,26 puis 1,40, environ 40 % de dépassement, 4 échantillons par pseudo-période), erreur statique nulle. $f_c = 1{,}6$ Hz et $f_e = 10$ Hz : $f_e$ n'est pas $\\gg f_c$, période mal choisie.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/td/td04-2023-boucle-de-commande.html#sec-td4-boucle"
     },
     {
       "key": "auto1-transformation-delta",
       "chap": "Ch. 05 — Commande à temps discret et synthèse fréquentielle d'un régulateur discret",
       "front": "Transformation en $\\Delta$ : définition et usage ?",
-      "back": "$\\Delta(z) = \\frac{1 - z^{-1}}{T}$ (différence finie du dérivateur) ; on remplace $p$ par $\\Delta(z)$ dans un correcteur continu : $C_\\Delta(z^{-1}) = C\\left(\\frac{1 - z^{-1}}{T}\\right)$."
+      "back": "$\\Delta(z) = \\frac{1 - z^{-1}}{T}$ (différence finie du dérivateur) ; on remplace $p$ par $\\Delta(z)$ dans un correcteur continu : $C_\\Delta(z^{-1}) = C\\left(\\frac{1 - z^{-1}}{T}\\right)$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.html#def-transformation-delta"
     },
     {
       "key": "auto1-limites-delta",
       "chap": "Ch. 05 — Commande à temps discret et synthèse fréquentielle d'un régulateur discret",
       "front": "Deux problèmes de l'approximation en $\\Delta$, et condition d'emploi ?",
-      "back": "$C_\\Delta$ n'est qu'une approximation de $C(p)$ ; le procédé vu du calculateur est $G_0(z)$, pas $G(p)$. Il faut échantillonner assez vite pour que $C_\\Delta(e^{j\\omega T}) \\approx C(j\\omega)$ et $G_0(e^{j\\omega T}) \\approx G(j\\omega)$ dans la zone de travail."
+      "back": "$C_\\Delta$ n'est qu'une approximation de $C(p)$ ; le procédé vu du calculateur est $G_0(z)$, pas $G(p)$. Il faut échantillonner assez vite pour que $C_\\Delta(e^{j\\omega T}) \\approx C(j\\omega)$ et $G_0(e^{j\\omega T}) \\approx G(j\\omega)$ dans la zone de travail.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.html#sec-synthese-delta"
     },
     {
       "key": "auto1-equation-recurrente",
       "chap": "Ch. 05 — Commande à temps discret et synthèse fréquentielle d'un régulateur discret",
       "front": "Équation récurrente associée à $C(z^{-1}) = \\frac{\\sum_n a_n z^{-n}}{1 + \\sum_d b_d z^{-d}}$ ?",
-      "back": "$$u[kT] = -\\sum_{d=1}^{D} b_d\\,u[(k-d)T] + \\sum_{n=0}^{N} a_n\\,\\varepsilon[(k-n)T]$$"
+      "back": "$$u[kT] = -\\sum_{d=1}^{D} b_d\\,u[(k-d)T] + \\sum_{n=0}^{N} a_n\\,\\varepsilon[(k-n)T]$$",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.html#eq-equation-recurrente"
     },
     {
       "key": "auto1-exemple-delta-pd",
       "chap": "Ch. 05 — Commande à temps discret et synthèse fréquentielle d'un régulateur discret",
       "front": "$G = 40/(p(p+2{,}5))$, $\\omega_u = 6$ rad/s, $M_\\varphi = 60°$, $T = 0{,}01$ s, méthode $\\Delta$ : correcteur continu et équation récurrente ?",
-      "back": "$\\operatorname{Arg} G = -157°$, $\\phi_m = 37°$, $a = 4$ : $C(p) = 0{,}49\\,\\frac{1 + p/3}{1 + p/12}$ ; $u[kT] = 0{,}8929\\,u[(k-1)T] + 1{,}8025\\,\\varepsilon[kT] - 1{,}75\\,\\varepsilon[(k-1)T]$."
+      "back": "$\\operatorname{Arg} G = -157°$, $\\phi_m = 37°$, $a = 4$ : $C(p) = 0{,}49\\,\\frac{1 + p/3}{1 + p/12}$ ; $u[kT] = 0{,}8929\\,u[(k-1)T] + 1{,}8025\\,\\varepsilon[kT] - 1{,}75\\,\\varepsilon[(k-1)T]$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.html#eq-recurrente-delta"
     },
     {
       "key": "auto1-transformation-w",
       "chap": "Ch. 05 — Commande à temps discret et synthèse fréquentielle d'un régulateur discret",
       "front": "Transformation en W (bilinéaire) : relations et pseudo-pulsation ?",
-      "back": "$z = \\frac{1+w}{1-w}$, $w = \\frac{1 - z^{-1}}{1 + z^{-1}}$, $w = j\\nu$ avec $\\nu = \\tan\\left(\\frac{\\omega T}{2}\\right) = \\tan\\left(\\pi\\frac{\\omega}{\\omega_e}\\right)$, sans unité."
+      "back": "$z = \\frac{1+w}{1-w}$, $w = \\frac{1 - z^{-1}}{1 + z^{-1}}$, $w = j\\nu$ avec $\\nu = \\tan\\left(\\frac{\\omega T}{2}\\right) = \\tan\\left(\\pi\\frac{\\omega}{\\omega_e}\\right)$, sans unité.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.html#def-transformation-w"
     },
     {
       "key": "auto1-repere-nu-1",
       "chap": "Ch. 05 — Commande à temps discret et synthèse fréquentielle d'un régulateur discret",
       "front": "À quelle pulsation correspond $\\nu = 1$ ? Comment se comparent les échelles $\\nu$ et $\\omega$ ?",
-      "back": "$\\omega = \\omega_e/4$ (repère indépendant de $T$ et du procédé). En dessous, $\\nu \\approx \\frac{\\pi}{\\omega_e}\\omega$ : décades conservées à un facteur près ; au-dessus, plus de correspondance ($\\nu \\to \\infty$ en $\\omega_e/2$)."
+      "back": "$\\omega = \\omega_e/4$ (repère indépendant de $T$ et du procédé). En dessous, $\\nu \\approx \\frac{\\pi}{\\omega_e}\\omega$ : décades conservées à un facteur près ; au-dessus, plus de correspondance ($\\nu \\to \\infty$ en $\\omega_e/2$).",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.html#sec-transformation-w"
     },
     {
       "key": "auto1-interet-transformation-w",
       "chap": "Ch. 05 — Commande à temps discret et synthèse fréquentielle d'un régulateur discret",
       "front": "Qu'apporte la transformation en W par rapport à l'approximation en $\\Delta$ ?",
-      "back": "On travaille sur le vrai procédé échantillonné $G_0(z)$, bloqueur compris, sans approximation : le cercle unité devient l'axe imaginaire, et les outils continus (Bode, marges, PIDF) s'appliquent à $G_0(j\\nu)$."
+      "back": "On travaille sur le vrai procédé échantillonné $G_0(z)$, bloqueur compris, sans approximation : le cercle unité devient l'axe imaginaire, et les outils continus (Bode, marges, PIDF) s'appliquent à $G_0(j\\nu)$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.html#sec-transformation-w"
     },
     {
       "key": "auto1-transformation-tustin",
       "chap": "Ch. 05 — Commande à temps discret et synthèse fréquentielle d'un régulateur discret",
       "front": "Transformation de Tustin : relations et pulsation $\\nu'$ ?",
-      "back": "$z = \\frac{1 + \\frac{T}{2}w'}{1 - \\frac{T}{2}w'}$, $w' = \\frac{2}{T}\\frac{1 - z^{-1}}{1 + z^{-1}}$, $\\nu' = \\frac{2}{T}\\tan\\left(\\frac{\\omega T}{2}\\right)$, véritable pulsation en rad/s ; $\\nu' \\approx \\omega$ en dessous de $\\omega_e/\\pi$."
+      "back": "$z = \\frac{1 + \\frac{T}{2}w'}{1 - \\frac{T}{2}w'}$, $w' = \\frac{2}{T}\\frac{1 - z^{-1}}{1 + z^{-1}}$, $\\nu' = \\frac{2}{T}\\tan\\left(\\frac{\\omega T}{2}\\right)$, véritable pulsation en rad/s ; $\\nu' \\approx \\omega$ en dessous de $\\omega_e/\\pi$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.html#def-transformation-tustin"
     },
     {
       "key": "auto1-lien-w-tustin",
       "chap": "Ch. 05 — Commande à temps discret et synthèse fréquentielle d'un régulateur discret",
       "front": "Lien entre les variables $w$ (W) et $w'$ (Tustin) ?",
-      "back": "$w = w'\\,T/2$ (et $\\nu' = \\frac{2}{T}\\nu$) : un correcteur synthétisé en $w$ ou en $w'$ donne le même $C(z^{-1})$."
+      "back": "$w = w'\\,T/2$ (et $\\nu' = \\frac{2}{T}\\nu$) : un correcteur synthétisé en $w$ ou en $w'$ donne le même $C(z^{-1})$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.html#sec-transformation-tustin"
     },
     {
       "key": "auto1-methodologie-w-tustin",
       "chap": "Ch. 05 — Commande à temps discret et synthèse fréquentielle d'un régulateur discret",
       "front": "Étapes de la synthèse d'un correcteur numérique par transformation en W ou de Tustin ?",
-      "back": "$G(p)$ → $G_0(p) = B_0G$ → $G_0(z) = \\mathcal{Z}\\{B_0G\\}$ → $G_0(w)$ → $C(w)$ par les méthodes continues → $C(z^{-1})$ par la transformation inverse → équation récurrente implantée."
+      "back": "$G(p)$ → $G_0(p) = B_0G$ → $G_0(z) = \\mathcal{Z}\\{B_0G\\}$ → $G_0(w)$ → $C(w)$ par les méthodes continues → $C(z^{-1})$ par la transformation inverse → équation récurrente implantée.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.html#sec-methodologie-w"
     },
     {
       "key": "auto1-stabilite-pseudo-continu",
       "chap": "Ch. 05 — Commande à temps discret et synthèse fréquentielle d'un régulateur discret",
       "front": "Comment étudier la stabilité d'une boucle discrète avec la transformation en W ?",
-      "back": "Dans le domaine pseudo-continu, avec les critères habituels : stable si $|G_0(j\\nu_u)|_\\mathrm{dB} = 0$ dB avec $|\\operatorname{Arg} G_0(j\\nu_u)| < 180°$ (ou gain $< 0$ dB là où l'argument vaut $-180°$)."
+      "back": "Dans le domaine pseudo-continu, avec les critères habituels : stable si $|G_0(j\\nu_u)|_\\mathrm{dB} = 0$ dB avec $|\\operatorname{Arg} G_0(j\\nu_u)| < 180°$ (ou gain $< 0$ dB là où l'argument vaut $-180°$).",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.html#sec-stabilite-pseudo-continu"
     },
     {
       "key": "auto1-zero-instable-g0w",
       "chap": "Ch. 05 — Commande à temps discret et synthèse fréquentielle d'un régulateur discret",
       "front": "Quel zéro particulier apparaît dans $G_0(w)$ d'un procédé précédé d'un bloqueur ?",
-      "back": "Un zéro instable en $w = 1$ (facteur $1 - w$), dû au bloqueur : il ajoute du déphasage (exemple : $G_0(w) = 0{,}08\\frac{(1 - w)(1 + w/240)}{w(1 + w/0{,}0125)}$)."
+      "back": "Un zéro instable en $w = 1$ (facteur $1 - w$), dû au bloqueur : il ajoute du déphasage (exemple : $G_0(w) = 0{,}08\\frac{(1 - w)(1 + w/240)}{w(1 + w/0{,}0125)}$).",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.html#sec-exemple-w-tustin"
     },
     {
       "key": "auto1-exemple-tustin-resultat",
       "chap": "Ch. 05 — Commande à temps discret et synthèse fréquentielle d'un régulateur discret",
       "front": "Même procédé et cahier des charges, $T = 0{,}01$ s, transformation en W ou de Tustin : déphasage de $G_0$ à $\\nu'_u = 6$ et équation récurrente ?",
-      "back": "$\\operatorname{Arg} G_0 = -159°$ (2° de plus qu'en $\\Delta$, apportés par le bloqueur), $\\phi_m = 39°$, $a = 4{,}4$, $C_0 = 0{,}46$ ; $u[kT] = 0{,}8816\\,u[(k-1)T] + 1{,}9314\\,\\varepsilon[kT] - 1{,}8769\\,\\varepsilon[(k-1)T]$."
+      "back": "$\\operatorname{Arg} G_0 = -159°$ (2° de plus qu'en $\\Delta$, apportés par le bloqueur), $\\phi_m = 39°$, $a = 4{,}4$, $C_0 = 0{,}46$ ; $u[kT] = 0{,}8816\\,u[(k-1)T] + 1{,}9314\\,\\varepsilon[kT] - 1{,}8769\\,\\varepsilon[(k-1)T]$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.html#sec-exemple-w-tustin"
     },
     {
       "key": "auto1-mise-en-forme-regulateur",
       "chap": "Ch. 06 — Implantation d'un régulateur numérique",
       "front": "Que faut-il faire d'un régulateur continu ou pseudo-continu avant de l'implanter ?",
-      "back": "Le transformer (ou l'approximer) en régulateur à temps discret, puis le mettre en forme pour que l'implantation ne pose pas de problèmes d'origine numérique."
+      "back": "Le transformer (ou l'approximer) en régulateur à temps discret, puis le mettre en forme pour que l'implantation ne pose pas de problèmes d'origine numérique.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/06-implantation-regulateur-numerique.html#sec-mise-en-forme"
     },
     {
       "key": "auto1-problemes-numeriques",
       "chap": "Ch. 06 — Implantation d'un régulateur numérique",
       "front": "Deux types de problèmes numériques à l'implantation d'un régulateur ?",
-      "back": "Mauvais arrondis des coefficients (conditionnement numérique) : comportement différent, voire régulateur instable ; arrondis lors des opérations avec accumulation de l'erreur."
+      "back": "Mauvais arrondis des coefficients (conditionnement numérique) : comportement différent, voire régulateur instable ; arrondis lors des opérations avec accumulation de l'erreur.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/06-implantation-regulateur-numerique.html#sec-problemes-implantation"
     },
     {
       "key": "auto1-conditions-problemes-numeriques",
       "chap": "Ch. 06 — Implantation d'un régulateur numérique",
       "front": "Quand les problèmes numériques d'implantation sont-ils les plus fréquents ?",
-      "back": "Résolution du processeur faible ; régulateur d'ordre élevé ; fréquence d'échantillonnage bien plus grande que les fréquences transitionnelles du régulateur."
+      "back": "Résolution du processeur faible ; régulateur d'ordre élevé ; fréquence d'échantillonnage bien plus grande que les fréquences transitionnelles du régulateur.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/06-implantation-regulateur-numerique.html#prp-conditions-problemes-numeriques"
     },
     {
       "key": "auto1-poles-proches-de-1",
       "chap": "Ch. 06 — Implantation d'un régulateur numérique",
       "front": "Pourquoi échantillonner très vite rend-il les coefficients sensibles aux arrondis ?",
-      "back": "Un pôle continu $p_0$ devient $z_p = e^{p_0T} \\approx 1 + p_0T$, très proche de 1 si $|p_0|T \\ll 1$ : l'information est dans les derniers chiffres, et un arrondi au-delà de 1 rend le régulateur instable."
+      "back": "Un pôle continu $p_0$ devient $z_p = e^{p_0T} \\approx 1 + p_0T$, très proche de 1 si $|p_0|T \\ll 1$ : l'information est dans les derniers chiffres, et un arrondi au-delà de 1 rend le régulateur instable.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/06-implantation-regulateur-numerique.html#sec-problemes-implantation"
     },
     {
       "key": "auto1-implantation-cascade",
       "chap": "Ch. 06 — Implantation d'un régulateur numérique",
       "front": "Méthodologie de l'implantation en cascade, et son défaut ?",
-      "back": "$C(w)$ → $C(z)$ par $w = \\frac{z-1}{z+1}$ → équation récurrente par transformée en Z inverse. Une seule fraction d'ordre élevé : coefficients mal conditionnés (exemple : pôle en $1{,}000000000000944$, d'où instabilité)."
+      "back": "$C(w)$ → $C(z)$ par $w = \\frac{z-1}{z+1}$ → équation récurrente par transformée en Z inverse. Une seule fraction d'ordre élevé : coefficients mal conditionnés (exemple : pôle en $1{,}000000000000944$, d'où instabilité).",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/06-implantation-regulateur-numerique.html#sec-implantation-cascade"
     },
     {
       "key": "auto1-c2d-tustin-t2",
       "chap": "Ch. 06 — Implantation d'un régulateur numérique",
       "front": "Pourquoi le support utilise-t-il `c2d(C, 2, 'tustin')` pour passer de $C(w)$ à $C(z)$ ?",
-      "back": "Tustin avec $T = 2$ donne $s = \\frac{z-1}{z+1}$ : c'est la transformation en W inverse ; la vraie période est déjà dans $C(w)$."
+      "back": "Tustin avec $T = 2$ donne $s = \\frac{z-1}{z+1}$ : c'est la transformation en W inverse ; la vraie période est déjà dans $C(w)$.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/06-implantation-regulateur-numerique.html#sec-implantation-cascade"
     },
     {
       "key": "auto1-implantation-parallele",
       "chap": "Ch. 06 — Implantation d'un régulateur numérique",
       "front": "Principe et avantages de l'implantation en parallèle ?",
-      "back": "Décomposer le régulateur en éléments simples d'ordre 1 ou 2, transformer chacun, sommer leurs sorties. Meilleur conditionnement des coefficients, au plus 2 échantillons précédents par élément, pas d'accumulation à travers un polynôme d'ordre élevé."
+      "back": "Décomposer le régulateur en éléments simples d'ordre 1 ou 2, transformer chacun, sommer leurs sorties. Meilleur conditionnement des coefficients, au plus 2 échantillons précédents par élément, pas d'accumulation à travers un polynôme d'ordre élevé.",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/06-implantation-regulateur-numerique.html#sec-implantation-parallele"
     },
     {
       "key": "auto1-element-simple-w-z",
       "chap": "Ch. 06 — Implantation d'un régulateur numérique",
       "front": "Image d'un élément simple $\\frac{R}{w - P}$ par $w = \\frac{z-1}{z+1}$ ?",
-      "back": "$$\\frac{R}{1-P}\\,\\frac{z+1}{z - \\frac{1+P}{1-P}}$$\n(exemple : $P = 0$, $R = 38{,}52$ donne $C_5(z) = \\frac{38{,}52(z+1)}{z-1}$)."
+      "back": "$$\\frac{R}{1-P}\\,\\frac{z+1}{z - \\frac{1+P}{1-P}}$$\n(exemple : $P = 0$, $R = 38{,}52$ donne $C_5(z) = \\frac{38{,}52(z+1)}{z-1}$).",
+      "ref": "matieres/auto1-commande-systemes-lineaires/cours/06-implantation-regulateur-numerique.html#sec-implantation-parallele"
     }
   ]
 }

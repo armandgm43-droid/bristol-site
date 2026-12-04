@@ -238,6 +238,8 @@ body.studying main.wrap{padding-top:var(--space-5); max-width:48rem}
 .face .body{padding:var(--space-5) var(--space-6) var(--space-7); line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; flex:1}
 .face .body.q{font-size:var(--text-xl); font-weight:550; letter-spacing:-.015em; line-height:1.45; flex:0 0 auto; margin:auto 0; padding-top:var(--space-6); padding-bottom:var(--space-8)}
 .face .body.a{font-size:var(--text-lg)}
+.to-course{align-self:flex-start; margin:0 var(--space-6) var(--space-5); font-size:var(--text-sm); color:var(--text-muted); text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--border-strong)}
+.to-course:hover,.to-course:focus-visible{color:var(--text); text-decoration-color:currentColor}
 .face code,.preview code{font-family:var(--mono); font-size:.85em; background:var(--surface-2); border:1px solid var(--border); padding:.05em .3em; border-radius:var(--radius-xs)}
 mjx-container{max-width:100%}
 mjx-container[display="true"]{overflow-x:auto; overflow-y:hidden; margin:.35rem 0 !important}
@@ -268,6 +270,7 @@ mjx-container[display="true"]{overflow-x:auto; overflow-y:hidden; margin:.35rem 
   .stage{margin-top:var(--space-5)}
   .face .head{padding:var(--space-4) var(--space-4) 0}
   .face.verso .head{margin:0 var(--space-4)}
+  .to-course{margin:0 var(--space-4) var(--space-4)}
   .face .body{padding:var(--space-4) var(--space-4) var(--space-6)}
   .face .body.q{font-size:var(--text-lg)}
   .face .body.a{font-size:var(--text-md)}
@@ -482,7 +485,7 @@ function normCard(c) {
   return {
     id: c.id || newId('c'), front: String(c.front ?? ''), back: String(c.back ?? ''),
     key: c.key ? String(c.key).trim().slice(0, 120) : '', chap: c.chap ? String(c.chap).trim().slice(0, 120) : '',
-    src: c.src ? String(c.src).slice(0, 120) : '',
+    src: c.src ? String(c.src).slice(0, 120) : '', ref: c.ref ? String(c.ref).slice(0, 300) : '',
     state: ['new', 'learning', 'review', 'relearning'].includes(c.state) ? c.state : 'new',
     due: +c.due || 0, ivl: +c.ivl || 0, ease: +c.ease || S.startEase, step: +c.step || 0,
     reps: +c.reps || 0, lapses: +c.lapses || 0, created: +c.created || Date.now(), b: +c.b || 0,
@@ -739,7 +742,7 @@ const Cloud = (() => {
       v: 1, name: d.name, color: d.color, created: d.created, src: d.src || '', settings: d.settings, today: d.today,
       mm: d.mm || 0, gone: d.gone || {},
       cards: d.cards.map(c => ({
-        id: c.id, key: c.key, chap: c.chap, src: c.src, front: c.front, back: c.back,
+        id: c.id, key: c.key, chap: c.chap, src: c.src, ref: c.ref || '', front: c.front, back: c.back,
         state: c.state, due: c.due, ivl: c.ivl, ease: c.ease, step: c.step, reps: c.reps, lapses: c.lapses,
         created: c.created, pm: c.pm || 0, cm: c.cm || 0
       }))
@@ -1156,6 +1159,7 @@ function mergeItems(deck, items, opt = {}) {
   items.forEach((it, i) => {
     if (!it || typeof it !== 'object') return;
     const key = String(it.key || '').trim().slice(0, 120), chap = String(it.chap || '').trim().slice(0, 120);
+    const ref = String(it.ref || '').trim().slice(0, 300);
     const ex = key ? byKey.get(key) : null;
     if (it.del) { if (ex && !removeIds.has(ex.id)) { removeIds.add(ex.id); removed++; } return; }
     if (key) seenKeys.add(key);
@@ -1167,16 +1171,19 @@ function mergeItems(deck, items, opt = {}) {
         Store.touch(deck.id, { bucket: ex.b, meta: true }); updated++;
       }
       if (src && ex.src !== src) { ex.src = src; Store.touch(deck.id, { bucket: ex.b, meta: true }); }
+      // Lien vers le cours : mis à jour sans compter la carte comme modifiée.
+      if ((ex.ref || '') !== ref) { ex.ref = ref; Store.touch(deck.id, { bucket: ex.b, meta: true }); }
       return;
     }
     const same = byContent.get(front + '\u0001' + back);
     if (same) {
-      if (key && !same.key) { same.key = key; same.chap = chap; if (src) same.src = src; byKey.set(key, same); Store.touch(deck.id, { bucket: same.b, meta: true }); }
+      if (key && !same.key) { same.key = key; same.chap = chap; same.ref = ref; if (src) same.src = src; byKey.set(key, same); Store.touch(deck.id, { bucket: same.b, meta: true }); }
       else dup++;
       return;
     }
     const c = newCard(front, back, now + i, key, chap);
     if (src) c.src = src;
+    if (ref) c.ref = ref;
     toAdd.push(c); byContent.set(front + '\u0001' + back, c); if (key) byKey.set(key, c);
   });
   // Fichier du dépôt = contenu complet : une carte venue de ce fichier et
@@ -1726,7 +1733,7 @@ function startStudy() {
         <div class="stage" id="stage" data-pile="0">
           <div class="card3d" id="card3d">
             <div class="face recto bristol" id="faceFront"><div class="head"><span class="hd" id="ffDeck"></span><span class="hk" id="ffKind"></span></div><div class="body q" id="ffBody"></div></div>
-            <div class="face verso bristol" id="faceBack" aria-hidden="true"><div class="head"><span class="q-copy" id="fbQ"></span></div><div class="body a" id="fbBody"></div></div>
+            <div class="face verso bristol" id="faceBack" aria-hidden="true"><div class="head"><span class="q-copy" id="fbQ"></span></div><div class="body a" id="fbBody"></div><a class="to-course" id="fbRef" target="_blank" rel="noopener" hidden>Voir dans le cours ↗</a></div>
           </div>
         </div>
         <div class="answer-bar">
@@ -1756,6 +1763,16 @@ function paintFaces(d, card, kind) {
   paintRich($('#ffBody'), card.front);
   paintRich($('#fbQ'), card.front);
   paintRich($('#fbBody'), card.back);
+  const a = $('#fbRef'), href = courseHref(card);
+  a.hidden = !href;
+  if (href) a.href = href; else a.removeAttribute('href');
+}
+// Lien « Voir dans le cours » : champ ref des cartes du dépôt (scripts/flashcards.py),
+// adresse relative à la racine du site ; l'application est servie depuis revision/.
+function courseHref(card) {
+  const r = card && card.ref;
+  if (!r || !/^matieres\/[a-z0-9._\/-]+\.html#[a-z0-9-]+$/i.test(r) || r.includes('..')) return '';
+  try { return new URL('../' + r, location.href).href; } catch { return ''; }
 }
 function updateStudyCounts(d, now, kind) {
   const c = counts(d, now), el = $('#stCounts');

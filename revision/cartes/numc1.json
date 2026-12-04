@@ -6,853 +6,995 @@
       "key": "numc1-fpga-vs-asic-ordres",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "En moyenne, par rapport aux ASIC *standard cells*, un FPGA est combien de fois plus gros, plus lent et plus consommateur ?",
-      "back": "Environ 5 fois plus gros, 3 fois plus lent, 15 fois plus consommateur en énergie."
+      "back": "Environ 5 fois plus gros, 3 fois plus lent, 15 fois plus consommateur en énergie.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-contexte-integration"
     },
     {
       "key": "numc1-famille-plus-rapide",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Dans le tableau des familles du commerce, quelle famille est la plus rapide, et à quel prix ?",
-      "back": "L'ECL (100k) : $t_{pLH} = 0{,}75$ ns, mais 50 mW/porte et un prix relatif de 10."
+      "back": "L'ECL (100k) : $t_{pLH} = 0{,}75$ ns, mais 50 mW/porte et un prix relatif de 10.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#tbl-familles-commerce"
     },
     {
       "key": "numc1-mos-zones",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Courant de drain d'un NMOS ($V_{BS} = 0$) dans les zones linéaire et saturée, et conditions de chaque zone ?",
-      "back": "Linéaire ($V_{GS} > V_T$, $V_{DS} < V_{GS} - V_T$) : $I_D = K_N\\bigl(2(V_{GS}-V_T)V_{DS} - V_{DS}^2\\bigr)$. Saturée ($V_{DS} > V_{GS} - V_T$) : $I_D = K_N(V_{GS}-V_T)^2$. Bloqué si $V_{GS} < V_T$."
+      "back": "Linéaire ($V_{GS} > V_T$, $V_{DS} < V_{GS} - V_T$) : $I_D = K_N\\bigl(2(V_{GS}-V_T)V_{DS} - V_{DS}^2\\bigr)$. Saturée ($V_{DS} > V_{GS} - V_T$) : $I_D = K_N(V_{GS}-V_T)^2$. Bloqué si $V_{GS} < V_T$.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#def-modele-nmos"
     },
     {
       "key": "numc1-kn-expression",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Expression du paramètre de transconductance $K_N$ du modèle simplifié du MOS ?",
-      "back": "$$K_N = \\frac12\\,\\mu_N\\,C_{ox}\\,\\frac{W}{L}$$\n$\\mu_N$ : mobilité ; $C_{ox}$ : capacité surfacique de l'oxyde de grille."
+      "back": "$$K_N = \\frac12\\,\\mu_N\\,C_{ox}\\,\\frac{W}{L}$$\n$\\mu_N$ : mobilité ; $C_{ox}$ : capacité surfacique de l'oxyde de grille.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#eq-kn"
     },
     {
       "key": "numc1-rds-lineaire",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Résistance équivalente d'un MOS en régime linéaire (notation $K_n = \\mu_n C_{ox}$) ?",
-      "back": "$$R_{DS} = \\left(K_n\\frac{W}{L}(V_{GS} - V_T)\\right)^{-1}$$"
+      "back": "$$R_{DS} = \\left(K_n\\frac{W}{L}(V_{GS} - V_T)\\right)^{-1}$$",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-regimes-mos"
     },
     {
       "key": "numc1-cmos-caracteristiques",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Quatre caractéristiques de la famille CMOS (niveaux, courants, temps de propagation) ?",
-      "back": "$V_{OL} = \\text{gnd}$, $V_{OH} = V_{DD}$ ; $I_{stat} = 0$, $I_{dyn} \\neq 0$ ; $t_{pLH} = t_{pHL} = f(C_L)$."
+      "back": "$V_{OL} = \\text{gnd}$, $V_{OH} = V_{DD}$ ; $I_{stat} = 0$, $I_{dyn} \\neq 0$ ; $t_{pLH} = t_{pHL} = f(C_L)$.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#def-cmos"
     },
     {
       "key": "numc1-charge-cl",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Que représente la capacité $C_L$ qui modélise la charge d'une porte logique ?",
-      "back": "Les grilles des entrées des portes logiques en charge (en aval)."
+      "back": "Les grilles des entrées des portes logiques en charge (en aval).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-cmos-principe"
     },
     {
       "key": "numc1-nand-cmos",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Structure d'une porte NAND CMOS à deux entrées ?",
-      "back": "Deux PMOS en parallèle (pull-up) et deux NMOS en série (pull-down)."
+      "back": "Deux PMOS en parallèle (pull-up) et deux NMOS en série (pull-down).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#fig-cmos-nand-nor"
     },
     {
       "key": "numc1-nor-cmos",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Structure d'une porte NOR CMOS à deux entrées ?",
-      "back": "Deux PMOS en série (pull-up) et deux NMOS en parallèle (pull-down)."
+      "back": "Deux PMOS en série (pull-up) et deux NMOS en parallèle (pull-down).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#fig-cmos-nand-nor"
     },
     {
       "key": "numc1-construction-porte-complexe",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Méthode pour construire la porte CMOS $S = \\overline{f}$ à partir de $f$ ?",
-      "back": "Pull-down NMOS : ET → série, OU → parallèle (réalise $f$). Pull-up PMOS : réseau dual (série et parallèle échangés). Une opération = 1 NMOS + 1 PMOS ; la porte est inverseuse."
+      "back": "Pull-down NMOS : ET → série, OU → parallèle (réalise $f$). Pull-up PMOS : réseau dual (série et parallèle échangés). Une opération = 1 NMOS + 1 PMOS ; la porte est inverseuse.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-cmos-construction"
     },
     {
       "key": "numc1-transistors-serie-degradation",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Quels effets réels le schéma idéal d'une porte CMOS ignore-t-il ?",
-      "back": "Le dimensionnement des transistors, l'effet substrat ($V_{BS} \\neq 0$) et les $V_{DS} \\neq 0$ des transistors en série, qui dégradent $V_{OL}$ et $V_{OH}$."
+      "back": "Le dimensionnement des transistors, l'effet substrat ($V_{BS} \\neq 0$) et les $V_{DS} \\neq 0$ des transistors en série, qui dégradent $V_{OL}$ et $V_{OH}$.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-cmos-construction"
     },
     {
       "key": "numc1-tphl-dependances",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "De quelles grandeurs dépend $t_{pHL}$ d'un inverseur CMOS, et dans quel sens ?",
-      "back": "$t_{pHL}$ est proportionnel à $C_L$, à $1/V_{DD}$ et à $1/K_N$ (décharge de $C_L$ par le NMOS, saturé puis linéaire)."
+      "back": "$t_{pHL}$ est proportionnel à $C_L$, à $1/V_{DD}$ et à $1/K_N$ (décharge de $C_L$ par le NMOS, saturé puis linéaire).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#eq-tphl-proportionnalite"
     },
     {
       "key": "numc1-phases-decharge",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Entrée d'un inverseur CMOS de 0 à 1 : dans quels régimes passe le NMOS pendant la décharge de $C_L$ ?",
-      "back": "Saturé tant que $V_s$ va de $V_{DD}$ à $V_{DD} - V_T$, puis linéaire de $V_{DD} - V_T$ à 0 (car $V_{DS} = V_s$)."
+      "back": "Saturé tant que $V_s$ va de $V_{DD}$ à $V_{DD} - V_T$, puis linéaire de $V_{DD} - V_T$ à 0 (car $V_{DS} = V_s$).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-cmos-propagation"
     },
     {
       "key": "numc1-elmore-largeur",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Dans le modèle d'Elmore, par quoi remplace-t-on un NMOS et un PMOS de largeur normalisée $k$ ?",
-      "back": "NMOS : résistance $R/k$ ; PMOS : $2R/k$ (mobilité deux fois plus faible) ; capacités $kC$ sur grille, drain et source."
+      "back": "NMOS : résistance $R/k$ ; PMOS : $2R/k$ (mobilité deux fois plus faible) ; capacités $kC$ sur grille, drain et source.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#def-elmore"
     },
     {
       "key": "numc1-elmore-inverseur-fo1",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Inverseur unitaire (NMOS 1, PMOS 2) chargé par un inverseur identique : capacité de sortie et $t_{pHL}$ d'Elmore ?",
-      "back": "$6C$ ($2C + C$ de drains, $2C + C$ de grilles) ; $t_{pHL} = R \\cdot 6C = 6RC$ (et $t_{pLH}$ identique)."
+      "back": "$6C$ ($2C + C$ de drains, $2C + C$ de grilles) ; $t_{pHL} = R \\cdot 6C = 6RC$ (et $t_{pLH}$ identique).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#def-elmore"
     },
     {
       "key": "numc1-pstat-sources",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Quelles sont les deux sources de puissance statique d'une porte CMOS ?",
-      "back": "Le courant de fuite sous le seuil (croît quand $V_T$ diminue avec la taille) et le courant tunnel à travers l'oxyde de grille. $P_{stat} = I_{stat}V_{DD}$."
+      "back": "Le courant de fuite sous le seuil (croît quand $V_T$ diminue avec la taille) et le courant tunnel à travers l'oxyde de grille. $P_{stat} = I_{stat}V_{DD}$.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-cmos-consommation"
     },
     {
       "key": "numc1-fuite-sous-seuil-piege",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Quelle coquille contient l'expression du courant de fuite sous le seuil du support ?",
-      "back": "Le support écrit $(1 - e^{V_{DS}q/kT})$ ; l'exposant est négatif : $I_D = K e^{(V_{GS}-V_T)q/nkT}(1 - e^{-qV_{DS}/kT})$."
+      "back": "Le support écrit $(1 - e^{V_{DS}q/kT})$ ; l'exposant est négatif : $I_D = K e^{(V_{GS}-V_T)q/nkT}(1 - e^{-qV_{DS}/kT})$.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#av-fuite-sous-seuil-signe"
     },
     {
       "key": "numc1-pdyn-formule",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Puissance dynamique d'une porte CMOS avec un facteur d'activité $\\alpha$, et de quoi ne dépend-elle pas ?",
-      "back": "$$P_{dyn} = \\alpha\\,C_L\\,V_{DD}^2\\,F$$\nElle ne dépend pas du $W/L$ des transistors."
+      "back": "$$P_{dyn} = \\alpha\\,C_L\\,V_{DD}^2\\,F$$\nElle ne dépend pas du $W/L$ des transistors.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#eq-pdyn"
     },
     {
       "key": "numc1-energie-commutation",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Commutation 0 → 1 de la sortie : énergie fournie par l'alimentation, stockée dans $C_L$, dissipée ?",
-      "back": "Fournie $C_L V_{DD}^2$, stockée $\\frac12 C_L V_{DD}^2$, dissipée $\\frac12 C_L V_{DD}^2$ (idem pour 1 → 0)."
+      "back": "Fournie $C_L V_{DD}^2$, stockée $\\frac12 C_L V_{DD}^2$, dissipée $\\frac12 C_L V_{DD}^2$ (idem pour 1 → 0).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-cmos-consommation"
     },
     {
       "key": "numc1-trois-etats-usage",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "À quoi sert la logique trois états, et quels sont ses états ?",
-      "back": "0, 1 et haute impédance (HZ) ; gestion de bus partagés et logique câblée (une seule sortie validée à la fois par EN)."
+      "back": "0, 1 et haute impédance (HZ) ; gestion de bus partagés et logique câblée (une seule sortie validée à la fois par EN).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-trois-etats"
     },
     {
       "key": "numc1-porte-transmission",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Qu'est-ce qu'une porte de transmission, et pourquoi associe-t-elle un NMOS et un PMOS ?",
-      "back": "Un interrupteur contrôlé, $out = in \\cdot C$. Le NMOS transmet mal un 1 ($V_{DD} - V_T$), le PMOS mal un 0 ($|V_T|$) : ensemble, ils couvrent 0 – $V_{DD}$."
+      "back": "Un interrupteur contrôlé, $out = in \\cdot C$. Le NMOS transmet mal un 1 ($V_{DD} - V_T$), le PMOS mal un 0 ($|V_T|$) : ensemble, ils couvrent 0 – $V_{DD}$.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#def-porte-transmission"
     },
     {
       "key": "numc1-pseudo-nmos",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Pseudo-NMOS : structure, et principal défaut par rapport au CMOS ?",
-      "back": "Un seul PMOS toujours passant (grille à la masse) en pull-up. $V_{OL} > 0$ (logique à ratio) et $I_{stat} \\neq 0$ quand la sortie est basse."
+      "back": "Un seul PMOS toujours passant (grille à la masse) en pull-up. $V_{OL} > 0$ (logique à ratio) et $I_{stat} \\neq 0$ quand la sortie est basse.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-pseudo-nmos"
     },
     {
       "key": "numc1-dynamic-mos-phases",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Décrire les deux phases d'une porte Dynamic-MOS.",
-      "back": "Précharge : $C_L$ chargée à $V_{DD}$. Évaluation : $C_L$ conservée à $V_{DD}$ ou déchargée vers gnd selon le réseau pull-down NMOS."
+      "back": "Précharge : $C_L$ chargée à $V_{DD}$. Évaluation : $C_L$ conservée à $V_{DD}$ ou déchargée vers gnd selon le réseau pull-down NMOS.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-dynamic-mos"
     },
     {
       "key": "numc1-dynamic-mos-tplh",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Pourquoi $t_{pLH} = 0$ pour une porte Dynamic-MOS ?",
-      "back": "La sortie est déjà à 1 (précharge) au début de l'évaluation : seule une transition 1 → 0 est possible, avec $t_{pHL} = f(C_L)$."
+      "back": "La sortie est déjà à 1 (précharge) au début de l'évaluation : seule une transition 1 → 0 est possible, avec $t_{pHL} = f(C_L)$.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-dynamic-mos"
     },
     {
       "key": "numc1-storage-time",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Qu'est-ce que le *storage time* $t_s$ d'un transistor bipolaire en commutation ?",
-      "back": "Le temps de désaturation de la base (évacuation des charges par courant inverse ou recombinaison)."
+      "back": "Le temps de désaturation de la base (évacuation des charges par courant inverse ou recombinaison).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-bipolaire-commutation"
     },
     {
       "key": "numc1-ttl-entree-haute",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "TTL, entrée au niveau haut : état de $Q_1$ et de $Q_2$ ?",
-      "back": "$Q_1$ en mode actif inverse ($\\beta_r \\approx 0{,}01$), $Q_2$ saturé ; $I_{stat} \\neq 0$."
+      "back": "$Q_1$ en mode actif inverse ($\\beta_r \\approx 0{,}01$), $Q_2$ saturé ; $I_{stat} \\neq 0$.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-ttl"
     },
     {
       "key": "numc1-totem-pole",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Rôle de $Q_3$ et $Q_4$ dans l'étage de sortie *totem-pole* TTL ?",
-      "back": "$Q_3$ (émetteur commun) décharge rapidement $C_L$ (sortie 1 → 0) ; $Q_4$ (collecteur commun) la charge rapidement (sortie 0 → 1)."
+      "back": "$Q_3$ (émetteur commun) décharge rapidement $C_L$ (sortie 1 → 0) ; $Q_4$ (collecteur commun) la charge rapidement (sortie 0 → 1).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-ttl"
     },
     {
       "key": "numc1-ttl-diode-q4",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Inverseur TTL, entrée haute : pourquoi $Q_4$ est-il bloqué grâce à la diode D ?",
-      "back": "$V_{BEQ4} + V_D = V_{BEQ3} + V_{CEQ2} - V_{CEQ3} \\approx 0{,}7$ V $< 2 \\times 0{,}7$ V : les deux jonctions ne peuvent conduire. Sans D, $Q_4$ seul ne serait pas bloqué."
+      "back": "$V_{BEQ4} + V_D = V_{BEQ3} + V_{CEQ2} - V_{CEQ3} \\approx 0{,}7$ V $< 2 \\times 0{,}7$ V : les deux jonctions ne peuvent conduire. Sans D, $Q_4$ seul ne serait pas bloqué.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-ttl"
     },
     {
       "key": "numc1-ttl-multi-emetteur",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Quelle fonction réalise le transistor multi-émetteur $Q_1$ d'une porte TTL ?",
-      "back": "La fonction NAND : si une entrée est basse, $Q_1$ saturé bloque $Q_2$ et la sortie est haute."
+      "back": "La fonction NAND : si une entrée est basse, $Q_1$ saturé bloque $Q_2$ et la sortie est haute.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-ttl"
     },
     {
       "key": "numc1-ttl-schottky",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "TTL Schottky (TTL-S) contre TTL faible consommation : quelle différence de vitesse et pourquoi ?",
-      "back": "TTL-S : transistors Schottky, faible saturation ($U_{CE} = 0{,}35$ V), commutation plus rapide. Faible consommation : fortes résistances, commutation plus lente."
+      "back": "TTL-S : transistors Schottky, faible saturation ($U_{CE} = 0{,}35$ V), commutation plus rapide. Faible consommation : fortes résistances, commutation plus lente.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-ttl"
     },
     {
       "key": "numc1-ecl-principe",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Principe de l'ECL et ses deux avantages ?",
-      "back": "Paire différentielle à émetteurs couplés (logique non saturée, en courant) : courant constant dans $R_e$. Excursion plus faible et commutation plus rapide ; consommation stable."
+      "back": "Paire différentielle à émetteurs couplés (logique non saturée, en courant) : courant constant dans $R_e$. Excursion plus faible et commutation plus rapide ; consommation stable.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#def-ecl"
     },
     {
       "key": "numc1-bicmos-limite",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Quelle est la limite de l'inverseur BiCMOS (Intel) ?",
-      "back": "L'excursion de sortie est limitée par les NPN, de $V_{BE}$ à $V_{DD} - V_{BE}$ : gênant pour baisser les tensions d'alimentation."
+      "back": "L'excursion de sortie est limitée par les NPN, de $V_{BE}$ à $V_{DD} - V_{BE}$ : gênant pour baisser les tensions d'alimentation.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-bicmos"
     },
     {
       "key": "numc1-bicmos-roles",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Rôles de $P_1/N_1$, $Q_P/Q_O$ et $N_2/N_3$ dans l'inverseur BiCMOS Intel ?",
-      "back": "$P_1$, $N_1$ : fonction logique CMOS ; $Q_P$, $Q_O$ : étage de sortie basse impédance ; $N_2$, $N_3$ : désaturation rapide des NPN."
+      "back": "$P_1$, $N_1$ : fonction logique CMOS ; $Q_P$, $Q_O$ : étage de sortie basse impédance ; $N_2$, $N_3$ : désaturation rapide des NPN.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-bicmos"
     },
     {
       "key": "numc1-fdsoi-finfet",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "FD-SOI et FinFET : laquelle est planaire, laquelle est une technologie de rupture ?",
-      "back": "FD-SOI : planaire (2D), à coût raisonnable (More Moore). FinFET : grille 3D autour du canal, technologie de rupture (Beyond CMOS)."
+      "back": "FD-SOI : planaire (2D), à coût raisonnable (More Moore). FinFET : grille 3D autour du canal, technologie de rupture (Beyond CMOS).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-evolution-technologies"
     },
     {
       "key": "numc1-soi-definition",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "Qu'est-ce que la technologie SOI et quel est son intérêt ?",
-      "back": "*Silicon on Insulator* : un isolant entre la couche active et le substrat ; transistors isolés, effets parasites de substrat éliminés."
+      "back": "*Silicon on Insulator* : un isolant entre la couche active et le substrat ; transistors isolés, effets parasites de substrat éliminés.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-evolution-technologies"
     },
     {
       "key": "numc1-bicmos-td-excursion",
       "chap": "Ch. 01 — Technologies et familles logiques",
       "front": "TD BiCMOS : comment l'inverseur E obtient-il une excursion pleine 0 – $V_{DD}$ ?",
-      "back": "$R_P$ relie la base de $Q_{NP}$ à la sortie et $R_N$ celle de $Q_{NN}$ à la masse : en fin de transition, $P$ (via $R_P$) ou $N$ (via $R_N$) tire la sortie jusqu'au rail."
+      "back": "$R_P$ relie la base de $Q_{NP}$ à la sortie et $R_N$ celle de $Q_{NN}$ à la masse : en fin de transition, $P$ (via $R_P$) ou $N$ (via $R_N$) tire la sortie jusqu'au rail.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#exr-td-bicmos"
     },
     {
       "key": "numc1-memoires-familles",
       "chap": "Ch. 02 — Mémoires",
       "front": "Quelles sont les trois grandes familles de mémoires, avec un exemple de chacune ?",
-      "back": "- volatiles en lecture-écriture : SRAM, DRAM ;\n- non volatiles en lecture-écriture : EPROM, EEPROM/flash ;\n- non volatiles en lecture seule : ROM (programmée à la fabrication)."
+      "back": "- volatiles en lecture-écriture : SRAM, DRAM ;\n- non volatiles en lecture-écriture : EPROM, EEPROM/flash ;\n- non volatiles en lecture seule : ROM (programmée à la fabrication).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/02-memoires.html#sec-classification-memoires"
     },
     {
       "key": "numc1-matrice-memoire-taille",
       "chap": "Ch. 02 — Mémoires",
       "front": "Une matrice mémoire a un décodeur rangée sur $M$ bits d'adresse et un décodeur colonne sur $N$ bits. Combien de bits contient-elle, et comment obtient-on des mots de $X$ bits ?",
-      "back": "$2^{M+N}$ bits. Pour des mots de $X$ bits, on associe $X$ circuits mémoire de $2^{M+N}$ bits."
+      "back": "$2^{M+N}$ bits. Pour des mots de $X$ bits, on associe $X$ circuits mémoire de $2^{M+N}$ bits.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/02-memoires.html#def-matrice-memoire"
     },
     {
       "key": "numc1-word-bit-lines",
       "chap": "Ch. 02 — Mémoires",
       "front": "Rôle des lignes de mot (*word lines*) et des lignes de bit (*bit lines*) d'une matrice mémoire ?",
-      "back": "Les lignes de mot, commandées par le décodeur rangée, sélectionnent une rangée de cellules ; les lignes de bit transportent les données lues ou écrites, vers les amplificateurs et le décodeur colonne."
+      "back": "Les lignes de mot, commandées par le décodeur rangée, sélectionnent une rangée de cellules ; les lignes de bit transportent les données lues ou écrites, vers les amplificateurs et le décodeur colonne.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/02-memoires.html#def-matrice-memoire"
     },
     {
       "key": "numc1-bit-lines-differentielles",
       "chap": "Ch. 02 — Mémoires",
       "front": "Avantages d'une lecture sur des lignes de bit différentielles ($B$, $\\overline{B}$) ?",
-      "back": "La donnée est lue sur la différence $\\Delta V_{B\\overline{B}}$ : meilleure **immunité au bruit** et lecture plus **rapide**."
+      "back": "La donnée est lue sur la différence $\\Delta V_{B\\overline{B}}$ : meilleure **immunité au bruit** et lecture plus **rapide**.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/02-memoires.html#sec-architecture-memoire"
     },
     {
       "key": "numc1-ram-sam",
       "chap": "Ch. 02 — Mémoires",
       "front": "Différence entre une mémoire à accès aléatoire (RAM) et une mémoire à accès séquentiel (SAM) ?",
-      "back": "RAM : toute adresse est accessible directement. SAM (FIFO, piles) : un bloc de gestion des adresses génère lui-même les adresses successives."
+      "back": "RAM : toute adresse est accessible directement. SAM (FIFO, piles) : un bloc de gestion des adresses génère lui-même les adresses successives.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/02-memoires.html#sec-architecture-memoire"
     },
     {
       "key": "numc1-sram-6t",
       "chap": "Ch. 02 — Mémoires",
       "front": "Structure d'une cellule SRAM 6T ?",
-      "back": "Deux inverseurs CMOS rebouclés ($M_1$-$M_2$, $M_3$-$M_4$) qui mémorisent $Q$ et $\\overline{Q}$, et deux transistors d'accès ($M_5$, $M_6$) commandés par la ligne de mot WL, reliés aux lignes de bit BL et $\\overline{\\text{BL}}$."
+      "back": "Deux inverseurs CMOS rebouclés ($M_1$-$M_2$, $M_3$-$M_4$) qui mémorisent $Q$ et $\\overline{Q}$, et deux transistors d'accès ($M_5$, $M_6$) commandés par la ligne de mot WL, reliés aux lignes de bit BL et $\\overline{\\text{BL}}$.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/02-memoires.html#def-sram-6t"
     },
     {
       "key": "numc1-dram-1t",
       "chap": "Ch. 02 — Mémoires",
       "front": "Structure d'une cellule DRAM 1T ?",
-      "back": "Un transistor d'accès (commandé par la ligne de mot) qui relie la ligne de bit à un condensateur de stockage ; le bit est la charge du condensateur."
+      "back": "Un transistor d'accès (commandé par la ligne de mot) qui relie la ligne de bit à un condensateur de stockage ; le bit est la charge du condensateur.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/02-memoires.html#def-dram-1t"
     },
     {
       "key": "numc1-sram-vs-dram",
       "chap": "Ch. 02 — Mémoires",
       "front": "Comparer SRAM et DRAM : capacité, lecture, consommation, usage.",
-      "back": "- SRAM : faible capacité (4 à 8 transistors par bit), lecture non destructive et rapide, consommation importante ; mémoire cache.\n- DRAM : grande capacité (1 condensateur), lecture destructive, rafraîchissement, consommation faible ; mémoire principale."
+      "back": "- SRAM : faible capacité (4 à 8 transistors par bit), lecture non destructive et rapide, consommation importante ; mémoire cache.\n- DRAM : grande capacité (1 condensateur), lecture destructive, rafraîchissement, consommation faible ; mémoire principale.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/02-memoires.html#tbl-sram-dram"
     },
     {
       "key": "numc1-dram-sram-ordres",
       "chap": "Ch. 02 — Mémoires",
       "front": "À capacité équivalente, rapports de surface et de temps d'accès entre DRAM et SRAM ?",
-      "back": "Surface DRAM ≈ ¼ surface SRAM ; temps d'accès DRAM ≈ 4 × temps d'accès SRAM."
+      "back": "Surface DRAM ≈ ¼ surface SRAM ; temps d'accès DRAM ≈ 4 × temps d'accès SRAM.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/02-memoires.html#sec-sram-vs-dram"
     },
     {
       "key": "numc1-dram-rafraichissement",
       "chap": "Ch. 02 — Mémoires",
       "front": "Pourquoi une DRAM doit-elle être rafraîchie, et pourquoi sa lecture est-elle destructive ?",
-      "back": "La charge du condensateur fuit : il faut la relire et la réécrire périodiquement. À la lecture, cette petite charge est partagée avec la grande capacité de la ligne de bit : la cellule doit être réécrite."
+      "back": "La charge du condensateur fuit : il faut la relire et la réécrire périodiquement. À la lecture, cette petite charge est partagée avec la grande capacité de la ligne de bit : la cellule doit être réécrite.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/02-memoires.html#sec-sram-vs-dram"
     },
     {
       "key": "numc1-grille-flottante-programmation",
       "chap": "Ch. 02 — Mémoires",
       "front": "Effet d'une charge négative, puis d'une charge positive, sur la grille flottante d'un transistor mémoire ?",
-      "back": "Charge négative (par HEI ou effet tunnel) : transistor **bloqué** quel que soit $V_G$. Charge positive : transistor **passant** quel que soit $V_G$."
+      "back": "Charge négative (par HEI ou effet tunnel) : transistor **bloqué** quel que soit $V_G$. Charge positive : transistor **passant** quel que soit $V_G$.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/02-memoires.html#def-grille-flottante"
     },
     {
       "key": "numc1-hei",
       "chap": "Ch. 02 — Mémoires",
       "front": "Que signifie HEI, et à quoi sert ce mécanisme dans une mémoire flash ?",
-      "back": "*Hot Electron Injection* : des électrons accélérés par un fort champ drain-source franchissent l'oxyde et se piègent sur la grille flottante ; c'est le mode de programmation de la flash NOR."
+      "back": "*Hot Electron Injection* : des électrons accélérés par un fort champ drain-source franchissent l'oxyde et se piègent sur la grille flottante ; c'est le mode de programmation de la flash NOR.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/02-memoires.html#sec-grille-flottante"
     },
     {
       "key": "numc1-flash-nor-nand",
       "chap": "Ch. 02 — Mémoires",
       "front": "Comparer flash NOR et flash NAND : organisation, programmation, avantage, inconvénient.",
-      "back": "- NOR : cellules en parallèle (source à la masse), programmation par HEI, effacement par tunnel, par bloc ; écriture par bit (type RAM).\n- NAND : cellules en série, programmation et effacement par effet tunnel, par bloc ; grande densité, mais écriture séquentielle par bloc."
+      "back": "- NOR : cellules en parallèle (source à la masse), programmation par HEI, effacement par tunnel, par bloc ; écriture par bit (type RAM).\n- NAND : cellules en série, programmation et effacement par effet tunnel, par bloc ; grande densité, mais écriture séquentielle par bloc.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/02-memoires.html#tbl-flash-nor-nand"
     },
     {
       "key": "numc1-mlc",
       "chap": "Ch. 02 — Mémoires",
       "front": "Qu'est-ce qu'une cellule MLC ?",
-      "back": "*Multi-level cell* : cellule qui stocke plusieurs bits grâce à plusieurs niveaux de charge, typiquement 4 niveaux pour 2 bits."
+      "back": "*Multi-level cell* : cellule qui stocke plusieurs bits grâce à plusieurs niveaux de charge, typiquement 4 niveaux pour 2 bits.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/02-memoires.html#sec-flash-nor-nand"
     },
     {
       "key": "numc1-eprom-eeprom-flash",
       "chap": "Ch. 02 — Mémoires",
       "front": "Différences entre PROM, EPROM, EEPROM et flash EEPROM ?",
-      "back": "- PROM : programmée à la fabrication (masques, fusibles, antifusibles) ;\n- EPROM : effaçable par UV (10-20 min, fenêtre de quartz) ;\n- EEPROM : effaçable électriquement, 10k-100k cycles ;\n- flash EEPROM : idem, mais effaçable par zone."
+      "back": "- PROM : programmée à la fabrication (masques, fusibles, antifusibles) ;\n- EPROM : effaçable par UV (10-20 min, fenêtre de quartz) ;\n- EEPROM : effaçable électriquement, 10k-100k cycles ;\n- flash EEPROM : idem, mais effaçable par zone.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/02-memoires.html#sec-nvm-familles"
     },
     {
       "key": "numc1-nvram",
       "chap": "Ch. 02 — Mémoires",
       "front": "Qu'est-ce qu'une NVRAM ?",
-      "back": "Une combinaison RAM/ROM sur la même puce : la ROM est recopiée dans la RAM à la mise sous tension, la RAM dans la ROM à la mise hors tension."
+      "back": "Une combinaison RAM/ROM sur la même puce : la ROM est recopiée dans la RAM à la mise sous tension, la RAM dans la ROM à la mise hors tension.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/02-memoires.html#sec-nvm-familles"
     },
     {
       "key": "numc1-ssd-vs-dd",
       "chap": "Ch. 02 — Mémoires",
       "front": "Avantages et inconvénients d'un SSD par rapport à un disque dur ?",
-      "back": "Avantages : pas d'usure mécanique, accès < 1 ms, faible consommation, lecture possible même après une écriture défectueuse. Inconvénients : nombre de cycles d'écriture limité, capacité plus faible, prix plus élevé (~1 €/Go contre 0,05 €/Go)."
+      "back": "Avantages : pas d'usure mécanique, accès < 1 ms, faible consommation, lecture possible même après une écriture défectueuse. Inconvénients : nombre de cycles d'écriture limité, capacité plus faible, prix plus élevé (~1 €/Go contre 0,05 €/Go).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/02-memoires.html#tbl-ssd-dd"
     },
     {
       "key": "numc1-endurance-flash",
       "chap": "Ch. 02 — Mémoires",
       "front": "Ordre de grandeur de l'endurance d'une mémoire flash (cycles d'écriture par cellule) ?",
-      "back": "De l'ordre de $10^4$ à $10^5$ cycles (valeurs du support ; une diapositive cite ~1M pour un SSD)."
+      "back": "De l'ordre de $10^4$ à $10^5$ cycles (valeurs du support ; une diapositive cite ~1M pour un SSD).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/02-memoires.html#sec-ssd"
     },
     {
       "key": "numc1-memoires-emergentes",
       "chap": "Ch. 02 — Mémoires",
       "front": "Principe de stockage des mémoires PCRAM, RRAM et MRAM ?",
-      "back": "Toutes stockent l'information sous forme de **résistance** :\n- PCRAM : verre chalcogénide amorphe (forte résistance) ou cristallin (faible) ;\n- RRAM : filament ionique conducteur créé ou dissous selon le signe de la tension ;\n- MRAM : polarisation de couches magnétiques (spin)."
+      "back": "Toutes stockent l'information sous forme de **résistance** :\n- PCRAM : verre chalcogénide amorphe (forte résistance) ou cristallin (faible) ;\n- RRAM : filament ionique conducteur créé ou dissous selon le signe de la tension ;\n- MRAM : polarisation de couches magnétiques (spin).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/02-memoires.html#sec-memoires-beyond-cmos"
     },
     {
       "key": "numc1-lecture-colonne-nand",
       "chap": "Ch. 02 — Mémoires",
       "front": "Lecture d'une colonne flash NAND (grilles programmables positivement) : tensions sur les lignes de mot, et valeur codée par un transistor non programmé ?",
-      "back": "Ligne lue à 0, autres lignes à 1. Une cellule non programmée est alors bloquée : la chaîne est ouverte et la ligne de bit reste à 1. Transistor non programmé = **1** ; cellule programmée (toujours passante, dessinée comme un fil) = 0."
+      "back": "Ligne lue à 0, autres lignes à 1. Une cellule non programmée est alors bloquée : la chaîne est ouverte et la ligne de bit reste à 1. Transistor non programmé = **1** ; cellule programmée (toujours passante, dessinée comme un fil) = 0.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/02-memoires.html#exr-td-eeprom-colonnes"
     },
     {
       "key": "numc1-lecture-colonne-nor",
       "chap": "Ch. 02 — Mémoires",
       "front": "Lecture d'une colonne flash NOR (grilles programmables négativement) : tensions sur les lignes de mot, et valeur codée par un transistor non programmé ?",
-      "back": "Ligne lue à 1, autres lignes à 0. Une cellule non programmée conduit et tire la ligne de bit à 0. Transistor non programmé = **0** ; cellule programmée (toujours bloquée, absente du schéma) = 1."
+      "back": "Ligne lue à 1, autres lignes à 0. Une cellule non programmée conduit et tire la ligne de bit à 0. Transistor non programmé = **0** ; cellule programmée (toujours bloquée, absente du schéma) = 1.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/02-memoires.html#exr-td-eeprom-colonnes"
     },
     {
       "key": "numc1-decodeur-nor-nand",
       "chap": "Ch. 02 — Mémoires",
       "front": "Comment un décodeur d'adresses en matrice NOR commande-t-il la lecture d'une matrice flash NAND ?",
-      "back": "Chaque sortie $W_i$ est un NON-OU des littéraux d'adresse qui valent 0 pour l'adresse $i$ ($W_0 = \\overline{A_1 + A_0}$…). La matrice NAND se lit rangée choisie à 0 : ses lignes de mot reçoivent les compléments $\\overline{W_i}$."
+      "back": "Chaque sortie $W_i$ est un NON-OU des littéraux d'adresse qui valent 0 pour l'adresse $i$ ($W_0 = \\overline{A_1 + A_0}$…). La matrice NAND se lit rangée choisie à 0 : ses lignes de mot reçoivent les compléments $\\overline{W_i}$.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/02-memoires.html#exr-td-eeprom-matrice"
     },
     {
       "key": "numc1-circuit-integre-definition",
       "chap": "Ch. 03 — Conception de circuits intégrés numériques",
       "front": "Qu'est-ce qui distingue un circuit intégré d'un circuit discret ?",
-      "back": "Circuit discret : chaque composant a son propre substrat, les connexions sont des fils externes. Circuit intégré : un **unique substrat** semi-conducteur (monolithique) qui porte les composants et leurs interconnexions."
+      "back": "Circuit discret : chaque composant a son propre substrat, les connexions sont des fils externes. Circuit intégré : un **unique substrat** semi-conducteur (monolithique) qui porte les composants et leurs interconnexions.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/03-conception-circuits-integres.html#def-circuit-integre"
     },
     {
       "key": "numc1-conception-entree-sortie",
       "chap": "Ch. 03 — Conception de circuits intégrés numériques",
       "front": "Point d'entrée et point de sortie du flot de conception d'un circuit intégré ?",
-      "back": "Entrée : la spécification fonctionnelle, avec des contraintes non fonctionnelles (surface, coût, consommation…). Sortie : le fichier des dessins des masques (*layout*), qui sert à fabriquer les masques."
+      "back": "Entrée : la spécification fonctionnelle, avec des contraintes non fonctionnelles (surface, coût, consommation…). Sortie : le fichier des dessins des masques (*layout*), qui sert à fabriquer les masques.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/03-conception-circuits-integres.html#def-conception-ci"
     },
     {
       "key": "numc1-asic-definition",
       "chap": "Ch. 03 — Conception de circuits intégrés numériques",
       "front": "Qu'est-ce qu'un ASIC ?",
-      "back": "*Application Specific Integrated Circuit* : circuit qui intègre sur une même puce tous les éléments actifs nécessaires à une fonction répondant à un besoin spécifique, par opposition aux circuits à usage général (microprocesseurs, mémoires…)."
+      "back": "*Application Specific Integrated Circuit* : circuit qui intègre sur une même puce tous les éléments actifs nécessaires à une fonction répondant à un besoin spécifique, par opposition aux circuits à usage général (microprocesseurs, mémoires…).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/03-conception-circuits-integres.html#def-asic"
     },
     {
       "key": "numc1-layout-masques",
       "chap": "Ch. 03 — Conception de circuits intégrés numériques",
       "front": "Qu'est-ce que le *layout* d'un circuit, et combien de masques compte une technologie CMOS classique ?",
-      "back": "L'ensemble des masques (dépôt, lithographie) nécessaires à la fabrication, un par étape ; une vingtaine pour une technologie CMOS classique."
+      "back": "L'ensemble des masques (dépôt, lithographie) nécessaires à la fabrication, un par étape ; une vingtaine pour une technologie CMOS classique.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/03-conception-circuits-integres.html#def-conception-ci"
     },
     {
       "key": "numc1-categories-asic",
       "chap": "Ch. 03 — Conception de circuits intégrés numériques",
       "front": "Quelles sont les catégories d'ASIC, et quand choisit-on chacune ?",
-      "back": "- *Full-custom* : le besoin (fonction, performances, technologie) n'est couvert par aucun CI existant ;\n- *standard cells* : besoin non couvert par un CI existant ni par un FPGA ;\n- programmables (FPGA, PLD, CPLD) : besoin non couvert par un CI existant ; composant déjà fabriqué, seulement configuré."
+      "back": "- *Full-custom* : le besoin (fonction, performances, technologie) n'est couvert par aucun CI existant ;\n- *standard cells* : besoin non couvert par un CI existant ni par un FPGA ;\n- programmables (FPGA, PLD, CPLD) : besoin non couvert par un CI existant ; composant déjà fabriqué, seulement configuré.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/03-conception-circuits-integres.html#tbl-categories-asic"
     },
     {
       "key": "numc1-flot-asic-etapes",
       "chap": "Ch. 03 — Conception de circuits intégrés numériques",
       "front": "Étapes du flot de conception générique d'un ASIC ?",
-      "back": "Spécification fonctionnelle → architecture → description fonctionnelle → génération du *layout* → fabrication."
+      "back": "Spécification fonctionnelle → architecture → description fonctionnelle → génération du *layout* → fabrication.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/03-conception-circuits-integres.html#sec-flot-asic"
     },
     {
       "key": "numc1-layout-selon-categorie",
       "chap": "Ch. 03 — Conception de circuits intégrés numériques",
       "front": "Comment est obtenu le résultat de la conception en *full-custom*, en *standard cells* et sur FPGA ?",
-      "back": "- *Full-custom* : dessin des masques (paramètres du procédé), fabrication en laboratoire ou chez un fondeur ;\n- *standard cells* : synthèse des masques à partir d'une bibliothèque, chez le fondeur propriétaire de la technologie ;\n- FPGA : synthèse d'un programme binaire pour un circuit cible, programmé sur site."
+      "back": "- *Full-custom* : dessin des masques (paramètres du procédé), fabrication en laboratoire ou chez un fondeur ;\n- *standard cells* : synthèse des masques à partir d'une bibliothèque, chez le fondeur propriétaire de la technologie ;\n- FPGA : synthèse d'un programme binaire pour un circuit cible, programmé sur site.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/03-conception-circuits-integres.html#tbl-flot-asic"
     },
     {
       "key": "numc1-description-rtl",
       "chap": "Ch. 03 — Conception de circuits intégrés numériques",
       "front": "Qu'est-ce que la description RTL d'un système numérique ?",
-      "back": "Sa description sous forme de portes logiques, de bascules D et de mémoires organisées en *netlist* (RTL : *Register Transfer Level*)."
+      "back": "Sa description sous forme de portes logiques, de bascules D et de mémoires organisées en *netlist* (RTL : *Register Transfer Level*).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/03-conception-circuits-integres.html#def-rtl"
     },
     {
       "key": "numc1-choix-mode-conception",
       "chap": "Ch. 03 — Conception de circuits intégrés numériques",
       "front": "Points forts et faibles du *full-custom*, du FPGA et du circuit discret dans le choix d'un mode de conception ?",
-      "back": "- *Full-custom* : meilleur en taille, fréquence, consommation, grande série et PI ; coût de développement et de petite série élevés.\n- FPGA : développement peu coûteux ; consommation moyenne, inadapté à la grande série et au multi-physique.\n- Discret : coût de développement faible, multi-physique ; mauvais en taille, fréquence, consommation."
+      "back": "- *Full-custom* : meilleur en taille, fréquence, consommation, grande série et PI ; coût de développement et de petite série élevés.\n- FPGA : développement peu coûteux ; consommation moyenne, inadapté à la grande série et au multi-physique.\n- Discret : coût de développement faible, multi-physique ; mauvais en taille, fréquence, consommation.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/03-conception-circuits-integres.html#tbl-choix-mode-conception"
     },
     {
       "key": "numc1-rendement-3nm",
       "chap": "Ch. 03 — Conception de circuits intégrés numériques",
       "front": "Ordre de grandeur du rendement de fabrication à 3 nm cité par le support ?",
-      "back": "60 à 70 % du *wafer*."
+      "back": "60 à 70 % du *wafer*.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/03-conception-circuits-integres.html#sec-industrie-roadmap"
     },
     {
       "key": "numc1-fpga-definition",
       "chap": "Ch. 03 — Conception de circuits intégrés numériques",
       "front": "Qu'est-ce qu'un FPGA, et par quoi est-il configuré ?",
-      "back": "Un circuit intégré configurable par l'utilisateur après fabrication : matrices de portes, bascules, mémoires (et blocs DSP…) traversées de pistes d'interconnexion. Il est configuré par une chaîne binaire, le fichier de configuration, généré à partir d'une description VHDL."
+      "back": "Un circuit intégré configurable par l'utilisateur après fabrication : matrices de portes, bascules, mémoires (et blocs DSP…) traversées de pistes d'interconnexion. Il est configuré par une chaîne binaire, le fichier de configuration, généré à partir d'une description VHDL.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/03-conception-circuits-integres.html#def-fpga-conception"
     },
     {
       "key": "numc1-programmation-interconnexions",
       "chap": "Ch. 03 — Conception de circuits intégrés numériques",
       "front": "Trois technologies de contrôle des interrupteurs d'interconnexion d'un FPGA, et leurs propriétés ?",
-      "back": "- SRAM : CMOS, reprogrammable, **volatile** ;\n- EEPROM/flash : grille flottante, reprogrammable, non volatile ;\n- antifusible : diélectrique « claqué », non volatile, **non reprogrammable**."
+      "back": "- SRAM : CMOS, reprogrammable, **volatile** ;\n- EEPROM/flash : grille flottante, reprogrammable, non volatile ;\n- antifusible : diélectrique « claqué », non volatile, **non reprogrammable**.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/03-conception-circuits-integres.html#tbl-programmation-interconnexions"
     },
     {
       "key": "numc1-antifusible-principe",
       "chap": "Ch. 03 — Conception de circuits intégrés numériques",
       "front": "Principe d'un antifusible ?",
-      "back": "Interrupteur ouvert par défaut : un diélectrique fin (10 nm) entre deux conducteurs, qui « fond » sous un courant de quelques mA et devient une connexion définitive (irréversible)."
+      "back": "Interrupteur ouvert par défaut : un diélectrique fin (10 nm) entre deux conducteurs, qui « fond » sous un courant de quelques mA et devient une connexion définitive (irréversible).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/03-conception-circuits-integres.html#tbl-programmation-interconnexions"
     },
     {
       "key": "numc1-flot-fpga",
       "chap": "Ch. 03 — Conception de circuits intégrés numériques",
       "front": "Étapes du flot de conception FPGA, avec les vérifications associées ?",
-      "back": "Description VHDL + contraintes (simulation comportementale) → synthèse, description RTL → implémentation, placement/routage (simulation avec *timing*) → fichier *bitstream* → programmation du FPGA → test électrique et fonctionnel."
+      "back": "Description VHDL + contraintes (simulation comportementale) → synthèse, description RTL → implémentation, placement/routage (simulation avec *timing*) → fichier *bitstream* → programmation du FPGA → test électrique et fonctionnel.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/03-conception-circuits-integres.html#fig-flot-fpga"
     },
     {
       "key": "numc1-simulation-comportementale-timing",
       "chap": "Ch. 03 — Conception de circuits intégrés numériques",
       "front": "Différence entre simulation comportementale et simulation avec *timing* ?",
-      "back": "La première vérifie la fonction décrite en VHDL, sans délai matériel ; la seconde, après placement-routage, utilise les délais réels et vérifie le fonctionnement à la fréquence visée."
+      "back": "La première vérifie la fonction décrite en VHDL, sans délai matériel ; la seconde, après placement-routage, utilise les délais réels et vérifie le fonctionnement à la fréquence visée.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/03-conception-circuits-integres.html#sec-flot-fpga"
     },
     {
       "key": "numc1-test-principe",
       "chap": "Ch. 04 — Test et testabilité des circuits intégrés numériques",
       "front": "Principe du test d'un circuit intégré, quand est-il préparé et quand est-il réalisé ?",
-      "back": "Appliquer des entrées et comparer les sorties mesurées aux sorties prévues. Il est préparé pendant la conception (DFT) et réalisé après la fabrication ; il détecte les défauts de fabrication."
+      "back": "Appliquer des entrées et comparer les sorties mesurées aux sorties prévues. Il est préparé pendant la conception (DFT) et réalisé après la fabrication ; il détecte les défauts de fabrication.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/04-test-testabilite.html#def-test-ci"
     },
     {
       "key": "numc1-verification-vs-test",
       "chap": "Ch. 04 — Test et testabilité des circuits intégrés numériques",
       "front": "Différences entre vérification et test ?",
-      "back": "- Vérification : les fonctions conçues sont correctes ; simulation, émulation, preuve formelle ; une fois, à la conception ; évalue la conception.\n- Test : les circuits fabriqués sont corrects ; génération par logiciel puis mesure ; $n$ fois (chaque circuit) ; évalue conception + fabrication."
+      "back": "- Vérification : les fonctions conçues sont correctes ; simulation, émulation, preuve formelle ; une fois, à la conception ; évalue la conception.\n- Test : les circuits fabriqués sont corrects ; génération par logiciel puis mesure ; $n$ fois (chaque circuit) ; évalue conception + fabrication.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/04-test-testabilite.html#tbl-verification-test"
     },
     {
       "key": "numc1-defaut-erreur-faute",
       "chap": "Ch. 04 — Test et testabilité des circuits intégrés numériques",
       "front": "Définir défaut, faute et erreur, et leur lien.",
-      "back": "- Défaut : différence entre ce qui est prévu et ce qui est fabriqué (cause) ;\n- faute : impact fonctionnel du défaut (imperfection d'un état ou d'une fonction) ;\n- erreur : signal incorrect produit par le circuit (effet)."
+      "back": "- Défaut : différence entre ce qui est prévu et ce qui est fabriqué (cause) ;\n- faute : impact fonctionnel du défaut (imperfection d'un état ou d'une fonction) ;\n- erreur : signal incorrect produit par le circuit (effet).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/04-test-testabilite.html#def-defaut-erreur-faute"
     },
     {
       "key": "numc1-testabilite",
       "chap": "Ch. 04 — Test et testabilité des circuits intégrés numériques",
       "front": "Qu'est-ce que la testabilité d'un circuit ?",
-      "back": "La facilité à détecter ses fautes. Le test utilisateur est une évaluation, pas un diagnostic."
+      "back": "La facilité à détecter ses fautes. Le test utilisateur est une évaluation, pas un diagnostic.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/04-test-testabilite.html#def-testabilite"
     },
     {
       "key": "numc1-collage-redondant",
       "chap": "Ch. 04 — Test et testabilité des circuits intégrés numériques",
       "front": "Qu'est-ce qu'un collage redondant, et un collage non testable ?",
-      "back": "Redondant : ne peut pas être testé et n'induit pas d'erreur fonctionnelle. Non testable : le simulateur de fautes ne peut pas simuler cette faute."
+      "back": "Redondant : ne peut pas être testé et n'induit pas d'erreur fonctionnelle. Non testable : le simulateur de fautes ne peut pas simuler cette faute.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/04-test-testabilite.html#sec-defauts-fautes"
     },
     {
       "key": "numc1-roles-test",
       "chap": "Ch. 04 — Test et testabilité des circuits intégrés numériques",
       "front": "Rôles du concepteur, du fabricant et du client dans le test ?",
-      "back": "- Concepteur : circuit testable (DFT), modèles de fautes, simulateur de fautes, intégration matérielle du test ;\n- fabricant : modèles de défauts fiables, réalisation du test ;\n- client : achète une couverture de test et paie le test."
+      "back": "- Concepteur : circuit testable (DFT), modèles de fautes, simulateur de fautes, intégration matérielle du test ;\n- fabricant : modèles de défauts fiables, réalisation du test ;\n- client : achète une couverture de test et paie le test.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/04-test-testabilite.html#sec-contrat-test"
     },
     {
       "key": "numc1-test-reel",
       "chap": "Ch. 04 — Test et testabilité des circuits intégrés numériques",
       "front": "En quoi le test réel diffère-t-il du test idéal ?",
-      "back": "Il ne couvre pas tout le circuit (coût du temps de test), seulement les défauts modélisables ; il rejette des circuits fonctionnels (perte de rendement) et laisse passer des circuits défectueux (taux de défauts)."
+      "back": "Il ne couvre pas tout le circuit (coût du temps de test), seulement les défauts modélisables ; il rejette des circuits fonctionnels (perte de rendement) et laisse passer des circuits défectueux (taux de défauts).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/04-test-testabilite.html#sec-contrat-test"
     },
     {
       "key": "numc1-regle-des-dix",
       "chap": "Ch. 04 — Test et testabilité des circuits intégrés numériques",
       "front": "Énoncer la règle de dix du test.",
-      "back": "Passer au niveau de test suivant (circuit intégré → circuit imprimé → système → système en fonctionnement) multiplie le coût du test par 10."
+      "back": "Passer au niveau de test suivant (circuit intégré → circuit imprimé → système → système en fonctionnement) multiplie le coût du test par 10.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/04-test-testabilite.html#prp-regle-des-dix"
     },
     {
       "key": "numc1-methodes-test",
       "chap": "Ch. 04 — Test et testabilité des circuits intégrés numériques",
       "front": "Que vérifient le test de caractérisation, le test de production et le test *burn-in* ?",
-      "back": "- Caractérisation : le procédé de fabrication (structures de test sur le *wafer*, sous pointes) ;\n- production : chaque circuit en usage standard, PASS/FAIL (paramétrique + fonctionnel) ;\n- *burn-in* : le circuit en usage extrême (stress) ; détecte la mortalité infantile."
+      "back": "- Caractérisation : le procédé de fabrication (structures de test sur le *wafer*, sous pointes) ;\n- production : chaque circuit en usage standard, PASS/FAIL (paramétrique + fonctionnel) ;\n- *burn-in* : le circuit en usage extrême (stress) ; détecte la mortalité infantile.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/04-test-testabilite.html#sec-cout-methodes-test"
     },
     {
       "key": "numc1-couverture-fautes",
       "chap": "Ch. 04 — Test et testabilité des circuits intégrés numériques",
       "front": "Qu'est-ce que la couverture de fautes, et avec quel outil la calcule-t-on ?",
-      "back": "Le pourcentage des fautes (des modèles de fautes) détectées par les vecteurs de test ; on la calcule avec un simulateur de fautes."
+      "back": "Le pourcentage des fautes (des modèles de fautes) détectées par les vecteurs de test ; on la calcule avec un simulateur de fautes.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/04-test-testabilite.html#def-couverture-fautes"
     },
     {
       "key": "numc1-dft-bon-sens",
       "chap": "Ch. 04 — Test et testabilité des circuits intégrés numériques",
       "front": "Règles de bon sens de la conception en vue du test : à faire et à éviter ?",
-      "back": "À faire : *reset* des bascules, séparation analogique/numérique, points de test internes, mise en HZ. À éviter : logique asynchrone, monostables et *reset* internes, horloges multiples, grands *fan-in* et *fan-out*."
+      "back": "À faire : *reset* des bascules, séparation analogique/numérique, points de test internes, mise en HZ. À éviter : logique asynchrone, monostables et *reset* internes, horloges multiples, grands *fan-in* et *fan-out*.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/04-test-testabilite.html#tbl-dft-bon-sens"
     },
     {
       "key": "numc1-scan-design",
       "chap": "Ch. 04 — Test et testabilité des circuits intégrés numériques",
       "front": "Principe du *scan design* ?",
-      "back": "Les bascules sont remplacées par des bascules *scan* chaînées : en mode test, on charge en série un état quelconque (contrôle), on applique un cycle normal, puis on décharge le nouvel état (observation)."
+      "back": "Les bascules sont remplacées par des bascules *scan* chaînées : en mode test, on charge en série un état quelconque (contrôle), on applique un cycle normal, puis on décharge le nouvel état (observation).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/04-test-testabilite.html#def-scan-design"
     },
     {
       "key": "numc1-scan-cout",
       "chap": "Ch. 04 — Test et testabilité des circuits intégrés numériques",
       "front": "Coût typique du *scan design* en surface et en fréquence ?",
-      "back": "Environ +10 % de surface et −5 % de fréquence maximale ; il augmente aussi la taille des vecteurs de test."
+      "back": "Environ +10 % de surface et −5 % de fréquence maximale ; il augmente aussi la taille des vecteurs de test.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/04-test-testabilite.html#sec-scan-design"
     },
     {
       "key": "numc1-jtag",
       "chap": "Ch. 04 — Test et testabilité des circuits intégrés numériques",
       "front": "Qu'est-ce que le JTAG : norme, signaux, usages ?",
-      "back": "Le *boundary scan* (norme IEEE 1149.1, *Joint Test Action Group*) : chaîne de test *scan* dans un circuit ou entre circuits, avec 4 signaux TMS, TCK, TDI, TDO ; il sert aussi à configurer les FPGA."
+      "back": "Le *boundary scan* (norme IEEE 1149.1, *Joint Test Action Group*) : chaîne de test *scan* dans un circuit ou entre circuits, avec 4 signaux TMS, TCK, TDI, TDO ; il sert aussi à configurer les FPGA.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/04-test-testabilite.html#sec-scan-design"
     },
     {
       "key": "numc1-bist",
       "chap": "Ch. 04 — Test et testabilité des circuits intégrés numériques",
       "front": "Qu'est-ce que le BIST, et quels blocs matériels utilise-t-il ?",
-      "back": "*Built-In Self-Test* : le contrôleur de test, le générateur de vecteurs et l'évaluateur de réponses sont intégrés sur la puce ; on utilise des LFSR (séquences pseudo-aléatoires) et des BILBO (bascules transformées en générateurs ou évaluateurs)."
+      "back": "*Built-In Self-Test* : le contrôleur de test, le générateur de vecteurs et l'évaluateur de réponses sont intégrés sur la puce ; on utilise des LFSR (séquences pseudo-aléatoires) et des BILBO (bascules transformées en générateurs ou évaluateurs).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/04-test-testabilite.html#def-bist"
     },
     {
       "key": "numc1-rendement-couverture",
       "chap": "Ch. 04 — Test et testabilité des circuits intégrés numériques",
       "front": "Rendement $Y$ en fonction de la couverture de test $T$, et signification des paramètres ?",
-      "back": "$$Y(T) = \\left(1 + \\frac{TAF}{B}\\right)^{-B}$$\n$A$ : surface, $F$ : densité de fautes de collage, $B$ : paramètre de *clustering* (1 par défaut). $Y$ diminue quand $T$ augmente."
+      "back": "$$Y(T) = \\left(1 + \\frac{TAF}{B}\\right)^{-B}$$\n$A$ : surface, $F$ : densité de fautes de collage, $B$ : paramètre de *clustering* (1 par défaut). $Y$ diminue quand $T$ augmente.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/04-test-testabilite.html#eq-rendement-couverture"
     },
     {
       "key": "numc1-defect-level",
       "chap": "Ch. 04 — Test et testabilité des circuits intégrés numériques",
       "front": "Expression du taux de défauts $DL$ en fonction du rendement, et unité ?",
-      "back": "$$DL(T) = 1 - \\frac{Y(1)}{Y(T)}$$\nProportion de circuits défectueux non détectés, en ppm."
+      "back": "$$DL(T) = 1 - \\frac{Y(1)}{Y(T)}$$\nProportion de circuits défectueux non détectés, en ppm.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/04-test-testabilite.html#eq-defect-level"
     },
     {
       "key": "numc1-circuit-qualite",
       "chap": "Ch. 04 — Test et testabilité des circuits intégrés numériques",
       "front": "Critères d'un circuit « de qualité » en couverture de test et taux de défauts ?",
-      "back": "$T \\geq 99$ % et $DL < 500$ ppm."
+      "back": "$T \\geq 99$ % et $DL < 500$ ppm.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/04-test-testabilite.html#def-defect-level"
     },
     {
       "key": "numc1-dft-rentable",
       "chap": "Ch. 04 — Test et testabilité des circuits intégrés numériques",
       "front": "Pourquoi le DFT reste-t-il rentable alors qu'il augmente la surface et baisse le rendement ?",
-      "back": "Dans l'exemple du support, le coût d'un CI passe de 40 à 46 centimes (+10 % de surface, rendement 0,62 → 0,60), mais il faudrait sinon payer le traitement des circuits défectueux détectés chez le client, bien plus coûteux (règle de dix)."
+      "back": "Dans l'exemple du support, le coût d'un CI passe de 40 à 46 centimes (+10 % de surface, rendement 0,62 → 0,60), mais il faudrait sinon payer le traitement des circuits défectueux détectés chez le client, bien plus coûteux (règle de dix).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/04-test-testabilite.html#exm-dft-rentable"
     },
     {
       "key": "numc1-vecteur-test-collage",
       "chap": "Ch. 04 — Test et testabilité des circuits intégrés numériques",
       "front": "Comment trouver un vecteur de test qui détecte le collage à 0 d'un signal $s$ ?",
-      "back": "Choisir les entrées pour que $s$ vaille 1 dans le circuit sain (contrôle) et que sa valeur se propage jusqu'à une sortie (observation) : la sortie diffère alors entre circuit sain et circuit fautif."
+      "back": "Choisir les entrées pour que $s$ vaille 1 dans le circuit sain (contrôle) et que sa valeur se propage jusqu'à une sortie (observation) : la sortie diffère alors entre circuit sain et circuit fautif.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/04-test-testabilite.html#sec-defauts-fautes"
     },
     {
       "key": "numc1-scoap",
       "chap": "Ch. 04 — Test et testabilité des circuits intégrés numériques",
       "front": "Que mesurent CC0, CC1 et CO dans l'analyse SCOAP ?",
-      "back": "CC0 et CC1 : difficulté à forcer un signal à 0 ou à 1 depuis les entrées (contrôlabilité) ; CO : difficulté à observer le signal sur les sorties (observabilité). Plus la valeur est grande, plus c'est difficile."
+      "back": "CC0 et CC1 : difficulté à forcer un signal à 0 ou à 1 depuis les entrées (contrôlabilité) ; CO : difficulté à observer le signal sur les sorties (observabilité). Plus la valeur est grande, plus c'est difficile.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/04-test-testabilite.html#exr-td-scoap"
     },
     {
       "key": "numc1-scoap-et",
       "chap": "Ch. 04 — Test et testabilité des circuits intégrés numériques",
       "front": "Règles SCOAP pour une porte ET $z = a \\cdot b$ (contrôlabilités de $z$, observabilité de $a$) ?",
-      "back": "$CC0(z) = \\min(CC0(a), CC0(b)) + 1$ ; $CC1(z) = CC1(a) + CC1(b) + 1$ ; $CO(a) = CO(z) + CC1(b) + 1$."
+      "back": "$CC0(z) = \\min(CC0(a), CC0(b)) + 1$ ; $CC1(z) = CC1(a) + CC1(b) + 1$ ; $CO(a) = CO(z) + CC1(b) + 1$.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/04-test-testabilite.html#tbl-scoap"
     },
     {
       "key": "numc1-pld-cpld-fpga-tailles",
       "chap": "Ch. 05 — Circuits FPGA",
       "front": "Ordres de grandeur de la taille des PLD, CPLD et FPGA (en portes) ?",
-      "back": "PLD : 100 à 200 portes ; CPLD : 5 à 10 k portes ; FPGA : plus de $10^6$ portes."
+      "back": "PLD : 100 à 200 portes ; CPLD : 5 à 10 k portes ; FPGA : plus de $10^6$ portes.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.html#tbl-familles-reconfigurables"
     },
     {
       "key": "numc1-techniques-programmation-fpga",
       "chap": "Ch. 05 — Circuits FPGA",
       "front": "Comparer antifusible, EPROM et SRAM comme techniques de programmation : reprogrammabilité, densité, familles.",
-      "back": "- Antifusible : non reprogrammable, densité faible, FPGA ;\n- EPROM (EEPROM, flash) : reprogrammable, densité élevée, PLD et CPLD ;\n- SRAM : reprogrammable, densité très élevée, CPLD et FPGA."
+      "back": "- Antifusible : non reprogrammable, densité faible, FPGA ;\n- EPROM (EEPROM, flash) : reprogrammable, densité élevée, PLD et CPLD ;\n- SRAM : reprogrammable, densité très élevée, CPLD et FPGA.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.html#tbl-techniques-programmation"
     },
     {
       "key": "numc1-pal",
       "chap": "Ch. 05 — Circuits FPGA",
       "front": "Structure d'un PAL ?",
-      "back": "Une matrice de ET (qui reçoit les entrées et leurs compléments) suivie d'une matrice de OU (qui reçoit les sorties des ET), avec une éventuelle structure de sortie ; les interconnexions sont programmables (fusibles)."
+      "back": "Une matrice de ET (qui reçoit les entrées et leurs compléments) suivie d'une matrice de OU (qui reçoit les sorties des ET), avec une éventuelle structure de sortie ; les interconnexions sont programmables (fusibles).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.html#def-pal"
     },
     {
       "key": "numc1-cpld-vs-fpga",
       "chap": "Ch. 05 — Circuits FPGA",
       "front": "Différence d'organisation entre un CPLD et un FPGA ?",
-      "back": "CPLD : blocs de type PAL reliés par une matrice de connexion **centrale**. FPGA : nombreux modules logiques reliés par un réseau d'interconnexion **non centralisé** (canaux de routage)."
+      "back": "CPLD : blocs de type PAL reliés par une matrice de connexion **centrale**. FPGA : nombreux modules logiques reliés par un réseau d'interconnexion **non centralisé** (canaux de routage).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.html#sec-cibles-reconfigurables"
     },
     {
       "key": "numc1-fpga-vs-asic-criteres",
       "chap": "Ch. 05 — Circuits FPGA",
       "front": "Points forts et faibles d'un FPGA SRAM face à un ASIC ?",
-      "back": "Forts : grande flexibilité, conception courte, outils faciles, coût de conception faible. Faibles : performances moindres (~500 MHz contre quelques GHz), consommation plus grande, adapté aux volumes faibles et moyens (ASIC : plus d'un million de pièces)."
+      "back": "Forts : grande flexibilité, conception courte, outils faciles, coût de conception faible. Faibles : performances moindres (~500 MHz contre quelques GHz), consommation plus grande, adapté aux volumes faibles et moyens (ASIC : plus d'un million de pièces).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.html#tbl-fpga-vs-asic"
     },
     {
       "key": "numc1-lut-definition",
       "chap": "Ch. 05 — Circuits FPGA",
       "front": "Qu'est-ce qu'une LUT à $n$ entrées, et que peut-elle réaliser ?",
-      "back": "Une mémoire de $2^n$ bits adressée par les entrées : elle réalise **n'importe quelle** fonction logique de $n$ variables, dont la table de vérité est chargée dans la mémoire. Une LUT4 = 16 bits."
+      "back": "Une mémoire de $2^n$ bits adressée par les entrées : elle réalise **n'importe quelle** fonction logique de $n$ variables, dont la table de vérité est chargée dans la mémoire. Une LUT4 = 16 bits.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.html#def-lut"
     },
     {
       "key": "numc1-lut4-cout-fonction",
       "chap": "Ch. 05 — Circuits FPGA",
       "front": "Combien de LUT4 faut-il pour une fonction complexe à 4 entrées, et pour un simple inverseur ?",
-      "back": "Une LUT4 dans les deux cas : la complexité de la fonction n'importe pas (4 entrées au plus), mais une fonction à 1 entrée consomme aussi une LUT4 entière."
+      "back": "Une LUT4 dans les deux cas : la complexité de la fonction n'importe pas (4 entrées au plus), mais une fonction à 1 entrée consomme aussi une LUT4 entière.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.html#sec-cas-etude-lut"
     },
     {
       "key": "numc1-lut-init-methode",
       "chap": "Ch. 05 — Circuits FPGA",
       "front": "Comment calculer le paramètre `INIT` d'une primitive `LUT4` ?",
-      "back": "Le bit $k$ de `INIT` est la sortie pour l'entrée $I_3I_2I_1I_0$ de valeur $k$. On lit la table de vérité par paquets de 4 lignes, des entrées 15-12 (chiffre hexadécimal de poids fort) aux entrées 3-0."
+      "back": "Le bit $k$ de `INIT` est la sortie pour l'entrée $I_3I_2I_1I_0$ de valeur $k$. On lit la table de vérité par paquets de 4 lignes, des entrées 15-12 (chiffre hexadécimal de poids fort) aux entrées 3-0.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.html#sec-cas-etude-lut"
     },
     {
       "key": "numc1-lut-init-exemple",
       "chap": "Ch. 05 — Circuits FPGA",
       "front": "Valeur de `INIT` d'une LUT4 ($I_3 = E_3$ … $I_0 = E_0$) qui réalise $O = E_3E_1 + E_2E_0 + E_1E_0$ ?",
-      "back": "`x\"ECA8\"` (sorties à 1 pour 3, 5, 7, 10, 11, 13, 14, 15). Le support donne `x\"BEB8\"`, cohérent avec sa table mais pas avec l'équation."
+      "back": "`x\"ECA8\"` (sorties à 1 pour 3, 5, 7, 10, 11, 13, 14, 15). Le support donne `x\"BEB8\"`, cohérent avec sa table mais pas avec l'équation.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.html#sec-cas-etude-lut"
     },
     {
       "key": "numc1-taille-lut-compromis",
       "chap": "Ch. 05 — Circuits FPGA",
       "front": "Quel compromis fixe le nombre d'entrées des LUT, et quelle taille utilise-t-on aujourd'hui ?",
-      "back": "Plus d'entrées : mémoires bien plus grosses, mais moins de LUT sur le chemin critique. Aujourd'hui : 6 à 8 entrées et 1 ou 2 sorties (LUT6 chez Xilinx depuis Virtex-5, avec un mode 2 sorties pour ne pas gaspiller une LUT6)."
+      "back": "Plus d'entrées : mémoires bien plus grosses, mais moins de LUT sur le chemin critique. Aujourd'hui : 6 à 8 entrées et 1 ou 2 sorties (LUT6 chez Xilinx depuis Virtex-5, avec un mode 2 sorties pour ne pas gaspiller une LUT6).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.html#sec-element-logique"
     },
     {
       "key": "numc1-clb",
       "chap": "Ch. 05 — Circuits FPGA",
       "front": "Qu'est-ce qu'un CLB Xilinx, et que contient une cellule élémentaire ?",
-      "back": "*Configurable Logic Block*, l'élément logique de base, fait de 2 à 4 cellules élémentaires ; chacune contient une LUT, une chaîne de propagation rapide de la retenue et une bascule D."
+      "back": "*Configurable Logic Block*, l'élément logique de base, fait de 2 à 4 cellules élémentaires ; chacune contient une LUT, une chaîne de propagation rapide de la retenue et une bascule D.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.html#def-clb"
     },
     {
       "key": "numc1-interconnexions-bc-mc",
       "chap": "Ch. 05 — Circuits FPGA",
       "front": "Rôles des blocs de connexion et des matrices de connexion d'un FPGA ?",
-      "back": "Les blocs de connexion relient les éléments configurables au réseau de routage ; les matrices de connexion relient les blocs de connexion entre eux."
+      "back": "Les blocs de connexion relient les éléments configurables au réseau de routage ; les matrices de connexion relient les blocs de connexion entre eux.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.html#sec-interconnexions-fpga"
     },
     {
       "key": "numc1-blocs-dsp-pourquoi",
       "chap": "Ch. 05 — Circuits FPGA",
       "front": "Pourquoi les FPGA intègrent-ils des blocs DSP ?",
-      "back": "Les multiplications réalisées en LUT deviennent vite inefficaces (beaucoup de LUT et des délais de routage entre LUT) ; un bloc DSP dédié a un chemin critique plus court tant que les opérandes tiennent dans ses entrées."
+      "back": "Les multiplications réalisées en LUT deviennent vite inefficaces (beaucoup de LUT et des délais de routage entre LUT) ; un bloc DSP dédié a un chemin critique plus court tant que les opérandes tiennent dans ses entrées.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.html#sec-blocs-dsp"
     },
     {
       "key": "numc1-dsp48",
       "chap": "Ch. 05 — Circuits FPGA",
       "front": "Caractéristiques du bloc DSP48 de Xilinx ?",
-      "back": "Multiplieur 25 × 18 en complément à 2, pré-additionneur, accumulateur 48 bits, détecteur de motifs ; jusqu'à 600 MHz."
+      "back": "Multiplieur 25 × 18 en complément à 2, pré-additionneur, accumulateur 48 bits, détecteur de motifs ; jusqu'à 600 MHz.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.html#sec-blocs-dsp"
     },
     {
       "key": "numc1-blocs-ram-fpga",
       "chap": "Ch. 05 — Circuits FPGA",
       "front": "Organisation et propriétés des blocs RAM d'un FPGA ?",
-      "back": "Blocs de 18/36 kbits répartis en colonnes dans la matrice ; double port vrai (chaque port a adresse, données, horloge, validation d'écriture) ; largeur configurable."
+      "back": "Blocs de 18/36 kbits répartis en colonnes dans la matrice ; double port vrai (chaque port a adresse, données, horloge, validation d'écriture) ; largeur configurable.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.html#sec-blocs-ram"
     },
     {
       "key": "numc1-modes-configuration",
       "chap": "Ch. 05 — Circuits FPGA",
       "front": "Trois modes de configuration d'un FPGA, et leur usage ?",
-      "back": "- Maître : le FPGA charge lui-même son *bitstream* depuis une EPROM externe (production) ;\n- esclave : un acteur externe (câble, autre circuit) le configure (développement, TP) ;\n- périphérique : un processeur du système le configure."
+      "back": "- Maître : le FPGA charge lui-même son *bitstream* depuis une EPROM externe (production) ;\n- esclave : un acteur externe (câble, autre circuit) le configure (développement, TP) ;\n- périphérique : un processeur du système le configure.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.html#sec-modes-configuration"
     },
     {
       "key": "numc1-reconfiguration-partielle",
       "chap": "Ch. 05 — Circuits FPGA",
       "front": "Qu'est-ce que la reconfiguration partielle d'un FPGA, et quel intérêt a-t-elle ?",
-      "back": "Reconfigurer une partition du FPGA pendant que le reste (partie statique) fonctionne : on partage les ressources dans le temps entre des blocs qui ne servent pas simultanément (circuit plus petit, consommation statique réduite)."
+      "back": "Reconfigurer une partition du FPGA pendant que le reste (partie statique) fonctionne : on partage les ressources dans le temps entre des blocs qui ne servent pas simultanément (circuit plus petit, consommation statique réduite).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.html#sec-types-configuration"
     },
     {
       "key": "numc1-modeles-vhdl",
       "chap": "Ch. 05 — Circuits FPGA",
       "front": "Différence entre un modèle VHDL comportemental et structurel ?",
-      "back": "Comportemental : décrit la fonction (algorithme, table de vérité), sans structure d'implémentation (cas particulier : flux de données / RTL). Structurel : décrit l'objet comme des objets élémentaires interconnectés, proche du schéma."
+      "back": "Comportemental : décrit la fonction (algorithme, table de vérité), sans structure d'implémentation (cas particulier : flux de données / RTL). Structurel : décrit l'objet comme des objets élémentaires interconnectés, proche du schéma.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.html#sec-flot-conception-fpga"
     },
     {
       "key": "numc1-soft-hard-core",
       "chap": "Ch. 05 — Circuits FPGA",
       "front": "Comparer *soft-core* et *hard-core* dans un SoPC.",
-      "back": "- *Soft-core* (MicroBlaze, NIOS II…) : décrit en VHDL, personnalisable et portable, mais moins performant.\n- *Hard-core* (PowerPC, ARM du Zynq) : gravé dans le silicium, rapide (> 400 MHz) et compact, mais non personnalisable et FPGA plus cher."
+      "back": "- *Soft-core* (MicroBlaze, NIOS II…) : décrit en VHDL, personnalisable et portable, mais moins performant.\n- *Hard-core* (PowerPC, ARM du Zynq) : gravé dans le silicium, rapide (> 400 MHz) et compact, mais non personnalisable et FPGA plus cher.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.html#tbl-soft-hard-cores"
     },
     {
       "key": "numc1-additionneur-lut4",
       "chap": "Ch. 05 — Circuits FPGA",
       "front": "Additionneur complet 1 bit en LUT4 (mode normal) : nombre de LUT et capacité mémoire équivalente ?",
-      "back": "2 LUT4 (une pour $S_k$, une pour $C_k$, 3 entrées chacune) : $2 \\times 16 = 32$ bits = 4 octets."
+      "back": "2 LUT4 (une pour $S_k$, une pour $C_k$, 3 entrées chacune) : $2 \\times 16 = 32$ bits = 4 octets.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.html#exr-td4-additionneur"
     },
     {
       "key": "numc1-additionneur-mode-arithmetique",
       "chap": "Ch. 05 — Circuits FPGA",
       "front": "Additionneur complet dans un élément logique en mode arithmétique (4 LUT2 + 2 multiplexeurs) : contenu des LUT ?",
-      "back": "La retenue entrante $C_{k-1}$ commande les multiplexeurs : $S_k$ choisit entre $A \\oplus B$ et $\\overline{A \\oplus B}$, $C_k$ entre $A \\cdot B$ et $A + B$. Capacité : 16 bits = 2 octets."
+      "back": "La retenue entrante $C_{k-1}$ commande les multiplexeurs : $S_k$ choisit entre $A \\oplus B$ et $\\overline{A \\oplus B}$, $C_k$ entre $A \\cdot B$ et $A + B$. Capacité : 16 bits = 2 octets.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.html#fig-additionneur-arithmetique"
     },
     {
       "key": "numc1-overflow",
       "chap": "Ch. 05 — Circuits FPGA",
       "front": "Condition de débordement d'une addition en complément à 2 sur $n$ bits ?",
-      "back": "$OV = C_{n-1} \\oplus C_{n-2}$ : la retenue qui entre dans le bit de poids fort diffère de celle qui en sort."
+      "back": "$OV = C_{n-1} \\oplus C_{n-2}$ : la retenue qui entre dans le bit de poids fort diffère de celle qui en sort.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.html#exr-td4-additionneur"
     },
     {
       "key": "numc1-vhdl-concepts-base",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Quels sont les cinq concepts de base du VHDL ?",
-      "back": "Les entités, les architectures, les processus, les signaux et les variables."
+      "back": "Les entités, les architectures, les processus, les signaux et les variables.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-vhdl-principes"
     },
     {
       "key": "numc1-entite-vhdl",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Que définit une entité VHDL, et quel piège de syntaxe faut-il éviter ?",
-      "back": "La liste des entrées-sorties du module, avec pour chacune son sens (`IN`, `OUT`) et son type. Le dernier port ne prend pas de « ; »."
+      "back": "La liste des entrées-sorties du module, avec pour chacune son sens (`IN`, `OUT`) et son type. Le dernier port ne prend pas de « ; ».",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#def-entite-vhdl"
     },
     {
       "key": "numc1-architecture-vhdl",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Quelles sont les deux parties d'une architecture VHDL ?",
-      "back": "Entre `ARCHITECTURE` et `BEGIN` : déclarations des signaux internes et des composants. Entre `BEGIN` et `END` : le comportement (processus implicites, processus explicites, instanciations)."
+      "back": "Entre `ARCHITECTURE` et `BEGIN` : déclarations des signaux internes et des composants. Entre `BEGIN` et `END` : le comportement (processus implicites, processus explicites, instanciations).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#def-architecture-vhdl"
     },
     {
       "key": "numc1-liste-sensibilite",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Que se passe-t-il si un signal lu manque dans la liste de sensibilité d'un processus combinatoire ?",
-      "back": "La simulation est fausse : le processus n'est pas réévalué quand ce signal change. La synthèse, elle, produit le circuit combinatoire : simulation et circuit ne concordent plus."
+      "back": "La simulation est fausse : le processus n'est pas réévalué quand ce signal change. La synthèse, elle, produit le circuit combinatoire : simulation et circuit ne concordent plus.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-vhdl-processus"
     },
     {
       "key": "numc1-signal-mise-a-jour",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Quand un signal affecté dans un processus prend-il sa nouvelle valeur ? Et une variable ?",
-      "back": "Un signal (`<=`) seulement à la fin de l'évaluation du processus ; une variable (`:=`) immédiatement."
+      "back": "Un signal (`<=`) seulement à la fin de l'évaluation du processus ; une variable (`:=`) immédiatement.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-vhdl-processus"
     },
     {
       "key": "numc1-when-else-case",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Deux façons de décrire un multiplexeur en VHDL, et la règle à respecter dans un `CASE` ?",
-      "back": "Processus implicite `O <= E0 WHEN SEL = \"00\" ELSE …;` ou `CASE SEL IS … END CASE;` dans un processus explicite. Le `WHEN others` est obligatoire dans le `CASE`."
+      "back": "Processus implicite `O <= E0 WHEN SEL = \"00\" ELSE …;` ou `CASE SEL IS … END CASE;` dans un processus explicite. Le `WHEN others` est obligatoire dans le `CASE`.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-vhdl-equivalences"
     },
     {
       "key": "numc1-port-map",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Comment décrire un module de façon hiérarchique en VHDL ?",
-      "back": "Déclarer les composants et les signaux de liaison entre `ARCHITECTURE` et `BEGIN`, puis créer chaque instance par `nom : composant PORT MAP(…)`, en associant les ports par position ou par nom (`A => T3`)."
+      "back": "Déclarer les composants et les signaux de liaison entre `ARCHITECTURE` et `BEGIN`, puis créer chaque instance par `nom : composant PORT MAP(…)`, en associant les ports par position ou par nom (`A => T3`).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-vhdl-hierarchique"
     },
     {
       "key": "numc1-processus-synchrone",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Écrire un registre 8 bits avec *reset* asynchrone actif à 1.",
-      "back": "- `PROCESS(RESET, CLOCK)` puis `BEGIN` ;\n- `IF RESET = '1' THEN reg <= (OTHERS => '0');` ;\n- `ELSIF rising_edge(CLOCK) THEN reg <= i_data;` ;\n- `END IF; END PROCESS;`"
+      "back": "- `PROCESS(RESET, CLOCK)` puis `BEGIN` ;\n- `IF RESET = '1' THEN reg <= (OTHERS => '0');` ;\n- `ELSIF rising_edge(CLOCK) THEN reg <= i_data;` ;\n- `END IF; END PROCESS;`",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#def-processus-synchrone"
     },
     {
       "key": "numc1-reset-synchrone-asynchrone",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Comment distinguer un *reset* synchrone d'un *reset* asynchrone dans un processus VHDL ?",
-      "back": "Asynchrone : testé **avant** le front d'horloge, et présent dans la liste de sensibilité. Synchrone : testé **à l'intérieur** du test de front ; seule l'horloge est dans la liste de sensibilité."
+      "back": "Asynchrone : testé **avant** le front d'horloge, et présent dans la liste de sensibilité. Synchrone : testé **à l'intérieur** du test de front ; seule l'horloge est dans la liste de sensibilité.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-vhdl-processus-synchrones"
     },
     {
       "key": "numc1-types-vhdl-usuels",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Types VHDL d'usage courant, et paquetage de chacun ?",
-      "back": "`STD_LOGIC`, `STD_LOGIC_VECTOR` (IEEE.STD_LOGIC_1164) ; `SIGNED`, `UNSIGNED` (IEEE.NUMERIC_STD) ; `INTEGER` (prédéfini)."
+      "back": "`STD_LOGIC`, `STD_LOGIC_VECTOR` (IEEE.STD_LOGIC_1164) ; `SIGNED`, `UNSIGNED` (IEEE.NUMERIC_STD) ; `INTEGER` (prédéfini).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-vhdl-types"
     },
     {
       "key": "numc1-signed-unsigned-intervalles",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Intervalles représentables par `UNSIGNED` et `SIGNED` sur $n$ bits ?",
-      "back": "`UNSIGNED` : $[0,\\ 2^n - 1]$ (binaire naturel) ; `SIGNED` : $[-2^{n-1},\\ 2^{n-1} - 1]$ (complément à 2)."
+      "back": "`UNSIGNED` : $[0,\\ 2^n - 1]$ (binaire naturel) ; `SIGNED` : $[-2^{n-1},\\ 2^{n-1} - 1]$ (complément à 2).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-vhdl-signed-unsigned"
     },
     {
       "key": "numc1-conversion-10000001",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Que valent `TO_INTEGER(UNSIGNED(\"10000001\"))` et `TO_INTEGER(SIGNED(\"10000001\"))` ?",
-      "back": "129 et −127 (le support indique par erreur 128 et −63)."
+      "back": "129 et −127 (le support indique par erreur 128 et −63).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-vhdl-signed-unsigned"
     },
     {
       "key": "numc1-conversions-vhdl",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Comment convertir un `STD_LOGIC_VECTOR` pour calculer, puis revenir, et comment passer par `INTEGER` ?",
-      "back": "`UNSIGNED(x)` ou `SIGNED(x)` (mêmes bits), puis `STD_LOGIC_VECTOR(r)`. Vers un entier : `TO_INTEGER(UNSIGNED(x))` ; depuis un entier : `TO_UNSIGNED(i, n)` ou `TO_SIGNED(i, n)` (nombre de bits obligatoire)."
+      "back": "`UNSIGNED(x)` ou `SIGNED(x)` (mêmes bits), puis `STD_LOGIC_VECTOR(r)`. Vers un entier : `TO_INTEGER(UNSIGNED(x))` ; depuis un entier : `TO_UNSIGNED(i, n)` ou `TO_SIGNED(i, n)` (nombre de bits obligatoire).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-vhdl-signed-unsigned"
     },
     {
       "key": "numc1-integer-range",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Pourquoi précise-t-on presque toujours l'intervalle d'un `INTEGER` ?",
-      "back": "Sans intervalle, il occupe 32 bits ($[-2^{31}, 2^{31}-1]$) ; `INTEGER RANGE a TO b` fixe le nombre de bits synthétisés."
+      "back": "Sans intervalle, il occupe 32 bits ($[-2^{31}, 2^{31}-1]$) ; `INTEGER RANGE a TO b` fixe le nombre de bits synthétisés.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-vhdl-integer"
     },
     {
       "key": "numc1-addition-resize",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Comment obtenir la retenue d'une addition 8 bits avec `NUMERIC_STD` ?",
-      "back": "Le résultat a la taille du plus grand opérande : on étend les opérandes avec `RESIZE(UNSIGNED(A), 9) + RESIZE(UNSIGNED(B), 9)` pour un résultat sur 9 bits."
+      "back": "Le résultat a la taille du plus grand opérande : on étend les opérandes avec `RESIZE(UNSIGNED(A), 9) + RESIZE(UNSIGNED(B), 9)` pour un résultat sur 9 bits.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-vhdl-arithmetique"
     },
     {
       "key": "numc1-largeur-produit",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Sur combien de bits est le produit de deux nombres de $P$ et $Q$ bits ?",
-      "back": "$P + Q$ bits (8 × 8 bits → 16 bits) ; pour garder 8 bits, il faut tronquer à la main."
+      "back": "$P + Q$ bits (8 × 8 bits → 16 bits) ; pour garder 8 bits, il faut tronquer à la main.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-vhdl-arithmetique"
     },
     {
       "key": "numc1-generic",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Comment rendre un module VHDL paramétrable, et comment fixer le paramètre à l'instanciation ?",
-      "back": "Déclarer un paramètre `GENERIC` (avec une valeur par défaut éventuelle) dans l'entité ; à l'instanciation, `GENERIC MAP( N => 10 )` avant le `PORT MAP`, ou rien pour garder la valeur par défaut."
+      "back": "Déclarer un paramètre `GENERIC` (avec une valeur par défaut éventuelle) dans l'entité ; à l'instanciation, `GENERIC MAP( N => 10 )` avant le `PORT MAP`, ou rien pour garder la valeur par défaut.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-vhdl-genericite"
     },
     {
       "key": "numc1-fonction-deroulee",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Que devient à la synthèse une fonction VHDL appelée $N$ fois ?",
-      "back": "Elle est déroulée : $N$ implantations matérielles distinctes."
+      "back": "Elle est déroulée : $N$ implantations matérielles distinctes.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-vhdl-genericite"
     },
     {
       "key": "numc1-vhdl-synthetisable",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Que deviennent à la synthèse les boucles `for`, les boucles `while` et les `wait for` ?",
-      "back": "Les `for` sont déroulées ; les `while` sont interdites ; les `wait for` (processus d'horloge de simulation) ne sont jamais synthétisables : ils sont réservés aux bancs de test."
+      "back": "Les `for` sont déroulées ; les `while` sont interdites ; les `wait for` (processus d'horloge de simulation) ne sont jamais synthétisables : ils sont réservés aux bancs de test.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-vhdl-synthetisable"
     },
     {
       "key": "numc1-moore-mealy",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Différence entre machine de Moore et machine de Mealy ?",
-      "back": "Moore : les sorties ne dépendent que de l'état. Mealy : elles dépendent de l'état et des entrées."
+      "back": "Moore : les sorties ne dépendent que de l'état. Mealy : elles dépendent de l'état et des entrées.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#def-moore-mealy"
     },
     {
       "key": "numc1-fsm-td1-mealy",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Pourquoi la machine du TD 1 (lecteur) est-elle de type Mealy ?",
-      "back": "Dans les états play_fwd et play_bwd, VOLUME_UP = B_UP et VOLUME_DW = B_DOWN : ces sorties dépendent directement des entrées."
+      "back": "Dans les états play_fwd et play_bwd, VOLUME_UP = B_UP et VOLUME_DW = B_DOWN : ces sorties dépendent directement des entrées.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#exr-td1-fsm"
     },
     {
       "key": "numc1-fsm-trois-processus",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Quels sont les trois processus d'une machine à états décrite « à trois processus » ?",
-      "back": "Un processus synchrone (état présent ← état futur au front d'horloge, *reset*) ; un processus combinatoire de calcul de l'état futur (`CASE` sur l'état et les entrées) ; un processus combinatoire de calcul des sorties."
+      "back": "Un processus synchrone (état présent ← état futur au front d'horloge, *reset*) ; un processus combinatoire de calcul de l'état futur (`CASE` sur l'état et les entrées) ; un processus combinatoire de calcul des sorties.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-td1-trois-processus"
     },
     {
       "key": "numc1-latch-sorties",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Dans le processus combinatoire des sorties d'une machine à états, que se passe-t-il si une branche du `CASE` n'affecte pas toutes les sorties ?",
-      "back": "La synthèse infère des *latches* (mémorisation de l'ancienne valeur) au lieu d'une logique purement combinatoire."
+      "back": "La synthèse infère des *latches* (mémorisation de l'ancienne valeur) au lieu d'une logique purement combinatoire.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-td1-trois-processus"
     },
     {
       "key": "numc1-testbench",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Structure d'un banc de test (*testbench*) VHDL ?",
-      "back": "Une entité sans port ; une architecture qui instancie le module à tester (`uut`), un processus d'horloge et un processus de stimuli (avec `wait for`) ; on observe ou vérifie les sorties (par exemple avec `assert`)."
+      "back": "Une entité sans port ; une architecture qui instancie le module à tester (`uut`), un processus d'horloge et un processus de stimuli (avec `wait for`) ; on observe ou vérifie les sorties (par exemple avec `assert`).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#def-testbench"
     },
     {
       "key": "numc1-horloge-testbench",
       "chap": "Ch. 06 — Description VHDL et synthèse",
       "front": "Écrire le processus d'horloge à 100 MHz d'un *testbench*, arrêtable par un signal booléen.",
-      "back": "Dans un `process` sans liste de sensibilité : `while not stop_the_clock loop`, puis `CLOCK <= '0', '1' after clock_period / 2;` et `wait for clock_period;` (avec `clock_period = 10 ns`), `end loop;` et enfin `wait;` pour suspendre le processus."
+      "back": "Dans un `process` sans liste de sensibilité : `while not stop_the_clock loop`, puis `CLOCK <= '0', '1' after clock_period / 2;` et `wait for clock_period;` (avec `clock_period = 10 ns`), `end loop;` et enfin `wait;` pour suspendre le processus.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-testbench"
     }
   ]
 }

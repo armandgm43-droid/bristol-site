@@ -174,8 +174,11 @@ Inchangé : dans `bristol-tokens.css`, (1) `:root` clair, (2) `@media (prefers-c
 
   ```json
   { "deck": "Nom", "color": "#FFF0A6",
-    "items": [ { "key": "id", "chap": "Chapitre", "front": "Recto", "back": "Verso" } ] }
+    "items": [ { "key": "id", "chap": "Chapitre", "front": "Recto", "back": "Verso",
+                 "ref": "matieres/<matiere>/cours/NN-slug.html#label" } ] }
   ```
+
+- **Lien « Voir dans le cours » (4 décembre 2026)** : `ref` (facultatif) est l'adresse de la page rendue et l'ancre du label, **relative à la racine du site** ; `scripts/flashcards.py` la calcule à partir du champ `ref` du YAML (label du chapitre ou `autre.qmd#label`). L'application l'affiche sous la réponse, au verso, et l'ouvre dans un nouvel onglet (`../` + `ref`, la séance n'est pas perdue). Adresse acceptée seulement si elle a la forme `matieres/….html#label` ; les paquets hérités et les cartes perso n'ont pas de lien. Le champ est gardé avec la carte (stockage local et synchro) et mis à jour à chaque ouverture sans compter la carte comme modifiée.
 
 - Fusion à l'ouverture : une `key` existante est mise à jour **sans perte de progression** ; une nouvelle est ajoutée ; une carte absente du fichier est supprimée.
 
@@ -211,7 +214,7 @@ Langage : **Python 3** avec **PyYAML** (seule dépendance prévue).
 
 | Script | Rôle |
 |---|---|
-| `flashcards.py` | **Écrit (7 octobre 2026).** Convertit `matieres/*/flashcards/*.yml` en `revision/cartes/<matiere>.json` et ajoute le paquet à `cartes/index.json` s'il manque. Contrôles avant écriture (rien n'est écrit au moindre problème) : champs obligatoires et inconnus ; `matiere` cohérent avec le dossier ; nom du fichier = nom du chapitre ; identifiants `<matiere>-<slug>` uniques dans la matière, absents des `ids-retires`, sans préfixe hérité ; types et sources valides ; `ref` présent dans le chapitre (ou `NN-slug.qmd#label`) ; astérisque isolé ; formule en ligne coupée. Transformations : macros développées, lignes jointes façon Markdown (`conventions.md` § 10.4). Couleur du paquet : celle du fichier existant, sinon `#FFF0A6`. Option `--verifier` : contrôles seuls. Depuis le 18 octobre 2026, une matière sans fiche `index.qmd` (dossier créé d'avance) est ignorée |
+| `flashcards.py` | **Écrit (7 octobre 2026).** Convertit `matieres/*/flashcards/*.yml` en `revision/cartes/<matiere>.json` et ajoute le paquet à `cartes/index.json` s'il manque. Contrôles avant écriture (rien n'est écrit au moindre problème) : champs obligatoires et inconnus ; `matiere` cohérent avec le dossier ; nom du fichier = nom du chapitre ; identifiants `<matiere>-<slug>` uniques dans la matière, absents des `ids-retires`, sans préfixe hérité ; types et sources valides ; `ref` présent dans le chapitre (ou `NN-slug.qmd#label`) ; astérisque isolé ; formule en ligne coupée. Transformations : macros développées, lignes jointes façon Markdown (`conventions.md` § 10.4) ; champ `ref` de chaque item = adresse de la page du cours et ancre (`matieres/…/cours/NN-slug.html#label`, depuis le 4 décembre 2026, § 6). Couleur du paquet : celle du fichier existant, sinon `#FFF0A6`. Option `--verifier` : contrôles seuls. Depuis le 18 octobre 2026, une matière sans fiche `index.qmd` (dossier créé d'avance) est ignorée |
 | `verifier.py` | Vérifications : front matter complet et statut valide ; labels uniques dans la matière ; `ref` des cartes qui pointent vers un label existant ; identifiants de cartes uniques dans la matière et absents de tous les `ids-retires` de la matière ; types de cartes valides ; astérisques isolés ; liste des blocs `#av-…` restants |
 
 Le script de vérification sera lancé avant chaque commit (à la main, puis éventuellement en *pre-commit hook*).

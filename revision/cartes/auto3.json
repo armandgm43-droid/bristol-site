@@ -6,655 +6,764 @@
       "key": "auto3-optimisation-definition",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Que signifie « optimiser », au sens mathématique du cours ?",
-      "back": "Trouver la valeur maximale ou minimale d'une fonction de plusieurs variables (le **critère**, ou fonction coût), soumise à un ensemble de **contraintes**, en agissant sur des **paramètres ajustables**."
+      "back": "Trouver la valeur maximale ou minimale d'une fonction de plusieurs variables (le **critère**, ou fonction coût), soumise à un ensemble de **contraintes**, en agissant sur des **paramètres ajustables**.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#def-optimisation"
     },
     {
       "key": "auto3-probleme-general",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Forme générale d'un problème d'optimisation, et nom de chaque élément ?",
-      "back": "Minimiser $J(x)$ sous $g_i(x) = 0$ ($i = 1, \\dots, p$) et $h_j(x) \\leq 0$ ($j = 1, \\dots, m$). $x \\in \\mathbb{R}^n$ : variable d'optimisation ; $J$ : fonction objectif (coût) ; $g_i$ : contraintes d'égalité ; $h_j$ : contraintes d'inégalité."
+      "back": "Minimiser $J(x)$ sous $g_i(x) = 0$ ($i = 1, \\dots, p$) et $h_j(x) \\leq 0$ ($j = 1, \\dots, m$). $x \\in \\mathbb{R}^n$ : variable d'optimisation ; $J$ : fonction objectif (coût) ; $g_i$ : contraintes d'égalité ; $h_j$ : contraintes d'inégalité.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#eq-probleme-general"
     },
     {
       "key": "auto3-sup-inf",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Comment ramener une maximisation à une minimisation ?",
-      "back": "$\\sup_{x \\in K} f(x) \\iff \\inf_{x \\in K} -f(x)$ : maximiser $f$ revient à minimiser $-f$."
+      "back": "$\\sup_{x \\in K} f(x) \\iff \\inf_{x \\in K} -f(x)$ : maximiser $f$ revient à minimiser $-f$.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#sec-vocabulaire"
     },
     {
       "key": "auto3-exemple-pave",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Mettre en équations : pavé droit de volume maximal parmi ceux de surface extérieure 6.",
-      "back": "Côtés $a, b, c$ : $\\sup V = abc$ sous $ab + ac + bc = 3$ et $a, b, c \\geq 0$ (problème sous contraintes dans $\\mathbb{R}^3$)."
+      "back": "Côtés $a, b, c$ : $\\sup V = abc$ sous $ab + ac + bc = 3$ et $a, b, c \\geq 0$ (problème sous contraintes dans $\\mathbb{R}^3$).",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#eq-pave-volume-max"
     },
     {
       "key": "auto3-apprentissage-cout",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Quelle fonction coût minimise l'entraînement supervisé d'un réseau de neurones sur $M$ couples $(x^m, y^m)$ ?",
-      "back": "$$J(W, b) = \\frac{1}{2}\\sum_{m=1}^M \\lVert y^m - \\hat y^m \\rVert^2$$\npar rapport aux matrices de poids $W$ et aux biais $b$."
+      "back": "$$J(W, b) = \\frac{1}{2}\\sum_{m=1}^M \\lVert y^m - \\hat y^m \\rVert^2$$\npar rapport aux matrices de poids $W$ et aux biais $b$.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#exm-neurone"
     },
     {
       "key": "auto3-dom-fonction",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "$f : \\mathbb{R}^n \\to \\mathbb{R}^m$ signifie-t-il que $f(x)$ est défini pour tout $x \\in \\mathbb{R}^n$ ?",
-      "back": "Non : $f$ est définie sur $\\operatorname{dom} f \\subseteq \\mathbb{R}^n$, avec $\\operatorname{dom} f = \\{x \\mid f(x) < \\infty\\}$."
+      "back": "Non : $f$ est définie sur $\\operatorname{dom} f \\subseteq \\mathbb{R}^n$, avec $\\operatorname{dom} f = \\{x \\mid f(x) < \\infty\\}$.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#sec-fonctions"
     },
     {
       "key": "auto3-differentiabilite",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Quand une fonction $f$ de $n$ variables est-elle différentiable en $x$ ?",
-      "back": "Si son accroissement s'écrit $\\Delta f(x, \\Delta x) = \\mathrm{d}f(x, \\Delta x) + g(x, \\Delta x)\\lVert \\Delta x \\rVert$, avec $\\mathrm{d}f$ **linéaire** en $\\Delta x$ et $g(x, \\Delta x) \\to 0$ quand $\\lVert \\Delta x \\rVert \\to 0$. $\\mathrm{d}f$ est la différentielle."
+      "back": "Si son accroissement s'écrit $\\Delta f(x, \\Delta x) = \\mathrm{d}f(x, \\Delta x) + g(x, \\Delta x)\\lVert \\Delta x \\rVert$, avec $\\mathrm{d}f$ **linéaire** en $\\Delta x$ et $g(x, \\Delta x) \\to 0$ quand $\\lVert \\Delta x \\rVert \\to 0$. $\\mathrm{d}f$ est la différentielle.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#def-differentiabilite"
     },
     {
       "key": "auto3-jacobienne",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Coefficients de la jacobienne $Df(x)$ de $f : \\mathbb{R}^n \\to \\mathbb{R}^m$, et sa taille ?",
-      "back": "$Df(x)_{ij} = \\partial f_i(x)/\\partial x_j$ ; matrice $m \\times n$."
+      "back": "$Df(x)_{ij} = \\partial f_i(x)/\\partial x_j$ ; matrice $m \\times n$.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#def-jacobienne"
     },
     {
       "key": "auto3-gradient-definition",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Lien entre le gradient et la dérivée d'une fonction $f : \\mathbb{R}^n \\to \\mathbb{R}$ ?",
-      "back": "$\\nabla f(x) = Df(x)^T$ : la dérivée est un vecteur **ligne** de $\\mathbb{R}^{1 \\times n}$, le gradient le vecteur **colonne** des dérivées partielles $\\partial f/\\partial x_i$."
+      "back": "$\\nabla f(x) = Df(x)^T$ : la dérivée est un vecteur **ligne** de $\\mathbb{R}^{1 \\times n}$, le gradient le vecteur **colonne** des dérivées partielles $\\partial f/\\partial x_i$.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#eq-gradient"
     },
     {
       "key": "auto3-derivees-partielles-piege",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "L'existence des dérivées partielles garantit-elle la différentiabilité ?",
-      "back": "Non, ni la différentiabilité ni même la continuité. En revanche, une fonction différentiable est continue et admet des dérivées dans toutes les directions."
+      "back": "Non, ni la différentiabilité ni même la continuité. En revanche, une fonction différentiable est continue et admet des dérivées dans toutes les directions.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#def-classe-ck"
     },
     {
       "key": "auto3-derivee-directionnelle",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Dérivée directionnelle de $f$ en $x$ selon $v$ : définition, et expression si $f$ est différentiable ?",
-      "back": "$$D_v f(x) = \\lim_{\\epsilon \\to 0}\\frac{f(x + \\epsilon v) - f(x)}{\\epsilon}$$\nSi $f$ est différentiable : $D_v f(x) = \\nabla f(x)^T v$."
+      "back": "$$D_v f(x) = \\lim_{\\epsilon \\to 0}\\frac{f(x + \\epsilon v) - f(x)}{\\epsilon}$$\nSi $f$ est différentiable : $D_v f(x) = \\nabla f(x)^T v$.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#def-derivee-directionnelle"
     },
     {
       "key": "auto3-gradient-courbes-niveau",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Position du gradient par rapport aux courbes de niveau ?",
-      "back": "Il leur est **perpendiculaire** : $\\nabla f(x)^T v = 0$ pour tout $v$ tangent à la courbe de niveau en $x$ (et il pointe vers les valeurs croissantes)."
+      "back": "Il leur est **perpendiculaire** : $\\nabla f(x)^T v = 0$ pour tout $v$ tangent à la courbe de niveau en $x$ (et il pointe vers les valeurs croissantes).",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#thm-gradient-courbes-niveau"
     },
     {
       "key": "auto3-taylor-ordre-2",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Approximation de Taylor au second ordre de $f$ près de $x$ ?",
-      "back": "$$\\hat f(z) = f(x) + \\nabla f(x)^T(z - x) + \\frac{1}{2}(z - x)^T\\nabla^2 f(x)(z - x)$$\navec $\\nabla^2 f(x)_{ij} = \\partial^2 f/\\partial x_i\\partial x_j$ (hessienne, symétrique si $f$ est $C^2$)."
+      "back": "$$\\hat f(z) = f(x) + \\nabla f(x)^T(z - x) + \\frac{1}{2}(z - x)^T\\nabla^2 f(x)(z - x)$$\navec $\\nabla^2 f(x)_{ij} = \\partial^2 f/\\partial x_i\\partial x_j$ (hessienne, symétrique si $f$ est $C^2$).",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#eq-taylor-ordre-2"
     },
     {
       "key": "auto3-coercive",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Qu'est-ce qu'une fonction coercive, et à quoi cela sert-il ?",
-      "back": "$f(x) \\to \\infty$ quand $\\lVert x \\rVert \\to \\infty$. Une fonction continue et coercive sur $\\mathbb{R}^n$ admet un minimum global."
+      "back": "$f(x) \\to \\infty$ quand $\\lVert x \\rVert \\to \\infty$. Une fonction continue et coercive sur $\\mathbb{R}^n$ admet un minimum global.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#thm-continue-coercive"
     },
     {
       "key": "auto3-existence-compact",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Condition simple d'existence d'un minimum et d'un maximum globaux ?",
-      "back": "Fonction **continue** sur un domaine **fermé et borné**."
+      "back": "Fonction **continue** sur un domaine **fermé et borné**.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#thm-continue-compact"
     },
     {
       "key": "auto3-valeur-optimale",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Valeur optimale $p^*$ d'un problème : définition et valeurs particulières ?",
-      "back": "$p^* = \\inf\\{J(x) \\mid x \\text{ admissible}\\}$. $p^* = +\\infty$ si le problème est irréalisable (infimum de l'ensemble vide) ; $p^* = -\\infty$ s'il est non borné inférieurement."
+      "back": "$p^* = \\inf\\{J(x) \\mid x \\text{ admissible}\\}$. $p^* = +\\infty$ si le problème est irréalisable (infimum de l'ensemble vide) ; $p^* = -\\infty$ s'il est non borné inférieurement.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#def-valeur-optimale"
     },
     {
       "key": "auto3-valeur-non-atteinte",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "La valeur optimale est-elle toujours atteinte ? Exemple.",
-      "back": "Non : $J(x) = 1/x$ sur $\\mathbb{R}_+^*$ a $p^* = 0$ mais aucun point optimal ($X_\\mathrm{opt}$ vide). C'est toujours le cas d'un problème non borné inférieurement."
+      "back": "Non : $J(x) = 1/x$ sur $\\mathbb{R}_+^*$ a $p^* = 0$ mais aucun point optimal ($X_\\mathrm{opt}$ vide). C'est toujours le cas d'un problème non borné inférieurement.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#exm-optimum-sans-contrainte"
     },
     {
       "key": "auto3-contrainte-active",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Contrainte d'inégalité active, inactive en un point admissible $x$ ? Et les égalités ?",
-      "back": "Active si $h_j(x) = 0$, inactive si $h_j(x) < 0$. Les contraintes d'égalité sont actives en tout point admissible."
+      "back": "Active si $h_j(x) = 0$, inactive si $h_j(x) < 0$. Les contraintes d'égalité sont actives en tout point admissible.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#def-contrainte-active"
     },
     {
       "key": "auto3-ensemble-convexe",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Définition d'un ensemble convexe ?",
-      "back": "Pour tous $x_1, x_2 \\in C$ et $\\theta \\in [0, 1]$, $\\theta x_1 + (1 - \\theta)x_2 \\in C$ : le segment joignant deux points de l'ensemble y reste."
+      "back": "Pour tous $x_1, x_2 \\in C$ et $\\theta \\in [0, 1]$, $\\theta x_1 + (1 - \\theta)x_2 \\in C$ : le segment joignant deux points de l'ensemble y reste.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#def-ensemble-convexe"
     },
     {
       "key": "auto3-union-intersection-convexe",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "L'intersection, l'union de deux ensembles convexes sont-elles convexes ?",
-      "back": "Intersection : **oui**. Union : **non** en général ($[0, 1] \\cup [2, 3]$)."
+      "back": "Intersection : **oui**. Union : **non** en général ($[0, 1] \\cup [2, 3]$).",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#exr-convexite-ensembles"
     },
     {
       "key": "auto3-fonction-convexe",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Définition d'une fonction convexe $f : \\mathbb{R}^n \\to \\mathbb{R}$ ? Et strictement convexe ?",
-      "back": "$\\operatorname{dom} f$ convexe et $f(\\theta x + (1 - \\theta)y) \\leq \\theta f(x) + (1 - \\theta)f(y)$ pour tous $x, y$ et $\\theta \\in [0, 1]$. Stricte : inégalité stricte pour $x \\neq y$, $0 < \\theta < 1$."
+      "back": "$\\operatorname{dom} f$ convexe et $f(\\theta x + (1 - \\theta)y) \\leq \\theta f(x) + (1 - \\theta)f(y)$ pour tous $x, y$ et $\\theta \\in [0, 1]$. Stricte : inégalité stricte pour $x \\neq y$, $0 < \\theta < 1$.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#eq-convexite"
     },
     {
       "key": "auto3-convexite-ordre-1",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Condition de convexité du premier ordre (f différentiable, domaine ouvert convexe) et interprétation ?",
-      "back": "$f(y) \\geq f(x) + \\nabla f(x)^T(y - x)$ pour tous $x, y$ : la tangente (approximation au premier ordre) est un **minorant global**. Équivalent : $\\langle \\nabla f(y) - \\nabla f(x) | y - x \\rangle \\geq 0$."
+      "back": "$f(y) \\geq f(x) + \\nabla f(x)^T(y - x)$ pour tous $x, y$ : la tangente (approximation au premier ordre) est un **minorant global**. Équivalent : $\\langle \\nabla f(y) - \\nabla f(x) | y - x \\rangle \\geq 0$.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#thm-convexite-ordre-1"
     },
     {
       "key": "auto3-convexite-ordre-2",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Condition de convexité du second ordre pour $f$ deux fois différentiable ?",
-      "back": "$f$ convexe $\\iff$ $\\operatorname{dom} f$ convexe et $\\nabla^2 f(x) \\succeq 0$ partout. Concave $\\iff$ $\\nabla^2 f \\preceq 0$. $\\nabla^2 f \\succ 0$ partout $\\Rightarrow$ strictement convexe."
+      "back": "$f$ convexe $\\iff$ $\\operatorname{dom} f$ convexe et $\\nabla^2 f(x) \\succeq 0$ partout. Concave $\\iff$ $\\nabla^2 f \\preceq 0$. $\\nabla^2 f \\succ 0$ partout $\\Rightarrow$ strictement convexe.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#cor-convexite-ordre-2"
     },
     {
       "key": "auto3-stricte-convexite-reciproque",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Une fonction strictement convexe a-t-elle forcément une hessienne définie positive ?",
-      "back": "Non : $f(x) = x^4$ est strictement convexe mais $f''(0) = 0$. $\\nabla^2 f \\succ 0$ est suffisant, pas nécessaire."
+      "back": "Non : $f(x) = x^4$ est strictement convexe mais $f''(0) = 0$. $\\nabla^2 f \\succ 0$ est suffisant, pas nécessaire.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#cor-convexite-ordre-2"
     },
     {
       "key": "auto3-domaine-convexe-piege",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Pourquoi $f(x) = 1/x^2$ sur $\\mathbb{R}^*$ n'est-elle pas convexe, alors que $f'' > 0$ ?",
-      "back": "Son domaine $\\mathbb{R}^*$ n'est pas convexe : l'hypothèse « domaine convexe » ne peut pas être supprimée des conditions de convexité."
+      "back": "Son domaine $\\mathbb{R}^*$ n'est pas convexe : l'hypothèse « domaine convexe » ne peut pas être supprimée des conditions de convexité.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#cor-convexite-ordre-2"
     },
     {
       "key": "auto3-forte-convexite",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Forte convexité de paramètre $\\alpha$ : condition sur le gradient, et sur la hessienne ?",
-      "back": "$\\langle \\nabla f(y) - \\nabla f(x) | y - x \\rangle \\geq \\alpha\\lVert x - y \\rVert^2$ ; pour $f$ deux fois différentiable (domaine convexe) : $\\nabla^2 f(x) \\succeq \\alpha I$."
+      "back": "$\\langle \\nabla f(y) - \\nabla f(x) | y - x \\rangle \\geq \\alpha\\lVert x - y \\rVert^2$ ; pour $f$ deux fois différentiable (domaine convexe) : $\\nabla^2 f(x) \\succeq \\alpha I$.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#eq-forte-convexite-gradient"
     },
     {
       "key": "auto3-test-definie-positive",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Quatre façons de vérifier qu'une matrice symétrique $M$ est définie positive ?",
-      "back": "$x^TMx > 0$ pour tout $x \\neq 0$ ; toutes les valeurs propres $> 0$ ; tous les mineurs principaux **dominants** $> 0$ (Sylvester) ; $M = A^TA$ avec $A$ à colonnes indépendantes."
+      "back": "$x^TMx > 0$ pour tout $x \\neq 0$ ; toutes les valeurs propres $> 0$ ; tous les mineurs principaux **dominants** $> 0$ (Sylvester) ; $M = A^TA$ avec $A$ à colonnes indépendantes.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#def-definie-positive"
     },
     {
       "key": "auto3-sylvester-negative",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Critère de Sylvester pour une matrice définie **négative** ?",
-      "back": "$(-1)^k\\Delta_k > 0$ pour $k = 1, \\dots, n$ : mineurs principaux dominants de signes alternés, en commençant par $\\Delta_1 < 0$."
+      "back": "$(-1)^k\\Delta_k > 0$ pour $k = 1, \\dots, n$ : mineurs principaux dominants de signes alternés, en commençant par $\\Delta_1 < 0$.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#thm-sylvester"
     },
     {
       "key": "auto3-semi-definie-mineurs",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "Pour vérifier qu'une matrice est **semi**-définie positive par les mineurs, lesquels faut-il tester ?",
-      "back": "**Tous** les mineurs principaux ($\\geq 0$), pas seulement les dominants. Contre-exemple : $\\operatorname{diag}(0, -1)$ a $\\Delta_1 = \\Delta_2 = 0$ mais n'est pas semi-définie positive."
+      "back": "**Tous** les mineurs principaux ($\\geq 0$), pas seulement les dominants. Contre-exemple : $\\operatorname{diag}(0, -1)$ a $\\Delta_1 = \\Delta_2 = 0$ mais n'est pas semi-définie positive.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#thm-sylvester"
     },
     {
       "key": "auto3-quadratique-convexe",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "$f(x) = \\frac{1}{2}x^TPx + q^Tx + r$, $P$ symétrique : gradient, hessienne, condition de convexité ?",
-      "back": "$\\nabla f = Px + q$, $\\nabla^2 f = P$. Convexe $\\iff P \\succeq 0$ ; strictement convexe $\\iff P \\succ 0$."
+      "back": "$\\nabla f = Px + q$, $\\nabla^2 f = P$. Convexe $\\iff P \\succeq 0$ ; strictement convexe $\\iff P \\succ 0$.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#exr-fonction-quadratique"
     },
     {
       "key": "auto3-convexite-x4-5xy",
       "chap": "Ch. 01 — Introduction et rappels mathématiques",
       "front": "$f(x, y) = x^4 - 5xy + y^2$ est-elle convexe sur $\\mathbb{R}^2$ ?",
-      "back": "Non : $\\nabla^2 f = \\begin{pmatrix} 12x^2 & -5 \\\\ -5 & 2 \\end{pmatrix}$, de déterminant $24x^2 - 25 < 0$ pour $|x| < \\sqrt{25/24}$ (hessienne indéfinie). Ni convexe ni concave."
+      "back": "Non : $\\nabla^2 f = \\begin{pmatrix} 12x^2 & -5 \\\\ -5 & 2 \\end{pmatrix}$, de déterminant $24x^2 - 25 < 0$ pour $|x| < \\sqrt{25/24}$ (hessienne indéfinie). Ni convexe ni concave.",
+      "ref": "matieres/auto3-optimisation/cours/01-introduction-rappels.html#exr-etude-convexite"
     },
     {
       "key": "auto3-minimum-local-global",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Différence entre minimum global et minimum local $x^*$ de $J$ ?",
-      "back": "Global : $J(x^*) \\leq J(x)$ pour tout $x \\in \\operatorname{dom} J$. Local : seulement pour $x$ dans un voisinage $\\lVert x - x^* \\rVert < R$. Strict si l'inégalité est stricte pour $x \\neq x^*$."
+      "back": "Global : $J(x^*) \\leq J(x)$ pour tout $x \\in \\operatorname{dom} J$. Local : seulement pour $x$ dans un voisinage $\\lVert x - x^* \\rVert < R$. Strict si l'inégalité est stricte pour $x \\neq x^*$.",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#def-minimum-global-local"
     },
     {
       "key": "auto3-existence-coercive",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Condition suffisante d'existence d'une solution au problème sans contrainte ?",
-      "back": "$J$ continue et coercive (et $\\operatorname{dom} J \\neq \\emptyset$)."
+      "back": "$J$ continue et coercive (et $\\operatorname{dom} J \\neq \\emptyset$).",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#thm-existence-solution"
     },
     {
       "key": "auto3-unicite-stricte",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Que garantit la stricte convexité de $J$ quant aux solutions ?",
-      "back": "**Au plus une** solution, pas forcément une : $e^x$ est strictement convexe sans minimum."
+      "back": "**Au plus une** solution, pas forcément une : $e^x$ est strictement convexe sans minimum.",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#thm-unicite-stricte-convexite"
     },
     {
       "key": "auto3-unicite-demonstration",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Idée de la démonstration de l'unicité du minimum d'une fonction strictement convexe ?",
-      "back": "Si $x \\neq y$ sont deux minima avec $J(x) \\leq J(y)$, la stricte convexité donne $J(\\theta x + (1 - \\theta)y) < J(y)$ pour $0 < \\theta < 1$ : des points aussi proches de $y$ qu'on veut font mieux que $y$, contradiction."
+      "back": "Si $x \\neq y$ sont deux minima avec $J(x) \\leq J(y)$, la stricte convexité donne $J(\\theta x + (1 - \\theta)y) < J(y)$ pour $0 < \\theta < 1$ : des points aussi proches de $y$ qu'on veut font mieux que $y$, contradiction.",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#thm-unicite-stricte-convexite"
     },
     {
       "key": "auto3-existence-unicite-forte",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Hypothèses donnant existence **et** unicité de la solution du problème sans contrainte ?",
-      "back": "$J$ de classe $C^1$ et $\\alpha$-fortement convexe : $\\langle \\nabla J(y) - \\nabla J(x) | y - x \\rangle \\geq \\alpha\\lVert x - y \\rVert^2$. La forte convexité seule ne suffit pas (contre-exemple discontinu en 0)."
+      "back": "$J$ de classe $C^1$ et $\\alpha$-fortement convexe : $\\langle \\nabla J(y) - \\nabla J(x) | y - x \\rangle \\geq \\alpha\\lVert x - y \\rVert^2$. La forte convexité seule ne suffit pas (contre-exemple discontinu en 0).",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#thm-existence-unicite-forte"
     },
     {
       "key": "auto3-cn-ordre-1",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Condition nécessaire du premier ordre pour un minimum local $x^*$ (problème sans contrainte) ?",
-      "back": "Si $J$ est différentiable : $\\nabla J(x^*) = 0$ ($x^*$ est un point stationnaire)."
+      "back": "Si $J$ est différentiable : $\\nabla J(x^*) = 0$ ($x^*$ est un point stationnaire).",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#eq-cn-ordre-1"
     },
     {
       "key": "auto3-cn-ordre-1-preuve",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Étape clé de la preuve de $\\nabla J(x^*) = 0$ ?",
-      "back": "On pose $g(\\alpha) = J(x^* + \\alpha d)$ ; si $g'(0) \\neq 0$, un petit $\\alpha$ de signe opposé à $g'(0)$ donne $g(\\alpha) < g(0)$. Donc $g'(0) = \\nabla J(x^*)^T d = 0$ pour tout $d$."
+      "back": "On pose $g(\\alpha) = J(x^* + \\alpha d)$ ; si $g'(0) \\neq 0$, un petit $\\alpha$ de signe opposé à $g'(0)$ donne $g(\\alpha) < g(0)$. Donc $g'(0) = \\nabla J(x^*)^T d = 0$ pour tout $d$.",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#thm-cn-ordre-1"
     },
     {
       "key": "auto3-point-selle",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Qu'est-ce qu'un point selle ? Exemple.",
-      "back": "Un point stationnaire ($\\nabla J = 0$) qui n'est pas un extremum local. Exemples : $(0, 0)$ pour $x^2 - y^2$ ou $x^3 + y^2$."
+      "back": "Un point stationnaire ($\\nabla J = 0$) qui n'est pas un extremum local. Exemples : $(0, 0)$ pour $x^2 - y^2$ ou $x^3 + y^2$.",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#def-point-stationnaire"
     },
     {
       "key": "auto3-cns-convexe",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Quand la condition $\\nabla J(x^*) = 0$ est-elle nécessaire **et suffisante** pour un minimum global ?",
-      "back": "Quand $J$ est convexe et différentiable sur un domaine convexe. Preuve : $J(x) \\geq J(x^*) + \\nabla J(x^*)^T(x - x^*) = J(x^*)$."
+      "back": "Quand $J$ est convexe et différentiable sur un domaine convexe. Preuve : $J(x) \\geq J(x^*) + \\nabla J(x^*)^T(x - x^*) = J(x^*)$.",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#thm-cns-convexe"
     },
     {
       "key": "auto3-cn-ordre-2",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Condition nécessaire du second ordre en un minimum local ?",
-      "back": "$\\nabla J(x^*) = 0$ et $\\nabla^2 J(x^*) \\succeq 0$ (semi-définie positive), si $J$ est deux fois différentiable en $x^*$."
+      "back": "$\\nabla J(x^*) = 0$ et $\\nabla^2 J(x^*) \\succeq 0$ (semi-définie positive), si $J$ est deux fois différentiable en $x^*$.",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#thm-cn-ordre-2"
     },
     {
       "key": "auto3-cs-ordre-2",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Condition suffisante du second ordre pour un minimum local ?",
-      "back": "$\\nabla J(x^*) = 0$ et soit $\\nabla^2 J(x^*) \\succ 0$, soit $\\nabla^2 J(x) \\succeq 0$ dans un voisinage de $x^*$."
+      "back": "$\\nabla J(x^*) = 0$ et soit $\\nabla^2 J(x^*) \\succ 0$, soit $\\nabla^2 J(x) \\succeq 0$ dans un voisinage de $x^*$.",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#thm-cs-ordre-2"
     },
     {
       "key": "auto3-contre-exemples-x3-x4",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Quels contre-exemples montrent les limites des conditions du second ordre ?",
-      "back": "$x^3$ : $J'(0) = 0$, $J''(0) = 0 \\succeq 0$, mais $0$ n'est pas un minimum (la condition nécessaire n'est pas suffisante). $x^4$ : minimum en $0$ avec $J''(0) = 0$ ($\\succ 0$ n'est pas nécessaire)."
+      "back": "$x^3$ : $J'(0) = 0$, $J''(0) = 0 \\succeq 0$, mais $0$ n'est pas un minimum (la condition nécessaire n'est pas suffisante). $x^4$ : minimum en $0$ avec $J''(0) = 0$ ($\\succ 0$ n'est pas nécessaire).",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#thm-cs-ordre-2"
     },
     {
       "key": "auto3-classement-point-critique",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Comment classer un point critique à l'aide de la hessienne ?",
-      "back": "$\\nabla^2 J(x^*) \\succ 0$ : minimum local ; $\\prec 0$ : maximum local ; indéfinie : point selle ; une valeur propre nulle : étude plus poussée nécessaire."
+      "back": "$\\nabla^2 J(x^*) \\succ 0$ : minimum local ; $\\prec 0$ : maximum local ; indéfinie : point selle ; une valeur propre nulle : étude plus poussée nécessaire.",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#thm-cs-ordre-2"
     },
     {
       "key": "auto3-weierstrass",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Théorème de Weierstrass ?",
-      "back": "$J$ continue sur un compact $D$ (fermé et borné dans $\\mathbb{R}^n$) admet un minimum global sur $D$, éventuellement sur la frontière."
+      "back": "$J$ continue sur un compact $D$ (fermé et borné dans $\\mathbb{R}^n$) admet un minimum global sur $D$, éventuellement sur la frontière.",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#thm-weierstrass"
     },
     {
       "key": "auto3-domaine-ferme-condition",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Condition du premier ordre en un minimum sur un domaine fermé (minimum éventuellement sur la frontière) ?",
-      "back": "$\\nabla J(x^*)^T d \\geq 0$ pour toute direction admissible $d$ ($x^* + \\alpha d \\in D$ pour $\\alpha > 0$ petit) ; le gradient n'est pas forcément nul."
+      "back": "$\\nabla J(x^*)^T d \\geq 0$ pour toute direction admissible $d$ ($x^* + \\alpha d \\in D$ pour $\\alpha > 0$ petit) ; le gradient n'est pas forcément nul.",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#def-direction-admissible"
     },
     {
       "key": "auto3-moindres-carres-critere",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Critère des moindres carrés et résidu pour des données $(u_i, y_i)$ et un modèle $\\hat y(u_i, x)$ ?",
-      "back": "Résidu $r_i = y_i - \\hat y(u_i, x)$ ; critère $J(x) = \\sum_{i=1}^N r_i^2$."
+      "back": "Résidu $r_i = y_i - \\hat y(u_i, x)$ ; critère $J(x) = \\sum_{i=1}^N r_i^2$.",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#sec-moindres-carres-lineaires"
     },
     {
       "key": "auto3-moindres-carres-lineaires-hypothese",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Qu'appelle-t-on moindres carrés **linéaires** ?",
-      "back": "Le modèle est linéaire en les **paramètres** (pas forcément en $u$) : $\\hat y(u_i, x) = \\phi(u_i)^T x$. Une parabole $aY^2 + bY + c$ en fait partie."
+      "back": "Le modèle est linéaire en les **paramètres** (pas forcément en $u$) : $\\hat y(u_i, x) = \\phi(u_i)^T x$. Une parabole $aY^2 + bY + c$ en fait partie.",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#eq-moindres-carres-lineaires"
     },
     {
       "key": "auto3-moindres-carres-gradient",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Gradient et hessienne de $J(x) = (Y - \\Phi x)^T(Y - \\Phi x)$ ?",
-      "back": "$\\nabla J = -2\\Phi^TY + 2\\Phi^T\\Phi x$, $\\nabla^2 J = 2\\Phi^T\\Phi$ (constante, $\\succeq 0$)."
+      "back": "$\\nabla J = -2\\Phi^TY + 2\\Phi^T\\Phi x$, $\\nabla^2 J = 2\\Phi^T\\Phi$ (constante, $\\succeq 0$).",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#eq-gradient-moindres-carres"
     },
     {
       "key": "auto3-moindres-carres-solution",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Solution des moindres carrés linéaires, et condition d'unicité ?",
-      "back": "$$x^* = (\\Phi^T\\Phi)^{-1}\\Phi^TY$$\nunique minimum si les colonnes de la matrice de régression $\\Phi$ sont linéairement indépendantes ($\\Phi^T\\Phi \\succ 0$)."
+      "back": "$$x^* = (\\Phi^T\\Phi)^{-1}\\Phi^TY$$\nunique minimum si les colonnes de la matrice de régression $\\Phi$ sont linéairement indépendantes ($\\Phi^T\\Phi \\succ 0$).",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#eq-moindres-carres-solution"
     },
     {
       "key": "auto3-moindres-carres-ponderes",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Solution des moindres carrés pondérés $J = E^TQE$, $Q = \\operatorname{diag}(q_i)$ ?",
-      "back": "$$x^* = (\\Phi^TQ\\Phi)^{-1}\\Phi^TQY$$\nÉquivalent à multiplier chaque ligne de $\\Phi$ et de $Y$ par $\\sqrt{q_i}$."
+      "back": "$$x^* = (\\Phi^TQ\\Phi)^{-1}\\Phi^TQY$$\nÉquivalent à multiplier chaque ligne de $\\Phi$ et de $Y$ par $\\sqrt{q_i}$.",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#eq-moindres-carres-ponderes"
     },
     {
       "key": "auto3-parabole-contrainte",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Comment trouver la parabole des moindres carrés passant par un point imposé $(Y_0, R_0)$ ?",
-      "back": "Éliminer $c$ par la contrainte, $c = R_0 - aY_0^2 - bY_0$, puis résoudre les moindres carrés linéaires en $(a, b)$ sur $R_i - R_0 = a(Y_i^2 - Y_0^2) + b(Y_i - Y_0)$."
+      "back": "Éliminer $c$ par la contrainte, $c = R_0 - aY_0^2 - bY_0$, puis résoudre les moindres carrés linéaires en $(a, b)$ sur $R_i - R_0 = a(Y_i^2 - Y_0^2) + b(Y_i - Y_0)$.",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#exm-parabole-contrainte"
     },
     {
       "key": "auto3-modele-exponentiel-log",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Comment ajuster $R = ae^{bY}$ par moindres carrés linéaires ?",
-      "back": "Passer au logarithme : $\\log R = \\log a + bY$, linéaire en $(\\log a, b)$ ; on minimise $\\sum(\\log R_i - \\log a - bY_i)^2$."
+      "back": "Passer au logarithme : $\\log R = \\log a + bY$, linéaire en $(\\log a, b)$ ; on minimise $\\sum(\\log R_i - \\log a - bY_i)^2$.",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#eq-moindres-carres-log"
     },
     {
       "key": "auto3-modele-exponentiel-piege",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Quel biais introduit le critère en log pour le modèle exponentiel ?",
-      "back": "Il donne plus de poids aux petites valeurs de $R_i$ (il minimise des erreurs relatives) et ne minimise pas exactement $\\sum(R_i - ae^{bY_i})^2$. Une pondération par $R_i$ atténue ce biais."
+      "back": "Il donne plus de poids aux petites valeurs de $R_i$ (il minimise des erreurs relatives) et ne minimise pas exactement $\\sum(R_i - ae^{bY_i})^2$. Une pondération par $R_i$ atténue ce biais.",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#exm-modele-exponentiel"
     },
     {
       "key": "auto3-pourquoi-carre",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Pourquoi minimiser la somme des carrés plutôt que des puissances 4 de l'erreur ?",
-      "back": "Avec le carré, les conditions $\\nabla J = 0$ sont **linéaires** en les paramètres (équations normales, solution explicite) ; avec la puissance 4, elles sont cubiques."
+      "back": "Avec le carré, les conditions $\\nabla J = 0$ sont **linéaires** en les paramètres (équations normales, solution explicite) ; avec la puissance 4, elles sont cubiques.",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#sec-moindres-carres-lineaires"
     },
     {
       "key": "auto3-exercice-x3-3xy2",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Nature des points critiques de $f(x, y) = x^3 + 3xy^2 - 15x - 12y$ ?",
-      "back": "$(2, 1)$ : minimum local ($f = -28$) ; $(-2, -1)$ : maximum local ($f = 28$) ; $(1, 2)$ et $(-1, -2)$ : points selles ($\\det \\nabla^2 f = -108$)."
+      "back": "$(2, 1)$ : minimum local ($f = -28$) ; $(-2, -1)$ : maximum local ($f = 28$) ; $(1, 2)$ et $(-1, -2)$ : points selles ($\\det \\nabla^2 f = -108$).",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#exr-points-critiques-x3"
     },
     {
       "key": "auto3-exercice-parametre-alpha",
       "chap": "Ch. 02 — Optimisation sans contrainte : conditions d'optimalité et moindres carrés",
       "front": "Pour quelles valeurs de $\\alpha$ le problème $\\inf x^2 + y^2 + 2\\alpha xy - x - y + 1$ a-t-il une solution unique ?",
-      "back": "$|\\alpha| < 1$ (hessienne $\\begin{pmatrix} 2 & 2\\alpha \\\\ 2\\alpha & 2 \\end{pmatrix} \\succ 0$) : $x^* = y^* = \\frac{1}{2(1 + \\alpha)}$. Pour $\\alpha = 1$, infinité de solutions ; pour $\\alpha = -1$ ou $|\\alpha| > 1$, pas de solution."
+      "back": "$|\\alpha| < 1$ (hessienne $\\begin{pmatrix} 2 & 2\\alpha \\\\ 2\\alpha & 2 \\end{pmatrix} \\succ 0$) : $x^* = y^* = \\frac{1}{2(1 + \\alpha)}$. Pour $\\alpha = 1$, infinité de solutions ; pour $\\alpha = -1$ ou $|\\alpha| > 1$, pas de solution.",
+      "ref": "matieres/auto3-optimisation/cours/02-conditions-optimalite-moindres-carres.html#exr-existence-parametre"
     },
     {
       "key": "auto3-methode-descente-forme",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Forme générale d'une méthode de descente, et principe ?",
-      "back": "$x^{(k+1)} = x^{(k)} + \\rho^{(k)}d^{(k)}$ ($\\rho$ : pas, $d$ : direction de descente), en s'arrangeant pour que $J(x^{(k+1)}) \\leq J(x^{(k)})$."
+      "back": "$x^{(k+1)} = x^{(k)} + \\rho^{(k)}d^{(k)}$ ($\\rho$ : pas, $d$ : direction de descente), en s'arrangeant pour que $J(x^{(k+1)}) \\leq J(x^{(k)})$.",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#eq-methode-descente"
     },
     {
       "key": "auto3-minima-locaux-algorithmes",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Les méthodes de descente trouvent-elles le minimum global ?",
-      "back": "Non : elles trouvent des minima **locaux**, qui dépendent de l'initialisation (d'où l'intérêt de multiples initialisations)."
+      "back": "Non : elles trouvent des minima **locaux**, qui dépendent de l'initialisation (d'où l'intérêt de multiples initialisations).",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#sec-methodes-descente"
     },
     {
       "key": "auto3-recherche-pas",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Pourquoi s'intéresser à l'optimisation en dimension 1 ?",
-      "back": "La direction $d^{(k)}$ étant choisie, le meilleur pas résout $\\inf_\\rho J(x^{(k)} + \\rho d^{(k)})$, problème à une variable."
+      "back": "La direction $d^{(k)}$ étant choisie, le meilleur pas résout $\\inf_\\rho J(x^{(k)} + \\rho d^{(k)})$, problème à une variable.",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#sec-recherche-pas"
     },
     {
       "key": "auto3-section-doree-rapport",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Dans la méthode de la section dorée, quel rapport entre les sous-intervalles, et d'où vient-il ?",
-      "back": "$b/a = (1 + \\sqrt{5})/2 \\approx 1{,}618$, racine de $(b/a)^2 - b/a = 1$, obtenue en gardant les mêmes proportions ($c/a = a/b$ et $c/(b - c) = a/b$)."
+      "back": "$b/a = (1 + \\sqrt{5})/2 \\approx 1{,}618$, racine de $(b/a)^2 - b/a = 1$, obtenue en gardant les mêmes proportions ($c/a = a/b$ et $c/(b - c) = a/b$).",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#eq-nombre-or"
     },
     {
       "key": "auto3-section-doree-principe",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Principe d'une itération de la section dorée sur $[x_1, x_3]$ avec $f(x_2) < f(x_1), f(x_3)$ ?",
-      "back": "On évalue $f$ en $x_4 \\in [x_2, x_3]$ : si $f(x_4) > f(x_2)$, le minimum est dans $[x_1, x_4]$ ; sinon dans $[x_2, x_3]$. L'intervalle est réduit d'un facteur $0{,}618$ avec une seule évaluation (fonction unimodale)."
+      "back": "On évalue $f$ en $x_4 \\in [x_2, x_3]$ : si $f(x_4) > f(x_2)$, le minimum est dans $[x_1, x_4]$ ; sinon dans $[x_2, x_3]$. L'intervalle est réduit d'un facteur $0{,}618$ avec une seule évaluation (fonction unimodale).",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#sec-recherche-pas"
     },
     {
       "key": "auto3-newton-raphson",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Itération de Newton-Raphson pour résoudre $f(x) = 0$, et son principe ?",
-      "back": "$$x_{k+1} = x_k - \\nabla f(x_k)^{-1}f(x_k)$$\nOn annule l'approximation linéaire tangente $f(x_k) + \\nabla f(x_k)(x - x_k)$ ; $f : \\mathbb{R}^n \\to \\mathbb{R}^n$, $\\nabla f$ jacobienne. En dimension 1 : $x_k - f(x_k)/f'(x_k)$."
+      "back": "$$x_{k+1} = x_k - \\nabla f(x_k)^{-1}f(x_k)$$\nOn annule l'approximation linéaire tangente $f(x_k) + \\nabla f(x_k)(x - x_k)$ ; $f : \\mathbb{R}^n \\to \\mathbb{R}^n$, $\\nabla f$ jacobienne. En dimension 1 : $x_k - f(x_k)/f'(x_k)$.",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#eq-newton-raphson"
     },
     {
       "key": "auto3-convergence-quadratique",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Newton-Raphson sur $f(x) = x^2 - 9$ : expression de $x_{k+1} - 3$ et conclusion ?",
-      "back": "$x_{k+1} - 3 = (x_k - 3)^2/(2x_k)$ : l'erreur est élevée au carré à chaque itération, convergence **quadratique**."
+      "back": "$x_{k+1} - 3 = (x_k - 3)^2/(2x_k)$ : l'erreur est élevée au carré à chaque itération, convergence **quadratique**.",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#exr-convergence-quadratique"
     },
     {
       "key": "auto3-newton-raphson-initialisation",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Sur $f(x) = 0{,}1x + \\sin x$, que montre la méthode de Newton-Raphson ?",
-      "back": "Elle converge vers des zéros **différents** selon le point d'initialisation ($-3{,}5$, $0$, $3{,}5$…)."
+      "back": "Elle converge vers des zéros **différents** selon le point d'initialisation ($-3{,}5$, $0$, $3{,}5$…).",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#exm-newton-raphson-solutions-locales"
     },
     {
       "key": "auto3-newton-optimisation",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Itération de Newton en optimisation, et comment on l'obtient ?",
-      "back": "$$x_{k+1} = x_k - \\nabla^2 J(x_k)^{-1}\\nabla J(x_k)$$\nOn annule le gradient de l'approximation de Taylor au second ordre de $J$ en $x_k$."
+      "back": "$$x_{k+1} = x_k - \\nabla^2 J(x_k)^{-1}\\nabla J(x_k)$$\nOn annule le gradient de l'approximation de Taylor au second ordre de $J$ en $x_k$.",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#eq-newton-optimisation"
     },
     {
       "key": "auto3-newton-zero-gradient",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Lien entre la méthode de Newton (optimisation) et Newton-Raphson ?",
-      "back": "C'est Newton-Raphson appliqué à $\\nabla J$ (jacobienne = hessienne) : elle cherche un point **stationnaire**, minimum, maximum ou point selle."
+      "back": "C'est Newton-Raphson appliqué à $\\nabla J$ (jacobienne = hessienne) : elle cherche un point **stationnaire**, minimum, maximum ou point selle.",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#sec-newton-optimisation"
     },
     {
       "key": "auto3-newton-maximum",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Que se passe-t-il si $\\nabla^2 J(x_k) \\prec 0$ dans la méthode de Newton ?",
-      "back": "Le critère est localement concave : l'algorithme peut converger vers un **maximum** local (exemple : $0{,}1(x - 1)^2 + \\cos x$ depuis $x_0 = -1$, convergence vers $-0{,}253$)."
+      "back": "Le critère est localement concave : l'algorithme peut converger vers un **maximum** local (exemple : $0{,}1(x - 1)^2 + \\cos x$ depuis $x_0 = -1$, convergence vers $-0{,}253$).",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#exr-newton-cosinus"
     },
     {
       "key": "auto3-newton-hypotheses",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Deux limites de la méthode de Newton pure ?",
-      "back": "Elle suppose $\\nabla^2 J(x_k)$ inversible à chaque itération ; rien ne garantit $J(x_{k+1}) \\leq J(x_k)$."
+      "back": "Elle suppose $\\nabla^2 J(x_k)$ inversible à chaque itération ; rien ne garantit $J(x_{k+1}) \\leq J(x_k)$.",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#sec-newton-optimisation"
     },
     {
       "key": "auto3-criteres-arret",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Trois critères d'arrêt d'un algorithme itératif ?",
-      "back": "$\\lVert x_{k+1} - x_k \\rVert \\leq \\varepsilon_1$ ; $\\lVert \\nabla J(x_k) \\rVert \\leq \\varepsilon_2$ ; nombre maximal d'itérations $k_\\mathrm{max}$ (la convergence n'est pas toujours assurée)."
+      "back": "$\\lVert x_{k+1} - x_k \\rVert \\leq \\varepsilon_1$ ; $\\lVert \\nabla J(x_k) \\rVert \\leq \\varepsilon_2$ ; nombre maximal d'itérations $k_\\mathrm{max}$ (la convergence n'est pas toujours assurée).",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#sec-criteres-arret"
     },
     {
       "key": "auto3-regularisation",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Régularisation de la méthode de Newton : principe ?",
-      "back": "Tant que $H = \\nabla^2 J(x_k)$ n'est pas définie positive, $H \\leftarrow H + \\beta I$ ($\\beta > 0$ petit) ; puis $\\Delta x = -H^{-1}\\nabla J(x_k)$. Évite la convergence vers un maximum."
+      "back": "Tant que $H = \\nabla^2 J(x_k)$ n'est pas définie positive, $H \\leftarrow H + \\beta I$ ($\\beta > 0$ petit) ; puis $\\Delta x = -H^{-1}\\nabla J(x_k)$. Évite la convergence vers un maximum.",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#sec-regularisation"
     },
     {
       "key": "auto3-armijo",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Règle d'Armijo (recherche linéaire par rebroussement) ?",
-      "back": "Partir de $\\alpha = 1$ ; tant que $J(x + \\alpha\\Delta x) > J(x) + b\\,\\alpha\\,\\nabla J(x)^T\\Delta x$, faire $\\alpha \\leftarrow c\\alpha$. Typiquement $c = 0{,}5$, $b \\in [10^{-4}, 0{,}1]$."
+      "back": "Partir de $\\alpha = 1$ ; tant que $J(x + \\alpha\\Delta x) > J(x) + b\\,\\alpha\\,\\nabla J(x)^T\\Delta x$, faire $\\alpha \\leftarrow c\\alpha$. Typiquement $c = 0{,}5$, $b \\in [10^{-4}, 0{,}1]$.",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#eq-armijo"
     },
     {
       "key": "auto3-armijo-role",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Quel problème la règle d'Armijo corrige-t-elle après régularisation ?",
-      "back": "Le **dépassement** (*overshoot*) de l'optimum : elle réduit le pas tant que la baisse de $J$ n'atteint pas une fraction $b$ de la baisse prévue par l'approximation linéaire."
+      "back": "Le **dépassement** (*overshoot*) de l'optimum : elle réduit le pas tant que la baisse de $J$ n'atteint pas une fraction $b$ de la baisse prévue par l'approximation linéaire.",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#sec-armijo"
     },
     {
       "key": "auto3-gradient-iteration",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Itération de la descente de gradient ?",
-      "back": "$$x_{k+1} = x_k - \\alpha_k\\nabla J(x_k)$$\nLa hessienne de Newton est remplacée par un pas scalaire $\\alpha_k > 0$."
+      "back": "$$x_{k+1} = x_k - \\alpha_k\\nabla J(x_k)$$\nLa hessienne de Newton est remplacée par un pas scalaire $\\alpha_k > 0$.",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#eq-descente-gradient"
     },
     {
       "key": "auto3-gradient-direction",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Pourquoi la direction $-\\nabla J$ fait-elle décroître $J$ pour un petit pas ?",
-      "back": "$J(x_{k+1}) - J(x_k) = -\\alpha_k\\lVert \\nabla J(x_k) \\rVert^2 + o(\\alpha_k) < 0$ pour $\\alpha_k$ assez petit (si $\\nabla J(x_k) \\neq 0$)."
+      "back": "$J(x_{k+1}) - J(x_k) = -\\alpha_k\\lVert \\nabla J(x_k) \\rVert^2 + o(\\alpha_k) < 0$ pour $\\alpha_k$ assez petit (si $\\nabla J(x_k) \\neq 0$).",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#lem-descente-gradient"
     },
     {
       "key": "auto3-gradient-lemme-piege",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Le lemme du support « convergence assurée si le pas est assez petit » prouve-t-il la convergence ?",
-      "back": "Non : sa preuve établit seulement la **décroissance** $J(x_{k+1}) < J(x_k)$ ; c'est une méthode de descente, la convergence demande plus d'hypothèses."
+      "back": "Non : sa preuve établit seulement la **décroissance** $J(x_{k+1}) < J(x_k)$ ; c'est une méthode de descente, la convergence demande plus d'hypothèses.",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#lem-descente-gradient"
     },
     {
       "key": "auto3-choix-pas-gradient",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Trois choix de pas pour le gradient, et effet d'un pas trop petit ou trop grand ?",
-      "back": "Constant, adaptatif, optimal ($\\min_\\alpha J(x_k - \\alpha\\nabla J(x_k))$). Trop petit : convergence lente ; trop grand : oscillations autour de l'optimum, voire divergence."
+      "back": "Constant, adaptatif, optimal ($\\min_\\alpha J(x_k - \\alpha\\nabla J(x_k))$). Trop petit : convergence lente ; trop grand : oscillations autour de l'optimum, voire divergence.",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#sec-choix-pas"
     },
     {
       "key": "auto3-garde-fou-gradient",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Garde-fou simple sur le pas du gradient (version antérieure du cours) ?",
-      "back": "Si $J(x^{(k+1)}) \\leq J(x^{(k)})$, on accepte l'itéré ; sinon on revient à l'itéré précédent, on divise le pas par 2 et on recommence."
+      "back": "Si $J(x^{(k+1)}) \\leq J(x^{(k)})$, on accepte l'itéré ; sinon on revient à l'itéré précédent, on divise le pas par 2 et on recommence.",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#sec-choix-pas"
     },
     {
       "key": "auto3-moindres-carres-non-lineaires",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Problème des moindres carrés non linéaires ?",
-      "back": "Minimiser $J(x) = \\frac{1}{2}\\sum_{i=1}^N\\varepsilon_i^2(x)$ avec des résidus $\\varepsilon_i(x)$ non linéaires en $x$ (fréquent en identification : $\\varepsilon_i = y_i - \\hat y_i(x)$)."
+      "back": "Minimiser $J(x) = \\frac{1}{2}\\sum_{i=1}^N\\varepsilon_i^2(x)$ avec des résidus $\\varepsilon_i(x)$ non linéaires en $x$ (fréquent en identification : $\\varepsilon_i = y_i - \\hat y_i(x)$).",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#eq-moindres-carres-non-lineaires"
     },
     {
       "key": "auto3-gauss-newton-hessienne",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Hessienne approchée de Gauss-Newton ?",
-      "back": "$$\\nabla^2 J \\approx \\sum_{i=1}^N\\left(\\frac{\\partial\\varepsilon_i}{\\partial x}\\right)^T\\frac{\\partial\\varepsilon_i}{\\partial x}$$\nOn néglige le terme $\\sum_i\\frac{\\partial^2\\varepsilon_i}{\\partial x^2}\\varepsilon_i$."
+      "back": "$$\\nabla^2 J \\approx \\sum_{i=1}^N\\left(\\frac{\\partial\\varepsilon_i}{\\partial x}\\right)^T\\frac{\\partial\\varepsilon_i}{\\partial x}$$\nOn néglige le terme $\\sum_i\\frac{\\partial^2\\varepsilon_i}{\\partial x^2}\\varepsilon_i$.",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#eq-hessienne-gauss-newton"
     },
     {
       "key": "auto3-gauss-newton-avantages",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Avantages et inconvénient de Gauss-Newton ?",
-      "back": "Avantages : hessienne approchée toujours semi-définie positive, pas de dérivées secondes. Inconvénient : convergence non garantie."
+      "back": "Avantages : hessienne approchée toujours semi-définie positive, pas de dérivées secondes. Inconvénient : convergence non garantie.",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#sec-gauss-newton"
     },
     {
       "key": "auto3-gauss-newton-condition",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Quand l'approximation de Gauss-Newton est-elle valable ?",
-      "back": "Quand $\\sum(\\partial\\varepsilon_i/\\partial x)^T(\\partial\\varepsilon_i/\\partial x) \\gg \\sum(\\partial^2\\varepsilon_i/\\partial x^2)\\varepsilon_i$ : résidus $\\varepsilon_i$ petits (près du minimum) ou faiblement non linéaires."
+      "back": "Quand $\\sum(\\partial\\varepsilon_i/\\partial x)^T(\\partial\\varepsilon_i/\\partial x) \\gg \\sum(\\partial^2\\varepsilon_i/\\partial x^2)\\varepsilon_i$ : résidus $\\varepsilon_i$ petits (près du minimum) ou faiblement non linéaires.",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#sec-gauss-newton"
     },
     {
       "key": "auto3-gauss-newton-singularite",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Modèle $y = au/(b + u)$ : pourquoi Gauss-Newton « plante » depuis $(0, 0)$ ?",
-      "back": "En $a = 0$, $\\partial y/\\partial b = 0$ : la jacobienne a une colonne nulle, la hessienne approchée $\\begin{pmatrix} 7 & 0 \\\\ 0 & 0 \\end{pmatrix}$ est singulière. Remède : Levenberg-Marquardt."
+      "back": "En $a = 0$, $\\partial y/\\partial b = 0$ : la jacobienne a une colonne nulle, la hessienne approchée $\\begin{pmatrix} 7 & 0 \\\\ 0 & 0 \\end{pmatrix}$ est singulière. Remède : Levenberg-Marquardt.",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#exm-michaelis-menten"
     },
     {
       "key": "auto3-levenberg",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Hessienne approchée de Levenberg, et rôle de $\\lambda$ ?",
-      "back": "$\\sum(\\partial\\varepsilon_i/\\partial x)^T(\\partial\\varepsilon_i/\\partial x) + \\lambda I_n$, $\\lambda \\geq 0$ : petit $\\lambda$ $\\to$ Gauss-Newton ; grand $\\lambda$ $\\to$ descente de gradient."
+      "back": "$\\sum(\\partial\\varepsilon_i/\\partial x)^T(\\partial\\varepsilon_i/\\partial x) + \\lambda I_n$, $\\lambda \\geq 0$ : petit $\\lambda$ $\\to$ Gauss-Newton ; grand $\\lambda$ $\\to$ descente de gradient.",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#eq-levenberg"
     },
     {
       "key": "auto3-levenberg-marquardt",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Amélioration de Marquardt par rapport à Levenberg ?",
-      "back": "$\\lambda$ multiplie la **diagonale** de la hessienne de Gauss-Newton au lieu de l'identité : $H_{GN} + \\lambda\\operatorname{diag}(H_{GN})$, ce qui tient compte de la courbure dans chaque direction."
+      "back": "$\\lambda$ multiplie la **diagonale** de la hessienne de Gauss-Newton au lieu de l'identité : $H_{GN} + \\lambda\\operatorname{diag}(H_{GN})$, ce qui tient compte de la courbure dans chaque direction.",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#eq-levenberg-marquardt"
     },
     {
       "key": "auto3-exercice-newton-iteration",
       "chap": "Ch. 03 — Méthodes itératives d'optimisation",
       "front": "Première itération de Newton pour $f = e^{x_1 + x_2 - 2} + (x_1 - x_2)^2$ depuis $(1, 1)$ ?",
-      "back": "$\\nabla f = (1, 1)^T$, $\\nabla^2 f = \\begin{pmatrix} 3 & -1 \\\\ -1 & 3 \\end{pmatrix}$, d'où $x^{(1)} = (0{,}5 ; 0{,}5)$. Mais $f$ n'a pas de minimum (infimum 0 non atteint)."
+      "back": "$\\nabla f = (1, 1)^T$, $\\nabla^2 f = \\begin{pmatrix} 3 & -1 \\\\ -1 & 3 \\end{pmatrix}$, d'où $x^{(1)} = (0{,}5 ; 0{,}5)$. Mais $f$ n'a pas de minimum (infimum 0 non atteint).",
+      "ref": "matieres/auto3-optimisation/cours/03-methodes-iteratives.html#exr-newton-iteration"
     },
     {
       "key": "auto3-direction-descente",
       "chap": "Ch. 04 — Optimisation sous contraintes",
       "front": "Définition d'une direction de descente $\\delta x_k$ ?",
-      "back": "Il existe $\\alpha > 0$ tel que $J(x_k + \\alpha_k\\delta x_k) < J(x_k)$ pour tout $0 < \\alpha_k < \\alpha$."
+      "back": "Il existe $\\alpha > 0$ tel que $J(x_k + \\alpha_k\\delta x_k) < J(x_k)$ pour tout $0 < \\alpha_k < \\alpha$.",
+      "ref": "matieres/auto3-optimisation/cours/04-optimisation-sous-contraintes.html#def-direction-descente"
     },
     {
       "key": "auto3-direction-descente-condition",
       "chap": "Ch. 04 — Optimisation sous contraintes",
       "front": "Condition suffisante pour que $\\delta x$ soit une direction de descente ?",
-      "back": "$\\nabla J(x)^T\\delta x < 0$ (preuve : Taylor au premier ordre, le terme $\\alpha\\nabla J^T\\delta x$ domine $o(\\alpha)$)."
+      "back": "$\\nabla J(x)^T\\delta x < 0$ (preuve : Taylor au premier ordre, le terme $\\alpha\\nabla J^T\\delta x$ domine $o(\\alpha)$).",
+      "ref": "matieres/auto3-optimisation/cours/04-optimisation-sous-contraintes.html#thm-direction-descente"
     },
     {
       "key": "auto3-rester-sur-contrainte",
       "chap": "Ch. 04 — Optimisation sous contraintes",
       "front": "À quelle condition (au premier ordre) un déplacement $\\delta x$ reste-t-il sur la contrainte $g_1(x) = 0$ ?",
-      "back": "$\\delta x$ orthogonal au gradient de la contrainte : $\\langle \\delta x | \\nabla g_1(x) \\rangle = 0$."
+      "back": "$\\delta x$ orthogonal au gradient de la contrainte : $\\langle \\delta x | \\nabla g_1(x) \\rangle = 0$.",
+      "ref": "matieres/auto3-optimisation/cours/04-optimisation-sous-contraintes.html#sec-gradients-points-critiques"
     },
     {
       "key": "auto3-point-critique-egalite",
       "chap": "Ch. 04 — Optimisation sous contraintes",
       "front": "Pourquoi $\\nabla J(x) = -\\lambda\\nabla g_1(x)$ caractérise-t-il un point critique sous contrainte d'égalité ?",
-      "back": "Tout $\\delta x$ tangent ($\\perp \\nabla g_1$) est alors orthogonal à $\\nabla J$ : $\\langle \\delta x | \\nabla J \\rangle = 0$, aucune direction admissible ne fait décroître $J$. La courbe de niveau de $J$ est tangente à la contrainte."
+      "back": "Tout $\\delta x$ tangent ($\\perp \\nabla g_1$) est alors orthogonal à $\\nabla J$ : $\\langle \\delta x | \\nabla J \\rangle = 0$, aucune direction admissible ne fait décroître $J$. La courbe de niveau de $J$ est tangente à la contrainte.",
+      "ref": "matieres/auto3-optimisation/cours/04-optimisation-sous-contraintes.html#sec-gradients-points-critiques"
     },
     {
       "key": "auto3-lagrangien",
       "chap": "Ch. 04 — Optimisation sous contraintes",
       "front": "Lagrangien du problème $\\min J(x)$ sous $g_i(x) = 0$ ?",
-      "back": "$$\\mathcal{L}(x, \\lambda) = J(x) + \\sum_{i=1}^p\\lambda_ig_i(x)$$\nles $\\lambda_i$ sont les multiplicateurs de Lagrange."
+      "back": "$$\\mathcal{L}(x, \\lambda) = J(x) + \\sum_{i=1}^p\\lambda_ig_i(x)$$\nles $\\lambda_i$ sont les multiplicateurs de Lagrange.",
+      "ref": "matieres/auto3-optimisation/cours/04-optimisation-sous-contraintes.html#eq-lagrangien"
     },
     {
       "key": "auto3-conditions-lagrange",
       "chap": "Ch. 04 — Optimisation sous contraintes",
       "front": "Conditions de Lagrange pour un minimum local sous contraintes d'égalité ?",
-      "back": "$\\nabla_x\\mathcal{L}(x^*, \\lambda^*) = 0$ et $\\nabla_\\lambda\\mathcal{L} = g(x^*) = 0$ (nécessaires, $x^*$ régulier) ; plus $y^T\\nabla_x^2\\mathcal{L}\\,y > 0$ pour tout $y \\neq 0$ tangent ($\\nabla g_i^Ty = 0$) : suffisant pour un minimum local strict."
+      "back": "$\\nabla_x\\mathcal{L}(x^*, \\lambda^*) = 0$ et $\\nabla_\\lambda\\mathcal{L} = g(x^*) = 0$ (nécessaires, $x^*$ régulier) ; plus $y^T\\nabla_x^2\\mathcal{L}\\,y > 0$ pour tout $y \\neq 0$ tangent ($\\nabla g_i^Ty = 0$) : suffisant pour un minimum local strict.",
+      "ref": "matieres/auto3-optimisation/cours/04-optimisation-sous-contraintes.html#eq-conditions-lagrange"
     },
     {
       "key": "auto3-lagrange-equivalence-piege",
       "chap": "Ch. 04 — Optimisation sous contraintes",
       "front": "Le support écrit « $x^*$ minimum local **si et seulement si** » les conditions de Lagrange. Qu'en penser ?",
-      "back": "Trop fort : les conditions du premier ordre sont nécessaires (point régulier) ; avec la condition stricte du second ordre, elles sont suffisantes. Un point vérifiant le premier ordre peut être un maximum."
+      "back": "Trop fort : les conditions du premier ordre sont nécessaires (point régulier) ; avec la condition stricte du second ordre, elles sont suffisantes. Un point vérifiant le premier ordre peut être un maximum.",
+      "ref": "matieres/auto3-optimisation/cours/04-optimisation-sous-contraintes.html#eq-conditions-lagrange"
     },
     {
       "key": "auto3-nabla-lambda",
       "chap": "Ch. 04 — Optimisation sous contraintes",
       "front": "Que redonne la condition $\\nabla_\\lambda\\mathcal{L}(x, \\lambda) = 0$ ?",
-      "back": "Les contraintes elles-mêmes : $\\nabla_\\lambda\\mathcal{L} = g(x) = 0$."
+      "back": "Les contraintes elles-mêmes : $\\nabla_\\lambda\\mathcal{L} = g(x) = 0$.",
+      "ref": "matieres/auto3-optimisation/cours/04-optimisation-sous-contraintes.html#eq-conditions-lagrange"
     },
     {
       "key": "auto3-exemple-cercle",
       "chap": "Ch. 04 — Optimisation sous contraintes",
       "front": "Minimiser $x_1 + x_2$ sous $x_1^2 + x_2^2 = 2$ par Lagrange ?",
-      "back": "$1 + 2\\lambda x_i = 0$ donne $x_1 = x_2 = -1/(2\\lambda)$ et $\\lambda = \\pm 1/2$. Minimum $(-1, -1)$, $J = -2$, $\\lambda = 1/2$ ($\\nabla_x^2\\mathcal{L} = I \\succ 0$) ; $(1, 1)$ est le maximum."
+      "back": "$1 + 2\\lambda x_i = 0$ donne $x_1 = x_2 = -1/(2\\lambda)$ et $\\lambda = \\pm 1/2$. Minimum $(-1, -1)$, $J = -2$, $\\lambda = 1/2$ ($\\nabla_x^2\\mathcal{L} = I \\succ 0$) ; $(1, 1)$ est le maximum.",
+      "ref": "matieres/auto3-optimisation/cours/04-optimisation-sous-contraintes.html#exm-lagrange-cercle"
     },
     {
       "key": "auto3-exercice-parabole",
       "chap": "Ch. 04 — Optimisation sous contraintes",
       "front": "Minimiser $x_1 + x_2$ sous $2x_1^2 - x_2 - 1 = 0$ ?",
-      "back": "$\\mathcal{L} = x_1 + x_2 + \\lambda(2x_1^2 - x_2 - 1)$ : $\\lambda^* = 1$, $x^* = (-1/4 ; -7/8)$, $J^* = -9/8$ (minimum global)."
+      "back": "$\\mathcal{L} = x_1 + x_2 + \\lambda(2x_1^2 - x_2 - 1)$ : $\\lambda^* = 1$, $x^* = (-1/4 ; -7/8)$, $J^* = -9/8$ (minimum global).",
+      "ref": "matieres/auto3-optimisation/cours/04-optimisation-sous-contraintes.html#exr-lagrange-parabole"
     },
     {
       "key": "auto3-pave-solution",
       "chap": "Ch. 04 — Optimisation sous contraintes",
       "front": "Pavé de volume maximal à surface 6 ($ab + ac + bc = 3$) : solution ?",
-      "back": "Le cube $a = b = c = 1$, $V = 1$ (Lagrange, ou inégalité arithmético-géométrique : $(abc)^{2/3} \\leq (ab + ac + bc)/3 = 1$)."
+      "back": "Le cube $a = b = c = 1$, $V = 1$ (Lagrange, ou inégalité arithmético-géométrique : $(abc)^{2/3} \\leq (ab + ac + bc)/3 = 1$).",
+      "ref": "matieres/auto3-optimisation/cours/04-optimisation-sous-contraintes.html#sec-exemple-pave"
     },
     {
       "key": "auto3-lagrangien-inegalite",
       "chap": "Ch. 04 — Optimisation sous contraintes",
       "front": "Lagrangien du problème $\\min J(x)$ sous $h_j(x) \\leq 0$ ?",
-      "back": "$$\\mathcal{L}(x, \\mu) = J(x) + \\sum_{j=1}^m\\mu_jh_j(x)$$"
+      "back": "$$\\mathcal{L}(x, \\mu) = J(x) + \\sum_{j=1}^m\\mu_jh_j(x)$$",
+      "ref": "matieres/auto3-optimisation/cours/04-optimisation-sous-contraintes.html#eq-lagrangien-inegalite"
     },
     {
       "key": "auto3-kkt-conditions",
       "chap": "Ch. 04 — Optimisation sous contraintes",
       "front": "Les quatre conditions KKT du premier ordre (contraintes $h_j \\leq 0$) ?",
-      "back": "Stationnarité $\\nabla_x\\mathcal{L}(x^*, \\mu^*) = 0$ ; admissibilité primale $h_j(x^*) \\leq 0$ ; admissibilité duale $\\mu_j^* \\geq 0$ ; complémentarité $\\mu_j^*h_j(x^*) = 0$."
+      "back": "Stationnarité $\\nabla_x\\mathcal{L}(x^*, \\mu^*) = 0$ ; admissibilité primale $h_j(x^*) \\leq 0$ ; admissibilité duale $\\mu_j^* \\geq 0$ ; complémentarité $\\mu_j^*h_j(x^*) = 0$.",
+      "ref": "matieres/auto3-optimisation/cours/04-optimisation-sous-contraintes.html#eq-kkt-inegalite"
     },
     {
       "key": "auto3-kkt-hypotheses",
       "chap": "Ch. 04 — Optimisation sous contraintes",
       "front": "Les conditions KKT sont-elles nécessaires, suffisantes ? Sous quelles hypothèses ?",
-      "back": "Nécessaires en un minimum local sous une **qualification des contraintes** (gradients des contraintes actives indépendants, par exemple) ; suffisantes pour un minimum global si le problème est **convexe**."
+      "back": "Nécessaires en un minimum local sous une **qualification des contraintes** (gradients des contraintes actives indépendants, par exemple) ; suffisantes pour un minimum global si le problème est **convexe**.",
+      "ref": "matieres/auto3-optimisation/cours/04-optimisation-sous-contraintes.html#thm-kkt-inegalite"
     },
     {
       "key": "auto3-complementarite",
       "chap": "Ch. 04 — Optimisation sous contraintes",
       "front": "Que dit la complémentarité $\\mu_jh_j(x^*) = 0$ ?",
-      "back": "Pour chaque contrainte, soit elle est inactive ($h_j < 0$) et $\\mu_j = 0$, soit elle est active ($h_j = 0$) et $\\mu_j \\geq 0$ peut être non nul."
+      "back": "Pour chaque contrainte, soit elle est inactive ($h_j < 0$) et $\\mu_j = 0$, soit elle est active ($h_j = 0$) et $\\mu_j \\geq 0$ peut être non nul.",
+      "ref": "matieres/auto3-optimisation/cours/04-optimisation-sous-contraintes.html#sec-active-inactive"
     },
     {
       "key": "auto3-contrainte-inactive",
       "chap": "Ch. 04 — Optimisation sous contraintes",
       "front": "Que deviennent les conditions KKT si toutes les contraintes sont inactives en $x^*$ ?",
-      "back": "$\\mu^* = 0$ et $\\nabla_xJ(x^*) = 0$ : le minimum est celui du problème sans contrainte (il doit être admissible)."
+      "back": "$\\mu^* = 0$ et $\\nabla_xJ(x^*) = 0$ : le minimum est celui du problème sans contrainte (il doit être admissible).",
+      "ref": "matieres/auto3-optimisation/cours/04-optimisation-sous-contraintes.html#sec-active-inactive"
     },
     {
       "key": "auto3-kkt-stationnarite-active",
       "chap": "Ch. 04 — Optimisation sous contraintes",
       "front": "Stationnarité KKT quand des contraintes sont actives ?",
-      "back": "$\\nabla J(x^*) = -\\sum_j\\mu_j^*\\nabla h_j(x^*)$ avec $\\mu_j^* \\geq 0$ : $-\\nabla J$ pointe vers l'extérieur de la région admissible."
+      "back": "$\\nabla J(x^*) = -\\sum_j\\mu_j^*\\nabla h_j(x^*)$ avec $\\mu_j^* \\geq 0$ : $-\\nabla J$ pointe vers l'extérieur de la région admissible.",
+      "ref": "matieres/auto3-optimisation/cours/04-optimisation-sous-contraintes.html#sec-active-inactive"
     },
     {
       "key": "auto3-mu-active-piege",
       "chap": "Ch. 04 — Optimisation sous contraintes",
       "front": "Une contrainte active a-t-elle toujours $\\mu_j^* > 0$ ?",
-      "back": "Non : $\\mu_j^* \\geq 0$ seulement ; $\\mu_j^* = 0$ est possible si le minimum sans contrainte est exactement sur la frontière ($J = x^2$ sous $-x \\leq 0$)."
+      "back": "Non : $\\mu_j^* \\geq 0$ seulement ; $\\mu_j^* = 0$ est possible si le minimum sans contrainte est exactement sur la frontière ($J = x^2$ sous $-x \\leq 0$).",
+      "ref": "matieres/auto3-optimisation/cours/04-optimisation-sous-contraintes.html#sec-active-inactive"
     },
     {
       "key": "auto3-signe-multiplicateur",
       "chap": "Ch. 04 — Optimisation sous contraintes",
       "front": "Le support écrit au minimum « $\\nabla J = \\mu\\nabla h_1$, $\\mu < 0$ », puis KKT impose $\\mu \\geq 0$ : contradiction ?",
-      "back": "Non : deux conventions. Coefficient de colinéarité $\\nabla J = \\mu\\nabla h_1$ ($\\mu < 0$) ; lagrangien $\\nabla J + \\mu\\nabla h_1 = 0$ ($\\mu \\geq 0$). Dans les deux cas, $\\nabla J$ et $\\nabla h_1$ sont de sens opposés."
+      "back": "Non : deux conventions. Coefficient de colinéarité $\\nabla J = \\mu\\nabla h_1$ ($\\mu < 0$) ; lagrangien $\\nabla J + \\mu\\nabla h_1 = 0$ ($\\mu \\geq 0$). Dans les deux cas, $\\nabla J$ et $\\nabla h_1$ sont de sens opposés.",
+      "ref": "matieres/auto3-optimisation/cours/04-optimisation-sous-contraintes.html#sec-points-critiques-inegalite"
     },
     {
       "key": "auto3-exemple-disque-actif",
       "chap": "Ch. 04 — Optimisation sous contraintes",
       "front": "Minimiser $(x_1 + 1{,}5)^2 + (x_2 - 1{,}5)^2$ sous $x_1^2 + x_2^2 \\leq 1$ ?",
-      "back": "Centre hors du disque : contrainte active, $x^* = (-1/\\sqrt{2} ; 1/\\sqrt{2})$, $\\mu^* = 3/\\sqrt{2} - 1 \\approx 1{,}12 \\geq 0$."
+      "back": "Centre hors du disque : contrainte active, $x^* = (-1/\\sqrt{2} ; 1/\\sqrt{2})$, $\\mu^* = 3/\\sqrt{2} - 1 \\approx 1{,}12 \\geq 0$.",
+      "ref": "matieres/auto3-optimisation/cours/04-optimisation-sous-contraintes.html#exm-contrainte-active"
     },
     {
       "key": "auto3-methode-cas-kkt",
       "chap": "Ch. 04 — Optimisation sous contraintes",
       "front": "Méthode pratique pour résoudre un problème avec contraintes d'inégalité ?",
-      "back": "Examiner chaque combinaison de contraintes actives : $\\mu_j = 0$ pour les inactives, $h_j = 0$ pour les actives ; résoudre la stationnarité ; garder les solutions avec $h_j \\leq 0$ et $\\mu_j \\geq 0$."
+      "back": "Examiner chaque combinaison de contraintes actives : $\\mu_j = 0$ pour les inactives, $h_j = 0$ pour les actives ; résoudre la stationnarité ; garder les solutions avec $h_j \\leq 0$ et $\\mu_j \\geq 0$.",
+      "ref": "matieres/auto3-optimisation/cours/04-optimisation-sous-contraintes.html#sec-active-inactive"
     },
     {
       "key": "auto3-kkt-mixte",
       "chap": "Ch. 04 — Optimisation sous contraintes",
       "front": "Conditions KKT avec égalités $g_i = 0$ et inégalités $h_j \\leq 0$ ?",
-      "back": "$\\nabla_x\\mathcal{L}(x^*, \\lambda^*, \\mu^*) = 0$, $g_i(x^*) = 0$, $h_j(x^*) \\leq 0$, $\\mu_j^* \\geq 0$, $\\mu_j^*h_j(x^*) = 0$, avec $\\mathcal{L} = J + \\sum\\lambda_ig_i + \\sum\\mu_jh_j$."
+      "back": "$\\nabla_x\\mathcal{L}(x^*, \\lambda^*, \\mu^*) = 0$, $g_i(x^*) = 0$, $h_j(x^*) \\leq 0$, $\\mu_j^* \\geq 0$, $\\mu_j^*h_j(x^*) = 0$, avec $\\mathcal{L} = J + \\sum\\lambda_ig_i + \\sum\\mu_jh_j$.",
+      "ref": "matieres/auto3-optimisation/cours/04-optimisation-sous-contraintes.html#eq-kkt-mixte"
     },
     {
       "key": "auto3-signe-lambda",
       "chap": "Ch. 04 — Optimisation sous contraintes",
       "front": "Les multiplicateurs $\\lambda_i$ des contraintes d'égalité doivent-ils être positifs ?",
-      "back": "Non, ils sont de signe quelconque (remplacer $g_i$ par $-g_i$ change leur signe) ; seuls les $\\mu_j$ des inégalités sont $\\geq 0$."
+      "back": "Non, ils sont de signe quelconque (remplacer $g_i$ par $-g_i$ change leur signe) ; seuls les $\\mu_j$ des inégalités sont $\\geq 0$.",
+      "ref": "matieres/auto3-optimisation/cours/04-optimisation-sous-contraintes.html#thm-kkt-mixte"
     }
   ]
 }

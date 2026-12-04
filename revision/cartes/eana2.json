@@ -6,697 +6,813 @@
       "key": "eana2-can-cna-definition",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "Qu'est-ce qu'un CAN ? Qu'est-ce qu'un CNA ?",
-      "back": "CAN (*ADC*) : circuit qui reçoit un signal analogique (le plus souvent une tension) et produit un nombre numérique correspondant. CNA (*DAC*) : circuit qui reçoit un nombre et produit le signal analogique correspondant (le plus souvent une tension)."
+      "back": "CAN (*ADC*) : circuit qui reçoit un signal analogique (le plus souvent une tension) et produit un nombre numérique correspondant. CNA (*DAC*) : circuit qui reçoit un nombre et produit le signal analogique correspondant (le plus souvent une tension).",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#def-can-cna"
     },
     {
       "key": "eana2-chaine-mesure",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "Par quelles étapes passe-t-on d'un phénomène physique à une valeur en unités physiques exploitable ?",
-      "back": "Phénomène physique → **capteur** → tension ou courant → **CAN** → codes numériques → **logiciel** → unités physiques."
+      "back": "Phénomène physique → **capteur** → tension ou courant → **CAN** → codes numériques → **logiciel** → unités physiques.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#sec-analogique-numerique"
     },
     {
       "key": "eana2-transducteur",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "Qu'est-ce qu'un transducteur ?",
-      "back": "Un dispositif qui convertit une forme d'énergie en une autre (électromécanique, photonique, électrique…), par exemple un phénomène physique en tension. Le terme évoque d'abord un capteur, mais tout convertisseur d'énergie en est un (microphone, haut-parleur, thermocouple, accéléromètre)."
+      "back": "Un dispositif qui convertit une forme d'énergie en une autre (électromécanique, photonique, électrique…), par exemple un phénomène physique en tension. Le terme évoque d'abord un capteur, mais tout convertisseur d'énergie en est un (microphone, haut-parleur, thermocouple, accéléromètre).",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#sec-monde-analogique"
     },
     {
       "key": "eana2-photocellule-constante-temps",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "Photocellule CdS en pont avec $R \\sim 50$-$200$ kΩ et $C \\sim 20$ pF : ordre de grandeur de $t_{RC} = (R + R_R)C$ ?",
-      "back": "$t_{RC} \\approx 2$-$8\\ \\mu$s ($R + R_R \\approx 2R$), soit $f_{RC} = 1/(2\\pi t_{RC}) \\approx 20$-$80$ kHz. Le support écrit 20-80 µs : erreur d'un facteur 10 (bloc tranché)."
+      "back": "$t_{RC} \\approx 2$-$8\\ \\mu$s ($R + R_R \\approx 2R$), soit $f_{RC} = 1/(2\\pi t_{RC}) \\approx 20$-$80$ kHz. Le support écrit 20-80 µs : erreur d'un facteur 10 (bloc tranché).",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#exm-photocellule"
     },
     {
       "key": "eana2-pcm-rainey",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "Qu'a breveté Paul M. Rainey en 1921 ?",
-      "back": "Une modulation par impulsions codées (MIC, *PCM*) sur 5 bits, pour numériser des données analogiques transmises par télégraphe."
+      "back": "Une modulation par impulsions codées (MIC, *PCM*) sur 5 bits, pour numériser des données analogiques transmises par télégraphe.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#sec-historique-can"
     },
     {
       "key": "eana2-deux-discretisations",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "Quelles sont les deux discrétisations d'un CAN, et quels blocs les réalisent ?",
-      "back": "Le **temps** (période d'échantillonnage ${T_s}$) par l'**échantillonneur-bloqueur** cadencé à $f_{sampling} = 1/{T_s}$ ; l'**amplitude** (quantum $q$) par le **quantificateur**."
+      "back": "Le **temps** (période d'échantillonnage ${T_s}$) par l'**échantillonneur-bloqueur** cadencé à $f_{sampling} = 1/{T_s}$ ; l'**amplitude** (quantum $q$) par le **quantificateur**.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#def-chaine-can"
     },
     {
       "key": "eana2-choix-ts-q",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "Quelles considérations guident le choix de ${T_s}$ et de $q$ ?",
-      "back": "La dynamique maximale du signal (la résolution a un prix) ; la fréquence maximale d'intérêt (le suréchantillonnage est préférable, attention à la bande passante) ; les performances maximales de la technologie et les spécifications du composant."
+      "back": "La dynamique maximale du signal (la résolution a un prix) ; la fréquence maximale d'intérêt (le suréchantillonnage est préférable, attention à la bande passante) ; les performances maximales de la technologie et les spécifications du composant.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#sec-choix-ts-q"
     },
     {
       "key": "eana2-plage-conversion",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "Que se passe-t-il si la plage de conversion $[V_{r-}, V_{r+}]$ est trop petite ? trop grande ?",
-      "back": "Trop petite : le signal sort de la plage et il est écrêté. Trop grande : le signal n'utilise qu'une petite partie des niveaux (résolution gaspillée). Idéale : le signal occupe toute la plage sans la dépasser."
+      "back": "Trop petite : le signal sort de la plage et il est écrêté. Trop grande : le signal n'utilise qu'une petite partie des niveaux (résolution gaspillée). Idéale : le signal occupe toute la plage sans la dépasser.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#sec-choix-ts-q"
     },
     {
       "key": "eana2-shannon-nyquist",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "Énoncer le théorème de Shannon-Nyquist (condition et conclusion).",
-      "back": "Si un signal à temps continu ne contient **aucune fréquence supérieure à $f_{max}$**, il est entièrement déterminé par ses échantillons pris à\n$$f_{sampling} > 2\\,f_{max}.$$"
+      "back": "Si un signal à temps continu ne contient **aucune fréquence supérieure à $f_{max}$**, il est entièrement déterminé par ses échantillons pris à\n$$f_{sampling} > 2\\,f_{max}.$$",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#eq-shannon"
     },
     {
       "key": "eana2-cd-audio",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "L'oreille entend de 20 Hz à 20 kHz. Pourquoi les CD audio sont-ils échantillonnés à 44,1 kHz ?",
-      "back": "Shannon impose $f_{sampling} > 2 \\times 20$ kHz $= 40$ kHz ; 44,1 kHz respecte cette condition avec une marge."
+      "back": "Shannon impose $f_{sampling} > 2 \\times 20$ kHz $= 40$ kHz ; 44,1 kHz respecte cette condition avec une marge.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#eq-shannon"
     },
     {
       "key": "eana2-repliement",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "Qu'est-ce que le repliement (*aliasing*), et quand se produit-il ?",
-      "back": "En sous-échantillonnage ($f_{samp} \\leq 2 f_{in}$), le signal reconstruit à partir des échantillons a une fréquence **trop basse** : une composante à $f_{in}$ se retrouve à une fréquence image plus faible."
+      "back": "En sous-échantillonnage ($f_{samp} \\leq 2 f_{in}$), le signal reconstruit à partir des échantillons a une fréquence **trop basse** : une composante à $f_{in}$ se retrouve à une fréquence image plus faible.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#sec-repliement"
     },
     {
       "key": "eana2-frequence-image",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "Où réapparaît une composante de fréquence $f_{in}$ après échantillonnage à $f_{samp}$ ? Exemple : 30 kHz échantillonné à 44,1 kHz ?",
-      "back": "En $|f_{in} - k f_{samp}|$ ($k$ entier) : le spectre échantillonné est périodique de période $f_{samp}$. 30 kHz se replie en $44{,}1 - 30 = 14{,}1$ kHz."
+      "back": "En $|f_{in} - k f_{samp}|$ ($k$ entier) : le spectre échantillonné est périodique de période $f_{samp}$. 30 kHz se replie en $44{,}1 - 30 = 14{,}1$ kHz.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#sec-repliement"
     },
     {
       "key": "eana2-filtre-anti-repliement",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "Comment se protège-t-on du repliement en pratique ?",
-      "back": "Par un **filtre anti-repliement** (passe-bas) placé avant l'échantillonneur, qui supprime les composantes au-delà de $f_{samp}/2$."
+      "back": "Par un **filtre anti-repliement** (passe-bas) placé avant l'échantillonneur, qui supprime les composantes au-delà de $f_{samp}/2$.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#sec-repliement"
     },
     {
       "key": "eana2-quantum",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "Expression du quantum d'un CAN de $N$ bits, de dynamique $DR = V_+ - V_-$ ? Nombre de niveaux sur 8 et 10 bits ?",
-      "back": "$$q = \\frac{DR}{2^N}$$\n8 bits : $2^8 = 256$ niveaux ; 10 bits : $2^{10} = 1024$ niveaux."
+      "back": "$$q = \\frac{DR}{2^N}$$\n8 bits : $2^8 = 256$ niveaux ; 10 bits : $2^{10} = 1024$ niveaux.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#eq-quantum"
     },
     {
       "key": "eana2-vin-vref",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "Relation entre $V_{in}$, $V_{ref}$ et le mot $D_{out} = D_0 D_1 \\dots D_{N-1}$ ? Quel bit est le MSB ?",
-      "back": "$$V_{in} = V_{ref}\\,(D_0\\,2^{-1} + D_1\\,2^{-2} + \\dots + D_{N-1}\\,2^{-N})$$\n$D_0$ est le bit de poids fort."
+      "back": "$$V_{in} = V_{ref}\\,(D_0\\,2^{-1} + D_1\\,2^{-2} + \\dots + D_{N-1}\\,2^{-N})$$\n$D_0$ est le bit de poids fort.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#eq-vin-vref"
     },
     {
       "key": "eana2-vlsb",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "Que représente $V_{LSB}$ et que vaut-il ?",
-      "back": "La plus petite différence de tension mesurable dans le cas idéal : $V_{LSB} = q = V_{ref}/2^N$. Alors $V_{in} = V_{LSB}\\,(D_0\\,2^{N-1} + \\dots + D_{N-1}\\,2^0)$."
+      "back": "La plus petite différence de tension mesurable dans le cas idéal : $V_{LSB} = q = V_{ref}/2^N$. Alors $V_{in} = V_{LSB}\\,(D_0\\,2^{N-1} + \\dots + D_{N-1}\\,2^0)$.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#eq-vlsb"
     },
     {
       "key": "eana2-mot-011",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "$N = 3$, $V_{ref} = 1$ V, $D_{out} = 011$ : que valent $V_{LSB}$ et $V_{in}$ ?",
-      "back": "$V_{LSB} = 1/2^3 = 0{,}125$ V ; $V_{in} = 0{,}125 \\times 3 = 0{,}375$ V (ou $1 \\times (2^{-2} + 2^{-3})$)."
+      "back": "$V_{LSB} = 1/2^3 = 0{,}125$ V ; $V_{in} = 0{,}125 \\times 3 = 0{,}375$ V (ou $1 \\times (2^{-2} + 2^{-3})$).",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#exm-vin-011"
     },
     {
       "key": "eana2-delta-v-vfsr",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "Que désignent $\\Delta V$ et $V_{FSR}$ ?",
-      "back": "$\\Delta V$ : écart de tension entre deux niveaux logiques consécutifs (largeur d'une marche), égal à $V_{LSB}$ dans le cas idéal. $V_{FSR}$ (*full scale range*) : écart entre la plus haute et la plus basse tension mesurables."
+      "back": "$\\Delta V$ : écart de tension entre deux niveaux logiques consécutifs (largeur d'une marche), égal à $V_{LSB}$ dans le cas idéal. $V_{FSR}$ (*full scale range*) : écart entre la plus haute et la plus basse tension mesurables.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#def-vlsb"
     },
     {
       "key": "eana2-erreur-caracteristique-ideale",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "CAN idéal : bornes de l'erreur $E_i$ entre l'entrée et la valeur du mot, sans puis avec décalage de $V_{LSB}/2$ ?",
-      "back": "Sans décalage : $0 < E_i < V_{LSB}$. Avec décalage de $V_{LSB}/2$ : l'erreur ne dépasse plus $V_{LSB}/2$ en valeur absolue (écart minimisé)."
+      "back": "Sans décalage : $0 < E_i < V_{LSB}$. Avec décalage de $V_{LSB}/2$ : l'erreur ne dépasse plus $V_{LSB}/2$ en valeur absolue (écart minimisé).",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#sec-caracteristique-ideale"
     },
     {
       "key": "eana2-temps-conversion",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "Qu'est-ce que le temps de conversion d'un CAN, et pour quelles structures est-il surtout intéressant ?",
-      "back": "La durée de conversion d'une valeur analogique en valeur numérique ; il intéresse surtout les structures pipeline et parallèles."
+      "back": "La durée de conversion d'une valeur analogique en valeur numérique ; il intéresse surtout les structures pipeline et parallèles.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#sec-autres-grandeurs"
     },
     {
       "key": "eana2-spectre-reconstruit",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "Simulation du support (sinusoïde à 0,25 GHz échantillonnée à 2 GHz) : qu'apparaît-il dans le spectre du signal reconstruit, en plus de la raie utile ?",
-      "back": "Une composante continue, des harmoniques (HD2, HD3…) dues à la conversion, et une raie de repliement près de $f_{sampling}$."
+      "back": "Une composante continue, des harmoniques (HD2, HD3…) dues à la conversion, et une raie de repliement près de $f_{sampling}$.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#sec-simulation-conversion"
     },
     {
       "key": "eana2-snr-sndr",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "Différence entre SNR et SNDR ?",
-      "back": "$SNR = P_{signal}/P_{noise}$ : bruit seul. $SNDR = P_{signal}/(P_{noise} + P_{HD})$ : bruit **et** distorsions (harmoniques), composante continue retirée."
+      "back": "$SNR = P_{signal}/P_{noise}$ : bruit seul. $SNDR = P_{signal}/(P_{noise} + P_{HD})$ : bruit **et** distorsions (harmoniques), composante continue retirée.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#eq-sndr"
     },
     {
       "key": "eana2-enob",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "Expression de l'ENOB, et que représente-t-il ?",
-      "back": "$$ENOB = \\frac{SNDR|_{dB} - 1{,}76}{6{,}02}$$\nLa résolution effective : nombre de bits d'un CAN idéal qui aurait le même SNDR que le CAN réel (bruit et distorsions compris)."
+      "back": "$$ENOB = \\frac{SNDR|_{dB} - 1{,}76}{6{,}02}$$\nLa résolution effective : nombre de bits d'un CAN idéal qui aurait le même SNDR que le CAN réel (bruit et distorsions compris).",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#eq-enob"
     },
     {
       "key": "eana2-sfdr",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "Définir le SFDR.",
-      "back": "*Spurious Free Dynamic Range* : rapport de la puissance du signal à celle de la **plus grande raie parasite** du spectre, $SFDR = P_{signal}/P_{largest\\ spur}$."
+      "back": "*Spurious Free Dynamic Range* : rapport de la puissance du signal à celle de la **plus grande raie parasite** du spectre, $SFDR = P_{signal}/P_{largest\\ spur}$.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#eq-sfdr"
     },
     {
       "key": "eana2-snr-ideal",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "SNR d'un CAN idéal de $N$ bits pour une sinusoïde pleine échelle ?",
-      "back": "$$SNR = 6{,}02\\,N + 1{,}76\\ \\mathrm{dB}$$\nChaque bit apporte 6,02 dB (8 bits : 49,9 dB ; 12 bits : 74,0 dB)."
+      "back": "$$SNR = 6{,}02\\,N + 1{,}76\\ \\mathrm{dB}$$\nChaque bit apporte 6,02 dB (8 bits : 49,9 dB ; 12 bits : 74,0 dB).",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#eq-snr-ideal"
     },
     {
       "key": "eana2-snr-ideal-demonstration",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "D'où vient $SNR_{idéal} = \\frac32\\,2^{2N}$ ?",
-      "back": "Bruit de quantification uniforme sur $[-q/2, q/2]$ : puissance $q^2/12$. Sinusoïde pleine échelle d'amplitude $2^N q/2$ : puissance $2^{2N}q^2/8$. Rapport : $\\frac{2^{2N}q^2/8}{q^2/12} = \\frac32\\,2^{2N}$, soit $6{,}02N + 1{,}76$ dB."
+      "back": "Bruit de quantification uniforme sur $[-q/2, q/2]$ : puissance $q^2/12$. Sinusoïde pleine échelle d'amplitude $2^N q/2$ : puissance $2^{2N}q^2/8$. Rapport : $\\frac{2^{2N}q^2/8}{q^2/12} = \\frac32\\,2^{2N}$, soit $6{,}02N + 1{,}76$ dB.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#eq-snr-ideal"
     },
     {
       "key": "eana2-enob-exercice",
       "chap": "Ch. 01 — Principe et caractéristiques de la conversion analogique-numérique",
       "front": "Un CAN 12 bits a un SNDR de 62 dB : ENOB ?",
-      "back": "$(62 - 1{,}76)/6{,}02 \\approx 10$ bits : il perd environ 2 bits par rapport à un CAN idéal (74 dB)."
+      "back": "$(62 - 1{,}76)/6{,}02 \\approx 10$ bits : il perd environ 2 bits par rapport à un CAN idéal (74 dB).",
+      "ref": "matieres/eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.html#exr-enob-12-bits"
     },
     {
       "key": "eana2-erreur-quantification-definition",
       "chap": "Ch. 02 — Limitations de la conversion",
       "front": "Qu'est-ce que l'erreur de quantification d'un CAN, et existe-t-elle pour un CAN idéal ?",
-      "back": "Pour une rampe d'entrée de pente 1, c'est la différence entre l'entrée et l'équivalent analogique du code de sortie. Elle existe **même pour un CAN idéal** : la plage continue d'entrée est transformée en un nombre fini de codes."
+      "back": "Pour une rampe d'entrée de pente 1, c'est la différence entre l'entrée et l'équivalent analogique du code de sortie. Elle existe **même pour un CAN idéal** : la plage continue d'entrée est transformée en un nombre fini de codes.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/02-limitations-conversion.html#def-erreur-quantification"
     },
     {
       "key": "eana2-borne-erreur-quantification",
       "chap": "Ch. 02 — Limitations de la conversion",
       "front": "Entre quelles bornes reste l'erreur de quantification $\\varepsilon$ sans décalage, puis avec le décalage de $V_{LSB}/2$ ? Quel piège contient l'écriture « $0 < E_i < V_{LSB}/2$ » du support ?",
-      "back": "Sans décalage : $0 \\leq |\\varepsilon| < V_{LSB}$. Avec décalage : $-V_{LSB}/2 \\leq \\varepsilon \\leq V_{LSB}/2$, soit $|\\varepsilon| \\leq V_{LSB}/2$. Après le décalage, l'erreur prend **les deux signes** et peut être nulle : il faut une valeur absolue et des inégalités larges."
+      "back": "Sans décalage : $0 \\leq |\\varepsilon| < V_{LSB}$. Avec décalage : $-V_{LSB}/2 \\leq \\varepsilon \\leq V_{LSB}/2$, soit $|\\varepsilon| \\leq V_{LSB}/2$. Après le décalage, l'erreur prend **les deux signes** et peut être nulle : il faut une valeur absolue et des inégalités larges.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/02-limitations-conversion.html#av-borne-erreur-quantification"
     },
     {
       "key": "eana2-bruit-quantification-puissance",
       "chap": "Ch. 02 — Limitations de la conversion",
       "front": "Quelle est la puissance du bruit de quantification d'un CAN de quantum $q$, et sous quelle hypothèse ?",
-      "back": "$P = q^2/12$ (valeur efficace $q/\\sqrt{12} \\approx 0{,}29\\,q$), si l'erreur est uniformément répartie sur $[-q/2, q/2]$ (signal parcourant de nombreux niveaux, caractéristique décalée de $V_{LSB}/2$)."
+      "back": "$P = q^2/12$ (valeur efficace $q/\\sqrt{12} \\approx 0{,}29\\,q$), si l'erreur est uniformément répartie sur $[-q/2, q/2]$ (signal parcourant de nombreux niveaux, caractéristique décalée de $V_{LSB}/2$).",
+      "ref": "matieres/eana2-chaine-acquisition/cours/02-limitations-conversion.html#sec-erreur-quantification"
     },
     {
       "key": "eana2-decalage-demi-lsb-offset",
       "chap": "Ch. 02 — Limitations de la conversion",
       "front": "Sans décalage de $V_{LSB}/2$, que valent la moyenne et la valeur quadratique moyenne de l'erreur de quantification ? Qu'apporte le décalage ?",
-      "back": "Erreur répartie sur $[0, q]$ : moyenne $q/2$ (un offset) et valeur quadratique moyenne $q^2/3$, quatre fois $q^2/12$. Le décalage de $V_{LSB}/2$ supprime cet offset."
+      "back": "Erreur répartie sur $[0, q]$ : moyenne $q/2$ (un offset) et valeur quadratique moyenne $q^2/3$, quatre fois $q^2/12$. Le décalage de $V_{LSB}/2$ supprime cet offset.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/02-limitations-conversion.html#sec-erreur-quantification"
     },
     {
       "key": "eana2-echantillonneur-bloqueur",
       "chap": "Ch. 02 — Limitations de la conversion",
       "front": "De quoi se compose un échantillonneur-bloqueur, et quel est son rôle ?",
-      "back": "Un **interrupteur** et un **condensateur** de maintien ; il maintient le signal constant pendant la conversion."
+      "back": "Un **interrupteur** et un **condensateur** de maintien ; il maintient le signal constant pendant la conversion.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/02-limitations-conversion.html#def-echantillonneur-bloqueur"
     },
     {
       "key": "eana2-erreurs-echantillonneur",
       "chap": "Ch. 02 — Limitations de la conversion",
       "front": "Quelles exigences un échantillonneur-bloqueur doit-il satisfaire, et quelle erreur correspond à chacune ?",
-      "back": "- établissement RC rapide, à moins de 1 LSB ;\n- instant de commutation exact : erreur d'ouverture (*aperture*), gigue (*jitter*) si l'instant est aléatoire ;\n- tension stable pendant le maintien : erreur de décroissance (*droop*) ;\n- pas d'injection de charge par l'interrupteur (*hold step*)."
+      "back": "- établissement RC rapide, à moins de 1 LSB ;\n- instant de commutation exact : erreur d'ouverture (*aperture*), gigue (*jitter*) si l'instant est aléatoire ;\n- tension stable pendant le maintien : erreur de décroissance (*droop*) ;\n- pas d'injection de charge par l'interrupteur (*hold step*).",
+      "ref": "matieres/eana2-chaine-acquisition/cours/02-limitations-conversion.html#def-echantillonneur-bloqueur"
     },
     {
       "key": "eana2-gigue-erreur-tension",
       "chap": "Ch. 02 — Limitations de la conversion",
       "front": "Pourquoi la gigue d'échantillonnage pénalise-t-elle surtout les signaux rapides ?",
-      "back": "Une sinusoïde $A\\sin(2\\pi f_{in}t)$ a une pente maximale $2\\pi f_{in}A$ : une erreur d'instant $\\Delta t$ donne une erreur de tension jusqu'à $2\\pi f_{in}A\\,\\Delta t$, proportionnelle à $f_{in}$."
+      "back": "Une sinusoïde $A\\sin(2\\pi f_{in}t)$ a une pente maximale $2\\pi f_{in}A$ : une erreur d'instant $\\Delta t$ donne une erreur de tension jusqu'à $2\\pi f_{in}A\\,\\Delta t$, proportionnelle à $f_{in}$.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/02-limitations-conversion.html#sec-echantillonneur-bloqueur"
     },
     {
       "key": "eana2-dithering",
       "chap": "Ch. 02 — Limitations de la conversion",
       "front": "Quel est le principe du *dithering* ?",
-      "back": "Un bruit aléatoire (uniforme) ajouté au signal fait basculer le code autour d'une transition ; la proportion des résultats égaux à 1 et à 0 situe la tension **à l'intérieur d'une marche**. La moyenne de nombreuses mesures améliore la résolution effective."
+      "back": "Un bruit aléatoire (uniforme) ajouté au signal fait basculer le code autour d'une transition ; la proportion des résultats égaux à 1 et à 0 situe la tension **à l'intérieur d'une marche**. La moyenne de nombreuses mesures améliore la résolution effective.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/02-limitations-conversion.html#sec-dithering"
     },
     {
       "key": "eana2-erreur-offset",
       "chap": "Ch. 02 — Limitations de la conversion",
       "front": "Qu'est-ce que l'erreur d'offset d'un CAN, et quelle en est la cause ?",
-      "back": "Une **translation parallèle** de toute la caractéristique, due à la différence des potentiels de masse. Le décalage volontaire de $\\frac12$ LSB y est parfois compté."
+      "back": "Une **translation parallèle** de toute la caractéristique, due à la différence des potentiels de masse. Le décalage volontaire de $\\frac12$ LSB y est parfois compté.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/02-limitations-conversion.html#def-erreur-offset"
     },
     {
       "key": "eana2-erreur-gain",
       "chap": "Ch. 02 — Limitations de la conversion",
       "front": "Qu'est-ce que l'erreur de gain (de pleine échelle) d'un CAN, comment la mesure-t-on, et quelle en est la cause ?",
-      "back": "Différence entre la transition idéale et la transition réelle vers le code le plus élevé, **une fois l'offset annulé** : marches toutes égales mais trop petites ou trop grandes. Cause : $V_{ref}$ trop petite ou trop grande."
+      "back": "Différence entre la transition idéale et la transition réelle vers le code le plus élevé, **une fois l'offset annulé** : marches toutes égales mais trop petites ou trop grandes. Cause : $V_{ref}$ trop petite ou trop grande.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/02-limitations-conversion.html#def-erreur-gain"
     },
     {
       "key": "eana2-dnl-definition",
       "chap": "Ch. 02 — Limitations de la conversion",
       "front": "Qu'est-ce que la DNL d'un CAN ? En quelle unité, après quelle correction, et quelle en est la cause ?",
-      "back": "La non-linéarité différentielle : pire écart de la largeur réelle d'une marche $\\Delta V$ à la largeur idéale $V_{LSB}$, **en LSB**, définie **après suppression de l'erreur de gain**. Cause : désappariement des éléments de référence."
+      "back": "La non-linéarité différentielle : pire écart de la largeur réelle d'une marche $\\Delta V$ à la largeur idéale $V_{LSB}$, **en LSB**, définie **après suppression de l'erreur de gain**. Cause : désappariement des éléments de référence.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/02-limitations-conversion.html#def-dnl"
     },
     {
       "key": "eana2-inl-definition",
       "chap": "Ch. 02 — Limitations de la conversion",
       "front": "Qu'est-ce que l'INL d'un CAN, et par rapport à quelle droite la mesure-t-on ?",
-      "back": "La non-linéarité intégrale : écart de la fonction de transfert (tensions de transition) à une droite, **en LSB**. Droite : meilleure droite d'ajustement ou droite des extrémités (*endpoints*)."
+      "back": "La non-linéarité intégrale : écart de la fonction de transfert (tensions de transition) à une droite, **en LSB**. Droite : meilleure droite d'ajustement ou droite des extrémités (*endpoints*).",
+      "ref": "matieres/eana2-chaine-acquisition/cours/02-limitations-conversion.html#def-inl"
     },
     {
       "key": "eana2-inl-cumul-dnl",
       "chap": "Ch. 02 — Limitations de la conversion",
       "front": "Quelle relation lie l'INL à la DNL, et d'où vient le mot « intégrale » ?",
-      "back": "L'INL en une transition est la **somme des DNL de tous les codes précédents** :\n$$INL_k = \\frac{V_k - V_{k,idéal}}{V_{LSB}} = \\sum_{j<k} DNL_j, \\qquad DNL_k = \\frac{V_{k+1} - V_k}{V_{LSB}} - 1.$$"
+      "back": "L'INL en une transition est la **somme des DNL de tous les codes précédents** :\n$$INL_k = \\frac{V_k - V_{k,idéal}}{V_{LSB}} = \\sum_{j<k} DNL_j, \\qquad DNL_k = \\frac{V_{k+1} - V_k}{V_{LSB}} - 1.$$",
+      "ref": "matieres/eana2-chaine-acquisition/cours/02-limitations-conversion.html#eq-dnl-inl"
     },
     {
       "key": "eana2-code-manquant-condition",
       "chap": "Ch. 02 — Limitations de la conversion",
       "front": "À quelle condition un code manque-t-il ? Que garantit $|DNL| < 1$ LSB ?",
-      "back": "Un code manque quand sa marche a une **largeur nulle** ($DNL = -1$ LSB). $|DNL| < 1$ LSB garantit l'absence de code manquant. Les conditions du support (DNL > 1 LSB, INL > 0,5 LSB) sont des situations à risque, pas des conditions suffisantes."
+      "back": "Un code manque quand sa marche a une **largeur nulle** ($DNL = -1$ LSB). $|DNL| < 1$ LSB garantit l'absence de code manquant. Les conditions du support (DNL > 1 LSB, INL > 0,5 LSB) sont des situations à risque, pas des conditions suffisantes.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/02-limitations-conversion.html#av-codes-manquants-condition"
     },
     {
       "key": "eana2-non-monotonie",
       "chap": "Ch. 02 — Limitations de la conversion",
       "front": "Qu'est-ce que la non-monotonie d'un CAN, et quelle conséquence a-t-elle ?",
-      "back": "Un code de sortie **plus faible pour une tension d'entrée plus élevée** : un même code peut alors provenir de deux plages de tension disjointes."
+      "back": "Un code de sortie **plus faible pour une tension d'entrée plus élevée** : un même code peut alors provenir de deux plages de tension disjointes.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/02-limitations-conversion.html#def-non-monotonie"
     },
     {
       "key": "eana2-specifications-pire-cas",
       "chap": "Ch. 02 — Limitations de la conversion",
       "front": "Que signifie une spécification « INL = ±0,25 LSB » ? Quelles grandeurs sont « les spécifications » d'un CAN ?",
-      "back": "Une valeur de **pire cas** : le composant ne s'écarte jamais de plus de 0,25 LSB de l'idéal, à condition de fonctionner dans les limites spécifiées (température, tensions, courant). **L'INL et la DNL sont les spécifications.**"
+      "back": "Une valeur de **pire cas** : le composant ne s'écarte jamais de plus de 0,25 LSB de l'idéal, à condition de fonctionner dans les limites spécifiées (température, tensions, courant). **L'INL et la DNL sont les spécifications.**",
+      "ref": "matieres/eana2-chaine-acquisition/cours/02-limitations-conversion.html#sec-synthese-erreurs"
     },
     {
       "key": "eana2-offset-gain-etalonnage",
       "chap": "Ch. 02 — Limitations de la conversion",
       "front": "Pourquoi l'offset et le gain ne suffisent-ils pas à caractériser la précision d'un CAN, contrairement à la DNL et à l'INL ?",
-      "back": "Offset et gain sont des erreurs **linéaires**, corrigées par un simple étalonnage (soustraction d'une constante, multiplication par un facteur). DNL et INL ne se corrigent pas ainsi : elles mesurent la précision intrinsèque, d'où leur définition après suppression de l'offset et du gain."
+      "back": "Offset et gain sont des erreurs **linéaires**, corrigées par un simple étalonnage (soustraction d'une constante, multiplication par un facteur). DNL et INL ne se corrigent pas ainsi : elles mesurent la précision intrinsèque, d'où leur définition après suppression de l'offset et du gain.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/02-limitations-conversion.html#sec-synthese-erreurs"
     },
     {
       "key": "eana2-espace-applications",
       "chap": "Ch. 02 — Limitations de la conversion",
       "front": "Comment se répartissent les applications dans le plan vitesse / résolution des CAN ?",
-      "back": "Rapides (oscilloscopes, radar, défense) : 6-10 bits au-delà de 100 MHz ; vidéo, imagerie, sans fil au milieu ; précision (IRM, audio, pesage, mesure) : 16-24 bits à basse fréquence. Une frontière des hautes performances interdit d'avoir à la fois très grande vitesse et très grande résolution."
+      "back": "Rapides (oscilloscopes, radar, défense) : 6-10 bits au-delà de 100 MHz ; vidéo, imagerie, sans fil au milieu ; précision (IRM, audio, pesage, mesure) : 16-24 bits à basse fréquence. Une frontière des hautes performances interdit d'avoir à la fois très grande vitesse et très grande résolution.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/02-limitations-conversion.html#sec-specifier-conversion"
     },
     {
       "key": "eana2-bruit-sous-lsb",
       "chap": "Ch. 02 — Limitations de la conversion",
       "front": "Pour que la conversion ait un sens, que doit vérifier le bruit ? Application : $V_{LSB}$ sous $V_{ref} = 5$ V pour 10 bits et 16 bits ?",
-      "back": "Tout bruit doit rester **inférieur à $V_{LSB}$**. 10 bits : $5/1024 = 4{,}9$ mV ; 16 bits : $5/65536 = 76\\ \\mu$V."
+      "back": "Tout bruit doit rester **inférieur à $V_{LSB}$**. 10 bits : $5/1024 = 4{,}9$ mV ; 16 bits : $5/65536 = 76\\ \\mu$V.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/02-limitations-conversion.html#exm-bruit-lsb"
     },
     {
       "key": "eana2-dnl-inl-exercice",
       "chap": "Ch. 02 — Limitations de la conversion",
       "front": "CAN 3 bits, $V_{LSB} = 1$ mV, transitions mesurées $0{,}5 ; 1{,}5 ; 2{,}0 ; 3{,}5 ; 4{,}5 ; 5{,}5 ; 6{,}5$ mV. DNL des codes 1 à 6 ? Code manquant ?",
-      "back": "Largeurs $1{,}0 ; 0{,}5 ; 1{,}5 ; 1{,}0 ; 1{,}0 ; 1{,}0$ mV, d'où $DNL = 0 ; -0{,}5 ; +0{,}5 ; 0 ; 0 ; 0$ LSB ; INL de la 3e transition $-0{,}5$ LSB (les autres nulles). Aucune marche nulle : pas de code manquant."
+      "back": "Largeurs $1{,}0 ; 0{,}5 ; 1{,}5 ; 1{,}0 ; 1{,}0 ; 1{,}0$ mV, d'où $DNL = 0 ; -0{,}5 ; +0{,}5 ; 0 ; 0 ; 0$ LSB ; INL de la 3e transition $-0{,}5$ LSB (les autres nulles). Aucune marche nulle : pas de code manquant.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/02-limitations-conversion.html#exr-dnl-inl-mesure"
     },
     {
       "key": "eana2-cna-chaine-resistances",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "Comment fonctionne un CNA à chaîne de résistances (*string DAC*) ? Combien d'éléments demande-t-il ?",
-      "back": "Une chaîne de résistances égales entre $V_{REF}$ et la masse fournit toutes les tensions $kV_{REF}/2^N$ ; un décodeur $N$ vers $2^N$ ferme l'un des $2^N$ interrupteurs MOS pour relier la prise choisie à la sortie. Il faut $2^N$ résistances et $2^N$ interrupteurs."
+      "back": "Une chaîne de résistances égales entre $V_{REF}$ et la masse fournit toutes les tensions $kV_{REF}/2^N$ ; un décodeur $N$ vers $2^N$ ferme l'un des $2^N$ interrupteurs MOS pour relier la prise choisie à la sortie. Il faut $2^N$ résistances et $2^N$ interrupteurs.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#def-cna-chaine"
     },
     {
       "key": "eana2-cna-chaine-monotone",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "Pourquoi un CNA à chaîne de résistances est-il monotone par construction ? Quelle est sa limite ?",
-      "back": "Chaque prise de la chaîne est plus haute que la précédente : la sortie croît forcément avec le code. Limite : $2^N$ résistances et interrupteurs, prohibitif au-delà de 8 à 10 bits ; précision fixée par l'appariement des résistances."
+      "back": "Chaque prise de la chaîne est plus haute que la précédente : la sortie croît forcément avec le code. Limite : $2^N$ résistances et interrupteurs, prohibitif au-delà de 8 à 10 bits ; précision fixée par l'appariement des résistances.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#sec-cna-chaine"
     },
     {
       "key": "eana2-r2r-courant",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "Expression du courant de sortie d'un CNA R-2R 4 bits ($D_3$ MSB), et pourquoi les courants sont-ils pondérés en binaire ?",
-      "back": "$$I_{out} = \\frac{V_{ref}}{2R}\\left(D_3 + \\frac{D_2}{2} + \\frac{D_1}{4} + \\frac{D_0}{8}\\right)$$\nVue de chaque nœud, l'échelle présente $2R$ : le courant se partage par moitié à chaque nœud."
+      "back": "$$I_{out} = \\frac{V_{ref}}{2R}\\left(D_3 + \\frac{D_2}{2} + \\frac{D_1}{4} + \\frac{D_0}{8}\\right)$$\nVue de chaque nœud, l'échelle présente $2R$ : le courant se partage par moitié à chaque nœud.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#eq-r2r"
     },
     {
       "key": "eana2-r2r-avantage",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "Quel avantage le réseau R-2R a-t-il sur le CNA à résistances pondérées ?",
-      "back": "Seulement **deux valeurs** de résistance ($R$ et $2R$), faciles à apparier, au lieu de valeurs qui doublent à chaque bit."
+      "back": "Seulement **deux valeurs** de résistance ($R$ et $2R$), faciles à apparier, au lieu de valeurs qui doublent à chaque bit.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#sec-cna-r2r"
     },
     {
       "key": "eana2-cna-capacitif-signe",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "CNA capacitif de principe : capacité $2C$ en entrée, $C$ en contre-réaction, 1 V appliqué. Que vaut $V_{out}$ ?",
-      "back": "$V_{out} = -\\dfrac{1/jC\\omega}{1/j2C\\omega}\\,V_{ref} = -2$ V : le montage est **inverseur**. La formule du support oublie le signe moins."
+      "back": "$V_{out} = -\\dfrac{1/jC\\omega}{1/j2C\\omega}\\,V_{ref} = -2$ V : le montage est **inverseur**. La formule du support oublie le signe moins.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#av-cna-capacitif-signe"
     },
     {
       "key": "eana2-familles-cna-ponderation",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "Quels sont les quatre modes de pondération des CNA, et quelle famille correspond à chacun ?",
-      "back": "- toutes les sorties préparées à l'avance : CNA à chaîne ;\n- pondération binaire : CNA pondéré (R-2R, capacités) ;\n- pondération unitaire : CNA entièrement décodé ($2^N - 1$ sources de courant) ;\n- pondération temporelle : CNA sigma-delta (densité d'impulsions)."
+      "back": "- toutes les sorties préparées à l'avance : CNA à chaîne ;\n- pondération binaire : CNA pondéré (R-2R, capacités) ;\n- pondération unitaire : CNA entièrement décodé ($2^N - 1$ sources de courant) ;\n- pondération temporelle : CNA sigma-delta (densité d'impulsions).",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#prp-familles-cna"
     },
     {
       "key": "eana2-can-contient-cna",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "Quels blocs contient tout CAN, et qu'en déduit-on sur ses performances ?",
-      "back": "Tout CAN contient un **CNA** et un **comparateur** (toute mesure est une comparaison) ; ses performances sont **au plus celles de son CNA**, qui ne dépassent pas celles de sa référence."
+      "back": "Tout CAN contient un **CNA** et un **comparateur** (toute mesure est une comparaison) ; ses performances sont **au plus celles de son CNA**, qui ne dépassent pas celles de sa référence.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#prp-mesure-comparaison"
     },
     {
       "key": "eana2-flash-principe",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "Comment fonctionne un CAN Flash, et à quoi servent les résistances $R/2$ aux extrémités de la chaîne ?",
-      "back": "$V_{in}$ attaque en parallèle $2^N$ comparateurs dont les seuils viennent d'une chaîne de résistances sur $V_{ref}$ ; les sorties forment un **code thermomètre**, traduit en binaire par un encodeur. Les $R/2$ créent l'offset de 0,5 LSB."
+      "back": "$V_{in}$ attaque en parallèle $2^N$ comparateurs dont les seuils viennent d'une chaîne de résistances sur $V_{ref}$ ; les sorties forment un **code thermomètre**, traduit en binaire par un encodeur. Les $R/2$ créent l'offset de 0,5 LSB.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#def-flash"
     },
     {
       "key": "eana2-flash-bilan",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "Avantage et inconvénients du CAN Flash ; pour quelles résolutions est-il recommandé ?",
-      "back": "Le plus rapide. Mais $2^N$ comparateurs : grande surface, forte consommation, charge capacitive, erreurs de bulle. Recommandé pour 6-8 bits et moins."
+      "back": "Le plus rapide. Mais $2^N$ comparateurs : grande surface, forte consommation, charge capacitive, erreurs de bulle. Recommandé pour 6-8 bits et moins.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#sec-flash"
     },
     {
       "key": "eana2-flash-2-bits-exercice",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "CAN Flash 2 bits, $V_{ref} = 4$ V, seuils 1, 2 et 3 V ; $V_{in} = 2{,}5$ V. États des comparateurs et code de sortie ?",
-      "back": "Comparateurs 1 et 2 à l'état haut, comparateur 3 à l'état bas (code thermomètre 011) ; l'encodeur de priorité donne $D_{out} = 10$."
+      "back": "Comparateurs 1 et 2 à l'état haut, comparateur 3 à l'état bas (code thermomètre 011) ; l'encodeur de priorité donne $D_{out} = 10$.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#exm-flash-2-bits"
     },
     {
       "key": "eana2-flash-deux-niveaux",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "Comment fonctionne un CAN Flash à deux niveaux de $N$ bits ? Combien de comparateurs pour 8 bits, et quel gain d'amplification du résidu ?",
-      "back": "Un Flash $N/2$ bits donne les MSB, un CNA $N/2$ bits les reconvertit, on soustrait de $V_{in}$, on amplifie le résidu par $2^{N/2}$ (le support écrit $2^N$, coquille), un second Flash donne les LSB. 8 bits : $2 \\cdot 2^4 = 32$ comparateurs au lieu de 256."
+      "back": "Un Flash $N/2$ bits donne les MSB, un CNA $N/2$ bits les reconvertit, on soustrait de $V_{in}$, on amplifie le résidu par $2^{N/2}$ (le support écrit $2^N$, coquille), un second Flash donne les LSB. 8 bits : $2 \\cdot 2^4 = 32$ comparateurs au lieu de 256.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#sec-flash-deux-niveaux"
     },
     {
       "key": "eana2-simple-rampe",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "CAN à simple rampe (courant $I$, capacité $C$, horloge $T_{clk}$) : relation entre $V_i$ et le code $D_o$, et valeur du LSB ?",
-      "back": "$V_i = \\frac{I}{C}t_1$, $D_o = \\frac{t_1}{T_{clk}} = \\frac{V_i}{I\\,T_{clk}/C}$, $LSB = \\frac{I\\,T_{clk}}{C}$. Bonne DNL ; la linéarité absolue dépend de la précision de $C$, de $I$ et de l'horloge."
+      "back": "$V_i = \\frac{I}{C}t_1$, $D_o = \\frac{t_1}{T_{clk}} = \\frac{V_i}{I\\,T_{clk}/C}$, $LSB = \\frac{I\\,T_{clk}}{C}$. Bonne DNL ; la linéarité absolue dépend de la précision de $C$, de $I$ et de l'horloge.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#eq-simple-rampe"
     },
     {
       "key": "eana2-double-rampe",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "Expression de $V_{in}$ pour un CAN à double rampe, et de quoi est-elle indépendante ?",
-      "back": "$$V_{in} = V_{ref}\\,\\frac{\\Delta T}{T_{load}}$$\n($T_{load}$ : durée connue d'intégration de $V_{in}$ ; $\\Delta T$ : durée de la décharge par $-V_{ref}$). Indépendante de $R_1$ et de $C_1$ : le même intégrateur sert aux deux phases."
+      "back": "$$V_{in} = V_{ref}\\,\\frac{\\Delta T}{T_{load}}$$\n($T_{load}$ : durée connue d'intégration de $V_{in}$ ; $\\Delta T$ : durée de la décharge par $-V_{ref}$). Indépendante de $R_1$ et de $C_1$ : le même intégrateur sert aux deux phases.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#eq-double-rampe"
     },
     {
       "key": "eana2-double-rampe-exercice",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "Double rampe : $T_{load}$ = 2000 périodes d'horloge, $V_{ref} = 2$ V, phase 2 de 1250 périodes. $V_{in}$ et pas de mesure ?",
-      "back": "$V_{in} = 2 \\times 1250/2000 = 1{,}25$ V ; pas $V_{ref}/2000 = 1$ mV."
+      "back": "$V_{in} = 2 \\times 1250/2000 = 1{,}25$ V ; pas $V_{ref}/2000 = 1$ mV.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#exr-double-rampe-mesure"
     },
     {
       "key": "eana2-pipeline-principe",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "Principe d'un CAN pipeline : que fait chaque étage, et quand sort le premier résultat ?",
-      "back": "Chaque étage échantillonne son entrée, la convertit sur $k$ bits (jusqu'à 1 bit), soustrait la sortie de son CNA et amplifie le résidu par $2^k$ pour l'étage suivant ; les échantillons sont convertis à la chaîne. Premier résultat après $m$ cycles d'horloge ($m$ étages)."
+      "back": "Chaque étage échantillonne son entrée, la convertit sur $k$ bits (jusqu'à 1 bit), soustrait la sortie de son CNA et amplifie le résidu par $2^k$ pour l'étage suivant ; les échantillons sont convertis à la chaîne. Premier résultat après $m$ cycles d'horloge ($m$ étages).",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#def-pipeline"
     },
     {
       "key": "eana2-pipeline-bilan",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "Avantages et inconvénients du CAN pipeline ?",
-      "back": "Haut débit, montée en résolution facile. Mais amplificateur de gain exigeant (vitesse, précision), horloge rapide, forte consommation, latence."
+      "back": "Haut débit, montée en résolution facile. Mais amplificateur de gain exigeant (vitesse, précision), horloge rapide, forte consommation, latence.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#sec-pipeline"
     },
     {
       "key": "eana2-sar-principe",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "Comment un CAN SAR détermine-t-il son code, et en combien de cycles ?",
-      "back": "Par **recherche dichotomique** : un CNA interne propose $V_{ref}/2$, puis $V_{ref}/4$ ou $3V_{ref}/4$… ; un comparateur garde ou rejette chaque bit, du MSB au LSB. Il faut $N$ cycles par échantillon."
+      "back": "Par **recherche dichotomique** : un CNA interne propose $V_{ref}/2$, puis $V_{ref}/4$ ou $3V_{ref}/4$… ; un comparateur garde ou rejette chaque bit, du MSB au LSB. Il faut $N$ cycles par échantillon.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#def-sar"
     },
     {
       "key": "eana2-sar-bilan",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "Points forts et faiblesses du CAN SAR ?",
-      "back": "Faible surface, faible consommation. Mais effort important sur le CNA, $N$ cycles par échantillon (pas pour les CAN très rapides), et une mauvaise décision au début donne un résultat faux, que les bits suivants ne corrigent pas."
+      "back": "Faible surface, faible consommation. Mais effort important sur le CNA, $N$ cycles par échantillon (pas pour les CAN très rapides), et une mauvaise décision au début donne un résultat faux, que les bits suivants ne corrigent pas.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#sec-sar"
     },
     {
       "key": "eana2-osr",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "Définition du taux de suréchantillonnage (OSR), et convention sur $f_0$ ?",
-      "back": "$$OSR = \\frac{f_s}{2f_0}$$\n$f_0$ : fréquence maximale du signal utile (bande $[0, f_0]$, fréquence de Nyquist $2f_0$). Le filtre passe-bas à $f_0$ élimine le bruit de quantification hors bande."
+      "back": "$$OSR = \\frac{f_s}{2f_0}$$\n$f_0$ : fréquence maximale du signal utile (bande $[0, f_0]$, fréquence de Nyquist $2f_0$). Le filtre passe-bas à $f_0$ élimine le bruit de quantification hors bande.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#eq-osr"
     },
     {
       "key": "eana2-gain-surechantillonnage",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "Combien rapporte un doublement de l'OSR, sans puis avec mise en forme du bruit du 1er ordre ?",
-      "back": "Sans mise en forme : bruit dans la bande en $1/OSR$, soit 3 dB (un demi-bit) par doublement. Avec mise en forme du 1er ordre : bruit en $1/OSR^3$, soit 9 dB (1,5 bit) par doublement."
+      "back": "Sans mise en forme : bruit dans la bande en $1/OSR$, soit 3 dB (un demi-bit) par doublement. Avec mise en forme du 1er ordre : bruit en $1/OSR^3$, soit 9 dB (1,5 bit) par doublement.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#sec-sigma-delta"
     },
     {
       "key": "eana2-sigma-delta-bilan",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "Principe et bilan d'un CAN sigma-delta ?",
-      "back": "Boucle sommateur, intégrateur, comparateur, CNA 1 bit en retour : train de bits à haute cadence dont le bruit de quantification est repoussé vers les hautes fréquences, puis filtrage numérique (décimation). Haute résolution, peu d'effort analogique ; mais lent et horloge rapide."
+      "back": "Boucle sommateur, intégrateur, comparateur, CNA 1 bit en retour : train de bits à haute cadence dont le bruit de quantification est repoussé vers les hautes fréquences, puis filtrage numérique (décimation). Haute résolution, peu d'effort analogique ; mais lent et horloge rapide.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#sec-sigma-delta"
     },
     {
       "key": "eana2-entrelace",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "Qu'est-ce qu'un CAN entrelacé dans le temps, et quel est son principal problème ?",
-      "back": "$M$ CAN identiques en parallèle, chacun à $f_s/M$, servis à tour de rôle et recombinés à $f_s$. Problème : les **désappariements** entre voies (offset, gain, instant d'échantillonnage, bande passante), qui créent des raies parasites."
+      "back": "$M$ CAN identiques en parallèle, chacun à $f_s/M$, servis à tour de rôle et recombinés à $f_s$. Problème : les **désappariements** entre voies (offset, gain, instant d'échantillonnage, bande passante), qui créent des raies parasites.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#def-entrelace"
     },
     {
       "key": "eana2-raies-entrelacement",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "Où tombent les raies parasites d'un CAN entrelacé à 4 voies, et comment les réduit-on ?",
-      "back": "Offset : $f_s/2$ et $f_s/4$ ; gain ou *timing* : $f_s/2 \\pm f_{IN}$ et $f_s/4 \\pm f_{IN}$. On les réduit par **étalonnage** (SFDR 57 → 87 dB dans l'exemple du support) puis par **randomisation** de l'ordre des voies, qui étale les raies résiduelles dans le plancher de bruit."
+      "back": "Offset : $f_s/2$ et $f_s/4$ ; gain ou *timing* : $f_s/2 \\pm f_{IN}$ et $f_s/4 \\pm f_{IN}$. On les réduit par **étalonnage** (SFDR 57 → 87 dB dans l'exemple du support) puis par **randomisation** de l'ordre des voies, qui étale les raies résiduelles dans le plancher de bruit.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#sec-entrelaces"
     },
     {
       "key": "eana2-comparaison-architectures",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "Classer Flash, pipeline, SAR, sigma-delta et entrelacés selon leur place dans le plan SNDR / fréquence d'échantillonnage.",
-      "back": "Sigma-delta : hauts SNDR (> 90 dB), basses fréquences ; SAR : milieu (40-80 dB) ; pipeline : fréquences plus élevées, SNDR moyen ; Flash : plus hautes fréquences, faible SNDR ; entrelacés : très hautes fréquences (> 1 GHz)."
+      "back": "Sigma-delta : hauts SNDR (> 90 dB), basses fréquences ; SAR : milieu (40-80 dB) ; pipeline : fréquences plus élevées, SNDR moyen ; Flash : plus hautes fréquences, faible SNDR ; entrelacés : très hautes fréquences (> 1 GHz).",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#sec-etat-art"
     },
     {
       "key": "eana2-fom-walden",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "Expression du facteur de mérite de Walden, son hypothèse et son sens de lecture ?",
-      "back": "$$FOM_W = \\frac{P}{f_s \\cdot 2^{ENOB}}$$\nÉnergie par pas de conversion (J), plus petit = meilleur ; suppose que la puissance double à chaque bit."
+      "back": "$$FOM_W = \\frac{P}{f_s \\cdot 2^{ENOB}}$$\nÉnergie par pas de conversion (J), plus petit = meilleur ; suppose que la puissance double à chaque bit.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#eq-fom-walden"
     },
     {
       "key": "eana2-fom-schreier",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "Expression du facteur de mérite de Schreier (SNDR), son hypothèse, et que prend-il en compte ?",
-      "back": "$$FOM_S = SNDR + 10\\log\\left(\\frac{f_s/2}{P}\\right)$$\nEn dB, plus grand = meilleur ; suppose que la puissance quadruple à chaque bit (limite du bruit thermique) ; inclut la distorsion (la version DR l'ignore)."
+      "back": "$$FOM_S = SNDR + 10\\log\\left(\\frac{f_s/2}{P}\\right)$$\nEn dB, plus grand = meilleur ; suppose que la puissance quadruple à chaque bit (limite du bruit thermique) ; inclut la distorsion (la version DR l'ignore).",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#eq-fom-schreier"
     },
     {
       "key": "eana2-fom-exercice",
       "chap": "Ch. 03 — Architectures des convertisseurs",
       "front": "CAN de 10 mW, $f_s = 100$ MS/s, ENOB = 10 bits. Que vaut $FOM_W$ ?",
-      "back": "$FOM_W = \\frac{10^{-2}}{10^8 \\times 2^{10}} \\approx 98$ fJ/pas de conversion (les meilleurs circuits : environ 5 fJ/pas)."
+      "back": "$FOM_W = \\frac{10^{-2}}{10^8 \\times 2^{10}} \\approx 98$ fJ/pas de conversion (les meilleurs circuits : environ 5 fJ/pas).",
+      "ref": "matieres/eana2-chaine-acquisition/cours/03-architectures-convertisseurs.html#exr-fom-walden"
     },
     {
       "key": "eana2-bruit-definition",
       "chap": "Ch. 04 — Bruit en électronique : outils et types de bruit",
       "front": "Quelle est la définition IEEE du bruit, et que signifie « le bruit est aléatoire » ?",
-      "back": "L'ensemble des perturbations indésirables qui se superposent au signal utile et tendent à masquer son contenu. Aléatoire : sa **valeur instantanée ne peut pas être prédite**."
+      "back": "L'ensemble des perturbations indésirables qui se superposent au signal utile et tendent à masquer son contenu. Aléatoire : sa **valeur instantanée ne peut pas être prédite**.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/04-bruit-outils-types.html#def-bruit"
     },
     {
       "key": "eana2-bruit-outils-temporels",
       "chap": "Ch. 04 — Bruit en électronique : outils et types de bruit",
       "front": "Pourquoi les outils temporels usuels ne suffisent-ils pas à quantifier un bruit ?",
-      "back": "Le bruit est aléatoire et sa **valeur moyenne est nulle** : on le quantifie par sa valeur quadratique moyenne (puissance), puis on l'étudie dans le domaine fréquentiel."
+      "back": "Le bruit est aléatoire et sa **valeur moyenne est nulle** : on le quantifie par sa valeur quadratique moyenne (puissance), puis on l'étudie dans le domaine fréquentiel.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/04-bruit-outils-types.html#sec-introduction-bruit"
     },
     {
       "key": "eana2-valeur-efficace-sens",
       "chap": "Ch. 04 — Bruit en électronique : outils et types de bruit",
       "front": "Définition de la valeur efficace d'un signal $v(t)$, et sens physique de son carré ?",
-      "back": "$V_{eff} = \\sqrt{\\frac1T\\int_0^T v^2(t)\\,\\mathrm{d}t}$. Une tension $v(t)$ dissipe dans $R$ autant de puissance qu'une tension continue $V_{eff}$ ; $V_{eff}^2$ (valeur quadratique moyenne) représente la puissance du signal."
+      "back": "$V_{eff} = \\sqrt{\\frac1T\\int_0^T v^2(t)\\,\\mathrm{d}t}$. Une tension $v(t)$ dissipe dans $R$ autant de puissance qu'une tension continue $V_{eff}$ ; $V_{eff}^2$ (valeur quadratique moyenne) représente la puissance du signal.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/04-bruit-outils-types.html#eq-valeur-moyenne-efficace"
     },
     {
       "key": "eana2-valeurs-efficaces-usuelles",
       "chap": "Ch. 04 — Bruit en électronique : outils et types de bruit",
       "front": "Valeurs efficaces d'une sinusoïde d'amplitude $U$, d'un créneau $\\pm U$ et d'un triangle ou d'une dent de scie d'amplitude $U$ ?",
-      "back": "Sinusoïde : $U/\\sqrt2$ ; créneau $\\pm U$ : $U$ (quel que soit le rapport cyclique) ; triangle, dent de scie : $U/\\sqrt3$."
+      "back": "Sinusoïde : $U/\\sqrt2$ ; créneau $\\pm U$ : $U$ (quel que soit le rapport cyclique) ; triangle, dent de scie : $U/\\sqrt3$.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/04-bruit-outils-types.html#exm-valeurs-efficaces"
     },
     {
       "key": "eana2-vqm",
       "chap": "Ch. 04 — Bruit en électronique : outils et types de bruit",
       "front": "Qu'est-ce que la valeur quadratique moyenne (VQM) d'un bruit $n(t)$, et quelle est son unité ?",
-      "back": "$$VQM = \\overline{V_{eff}^2} = \\lim_{T\\to\\infty}\\frac1T\\int_0^T n^2(t)\\,\\mathrm{d}t$$\nHomogène à une puissance normalisée : V² ou A². C'est le carré de la valeur efficace du bruit."
+      "back": "$$VQM = \\overline{V_{eff}^2} = \\lim_{T\\to\\infty}\\frac1T\\int_0^T n^2(t)\\,\\mathrm{d}t$$\nHomogène à une puissance normalisée : V² ou A². C'est le carré de la valeur efficace du bruit.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/04-bruit-outils-types.html#eq-vqm"
     },
     {
       "key": "eana2-loi-normale-bruit",
       "chap": "Ch. 04 — Bruit en électronique : outils et types de bruit",
       "front": "Un bruit gaussien a une valeur efficace $U_{eff}$. Probabilités d'être dans $\\pm U_{eff}$ et $\\pm 3U_{eff}$ ? Quel est le piège du « 40 % de chances que $V(t) = 0$ » ?",
-      "back": "68 % dans $\\pm U_{eff}$, **99,7 %** dans $\\pm 3U_{eff}$ (pas 99 %). 0,4 est le maximum de la **densité** de probabilité ($1/\\sqrt{2\\pi}$, en $1/U_{eff}$), pas une probabilité : $P(V = 0)$ est nulle pour une variable continue."
+      "back": "68 % dans $\\pm U_{eff}$, **99,7 %** dans $\\pm 3U_{eff}$ (pas 99 %). 0,4 est le maximum de la **densité** de probabilité ($1/\\sqrt{2\\pi}$, en $1/U_{eff}$), pas une probabilité : $P(V = 0)$ est nulle pour une variable continue.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/04-bruit-outils-types.html#av-probabilites-gaussienne"
     },
     {
       "key": "eana2-dsp-definition",
       "chap": "Ch. 04 — Bruit en électronique : outils et types de bruit",
       "front": "Qu'est-ce que la densité spectrale de puissance d'un bruit, son unité, et comment en déduit-on la VQM ?",
-      "back": "La VQM par unité de fréquence (1 Hz), en V²/Hz ou A²/Hz : elle décrit la répartition de la puissance en fréquence.\n$$VQM = \\int_0^\\infty \\overline{V_{eff}^2}(f)\\,\\mathrm{d}f$$"
+      "back": "La VQM par unité de fréquence (1 Hz), en V²/Hz ou A²/Hz : elle décrit la répartition de la puissance en fréquence.\n$$VQM = \\int_0^\\infty \\overline{V_{eff}^2}(f)\\,\\mathrm{d}f$$",
+      "ref": "matieres/eana2-chaine-acquisition/cours/04-bruit-outils-types.html#eq-vqm-dsp"
     },
     {
       "key": "eana2-dsp-transfert",
       "chap": "Ch. 04 — Bruit en électronique : outils et types de bruit",
       "front": "Comment une fonction de transfert $A(s)$ agit-elle sur une DSP de bruit et sur sa racine ? Condition ?",
-      "back": "$$\\overline{V_{no}^2}(f) = |A(s)|^2\\,\\overline{V_{ni}^2}(f), \\qquad V_{no}(f) = |A(s)|\\,V_{ni}(f)$$\nPour des sources non corrélées (système linéaire) ; Ohm, Kirchhoff et superposition valent alors pour les racines de DSP."
+      "back": "$$\\overline{V_{no}^2}(f) = |A(s)|^2\\,\\overline{V_{ni}^2}(f), \\qquad V_{no}(f) = |A(s)|\\,V_{ni}(f)$$\nPour des sources non corrélées (système linéaire) ; Ohm, Kirchhoff et superposition valent alors pour les racines de DSP.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/04-bruit-outils-types.html#eq-dsp-transfert"
     },
     {
       "key": "eana2-somme-sources-non-correlees",
       "chap": "Ch. 04 — Bruit en électronique : outils et types de bruit",
       "front": "Deux bruits non corrélés de 3 µV et 4 µV efficaces s'ajoutent. Valeur efficace du total ?",
-      "back": "5 µV : on additionne les **puissances** (VQM, DSP), pas les valeurs efficaces, $\\sqrt{9 + 16} = 5$ µV (et non 7 µV)."
+      "back": "5 µV : on additionne les **puissances** (VQM, DSP), pas les valeurs efficaces, $\\sqrt{9 + 16} = 5$ µV (et non 7 µV).",
+      "ref": "matieres/eana2-chaine-acquisition/cours/04-bruit-outils-types.html#eq-somme-dsp"
     },
     {
       "key": "eana2-bande-equivalente-bruit",
       "chap": "Ch. 04 — Bruit en électronique : outils et types de bruit",
       "front": "Définition de la bande équivalente de bruit $B_{noise}$ d'un circuit de gain maximal $G_0$ ?",
-      "back": "La largeur du filtre **rectangulaire** de hauteur $G_0$ qui, soumis à un bruit blanc, aurait la même puissance de sortie :\n$$\\int_0^\\infty |G(f)|^2\\,\\mathrm{d}f = G_0^2 \\times B_{noise}$$"
+      "back": "La largeur du filtre **rectangulaire** de hauteur $G_0$ qui, soumis à un bruit blanc, aurait la même puissance de sortie :\n$$\\int_0^\\infty |G(f)|^2\\,\\mathrm{d}f = G_0^2 \\times B_{noise}$$",
+      "ref": "matieres/eana2-chaine-acquisition/cours/04-bruit-outils-types.html#eq-bande-equivalente"
     },
     {
       "key": "eana2-bnoise-premier-ordre",
       "chap": "Ch. 04 — Bruit en électronique : outils et types de bruit",
       "front": "Bande équivalente de bruit d'un circuit du 1er ordre (RC), et d'où vient le facteur $\\pi/2$ ?",
-      "back": "$B_{noise} = \\frac{\\pi}{2}f_{-3dB} = \\frac{1}{4RC}$. Vient de $\\int_0^\\infty \\frac{\\mathrm{d}f}{1 + (f/f_c)^2} = \\frac{\\pi}{2}f_c$ (arctangente) : 57 % de plus que la bande à −3 dB."
+      "back": "$B_{noise} = \\frac{\\pi}{2}f_{-3dB} = \\frac{1}{4RC}$. Vient de $\\int_0^\\infty \\frac{\\mathrm{d}f}{1 + (f/f_c)^2} = \\frac{\\pi}{2}f_c$ (arctangente) : 57 % de plus que la bande à −3 dB.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/04-bruit-outils-types.html#eq-bnoise-ordre1"
     },
     {
       "key": "eana2-bnoise-second-ordre",
       "chap": "Ch. 04 — Bruit en électronique : outils et types de bruit",
       "front": "Pour quel type de filtre vaut $B_{noise} = \\frac{\\pi}{2}\\frac{f_0}{Q}$ ?",
-      "back": "Pour un **passe-bande résonant du 2e ordre** ($f_0/Q$ = bande à −3 dB), pas pour un ordre $N$ quelconque comme l'écrit le support. Plus l'ordre augmente, plus $B_{noise}$ se rapproche de la bande à −3 dB ; sinon, calculer $\\int|G|^2$."
+      "back": "Pour un **passe-bande résonant du 2e ordre** ($f_0/Q$ = bande à −3 dB), pas pour un ordre $N$ quelconque comme l'écrit le support. Plus l'ordre augmente, plus $B_{noise}$ se rapproche de la bande à −3 dB ; sinon, calculer $\\int|G|^2$.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/04-bruit-outils-types.html#av-bande-bruit-ordre-n"
     },
     {
       "key": "eana2-quatre-grandeurs-bruit",
       "chap": "Ch. 04 — Bruit en électronique : outils et types de bruit",
       "front": "Comment passe-t-on de la DSP à la racine de DSP, à la VQM et à la valeur efficace ? Unités ?",
-      "back": "DSP (V²/Hz) → racine carrée → racine de DSP (V/√Hz). DSP → intégrale sur la bande → VQM (V²) → racine carrée → valeur efficace (V). Ex. : $4kTR$, $\\sqrt{4kTR}$, $4kTR\\,B_{noise}$, $\\sqrt{4kTR\\,B_{noise}}$."
+      "back": "DSP (V²/Hz) → racine carrée → racine de DSP (V/√Hz). DSP → intégrale sur la bande → VQM (V²) → racine carrée → valeur efficace (V). Ex. : $4kTR$, $\\sqrt{4kTR}$, $4kTR\\,B_{noise}$, $\\sqrt{4kTR\\,B_{noise}}$.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/04-bruit-outils-types.html#prp-tableau-grandeurs-bruit"
     },
     {
       "key": "eana2-bruit-thermique",
       "chap": "Ch. 04 — Bruit en électronique : outils et types de bruit",
       "front": "Origine, composants concernés et DSP du bruit thermique ?",
-      "back": "Agitation aléatoire des porteurs due à une température non nulle ; résistances, courant de drain des MOSFET. Bruit blanc :\n$$\\overline{v_R^2}(f) = 4kTR \\quad\\text{ou}\\quad \\overline{i_R^2}(f) = \\frac{4kT}{R}$$"
+      "back": "Agitation aléatoire des porteurs due à une température non nulle ; résistances, courant de drain des MOSFET. Bruit blanc :\n$$\\overline{v_R^2}(f) = 4kTR \\quad\\text{ou}\\quad \\overline{i_R^2}(f) = \\frac{4kT}{R}$$",
+      "ref": "matieres/eana2-chaine-acquisition/cours/04-bruit-outils-types.html#eq-bruit-thermique"
     },
     {
       "key": "eana2-4kt",
       "chap": "Ch. 04 — Bruit en électronique : outils et types de bruit",
       "front": "Valeur de $4kT$ à 300 K ?",
-      "back": "$4kT = 1{,}656 \\times 10^{-20}$ J ($k = 1{,}38 \\times 10^{-23}$ J/K)."
+      "back": "$4kT = 1{,}656 \\times 10^{-20}$ J ($k = 1{,}38 \\times 10^{-23}$ J/K).",
+      "ref": "matieres/eana2-chaine-acquisition/cours/04-bruit-outils-types.html#eq-4kt"
     },
     {
       "key": "eana2-bruit-grenaille",
       "chap": "Ch. 04 — Bruit en électronique : outils et types de bruit",
       "front": "Origine, composants concernés et DSP du bruit de grenaille ?",
-      "back": "Franchissement de barrières de potentiel par des porteurs à des instants aléatoires ; jonctions PN, courants de collecteur et de base des bipolaires, fuite de grille des FET. Bruit blanc : $\\overline{i^2}(f) = 2qI$, $q = 1{,}6 \\times 10^{-19}$ C, $I$ courant continu traversant la barrière."
+      "back": "Franchissement de barrières de potentiel par des porteurs à des instants aléatoires ; jonctions PN, courants de collecteur et de base des bipolaires, fuite de grille des FET. Bruit blanc : $\\overline{i^2}(f) = 2qI$, $q = 1{,}6 \\times 10^{-19}$ C, $I$ courant continu traversant la barrière.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/04-bruit-outils-types.html#eq-bruit-grenaille"
     },
     {
       "key": "eana2-bruit-flicker",
       "chap": "Ch. 04 — Bruit en électronique : outils et types de bruit",
       "front": "Origine, composants concernés, DSP et pente du bruit en $1/f$ ?",
-      "back": "Nature granulaire des matériaux, piégeage des porteurs en surface (origine mal connue) ; résistances, courant de drain des FET. Bruit rose : $\\overline{v_{fl}^2}(f) = k_v/f$, −10 dB/décade ($k_v$ dépend de la technologie)."
+      "back": "Nature granulaire des matériaux, piégeage des porteurs en surface (origine mal connue) ; résistances, courant de drain des FET. Bruit rose : $\\overline{v_{fl}^2}(f) = k_v/f$, −10 dB/décade ($k_v$ dépend de la technologie).",
+      "ref": "matieres/eana2-chaine-acquisition/cours/04-bruit-outils-types.html#eq-bruit-flicker"
     },
     {
       "key": "eana2-frequence-coin",
       "chap": "Ch. 04 — Bruit en électronique : outils et types de bruit",
       "front": "Qu'est-ce que la fréquence de coin d'un bruit ?",
-      "back": "La fréquence où le bruit en $1/f$ égale le bruit blanc ($f_c = k_v/\\text{DSP}_{blanc}$) ; en dessous, le bruit en $1/f$ domine."
+      "back": "La fréquence où le bruit en $1/f$ égale le bruit blanc ($f_c = k_v/\\text{DSP}_{blanc}$) ; en dessous, le bruit en $1/f$ domine.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/04-bruit-outils-types.html#sec-bruit-flicker"
     },
     {
       "key": "eana2-vqm-bruit-blanc",
       "chap": "Ch. 04 — Bruit en électronique : outils et types de bruit",
       "front": "VQM d'un bruit blanc de DSP constante sur un circuit de bande équivalente $B_{noise}$ ? Où domine-t-il ?",
-      "back": "$VQM = DSP \\times B_{noise}$. Le bruit blanc est présent dans tous les circuits et domine, sauf en basse fréquence et dans les circuits en commutation (oscillateurs), où le bruit rose compte."
+      "back": "$VQM = DSP \\times B_{noise}$. Le bruit blanc est présent dans tous les circuits et domine, sauf en basse fréquence et dans les circuits en commutation (oscillateurs), où le bruit rose compte.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/04-bruit-outils-types.html#eq-vqm-blanc"
     },
     {
       "key": "eana2-vqm-bruit-rose",
       "chap": "Ch. 04 — Bruit en électronique : outils et types de bruit",
       "front": "VQM d'un bruit en $k_v/f$ entre $f_1$ et $f_2$ ? Que remarque-t-on par décade ?",
-      "back": "$VQM = k_v\\ln\\frac{f_2}{f_1}$ : chaque décade apporte la même VQM ($k_v\\ln 10$), d'où son importance aux très basses fréquences."
+      "back": "$VQM = k_v\\ln\\frac{f_2}{f_1}$ : chaque décade apporte la même VQM ($k_v\\ln 10$), d'où son importance aux très basses fréquences.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/04-bruit-outils-types.html#prp-blanc-rose"
     },
     {
       "key": "eana2-bruit-rc-exercice",
       "chap": "Ch. 04 — Bruit en électronique : outils et types de bruit",
       "front": "Bruit blanc de 20 nV/√Hz filtré par un RC de $f_{-3dB} \\approx 1$ kHz ($R = 1$ kΩ, $C = 0{,}159$ µF). VQM de sortie ?",
-      "back": "DSP $= 4 \\times 10^{-16}$ V²/Hz ; $B_{noise} = \\frac{\\pi}{2} \\times 1\\ \\mathrm{kHz} \\approx 1{,}57$ kHz ; $VQM \\approx 6{,}3 \\times 10^{-13}$ V², soit 0,79 µV efficaces."
+      "back": "DSP $= 4 \\times 10^{-16}$ V²/Hz ; $B_{noise} = \\frac{\\pi}{2} \\times 1\\ \\mathrm{kHz} \\approx 1{,}57$ kHz ; $VQM \\approx 6{,}3 \\times 10^{-13}$ V², soit 0,79 µV efficaces.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/04-bruit-outils-types.html#exr-bruit-blanc-rc"
     },
     {
       "key": "eana2-modelisation-bruit-principe",
       "chap": "Ch. 05 — Bruit des composants, rapport signal à bruit et facteur de bruit",
       "front": "Comment modélise-t-on le bruit d'un composant ?",
-      "back": "Par le composant **sans bruit** associé à des **générateurs de bruit** (tension en série, courant en parallèle) dont la DSP dépend de sa physique."
+      "back": "Par le composant **sans bruit** associé à des **générateurs de bruit** (tension en série, courant en parallèle) dont la DSP dépend de sa physique.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/05-bruit-composants-facteur-bruit.html#prp-modeles-bruit"
     },
     {
       "key": "eana2-modele-resistance",
       "chap": "Ch. 05 — Bruit des composants, rapport signal à bruit et facteur de bruit",
       "front": "Quels sont les deux modèles de bruit d'une résistance $R$, et comment passe-t-on de l'un à l'autre ?",
-      "back": "Générateur de tension en série $\\overline{v_R^2}(f) = 4kTR$, ou générateur de courant en parallèle $\\overline{i_R^2}(f) = 4kT/R$. Équivalents par Thévenin-Norton : $\\overline{i_R^2} = \\overline{v_R^2}/R^2$."
+      "back": "Générateur de tension en série $\\overline{v_R^2}(f) = 4kTR$, ou générateur de courant en parallèle $\\overline{i_R^2}(f) = 4kT/R$. Équivalents par Thévenin-Norton : $\\overline{i_R^2} = \\overline{v_R^2}/R^2$.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/05-bruit-composants-facteur-bruit.html#def-modele-resistance"
     },
     {
       "key": "eana2-resistances-association",
       "chap": "Ch. 05 — Bruit des composants, rapport signal à bruit et facteur de bruit",
       "front": "Quel bruit produit un réseau de résistances (série ou parallèle) à la même température ?",
-      "back": "Le bruit thermique de sa **résistance équivalente** : en série $4kT(R_1 + R_2)$, en parallèle $4kT\\frac{R_1R_2}{R_1 + R_2}$ (on somme les DSP des générateurs non corrélés)."
+      "back": "Le bruit thermique de sa **résistance équivalente** : en série $4kT(R_1 + R_2)$, en parallèle $4kT\\frac{R_1R_2}{R_1 + R_2}$ (on somme les DSP des générateurs non corrélés).",
+      "ref": "matieres/eana2-chaine-acquisition/cours/05-bruit-composants-facteur-bruit.html#exr-association-resistances"
     },
     {
       "key": "eana2-resistance-10k-exercice",
       "chap": "Ch. 05 — Bruit des composants, rapport signal à bruit et facteur de bruit",
       "front": "Valeur efficace du bruit thermique d'une résistance de 10 kΩ sur 10 MHz à 27 °C ?",
-      "back": "$VQM = 1{,}656 \\times 10^{-20} \\times 10^4 \\times 10^7 = 1{,}66 \\times 10^{-9}$ V², soit $V_{eff} \\approx 40{,}7$ µV."
+      "back": "$VQM = 1{,}656 \\times 10^{-20} \\times 10^4 \\times 10^7 = 1{,}66 \\times 10^{-9}$ V², soit $V_{eff} \\approx 40{,}7$ µV.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/05-bruit-composants-facteur-bruit.html#exr-association-resistances"
     },
     {
       "key": "eana2-modele-diode",
       "chap": "Ch. 05 — Bruit des composants, rapport signal à bruit et facteur de bruit",
       "front": "Bruit dominant et modèle de bruit d'une diode passante ?",
-      "back": "Bruit de grenaille de la jonction PN : générateur de courant en parallèle $\\overline{i_d^2}(f) = 2qI_D$ ($I_D$ courant de polarisation) ; bruit en $1/f$ secondaire."
+      "back": "Bruit de grenaille de la jonction PN : générateur de courant en parallèle $\\overline{i_d^2}(f) = 2qI_D$ ($I_D$ courant de polarisation) ; bruit en $1/f$ secondaire.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/05-bruit-composants-facteur-bruit.html#eq-bruit-diode"
     },
     {
       "key": "eana2-modele-bipolaire",
       "chap": "Ch. 05 — Bruit des composants, rapport signal à bruit et facteur de bruit",
       "front": "Sources de bruit d'un transistor bipolaire, et modèle simplifié (émetteur à la masse) ?",
-      "back": "Principal : grenaille du collecteur $2qI_C$ ; secondaires : grenaille de la base $2qI_B$, thermique de $r_{bb}$ ($4kTr_{bb}$). Simplifié : générateur de tension sur la base $\\overline{v_{bip}^2}(f) = 2q\\,\\frac{I_C}{g_m^2}$."
+      "back": "Principal : grenaille du collecteur $2qI_C$ ; secondaires : grenaille de la base $2qI_B$, thermique de $r_{bb}$ ($4kTr_{bb}$). Simplifié : générateur de tension sur la base $\\overline{v_{bip}^2}(f) = 2q\\,\\frac{I_C}{g_m^2}$.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/05-bruit-composants-facteur-bruit.html#eq-bruit-bipolaire"
     },
     {
       "key": "eana2-ramener-bruit-entree",
       "chap": "Ch. 05 — Bruit des composants, rapport signal à bruit et facteur de bruit",
       "front": "Comment ramène-t-on le bruit de courant de collecteur $2qI_C$ en un générateur de tension sur la base ?",
-      "back": "Une tension $v$ sur la base produit $g_m v$ en sortie : il faut $\\overline{v^2}\\,g_m^2 = 2qI_C$, soit $\\overline{v_{bip}^2} = 2qI_C/g_m^2 = 2kT/g_m$ (avec $g_m = I_C/V_T$) : plus $I_C$ est fort, plus le bruit ramené en entrée est faible."
+      "back": "Une tension $v$ sur la base produit $g_m v$ en sortie : il faut $\\overline{v^2}\\,g_m^2 = 2qI_C$, soit $\\overline{v_{bip}^2} = 2qI_C/g_m^2 = 2kT/g_m$ (avec $g_m = I_C/V_T$) : plus $I_C$ est fort, plus le bruit ramené en entrée est faible.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/05-bruit-composants-facteur-bruit.html#sec-bruit-bipolaire"
     },
     {
       "key": "eana2-modele-mos",
       "chap": "Ch. 05 — Bruit des composants, rapport signal à bruit et facteur de bruit",
       "front": "Bruit dominant d'un MOS saturé et son modèle simplifié (source à la masse) ? Et pour un MOS câblé en diode ?",
-      "back": "Bruit thermique du courant de drain ($4kT\\gamma g_m$, $\\gamma = 2/3$ en canal long), plus $1/f$. Simplifié : $\\overline{v_{MOS}^2}(f) = 4kT\\,\\frac{2}{3g_m}$ sur la grille. MOS en diode : $\\overline{i_{MOS}^2}(f) = 4kT\\,\\frac23\\,g_m$ en parallèle."
+      "back": "Bruit thermique du courant de drain ($4kT\\gamma g_m$, $\\gamma = 2/3$ en canal long), plus $1/f$. Simplifié : $\\overline{v_{MOS}^2}(f) = 4kT\\,\\frac{2}{3g_m}$ sur la grille. MOS en diode : $\\overline{i_{MOS}^2}(f) = 4kT\\,\\frac23\\,g_m$ en parallèle.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/05-bruit-composants-facteur-bruit.html#eq-bruit-mos-tension"
     },
     {
       "key": "eana2-mos-flicker-surface",
       "chap": "Ch. 05 — Bruit des composants, rapport signal à bruit et facteur de bruit",
       "front": "Comment le bruit en $1/f$ d'un MOS dépend-il de ses dimensions ?",
-      "back": "Terme $\\frac{K}{WLC_{ox}^2}\\cdot\\frac1f$ sur la grille : inversement proportionnel à la surface $WL$ ; un grand transistor a moins de bruit en $1/f$."
+      "back": "Terme $\\frac{K}{WLC_{ox}^2}\\cdot\\frac1f$ sur la grille : inversement proportionnel à la surface $WL$ ; un grand transistor a moins de bruit en $1/f$.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/05-bruit-composants-facteur-bruit.html#def-modele-mos"
     },
     {
       "key": "eana2-modele-aop",
       "chap": "Ch. 05 — Bruit des composants, rapport signal à bruit et facteur de bruit",
       "front": "Modèle de bruit d'un AOP, et origine de son bruit ?",
-      "back": "AOP **sans bruit** + générateur de tension $\\overline{e_n^2}(f)$ en série sur l'entrée $+$ + générateur(s) de courant $\\overline{i_n^2}(f)$ entre chaque entrée et la masse. Origine : bruit thermique et $1/f$ du premier étage (paire différentielle)."
+      "back": "AOP **sans bruit** + générateur de tension $\\overline{e_n^2}(f)$ en série sur l'entrée $+$ + générateur(s) de courant $\\overline{i_n^2}(f)$ entre chaque entrée et la masse. Origine : bruit thermique et $1/f$ du premier étage (paire différentielle).",
+      "ref": "matieres/eana2-chaine-acquisition/cours/05-bruit-composants-facteur-bruit.html#def-modele-aop"
     },
     {
       "key": "eana2-snr-bruit-definition",
       "chap": "Ch. 05 — Bruit des composants, rapport signal à bruit et facteur de bruit",
       "front": "Qu'est-ce que le rapport signal à bruit, et pourquoi l'utilise-t-on plutôt que la VQM ?",
-      "back": "Rapport de la puissance du signal utile à celle du bruit (rapport des VQM en tension). VQM, DSP, $B_{noise}$ sont des quantifications **absolues** ; dans une chaîne de traitement, on veut une valeur **relative** au signal utile."
+      "back": "Rapport de la puissance du signal utile à celle du bruit (rapport des VQM en tension). VQM, DSP, $B_{noise}$ sont des quantifications **absolues** ; dans une chaîne de traitement, on veut une valeur **relative** au signal utile.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/05-bruit-composants-facteur-bruit.html#def-snr-bruit"
     },
     {
       "key": "eana2-facteur-bruit",
       "chap": "Ch. 05 — Bruit des composants, rapport signal à bruit et facteur de bruit",
       "front": "Définition du facteur de bruit $F$ et du *noise figure* $NF$ ?",
-      "back": "$$F = \\frac{SNR_{in}}{SNR_{out}}, \\qquad NF = 10\\log F$$\nSans dimension, il quantifie la dégradation du SNR par la chaîne ; $F \\geq 1$, $F = 1$ ($NF = 0$ dB) pour un système sans bruit."
+      "back": "$$F = \\frac{SNR_{in}}{SNR_{out}}, \\qquad NF = 10\\log F$$\nSans dimension, il quantifie la dégradation du SNR par la chaîne ; $F \\geq 1$, $F = 1$ ($NF = 0$ dB) pour un système sans bruit.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/05-bruit-composants-facteur-bruit.html#eq-facteur-bruit"
     },
     {
       "key": "eana2-facteur-bruit-ampli",
       "chap": "Ch. 05 — Bruit des composants, rapport signal à bruit et facteur de bruit",
       "front": "Facteur de bruit d'un amplificateur (générateurs $\\overline{v_{ampli}^2}$, $\\overline{i_{ampli}^2}$ ramenés à l'entrée) attaqué par une source de résistance $R_s$ ?",
-      "back": "$$F = 1 + \\frac{\\overline{v_{ampli}^2}(f) + R_s^2\\,\\overline{i_{ampli}^2}(f)}{4kTR_s}$$\nGénérateurs supposés non corrélés."
+      "back": "$$F = 1 + \\frac{\\overline{v_{ampli}^2}(f) + R_s^2\\,\\overline{i_{ampli}^2}(f)}{4kTR_s}$$\nGénérateurs supposés non corrélés.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/05-bruit-composants-facteur-bruit.html#eq-facteur-bruit-ampli"
     },
     {
       "key": "eana2-facteur-bruit-gain",
       "chap": "Ch. 05 — Bruit des composants, rapport signal à bruit et facteur de bruit",
       "front": "Le facteur de bruit d'un amplificateur dépend-il de son gain ? De la résistance de source ?",
-      "back": "**Pas du gain** : signal et bruit d'entrée sont amplifiés de la même façon. **Oui de $R_s$** : le générateur de tension pèse davantage pour une faible $R_s$, le générateur de courant pour une forte $R_s$."
+      "back": "**Pas du gain** : signal et bruit d'entrée sont amplifiés de la même façon. **Oui de $R_s$** : le générateur de tension pèse davantage pour une faible $R_s$, le générateur de courant pour une forte $R_s$.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/05-bruit-composants-facteur-bruit.html#sec-facteur-bruit"
     },
     {
       "key": "eana2-friis",
       "chap": "Ch. 05 — Bruit des composants, rapport signal à bruit et facteur de bruit",
       "front": "Formule de Friis pour $n$ étages : expression et condition d'application ?",
-      "back": "$$F_{tot} = F_1 + \\frac{F_2 - 1}{G_1} + \\frac{F_3 - 1}{G_1G_2} + \\dots + \\frac{F_n - 1}{G_1\\dots G_{n-1}}$$\nÉtages **adaptés en impédance** (chacun voit à son entrée le même bruit de référence)."
+      "back": "$$F_{tot} = F_1 + \\frac{F_2 - 1}{G_1} + \\frac{F_3 - 1}{G_1G_2} + \\dots + \\frac{F_n - 1}{G_1\\dots G_{n-1}}$$\nÉtages **adaptés en impédance** (chacun voit à son entrée le même bruit de référence).",
+      "ref": "matieres/eana2-chaine-acquisition/cours/05-bruit-composants-facteur-bruit.html#eq-friis"
     },
     {
       "key": "eana2-friis-premier-etage",
       "chap": "Ch. 05 — Bruit des composants, rapport signal à bruit et facteur de bruit",
       "front": "Quelle conséquence pratique tire-t-on de la formule de Friis ?",
-      "back": "Le facteur de bruit de la chaîne est à peu près celui du **premier étage** : il faut un premier amplificateur **faible bruit** ($F_1$ faible) et à **fort gain** ($G_1$ élevé), qui rend négligeables les contributions suivantes."
+      "back": "Le facteur de bruit de la chaîne est à peu près celui du **premier étage** : il faut un premier amplificateur **faible bruit** ($F_1$ faible) et à **fort gain** ($G_1$ élevé), qui rend négligeables les contributions suivantes.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/05-bruit-composants-facteur-bruit.html#thm-friis"
     },
     {
       "key": "eana2-friis-exercice",
       "chap": "Ch. 05 — Bruit des composants, rapport signal à bruit et facteur de bruit",
       "front": "A : $F = 2$, $G = 10$ ; B : $F = 10$, $G = 10$. Facteur de bruit de A puis B, et de B puis A ?",
-      "back": "A puis B : $2 + 9/10 = 2{,}9$ (4,6 dB). B puis A : $10 + 1/10 = 10{,}1$ (10,0 dB). Le premier étage impose le bruit."
+      "back": "A puis B : $2 + 9/10 = 2{,}9$ (4,6 dB). B puis A : $10 + 1/10 = 10{,}1$ (10,0 dB). Le premier étage impose le bruit.",
+      "ref": "matieres/eana2-chaine-acquisition/cours/05-bruit-composants-facteur-bruit.html#exm-friis"
     },
     {
       "key": "eana2-source-commune-resistive-bruit",
       "chap": "Ch. 05 — Bruit des composants, rapport signal à bruit et facteur de bruit",
       "front": "Source commune à charge résistive $R_L$ : DSP de bruit ramenée à l'entrée, et conditions pour qu'elle soit faible ?",
-      "back": "$$\\overline{v_{ineq}^2}(f) = 4kT\\left(\\frac{2}{3g_{m1}} + \\frac{1}{g_{m1}^2R_L}\\right)$$\n$g_{m1}$ élevé et gain $g_{m1}R_L$ élevé (le terme de $R_L$ devient négligeable)."
+      "back": "$$\\overline{v_{ineq}^2}(f) = 4kT\\left(\\frac{2}{3g_{m1}} + \\frac{1}{g_{m1}^2R_L}\\right)$$\n$g_{m1}$ élevé et gain $g_{m1}R_L$ élevé (le terme de $R_L$ devient négligeable).",
+      "ref": "matieres/eana2-chaine-acquisition/td/td01-bruit.html#exr-td-source-commune-resistive"
     },
     {
       "key": "eana2-source-commune-active-bruit",
       "chap": "Ch. 05 — Bruit des composants, rapport signal à bruit et facteur de bruit",
       "front": "Source commune à charge active (PMOS $M_2$) : DSP de bruit ramenée à l'entrée et condition de faible bruit ?",
-      "back": "$$\\overline{v_{ineq}^2}(f) = 4kT\\,\\frac{2}{3g_{m1}}\\left(1 + \\frac{g_{m2}}{g_{m1}}\\right)$$\n$g_{m1}$ élevé et $g_{m2} \\ll g_{m1}$ ; avec $g_{m2} = g_{m1}$, le bruit d'entrée double."
+      "back": "$$\\overline{v_{ineq}^2}(f) = 4kT\\,\\frac{2}{3g_{m1}}\\left(1 + \\frac{g_{m2}}{g_{m1}}\\right)$$\n$g_{m1}$ élevé et $g_{m2} \\ll g_{m1}$ ; avec $g_{m2} = g_{m1}$, le bruit d'entrée double.",
+      "ref": "matieres/eana2-chaine-acquisition/td/td01-bruit.html#exr-td-source-commune-active"
     },
     {
       "key": "eana2-miroir-bruit-compromis",
       "chap": "Ch. 05 — Bruit des composants, rapport signal à bruit et facteur de bruit",
       "front": "Pourquoi un miroir de courant à fort rapport de recopie est-il plus bruyant ?",
-      "back": "Le bruit de la branche de référence ($R_0$, $M_0$) est amplifié par le gain en courant du miroir : dans le TD, passer de ×5 à ×50 multiplie le bruit de sortie par 5,4 ($K_{miroir}$ de 2,33 à 12,5). Compromis **consommation / bruit**."
+      "back": "Le bruit de la branche de référence ($R_0$, $M_0$) est amplifié par le gain en courant du miroir : dans le TD, passer de ×5 à ×50 multiplie le bruit de sortie par 5,4 ($K_{miroir}$ de 2,33 à 12,5). Compromis **consommation / bruit**.",
+      "ref": "matieres/eana2-chaine-acquisition/td/td01-bruit.html#exr-td-miroir-courant"
     },
     {
       "key": "eana2-inverseur-aop-bruit",
       "chap": "Ch. 05 — Bruit des composants, rapport signal à bruit et facteur de bruit",
       "front": "Amplificateur inverseur ($R_1$, $R_2$, AOP de bruit $e_n$) : DSP du bruit de sortie et sources principales ?",
-      "back": "$$\\overline{v_{out}^2}(f) = 4kTR_1\\left(\\frac{R_2}{R_1}\\right)^2 + 4kTR_2 + \\overline{e_n^2}\\left(1 + \\frac{R_2}{R_1}\\right)^2$$\nPour un fort gain : $R_1$ et $e_n$ dominent ; $R_2$ est $R_2/R_1$ fois plus faible que $R_1$."
+      "back": "$$\\overline{v_{out}^2}(f) = 4kTR_1\\left(\\frac{R_2}{R_1}\\right)^2 + 4kTR_2 + \\overline{e_n^2}\\left(1 + \\frac{R_2}{R_1}\\right)^2$$\nPour un fort gain : $R_1$ et $e_n$ dominent ; $R_2$ est $R_2/R_1$ fois plus faible que $R_1$.",
+      "ref": "matieres/eana2-chaine-acquisition/td/td01-bruit.html#exr-td-amplificateur-aop"
     }
   ]
 }

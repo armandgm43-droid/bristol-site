@@ -6,697 +6,813 @@
       "key": "numr1-etendue-pan-lan-man-wan",
       "chap": "Ch. 01 — Introduction aux réseaux et modèle OSI",
       "front": "Que désignent PAN, LAN, MAN et WAN, et quelle est l'étendue de chacun ?",
-      "back": "- PAN (*Personal Area Network*) : moins de 10-100 m (Bluetooth)\n- LAN (*Local Area Network*) : 100 m à quelques km (Ethernet)\n- MAN (*Metropolitan Area Network*) : 10 à 100 km (fibre optique)\n- WAN (*Wide Area Network*) : 100 km à la terre entière (Internet, RTC, ADSL)"
+      "back": "- PAN (*Personal Area Network*) : moins de 10-100 m (Bluetooth)\n- LAN (*Local Area Network*) : 100 m à quelques km (Ethernet)\n- MAN (*Metropolitan Area Network*) : 10 à 100 km (fibre optique)\n- WAN (*Wide Area Network*) : 100 km à la terre entière (Internet, RTC, ADSL)",
+      "ref": "matieres/numr1-reseaux-internet/cours/01-introduction-reseaux-modele-osi.html#tbl-etendue-reseaux"
     },
     {
       "key": "numr1-familles-topologies",
       "chap": "Ch. 01 — Introduction aux réseaux et modèle OSI",
       "front": "Quelles sont les deux grandes familles de topologie, et leurs topologies types ?",
-      "back": "Point à point (téléphone filaire) : étoile, maillage régulier, arbre. Diffusion, réseaux multipoint (radio, télévision) : bus, anneau, satellite."
+      "back": "Point à point (téléphone filaire) : étoile, maillage régulier, arbre. Diffusion, réseaux multipoint (radio, télévision) : bus, anneau, satellite.",
+      "ref": "matieres/numr1-reseaux-internet/cours/01-introduction-reseaux-modele-osi.html#sec-topologie"
     },
     {
       "key": "numr1-baud-bit-par-seconde",
       "chap": "Ch. 01 — Introduction aux réseaux et modèle OSI",
       "front": "Que mesurent le baud et le bit par seconde ? Que valent 1 K et 1 k ?",
-      "back": "Baud (Bd) : rapidité de modulation ; b/s : débit de source. 1 K = 1024 ($2^{10}$), 1 k = 1000 ; en télécoms, on préfère les puissances de 10. 1 octet = 8 bits."
+      "back": "Baud (Bd) : rapidité de modulation ; b/s : débit de source. 1 K = 1024 ($2^{10}$), 1 k = 1000 ; en télécoms, on préfère les puissances de 10. 1 octet = 8 bits.",
+      "ref": "matieres/numr1-reseaux-internet/cours/01-introduction-reseaux-modele-osi.html#sec-quelques-chiffres"
     },
     {
       "key": "numr1-but-normalisation",
       "chap": "Ch. 01 — Introduction aux réseaux et modèle OSI",
       "front": "Pourquoi normaliser les protocoles réseau ? Citer quatre organismes.",
-      "back": "Pour assurer l'**interopérabilité** (seule l'implémentation peut changer). ISO, ITU, IEEE, AFNOR."
+      "back": "Pour assurer l'**interopérabilité** (seule l'implémentation peut changer). ISO, ITU, IEEE, AFNOR.",
+      "ref": "matieres/numr1-reseaux-internet/cours/01-introduction-reseaux-modele-osi.html#sec-besoin-normalisation"
     },
     {
       "key": "numr1-modele-osi-definition",
       "chap": "Ch. 01 — Introduction aux réseaux et modèle OSI",
       "front": "Que signifie OSI, qui l'a défini et quand ? Sur quels trois concepts repose-t-il ?",
-      "back": "*Open System Interconnection*, défini par l'ISO en 1984 (réflexion lancée en 1977). Couches, protocoles, interfaces."
+      "back": "*Open System Interconnection*, défini par l'ISO en 1984 (réflexion lancée en 1977). Couches, protocoles, interfaces.",
+      "ref": "matieres/numr1-reseaux-internet/cours/01-introduction-reseaux-modele-osi.html#def-modele-osi"
     },
     {
       "key": "numr1-systeme-ouvert",
       "chap": "Ch. 01 — Introduction aux réseaux et modèle OSI",
       "front": "Quelles sont les deux caractéristiques d'un système ouvert ?",
-      "back": "Portabilité et interopérabilité (par opposition aux systèmes propriétaires)."
+      "back": "Portabilité et interopérabilité (par opposition aux systèmes propriétaires).",
+      "ref": "matieres/numr1-reseaux-internet/cours/01-introduction-reseaux-modele-osi.html#sec-iso-genese-osi"
     },
     {
       "key": "numr1-sept-couches-osi",
       "chap": "Ch. 01 — Introduction aux réseaux et modèle OSI",
       "front": "Citer les sept couches du modèle OSI, de 1 à 7.",
-      "back": "1 Physique, 2 Liaison, 3 Réseau, 4 Transport, 5 Session, 6 Présentation, 7 Application."
+      "back": "1 Physique, 2 Liaison, 3 Réseau, 4 Transport, 5 Session, 6 Présentation, 7 Application.",
+      "ref": "matieres/numr1-reseaux-internet/cours/01-introduction-reseaux-modele-osi.html#tbl-sept-couches-osi"
     },
     {
       "key": "numr1-couches-basses-hautes",
       "chap": "Ch. 01 — Introduction aux réseaux et modèle OSI",
       "front": "Quelle différence entre couches basses et couches hautes du modèle OSI ?",
-      "back": "Couches 1 à 3 : basses, orientées **transmission** des données. Couches 4 à 7 : hautes, orientées **traitement** des données."
+      "back": "Couches 1 à 3 : basses, orientées **transmission** des données. Couches 4 à 7 : hautes, orientées **traitement** des données.",
+      "ref": "matieres/numr1-reseaux-internet/cours/01-introduction-reseaux-modele-osi.html#sec-terminologie-osi"
     },
     {
       "key": "numr1-unites-donnees-couches",
       "chap": "Ch. 01 — Introduction aux réseaux et modèle OSI",
       "front": "Quelle est l'unité de données des couches 1, 2 et 3 ?",
-      "back": "Couche 1 (physique) : le bit ; couche 2 (liaison) : la trame ; couche 3 (réseau) : le paquet."
+      "back": "Couche 1 (physique) : le bit ; couche 2 (liaison) : la trame ; couche 3 (réseau) : le paquet.",
+      "ref": "matieres/numr1-reseaux-internet/cours/01-introduction-reseaux-modele-osi.html#sec-role-couches"
     },
     {
       "key": "numr1-protocole-couche-n",
       "chap": "Ch. 01 — Introduction aux réseaux et modèle OSI",
       "front": "Qu'est-ce qu'un protocole de communication de couche $n$ ? Et une interface ?",
-      "back": "Protocole : règles du dialogue entre couches **de même niveau** $n$ de deux systèmes différents. Interface : ensemble de services proposés par une couche aux autres couches."
+      "back": "Protocole : règles du dialogue entre couches **de même niveau** $n$ de deux systèmes différents. Interface : ensemble de services proposés par une couche aux autres couches.",
+      "ref": "matieres/numr1-reseaux-internet/cours/01-introduction-reseaux-modele-osi.html#def-protocole-communication"
     },
     {
       "key": "numr1-routeur-couches",
       "chap": "Ch. 01 — Introduction aux réseaux et modèle OSI",
       "front": "Quelles couches OSI un routeur implémente-t-il ?",
-      "back": "Seulement les couches 1 à 3 (physique, liaison, réseau) ; les couches 4 à 7 ne sont traitées qu'aux extrémités."
+      "back": "Seulement les couches 1 à 3 (physique, liaison, réseau) ; les couches 4 à 7 ne sont traitées qu'aux extrémités.",
+      "ref": "matieres/numr1-reseaux-internet/cours/01-introduction-reseaux-modele-osi.html#fig-osi-routeur"
     },
     {
       "key": "numr1-role-couche-transport",
       "chap": "Ch. 01 — Introduction aux réseaux et modèle OSI",
       "front": "Rôle de la couche 4 (transport) ?",
-      "back": "Contrôle du transport de bout en bout : adressage, découpage (fragmentation) et réassemblage dans le bon ordre, multiplexage de flux ; souvent décrite par la qualité de service (QoS)."
+      "back": "Contrôle du transport de bout en bout : adressage, découpage (fragmentation) et réassemblage dans le bon ordre, multiplexage de flux ; souvent décrite par la qualité de service (QoS).",
+      "ref": "matieres/numr1-reseaux-internet/cours/01-introduction-reseaux-modele-osi.html#sec-role-couches"
     },
     {
       "key": "numr1-fonctions-presentation",
       "chap": "Ch. 01 — Introduction aux réseaux et modèle OSI",
       "front": "Quelles sont les trois fonctions de la couche présentation ?",
-      "back": "Formatage des données, chiffrement, compression."
+      "back": "Formatage des données, chiffrement, compression.",
+      "ref": "matieres/numr1-reseaux-internet/cours/01-introduction-reseaux-modele-osi.html#sec-role-couches"
     },
     {
       "key": "numr1-quatre-primitives",
       "chap": "Ch. 01 — Introduction aux réseaux et modèle OSI",
       "front": "Quelles sont les quatre primitives de service du modèle OSI ?",
-      "back": "Émission : `REQUEST` (demande), `CONFIRM` (confirmation d'émission). Réception : `INDICATION` (indication de réception), `RESPONSE` (confirmation de traitement)."
+      "back": "Émission : `REQUEST` (demande), `CONFIRM` (confirmation d'émission). Réception : `INDICATION` (indication de réception), `RESPONSE` (confirmation de traitement).",
+      "ref": "matieres/numr1-reseaux-internet/cours/01-introduction-reseaux-modele-osi.html#def-primitive-service"
     },
     {
       "key": "numr1-sap",
       "chap": "Ch. 01 — Introduction aux réseaux et modèle OSI",
       "front": "Qu'est-ce qu'un SAP ?",
-      "back": "*Service Access Point* : identificateur unique par lequel une entité de couche $n$ désigne le service de la couche $n-1$ qu'elle utilise."
+      "back": "*Service Access Point* : identificateur unique par lequel une entité de couche $n$ désigne le service de la couche $n-1$ qu'elle utilise.",
+      "ref": "matieres/numr1-reseaux-internet/cours/01-introduction-reseaux-modele-osi.html#def-sap"
     },
     {
       "key": "numr1-relations-pdu-sdu-pci",
       "chap": "Ch. 01 — Introduction aux réseaux et modèle OSI",
       "front": "Relations entre $n$-PDU, $n$-PCI, $n$-SDU et les couches voisines ?",
-      "back": "$n$-PDU = $n$-PCI + $n$-SDU ; $(n+1)$-PDU = $n$-SDU ; $n$-PDU = $(n-1)$-SDU. (PDU : *Protocol Data Unit* ; PCI : *Protocol Control Information* ; SDU : *Service Data Unit*.)"
+      "back": "$n$-PDU = $n$-PCI + $n$-SDU ; $(n+1)$-PDU = $n$-SDU ; $n$-PDU = $(n-1)$-SDU. (PDU : *Protocol Data Unit* ; PCI : *Protocol Control Information* ; SDU : *Service Data Unit*.)",
+      "ref": "matieres/numr1-reseaux-internet/cours/01-introduction-reseaux-modele-osi.html#eq-pdu-sdu-pci"
     },
     {
       "key": "numr1-encapsulation",
       "chap": "Ch. 01 — Introduction aux réseaux et modèle OSI",
       "front": "En quoi consistent l'encapsulation et la désencapsulation ?",
-      "back": "À l'émission, chaque couche ajoute sa PCI (en-tête, parfois fin de trame) à la SDU reçue d'en haut ; à la réception, chaque couche retire sa PCI et remonte la SDU. Les données de contrôle doivent rester petites devant les données utiles : rendement du protocole."
+      "back": "À l'émission, chaque couche ajoute sa PCI (en-tête, parfois fin de trame) à la SDU reçue d'en haut ; à la réception, chaque couche retire sa PCI et remonte la SDU. Les données de contrôle doivent rester petites devant les données utiles : rendement du protocole.",
+      "ref": "matieres/numr1-reseaux-internet/cours/01-introduction-reseaux-modele-osi.html#def-encapsulation"
     },
     {
       "key": "numr1-arpanet-origine",
       "chap": "Ch. 02 — Internet : historique et Internet des objets",
       "front": "Qu'est-ce qu'ARPANET, qui l'a lancé et quand ?",
-      "back": "Réseau lancé en 1969 par le DoD (département américain de la Défense) pour relier ses centres critiques par un réseau **non centralisé et adaptatif** ; 4 machines le 5 décembre 1969."
+      "back": "Réseau lancé en 1969 par le DoD (département américain de la Défense) pour relier ses centres critiques par un réseau **non centralisé et adaptatif** ; 4 machines le 5 décembre 1969.",
+      "ref": "matieres/numr1-reseaux-internet/cours/02-internet-objets-connectes.html#sec-chronologie-internet"
     },
     {
       "key": "numr1-arpanet-principes",
       "chap": "Ch. 02 — Internet : historique et Internet des objets",
       "front": "Quels principes de conception d'ARPANET le support cite-t-il ?",
-      "back": "Réseau extensible avec les équipements disponibles, sans centre de contrôle central, décentralisé et redondant, information en **paquets** (*packet switching*) acheminés par **stockage et retransmission** (*store and forward*)."
+      "back": "Réseau extensible avec les équipements disponibles, sans centre de contrôle central, décentralisé et redondant, information en **paquets** (*packet switching*) acheminés par **stockage et retransmission** (*store and forward*).",
+      "ref": "matieres/numr1-reseaux-internet/cours/02-internet-objets-connectes.html#def-arpanet"
     },
     {
       "key": "numr1-dates-tcpip-internet",
       "chap": "Ch. 02 — Internet : historique et Internet des objets",
       "front": "Dates clés (texte du support) : TCP/IP, MILNET, NSFNET, naissance d'Internet, Web ?",
-      "back": "TCP/IP mis au point en 1973, adopté en 1980 ; séparation MILNET/ARPANET en 1983 ; NSFNET en 1985-86 ; fusion NSFNET + ARPANET = Internet en 1990 ; Web proposé par le CERN en 1992."
+      "back": "TCP/IP mis au point en 1973, adopté en 1980 ; séparation MILNET/ARPANET en 1983 ; NSFNET en 1985-86 ; fusion NSFNET + ARPANET = Internet en 1990 ; Web proposé par le CERN en 1992.",
+      "ref": "matieres/numr1-reseaux-internet/cours/02-internet-objets-connectes.html#sec-chronologie-internet"
     },
     {
       "key": "numr1-rfc",
       "chap": "Ch. 02 — Internet : historique et Internet des objets",
       "front": "Que sont les RFC ?",
-      "back": "*Request For Comments* (depuis avril 1969) : présentations ouvertes d'un problème technique, d'une solution ou d'une norme ; elles rassemblent les décisions techniques d'Internet."
+      "back": "*Request For Comments* (depuis avril 1969) : présentations ouvertes d'un problème technique, d'une solution ou d'une norme ; elles rassemblent les décisions techniques d'Internet.",
+      "ref": "matieres/numr1-reseaux-internet/cours/02-internet-objets-connectes.html#def-rfc"
     },
     {
       "key": "numr1-premiers-protocoles",
       "chap": "Ch. 02 — Internet : historique et Internet des objets",
       "front": "Quels sont les premiers protocoles d'ARPANET, et quand apparaît le courrier électronique ?",
-      "back": "ftp (*File Transfer Protocol*) et Telnet en 1969 ; courrier électronique en 1972 (Tomlinson)."
+      "back": "ftp (*File Transfer Protocol*) et Telnet en 1969 ; courrier électronique en 1972 (Tomlinson).",
+      "ref": "matieres/numr1-reseaux-internet/cours/02-internet-objets-connectes.html#sec-premiers-protocoles"
     },
     {
       "key": "numr1-ssl-netscape",
       "chap": "Ch. 02 — Internet : historique et Internet des objets",
       "front": "Qu'est-ce que SSL, qui l'a proposé et dans quel but ?",
-      "back": "*Secure Socket Layer*, proposé par Netscape en 1994 pour des échanges sécurisés par chiffrement, en vue du paiement électronique."
+      "back": "*Secure Socket Layer*, proposé par Netscape en 1994 pour des échanges sécurisés par chiffrement, en vue du paiement électronique.",
+      "ref": "matieres/numr1-reseaux-internet/cours/02-internet-objets-connectes.html#sec-internet-grand-public"
     },
     {
       "key": "numr1-objet-connecte",
       "chap": "Ch. 02 — Internet : historique et Internet des objets",
       "front": "Que doit embarquer un objet connecté ?",
-      "back": "Une pile TCP/UDP/IP et une adresse IP (publique ou privée) : c'est l'Internet embarqué."
+      "back": "Une pile TCP/UDP/IP et une adresse IP (publique ou privée) : c'est l'Internet embarqué.",
+      "ref": "matieres/numr1-reseaux-internet/cours/02-internet-objets-connectes.html#def-internet-embarque"
     },
     {
       "key": "numr1-iot-champs-elements",
       "chap": "Ch. 02 — Internet : historique et Internet des objets",
       "front": "Deux champs d'application et deux éléments importants de l'Internet des objets ?",
-      "back": "Champs : domotique (contrôle à distance des équipements d'une maison) et M2M (dialogue entre machines sans intervention humaine). Éléments : la box ADSL (connexion permanente) et le smartphone (contrôle à distance)."
+      "back": "Champs : domotique (contrôle à distance des équipements d'une maison) et M2M (dialogue entre machines sans intervention humaine). Éléments : la box ADSL (connexion permanente) et le smartphone (contrôle à distance).",
+      "ref": "matieres/numr1-reseaux-internet/cours/02-internet-objets-connectes.html#sec-internet-objets"
     },
     {
       "key": "numr1-developper-objet-connecte",
       "chap": "Ch. 02 — Internet : historique et Internet des objets",
       "front": "Que demande le développement d'un objet connecté ?",
-      "back": "Y intégrer une connectivité Internet et développer des applications Internet client/serveur (API *sockets*)."
+      "back": "Y intégrer une connectivité Internet et développer des applications Internet client/serveur (API *sockets*).",
+      "ref": "matieres/numr1-reseaux-internet/cours/02-internet-objets-connectes.html#sec-internet-objets"
     },
     {
       "key": "numr1-csma-cd",
       "chap": "Ch. 03 — Les normes Ethernet IEEE 802.3",
       "front": "Que signifie CSMA/CD ?",
-      "back": "*Carrier Sense Multiple Access / Collision Detection* : accès multiple avec écoute de la porteuse, et détection de collision. Méthode d'accès d'Ethernet."
+      "back": "*Carrier Sense Multiple Access / Collision Detection* : accès multiple avec écoute de la porteuse, et détection de collision. Méthode d'accès d'Ethernet.",
+      "ref": "matieres/numr1-reseaux-internet/cours/03-ethernet-ieee-802-3.html#def-csma-cd"
     },
     {
       "key": "numr1-ethernet-probabiliste",
       "chap": "Ch. 03 — Les normes Ethernet IEEE 802.3",
       "front": "Quelles sont les trois caractéristiques d'Ethernet comme réseau, et que ne garantit-il pas en temps ?",
-      "back": "Probabiliste, sans chef, égalitaire. Il n'est pas **déterministe** : on ne peut pas borner en temps les transmissions."
+      "back": "Probabiliste, sans chef, égalitaire. Il n'est pas **déterministe** : on ne peut pas borner en temps les transmissions.",
+      "ref": "matieres/numr1-reseaux-internet/cours/03-ethernet-ieee-802-3.html#sec-principes-ethernet"
     },
     {
       "key": "numr1-emission-ethernet",
       "chap": "Ch. 03 — Les normes Ethernet IEEE 802.3",
       "front": "Comment une station Ethernet émet-elle, et que se passe-t-il si deux stations émettent ensemble ?",
-      "back": "Elle regarde si le câble est libre : si oui elle émet, sinon elle attend. Si deux stations émettent ensemble, il y a collision : les deux trames sont inexploitables, les stations détectent la collision et réémettent plus tard."
+      "back": "Elle regarde si le câble est libre : si oui elle émet, sinon elle attend. Si deux stations émettent ensemble, il y a collision : les deux trames sont inexploitables, les stations détectent la collision et réémettent plus tard.",
+      "ref": "matieres/numr1-reseaux-internet/cours/03-ethernet-ieee-802-3.html#sec-principes-ethernet"
     },
     {
       "key": "numr1-adresse-mac",
       "chap": "Ch. 03 — Les normes Ethernet IEEE 802.3",
       "front": "Taille et propriété d'une adresse Ethernet (MAC) ?",
-      "back": "48 bits (6 octets), unique au monde, notée en hexadécimal (`08:00:20:05:B3:A7`) ; les premiers octets identifient le constructeur."
+      "back": "48 bits (6 octets), unique au monde, notée en hexadécimal (`08:00:20:05:B3:A7`) ; les premiers octets identifient le constructeur.",
+      "ref": "matieres/numr1-reseaux-internet/cours/03-ethernet-ieee-802-3.html#def-adresse-mac"
     },
     {
       "key": "numr1-champs-trame-8023",
       "chap": "Ch. 03 — Les normes Ethernet IEEE 802.3",
       "front": "Champs d'une trame IEEE 802.3 et leur taille en octets ?",
-      "back": "Préambule 7, SFD 1, adresse destination 6, adresse source 6, longueur 2, données 46 à 1500, FCS 4."
+      "back": "Préambule 7, SFD 1, adresse destination 6, adresse source 6, longueur 2, données 46 à 1500, FCS 4.",
+      "ref": "matieres/numr1-reseaux-internet/cours/03-ethernet-ieee-802-3.html#tbl-champs-trame-8023"
     },
     {
       "key": "numr1-longueurs-trame",
       "chap": "Ch. 03 — Les normes Ethernet IEEE 802.3",
       "front": "Longueurs minimale et maximale d'une trame 802.3, préambule et SFD compris ?",
-      "back": "72 octets (64 + 8) et 1526 octets (1518 + 8) ; 26 octets sont réservés au protocole."
+      "back": "72 octets (64 + 8) et 1526 octets (1518 + 8) ; 26 octets sont réservés au protocole.",
+      "ref": "matieres/numr1-reseaux-internet/cours/03-ethernet-ieee-802-3.html#sec-trame-8023"
     },
     {
       "key": "numr1-padding",
       "chap": "Ch. 03 — Les normes Ethernet IEEE 802.3",
       "front": "À quoi sert le *padding* d'une trame 802.3 ?",
-      "back": "À compléter les données par des octets sans signification quand il y en a moins de 46, pour respecter la longueur minimale de trame (72 octets)."
+      "back": "À compléter les données par des octets sans signification quand il y en a moins de 46, pour respecter la longueur minimale de trame (72 octets).",
+      "ref": "matieres/numr1-reseaux-internet/cours/03-ethernet-ieee-802-3.html#sec-longueur-fcs"
     },
     {
       "key": "numr1-preambule-sfd",
       "chap": "Ch. 03 — Les normes Ethernet IEEE 802.3",
       "front": "Contenu et rôle du préambule et du SFD ?",
-      "back": "Préambule : 7 octets `10101010`, synchronisation des PLL. SFD (*Start Frame Delimiter*) : 1 octet `10101011`, début de trame."
+      "back": "Préambule : 7 octets `10101010`, synchronisation des PLL. SFD (*Start Frame Delimiter*) : 1 octet `10101011`, début de trame.",
+      "ref": "matieres/numr1-reseaux-internet/cours/03-ethernet-ieee-802-3.html#sec-preambule-sfd"
     },
     {
       "key": "numr1-fcs-crc",
       "chap": "Ch. 03 — Les normes Ethernet IEEE 802.3",
       "front": "Qu'est-ce que le FCS et sur quels champs est-il calculé ?",
-      "back": "*Frame Check Sequence*, 4 octets : CRC calculé sur les champs destination, source, longueur et données ; vérifié à la réception."
+      "back": "*Frame Check Sequence*, 4 octets : CRC calculé sur les champs destination, source, longueur et données ; vérifié à la réception.",
+      "ref": "matieres/numr1-reseaux-internet/cours/03-ethernet-ieee-802-3.html#sec-longueur-fcs"
     },
     {
       "key": "numr1-intertrame",
       "chap": "Ch. 03 — Les normes Ethernet IEEE 802.3",
       "front": "Durée minimale de l'espace intertrame à 10 Mb/s, et à quoi sert-il ?",
-      "back": "9,6 µs, soit 96 temps bit (12 octets). Il laisse le support revenir au repos et permet aux autres machines de prendre la main."
+      "back": "9,6 µs, soit 96 temps bit (12 octets). Il laisse le support revenir au repos et permet aux autres machines de prendre la main.",
+      "ref": "matieres/numr1-reseaux-internet/cours/03-ethernet-ieee-802-3.html#sec-trame-8023"
     },
     {
       "key": "numr1-rtd-slot-time",
       "chap": "Ch. 03 — Les normes Ethernet IEEE 802.3",
       "front": "Valeurs du RTD et du *Slot Time* d'Ethernet 10 Mb/s ?",
-      "back": "RTD (*Round Trip Delay*) : 50 µs ≈ 63 octets. *Slot Time* : 51,2 µs = 64 octets ; une collision ne peut se produire que pendant le *Slot Time*."
+      "back": "RTD (*Round Trip Delay*) : 50 µs ≈ 63 octets. *Slot Time* : 51,2 µs = 64 octets ; une collision ne peut se produire que pendant le *Slot Time*.",
+      "ref": "matieres/numr1-reseaux-internet/cours/03-ethernet-ieee-802-3.html#def-slot-time"
     },
     {
       "key": "numr1-trame-courte-collision",
       "chap": "Ch. 03 — Les normes Ethernet IEEE 802.3",
       "front": "Que conclut un récepteur Ethernet d'une trame de moins de 72 octets ?",
-      "back": "Qu'il y a eu collision : la trame est rejetée (une trame erronée par collision fait au plus 64 octets)."
+      "back": "Qu'il y a eu collision : la trame est rejetée (une trame erronée par collision fait au plus 64 octets).",
+      "ref": "matieres/numr1-reseaux-internet/cours/03-ethernet-ieee-802-3.html#sec-detection-collision"
     },
     {
       "key": "numr1-reemission-collision",
       "chap": "Ch. 03 — Les normes Ethernet IEEE 802.3",
       "front": "Comment une station réémet-elle après une collision ?",
-      "back": "Elle attend $R \\times 51{,}2$ µs ($R$ entier, tiré au hasard dans la norme), puis réémet ; 15 réémissions au maximum, après quoi la station est déconnectée."
+      "back": "Elle attend $R \\times 51{,}2$ µs ($R$ entier, tiré au hasard dans la norme), puis réémet ; 15 réémissions au maximum, après quoi la station est déconnectée.",
+      "ref": "matieres/numr1-reseaux-internet/cours/03-ethernet-ieee-802-3.html#sec-reemission"
     },
     {
       "key": "numr1-ethernet-vs-8023",
       "chap": "Ch. 03 — Les normes Ethernet IEEE 802.3",
       "front": "Différences entre Ethernet et IEEE 802.3 ? Valeurs du champ Type pour IP et ARP ?",
-      "back": "Ethernet n'a pas de sous-couche LLC et porte un champ **Type** (2 octets) à la place de la longueur : `0x0800` IP, `0x0806` ARP."
+      "back": "Ethernet n'a pas de sous-couche LLC et porte un champ **Type** (2 octets) à la place de la longueur : `0x0800` IP, `0x0806` ARP.",
+      "ref": "matieres/numr1-reseaux-internet/cours/03-ethernet-ieee-802-3.html#sec-differences-8023-ethernet"
     },
     {
       "key": "numr1-supports-10mbs",
       "chap": "Ch. 03 — Les normes Ethernet IEEE 802.3",
       "front": "Comparer 10Base5, 10Base2 et 10BaseT (support, longueur, topologie, connecteur).",
-      "back": "- 10Base5 : coaxial épais, 500 m, bus, prise vampire (câble AUI)\n- 10Base2 : coaxial fin, 185 m, bus, BNC\n- 10BaseT : paires torsadées UTP, 100 m, étoile, RJ45"
+      "back": "- 10Base5 : coaxial épais, 500 m, bus, prise vampire (câble AUI)\n- 10Base2 : coaxial fin, 185 m, bus, BNC\n- 10BaseT : paires torsadées UTP, 100 m, étoile, RJ45",
+      "ref": "matieres/numr1-reseaux-internet/cours/03-ethernet-ieee-802-3.html#tbl-supports-10mbs"
     },
     {
       "key": "numr1-signal-10base5",
       "chap": "Ch. 03 — Les normes Ethernet IEEE 802.3",
       "front": "Signal sur un segment 10Base5 ?",
-      "back": "Asynchrone en bande de base, code Manchester, deux niveaux +2 V et −2 V ; TEB < $10^{-8}$ ; terminaison 50 Ω."
+      "back": "Asynchrone en bande de base, code Manchester, deux niveaux +2 V et −2 V ; TEB < $10^{-8}$ ; terminaison 50 Ω.",
+      "ref": "matieres/numr1-reseaux-internet/cours/03-ethernet-ieee-802-3.html#sec-10base5"
     },
     {
       "key": "numr1-pile-routeur-extremites",
       "chap": "Ch. 04 — Les protocoles d'Internet : IP, ARP, RARP, ICMP",
       "front": "Qu'implémentent les machines d'extrémité et les routeurs dans la pile Internet ?",
-      "back": "Les extrémités implémentent la pile complète TCP/UDP/IP ; un routeur n'implémente qu'IP et est transparent aux données de l'utilisateur."
+      "back": "Les extrémités implémentent la pile complète TCP/UDP/IP ; un routeur n'implémente qu'IP et est transparent aux données de l'utilisateur.",
+      "ref": "matieres/numr1-reseaux-internet/cours/04-protocole-ip-arp-icmp.html#sec-pile-internet"
     },
     {
       "key": "numr1-routage-reseau-destinataire",
       "chap": "Ch. 04 — Les protocoles d'Internet : IP, ARP, RARP, ICMP",
       "front": "Sur quelle base se fait le routage entre réseaux interconnectés ?",
-      "back": "Sur le **réseau** destinataire, pas sur la machine destinataire."
+      "back": "Sur le **réseau** destinataire, pas sur la machine destinataire.",
+      "ref": "matieres/numr1-reseaux-internet/cours/04-protocole-ip-arp-icmp.html#sec-interconnexion"
     },
     {
       "key": "numr1-ip-proprietes",
       "chap": "Ch. 04 — Les protocoles d'Internet : IP, ARP, RARP, ICMP",
       "front": "Niveau OSI et propriétés du protocole IP ?",
-      "back": "Niveau 3 ; protocole de convergence (fonctionne sur tout réseau) ; sans connexion et non fiable (*best effort*) ; assure adressage, routage et fragmentation."
+      "back": "Niveau 3 ; protocole de convergence (fonctionne sur tout réseau) ; sans connexion et non fiable (*best effort*) ; assure adressage, routage et fragmentation.",
+      "ref": "matieres/numr1-reseaux-internet/cours/04-protocole-ip-arp-icmp.html#def-ip"
     },
     {
       "key": "numr1-adresse-ip-structure",
       "chap": "Ch. 04 — Les protocoles d'Internet : IP, ARP, RARP, ICMP",
       "front": "Structure d'une adresse IP (v4) ?",
-      "back": "32 bits (4 octets), paire (*netid*, *hostid*), notée en décimal pointé A.B.C.D ; unique au monde, associée à l'interface réseau."
+      "back": "32 bits (4 octets), paire (*netid*, *hostid*), notée en décimal pointé A.B.C.D ; unique au monde, associée à l'interface réseau.",
+      "ref": "matieres/numr1-reseaux-internet/cours/04-protocole-ip-arp-icmp.html#def-adresse-ip"
     },
     {
       "key": "numr1-classes-ip",
       "chap": "Ch. 04 — Les protocoles d'Internet : IP, ARP, RARP, ICMP",
       "front": "Bits de tête et premier octet des classes A, B, C, D, E ?",
-      "back": "- A : `0`, 1 à 126 (N.H.H.H)\n- B : `10`, 128 à 191 (N.N.H.H)\n- C : `110`, 192 à 223 (N.N.N.H)\n- D : `1110`, 224 à 239 (multicast)\n- E : `1111`, 240 à 255 (réservée)"
+      "back": "- A : `0`, 1 à 126 (N.H.H.H)\n- B : `10`, 128 à 191 (N.N.H.H)\n- C : `110`, 192 à 223 (N.N.N.H)\n- D : `1110`, 224 à 239 (multicast)\n- E : `1111`, 240 à 255 (réservée)",
+      "ref": "matieres/numr1-reseaux-internet/cours/04-protocole-ip-arp-icmp.html#tbl-classes-ip"
     },
     {
       "key": "numr1-machines-classe-c",
       "chap": "Ch. 04 — Les protocoles d'Internet : IP, ARP, RARP, ICMP",
       "front": "Combien de machines dans un réseau de classe C, et pourquoi pas 256 ?",
-      "back": "254 : les *hostid* tout à 0 (le réseau) et tout à 1 (broadcast) sont réservés."
+      "back": "254 : les *hostid* tout à 0 (le réseau) et tout à 1 (broadcast) sont réservés.",
+      "ref": "matieres/numr1-reseaux-internet/cours/04-protocole-ip-arp-icmp.html#sec-classes-ip"
     },
     {
       "key": "numr1-adresses-particulieres",
       "chap": "Ch. 04 — Les protocoles d'Internet : IP, ARP, RARP, ICMP",
       "front": "Que désignent 127.0.0.1, un *hostid* tout à 0, un *hostid* tout à 1 et 0.0.0.0 ?",
-      "back": "*loopback* (soi-même) ; le réseau lui-même ; la diffusion (broadcast) sur ce réseau ; une machine qui ne connaît pas son adresse IP (RARP)."
+      "back": "*loopback* (soi-même) ; le réseau lui-même ; la diffusion (broadcast) sur ce réseau ; une machine qui ne connaît pas son adresse IP (RARP).",
+      "ref": "matieres/numr1-reseaux-internet/cours/04-protocole-ip-arp-icmp.html#sec-adresses-particulieres"
     },
     {
       "key": "numr1-sous-reseau",
       "chap": "Ch. 04 — Les protocoles d'Internet : IP, ARP, RARP, ICMP",
       "front": "Qu'est-ce qu'un sous-réseau IP ?",
-      "back": "Découpage d'un réseau décidé par l'administrateur : le *subnetid* est prélevé sur le *hostid* ; invisible de l'extérieur ; sous-réseaux reliés par des routeurs."
+      "back": "Découpage d'un réseau décidé par l'administrateur : le *subnetid* est prélevé sur le *hostid* ; invisible de l'extérieur ; sous-réseaux reliés par des routeurs.",
+      "ref": "matieres/numr1-reseaux-internet/cours/04-protocole-ip-arp-icmp.html#def-sous-reseau"
     },
     {
       "key": "numr1-masque-sous-reseau",
       "chap": "Ch. 04 — Les protocoles d'Internet : IP, ARP, RARP, ICMP",
       "front": "Comment construit-on un masque de sous-réseau ?",
-      "back": "Bits du *netid* à 1, bits du *subnetid* à 1, bits du *hostid* effectif à 0. Ex. : classe B avec le 3e octet en *subnetid* : 255.255.255.0."
+      "back": "Bits du *netid* à 1, bits du *subnetid* à 1, bits du *hostid* effectif à 0. Ex. : classe B avec le 3e octet en *subnetid* : 255.255.255.0.",
+      "ref": "matieres/numr1-reseaux-internet/cours/04-protocole-ip-arp-icmp.html#def-masque-sous-reseau"
     },
     {
       "key": "numr1-masque-enseirb",
       "chap": "Ch. 04 — Les protocoles d'Internet : IP, ARP, RARP, ICMP",
       "front": "Plage 147.210.18.0 à 147.210.19.255 (au plus 512 − 2 machines) : quel masque ?",
-      "back": "*hostid* effectif sur 9 bits ($2^9 = 512$) : 16 bits *netid* + 7 bits *subnetid* à 1, 9 bits à 0, soit 255.255.254.0."
+      "back": "*hostid* effectif sur 9 bits ($2^9 = 512$) : 16 bits *netid* + 7 bits *subnetid* à 1, 9 bits à 0, soit 255.255.254.0.",
+      "ref": "matieres/numr1-reseaux-internet/cours/04-protocole-ip-arp-icmp.html#eq-masque-enseirb"
     },
     {
       "key": "numr1-table-routage",
       "chap": "Ch. 04 — Les protocoles d'Internet : IP, ARP, RARP, ICMP",
       "front": "Que contient une table de routage IP ?",
-      "back": "Des couples (R, P) : adresse IP d'un **réseau** destination et adresse de la passerelle du **prochain saut** ; jamais le chemin complet ni des adresses de machines."
+      "back": "Des couples (R, P) : adresse IP d'un **réseau** destination et adresse de la passerelle du **prochain saut** ; jamais le chemin complet ni des adresses de machines.",
+      "ref": "matieres/numr1-reseaux-internet/cours/04-protocole-ip-arp-icmp.html#def-table-routage"
     },
     {
       "key": "numr1-mtu-fragmentation",
       "chap": "Ch. 04 — Les protocoles d'Internet : IP, ARP, RARP, ICMP",
       "front": "Qu'est-ce que le MTU, quelle est sa valeur pour Ethernet, et qui réassemble les fragments IP ?",
-      "back": "Taille maximale des données transportées par une trame du réseau ; 1500 octets pour Ethernet. C'est la **machine destinataire** qui réassemble."
+      "back": "Taille maximale des données transportées par une trame du réseau ; 1500 octets pour Ethernet. C'est la **machine destinataire** qui réassemble.",
+      "ref": "matieres/numr1-reseaux-internet/cours/04-protocole-ip-arp-icmp.html#sec-fragmentation-ip"
     },
     {
       "key": "numr1-exemple-fragmentation",
       "chap": "Ch. 04 — Les protocoles d'Internet : IP, ARP, RARP, ICMP",
       "front": "1400 octets de données IP traversent un réseau de MTU 620 : quels fragments (taille, bit M, déplacement) ?",
-      "back": "600 octets (M = 1, dépl. 0), 600 octets (M = 1, dépl. 600), 200 octets (M = 0, dépl. 1200), chacun avec un en-tête de 20 octets ; FO = 0, 75, 150 (unités de 8 octets)."
+      "back": "600 octets (M = 1, dépl. 0), 600 octets (M = 1, dépl. 600), 200 octets (M = 0, dépl. 1200), chacun avec un en-tête de 20 octets ; FO = 0, 75, 150 (unités de 8 octets).",
+      "ref": "matieres/numr1-reseaux-internet/cours/04-protocole-ip-arp-icmp.html#exm-fragmentation"
     },
     {
       "key": "numr1-fragment-manquant",
       "chap": "Ch. 04 — Les protocoles d'Internet : IP, ARP, RARP, ICMP",
       "front": "Que fait le destinataire si un fragment d'un datagramme IP manque ?",
-      "back": "Il jette tout le datagramme."
+      "back": "Il jette tout le datagramme.",
+      "ref": "matieres/numr1-reseaux-internet/cours/04-protocole-ip-arp-icmp.html#sec-datagramme-ip"
     },
     {
       "key": "numr1-ip-ne-gere-pas",
       "chap": "Ch. 04 — Les protocoles d'Internet : IP, ARP, RARP, ICMP",
       "front": "Que ne gère pas IP ?",
-      "back": "Multiplexage, vérification du séquencement, détection des pertes, retransmission, contrôle de flux."
+      "back": "Multiplexage, vérification du séquencement, détection des pertes, retransmission, contrôle de flux.",
+      "ref": "matieres/numr1-reseaux-internet/cours/04-protocole-ip-arp-icmp.html#sec-ip-ne-gere-pas"
     },
     {
       "key": "numr1-entete-ip-0x45",
       "chap": "Ch. 04 — Les protocoles d'Internet : IP, ARP, RARP, ICMP",
       "front": "Pourquoi un en-tête IPv4 sans options commence-t-il par `0x45` ?",
-      "back": "Vers = 4 (IPv4) et IHL = 5 (en-tête de 20 octets = 5 mots de 4 octets)."
+      "back": "Vers = 4 (IPv4) et IHL = 5 (en-tête de 20 octets = 5 mots de 4 octets).",
+      "ref": "matieres/numr1-reseaux-internet/cours/04-protocole-ip-arp-icmp.html#tbl-champs-entete-ip"
     },
     {
       "key": "numr1-ttl",
       "chap": "Ch. 04 — Les protocoles d'Internet : IP, ARP, RARP, ICMP",
       "front": "Rôle du champ TTL de l'en-tête IP ?",
-      "back": "Durée de vie en nombre de sauts, décrémentée par chaque routeur ; à 0 le datagramme est détruit : évite les datagrammes fantômes dans les boucles de routage."
+      "back": "Durée de vie en nombre de sauts, décrémentée par chaque routeur ; à 0 le datagramme est détruit : évite les datagrammes fantômes dans les boucles de routage.",
+      "ref": "matieres/numr1-reseaux-internet/cours/04-protocole-ip-arp-icmp.html#sec-datagramme-ip"
     },
     {
       "key": "numr1-champ-protocol",
       "chap": "Ch. 04 — Les protocoles d'Internet : IP, ARP, RARP, ICMP",
       "front": "Valeurs du champ Protocol de l'en-tête IP pour TCP, UDP et ICMP ?",
-      "back": "6 : TCP ; 17 : UDP ; 1 : ICMP. Il sert au démultiplexage en réception."
+      "back": "6 : TCP ; 17 : UDP ; 1 : ICMP. Il sert au démultiplexage en réception.",
+      "ref": "matieres/numr1-reseaux-internet/cours/04-protocole-ip-arp-icmp.html#tbl-champs-entete-ip"
     },
     {
       "key": "numr1-checksum-ip-routeur",
       "chap": "Ch. 04 — Les protocoles d'Internet : IP, ARP, RARP, ICMP",
       "front": "Sur quoi porte le checksum IP, et pourquoi change-t-il à chaque routeur ?",
-      "back": "Sur l'en-tête seulement ; chaque routeur décrémente le TTL, qui fait partie de l'en-tête, donc la somme doit être recalculée."
+      "back": "Sur l'en-tête seulement ; chaque routeur décrémente le TTL, qui fait partie de l'en-tête, donc la somme doit être recalculée.",
+      "ref": "matieres/numr1-reseaux-internet/cours/04-protocole-ip-arp-icmp.html#sec-datagramme-ip"
     },
     {
       "key": "numr1-arp",
       "chap": "Ch. 04 — Les protocoles d'Internet : IP, ARP, RARP, ICMP",
       "front": "Rôle d'ARP, et comment se déroule une résolution ?",
-      "back": "Trouver l'adresse physique à partir de l'adresse IP. Requête ARP en trame de broadcast (`FF:FF:FF:FF:FF:FF`) avec l'IP cherchée ; seule la machine visée répond avec son adresse Ethernet. Résultat gardé en cache (`arp -a`)."
+      "back": "Trouver l'adresse physique à partir de l'adresse IP. Requête ARP en trame de broadcast (`FF:FF:FF:FF:FF:FF`) avec l'IP cherchée ; seule la machine visée répond avec son adresse Ethernet. Résultat gardé en cache (`arp -a`).",
+      "ref": "matieres/numr1-reseaux-internet/cours/04-protocole-ip-arp-icmp.html#exm-requete-arp"
     },
     {
       "key": "numr1-rarp",
       "chap": "Ch. 04 — Les protocoles d'Internet : IP, ARP, RARP, ICMP",
       "front": "Rôle de RARP, et qui l'utilise ?",
-      "back": "Récupérer l'adresse IP à partir de l'adresse physique ; au démarrage de stations sans disque ou de systèmes embarqués. Même format qu'ARP (opérations 3 et 4)."
+      "back": "Récupérer l'adresse IP à partir de l'adresse physique ; au démarrage de stations sans disque ou de systèmes embarqués. Même format qu'ARP (opérations 3 et 4).",
+      "ref": "matieres/numr1-reseaux-internet/cours/04-protocole-ip-arp-icmp.html#def-rarp"
     },
     {
       "key": "numr1-icmp",
       "chap": "Ch. 04 — Les protocoles d'Internet : IP, ARP, RARP, ICMP",
       "front": "Principales propriétés d'ICMP ?",
-      "back": "Protocole de gestion du réseau IP, dans tous les équipements ; message dans un datagramme IP (Protocol = 1) ; champs TYPE, CODE, CHECKSUM ; un message ICMP n'engendre jamais un autre message ICMP et n'attend pas de réponse."
+      "back": "Protocole de gestion du réseau IP, dans tous les équipements ; message dans un datagramme IP (Protocol = 1) ; champs TYPE, CODE, CHECKSUM ; un message ICMP n'engendre jamais un autre message ICMP et n'attend pas de réponse.",
+      "ref": "matieres/numr1-reseaux-internet/cours/04-protocole-ip-arp-icmp.html#prp-icmp"
     },
     {
       "key": "numr1-types-icmp-echo",
       "chap": "Ch. 04 — Les protocoles d'Internet : IP, ARP, RARP, ICMP",
       "front": "Types ICMP de *Echo Request*, *Echo Reply* et *Time Exceeded* ?",
-      "back": "8, 0 et 11 (utilisés respectivement par `ping` pour les deux premiers, et par `traceroute` pour le dernier)."
+      "back": "8, 0 et 11 (utilisés respectivement par `ping` pour les deux premiers, et par `traceroute` pour le dernier).",
+      "ref": "matieres/numr1-reseaux-internet/cours/04-protocole-ip-arp-icmp.html#tbl-types-icmp"
     },
     {
       "key": "numr1-port",
       "chap": "Ch. 05 — La couche transport : UDP et TCP",
       "front": "Qu'est-ce qu'un port ?",
-      "back": "Entier de 16 bits qui identifie une application sur une machine (un port local, un port distant)."
+      "back": "Entier de 16 bits qui identifie une application sur une machine (un port local, un port distant).",
+      "ref": "matieres/numr1-reseaux-internet/cours/05-transport-udp-tcp.html#def-port"
     },
     {
       "key": "numr1-socket-couple",
       "chap": "Ch. 05 — La couche transport : UDP et TCP",
       "front": "Qu'est-ce qu'une socket au sens réseau, et qu'est-ce qui identifie complètement un échange ?",
-      "back": "Le couple (adresse IP, numéro de port). La combinaison de deux sockets identifie complètement l'échange UDP ou TCP entre deux applications."
+      "back": "Le couple (adresse IP, numéro de port). La combinaison de deux sockets identifie complètement l'échange UDP ou TCP entre deux applications.",
+      "ref": "matieres/numr1-reseaux-internet/cours/05-transport-udp-tcp.html#def-socket"
     },
     {
       "key": "numr1-ports-reserves",
       "chap": "Ch. 05 — La couche transport : UDP et TCP",
       "front": "Ports réservés de FTP, SSH, TELNET et WWW ? Où sont-ils définis sous UNIX ?",
-      "back": "21, 22, 23, 80 ; fichier `/etc/services`."
+      "back": "21, 22, 23, 80 ; fichier `/etc/services`.",
+      "ref": "matieres/numr1-reseaux-internet/cours/05-transport-udp-tcp.html#tbl-ports-reserves"
     },
     {
       "key": "numr1-port-client-serveur",
       "chap": "Ch. 05 — La couche transport : UDP et TCP",
       "front": "Quel numéro de port prennent un serveur et un client ?",
-      "back": "Le serveur : un port *well-known* (réservé). Le client : un port élevé non affecté, attribué par le système."
+      "back": "Le serveur : un port *well-known* (réservé). Le client : un port élevé non affecté, attribué par le système.",
+      "ref": "matieres/numr1-reseaux-internet/cours/05-transport-udp-tcp.html#sec-ports-sockets"
     },
     {
       "key": "numr1-trois-couples",
       "chap": "Ch. 05 — La couche transport : UDP et TCP",
       "front": "De quels couples de valeurs a-t-on besoin pour communiquer, et lesquels renseigne le programmeur ?",
-      "back": "Adresses physiques, adresses IP et ports, source et destination. L'adresse physique destination vient d'ARP ; le programmeur ne renseigne que l'adresse IP et le port **destination**."
+      "back": "Adresses physiques, adresses IP et ports, source et destination. L'adresse physique destination vient d'ARP ; le programmeur ne renseigne que l'adresse IP et le port **destination**.",
+      "ref": "matieres/numr1-reseaux-internet/cours/05-transport-udp-tcp.html#prp-six-valeurs"
     },
     {
       "key": "numr1-udp-proprietes",
       "chap": "Ch. 05 — La couche transport : UDP et TCP",
       "front": "Propriétés d'UDP et taille de son en-tête ?",
-      "back": "Non connecté, non fiable, sans garantie (RFC 768) ; en-tête de 8 octets : ports source et destination, longueur, checksum (facultatif) ; UDP/IP = 28 octets."
+      "back": "Non connecté, non fiable, sans garantie (RFC 768) ; en-tête de 8 octets : ports source et destination, longueur, checksum (facultatif) ; UDP/IP = 28 octets.",
+      "ref": "matieres/numr1-reseaux-internet/cours/05-transport-udp-tcp.html#def-udp"
     },
     {
       "key": "numr1-udp-non-assure",
       "chap": "Ch. 05 — La couche transport : UDP et TCP",
       "front": "Que n'assure pas UDP, et quand le préférer à TCP ?",
-      "back": "Ni connexion, ni retransmission, ni séquencement, ni contrôle de flux. Préférable pour transmettre rapidement sur un réseau local."
+      "back": "Ni connexion, ni retransmission, ni séquencement, ni contrôle de flux. Préférable pour transmettre rapidement sur un réseau local.",
+      "ref": "matieres/numr1-reseaux-internet/cours/05-transport-udp-tcp.html#prp-udp-non-fiable"
     },
     {
       "key": "numr1-tcp-proprietes",
       "chap": "Ch. 05 — La couche transport : UDP et TCP",
       "front": "Propriétés du transport assuré par TCP ?",
-      "back": "Connecté (connexion, transfert, libération), fiable (contrôle et retransmission), sans perte (octets numérotés), ordonné, acquittements, contrôle de flux par fenêtre glissante, *full duplex*. RFC 793."
+      "back": "Connecté (connexion, transfert, libération), fiable (contrôle et retransmission), sans perte (octets numérotés), ordonné, acquittements, contrôle de flux par fenêtre glissante, *full duplex*. RFC 793.",
+      "ref": "matieres/numr1-reseaux-internet/cours/05-transport-udp-tcp.html#sec-tcp"
     },
     {
       "key": "numr1-send-and-wait",
       "chap": "Ch. 05 — La couche transport : UDP et TCP",
       "front": "Qu'est-ce que le mécanisme Send and Wait, et quel est son défaut ?",
-      "back": "On émet un segment et on attend son acquittement avant le suivant (retransmission si la temporisation expire). Le réseau est très mal exploité : il n'est utilisé que pendant la transmission."
+      "back": "On émet un segment et on attend son acquittement avant le suivant (retransmission si la temporisation expire). Le réseau est très mal exploité : il n'est utilisé que pendant la transmission.",
+      "ref": "matieres/numr1-reseaux-internet/cours/05-transport-udp-tcp.html#def-send-and-wait"
     },
     {
       "key": "numr1-fenetre-glissante",
       "chap": "Ch. 05 — La couche transport : UDP et TCP",
       "front": "Principe de la fenêtre glissante ?",
-      "back": "L'émetteur peut envoyer plusieurs segments avant de recevoir un acquittement ; chaque acquittement fait glisser la fenêtre. Si elle est assez grande, l'émission n'est jamais bloquée."
+      "back": "L'émetteur peut envoyer plusieurs segments avant de recevoir un acquittement ; chaque acquittement fait glisser la fenêtre. Si elle est assez grande, l'émission n'est jamais bloquée.",
+      "ref": "matieres/numr1-reseaux-internet/cours/05-transport-udp-tcp.html#def-fenetre-glissante"
     },
     {
       "key": "numr1-fenetre-tcp-octets",
       "chap": "Ch. 05 — La couche transport : UDP et TCP",
       "front": "Particularités de la fenêtre glissante de TCP ?",
-      "back": "Elle porte sur les **octets** (numérotation séquentielle, 3 pointeurs, dans les deux sens) ; sa taille varie : le récepteur annonce ce qu'il peut accepter (Window), départ lent (*slow start*) ; réduire la fenêtre réduit le débit : contrôle de flux."
+      "back": "Elle porte sur les **octets** (numérotation séquentielle, 3 pointeurs, dans les deux sens) ; sa taille varie : le récepteur annonce ce qu'il peut accepter (Window), départ lent (*slow start*) ; réduire la fenêtre réduit le débit : contrôle de flux.",
+      "ref": "matieres/numr1-reseaux-internet/cours/05-transport-udp-tcp.html#prp-fenetre-variable"
     },
     {
       "key": "numr1-sequence-acknowledge",
       "chap": "Ch. 05 — La couche transport : UDP et TCP",
       "front": "Que contiennent les champs Sequence Number et Acknowledge Number de TCP ?",
-      "back": "SN : numéro (en octets) du premier octet de données du segment. AN : numéro du dernier octet reçu + 1, c'est-à-dire du prochain octet attendu ; il acquitte tous les octets précédents."
+      "back": "SN : numéro (en octets) du premier octet de données du segment. AN : numéro du dernier octet reçu + 1, c'est-à-dire du prochain octet attendu ; il acquitte tous les octets précédents.",
+      "ref": "matieres/numr1-reseaux-internet/cours/05-transport-udp-tcp.html#av-sequence-number"
     },
     {
       "key": "numr1-entete-tcp-taille",
       "chap": "Ch. 05 — La couche transport : UDP et TCP",
       "front": "Taille de l'en-tête TCP, et avec IP ? Sur quoi porte le checksum TCP ?",
-      "back": "20 octets ; TCP/IP = 40 octets. Le checksum TCP couvre l'en-tête **et** les données (celui d'IP, l'en-tête seul)."
+      "back": "20 octets ; TCP/IP = 40 octets. Le checksum TCP couvre l'en-tête **et** les données (celui d'IP, l'en-tête seul).",
+      "ref": "matieres/numr1-reseaux-internet/cours/05-transport-udp-tcp.html#sec-entete-tcp"
     },
     {
       "key": "numr1-indicateurs-tcp",
       "chap": "Ch. 05 — La couche transport : UDP et TCP",
       "front": "Rôle des indicateurs SYN, ACK, FIN, RST, PSH et URG ?",
-      "back": "SYN : établissement ; ACK : tenir compte de l'AN ; FIN : fin de connexion ; RST : reprendre la connexion au début ; PSH : délivrer immédiatement ; URG : segment urgent (Urgent Pointer valide)."
+      "back": "SYN : établissement ; ACK : tenir compte de l'AN ; FIN : fin de connexion ; RST : reprendre la connexion au début ; PSH : délivrer immédiatement ; URG : segment urgent (Urgent Pointer valide).",
+      "ref": "matieres/numr1-reseaux-internet/cours/05-transport-udp-tcp.html#tbl-champs-entete-tcp"
     },
     {
       "key": "numr1-piggy-backing",
       "chap": "Ch. 05 — La couche transport : UDP et TCP",
       "front": "Qu'est-ce que le *piggy backing* ?",
-      "back": "L'envoi d'un acquittement dans un segment qui transporte aussi des données (les acquittements ne sont pas obligatoires à chaque segment)."
+      "back": "L'envoi d'un acquittement dans un segment qui transporte aussi des données (les acquittements ne sont pas obligatoires à chaque segment).",
+      "ref": "matieres/numr1-reseaux-internet/cours/05-transport-udp-tcp.html#sec-entete-tcp"
     },
     {
       "key": "numr1-connexion-tcp",
       "chap": "Ch. 05 — La couche transport : UDP et TCP",
       "front": "Échanges de l'établissement d'une connexion TCP ?",
-      "back": "SYN, SN = $x$ ; puis SYN, SN = $y$ avec ACK, AN = $x+1$ ; puis ACK, AN = $y+1$ (échange en trois temps)."
+      "back": "SYN, SN = $x$ ; puis SYN, SN = $y$ avec ACK, AN = $x+1$ ; puis ACK, AN = $y+1$ (échange en trois temps).",
+      "ref": "matieres/numr1-reseaux-internet/cours/05-transport-udp-tcp.html#prp-connexion-tcp"
     },
     {
       "key": "numr1-liberation-tcp",
       "chap": "Ch. 05 — La couche transport : UDP et TCP",
       "front": "Échanges de la libération d'une connexion TCP ?",
-      "back": "FIN, SN = $x$ ; ACK, AN = $x+1$ ; (fin de l'application distante) FIN, SN = $y$ ; ACK, AN = $y+1$. Chaque sens est fermé séparément."
+      "back": "FIN, SN = $x$ ; ACK, AN = $x+1$ ; (fin de l'application distante) FIN, SN = $y$ ; ACK, AN = $y+1$. Chaque sens est fermé séparément.",
+      "ref": "matieres/numr1-reseaux-internet/cours/05-transport-udp-tcp.html#prp-connexion-tcp"
     },
     {
       "key": "numr1-commandes-unix",
       "chap": "Ch. 05 — La couche transport : UDP et TCP",
       "front": "Rôle des commandes `ifconfig`, `netstat`, `route`, `arp -a`, `ping` et `traceroute` ?",
-      "back": "Configuration de l'interface ; statistiques (table de routage, échanges UDP/TCP) ; table de routage ; cache ARP ; tester si une machine est « vivante » ; tracer le chemin vers une machine."
+      "back": "Configuration de l'interface ; statistiques (table de routage, échanges UDP/TCP) ; table de routage ; cache ARP ; tester si une machine est « vivante » ; tracer le chemin vers une machine.",
+      "ref": "matieres/numr1-reseaux-internet/cours/05-transport-udp-tcp.html#tbl-commandes-unix"
     },
     {
       "key": "numr1-fichiers-unix",
       "chap": "Ch. 05 — La couche transport : UDP et TCP",
       "front": "Que contiennent `/etc/hosts`, `/etc/networks` et `/etc/services` ?",
-      "back": "Associations adresse IP – nom de machine ; adresse de réseau – nom de réseau ; numéro de port – nom de service."
+      "back": "Associations adresse IP – nom de machine ; adresse de réseau – nom de réseau ; numéro de port – nom de service.",
+      "ref": "matieres/numr1-reseaux-internet/cours/05-transport-udp-tcp.html#tbl-fichiers-unix"
     },
     {
       "key": "numr1-ipv6-ipsec",
       "chap": "Ch. 05 — La couche transport : UDP et TCP",
       "front": "Quelles réponses aux limites de TCP/IP le support cite-t-il ?",
-      "back": "Pénurie d'adresses (classe B épuisée) : IPv6, adresses de 128 bits ($2^{128} \\approx 3{,}4 \\times 10^{38}$). Sécurité absente au niveau IP : IPsec."
+      "back": "Pénurie d'adresses (classe B épuisée) : IPv6, adresses de 128 bits ($2^{128} \\approx 3{,}4 \\times 10^{38}$). Sécurité absente au niveau IP : IPsec.",
+      "ref": "matieres/numr1-reseaux-internet/cours/05-transport-udp-tcp.html#sec-bilan-tcpip"
     },
     {
       "key": "numr1-modele-client-serveur",
       "chap": "Ch. 06 — L'architecture client/serveur et les sockets",
       "front": "Qu'est-ce que le modèle client/serveur ?",
-      "back": "Une communication par dialogue entre deux processus coopératifs et non identiques, le client et le serveur ; le service rendu est le traitement effectué par le serveur, qui peut avoir plusieurs clients simultanément."
+      "back": "Une communication par dialogue entre deux processus coopératifs et non identiques, le client et le serveur ; le service rendu est le traitement effectué par le serveur, qui peut avoir plusieurs clients simultanément.",
+      "ref": "matieres/numr1-reseaux-internet/cours/06-architecture-client-serveur.html#def-client-serveur"
     },
     {
       "key": "numr1-middleware",
       "chap": "Ch. 06 — L'architecture client/serveur et les sockets",
       "front": "Quel est l'objectif du middleware (intergiciel) ?",
-      "back": "Offrir aux applications une interface unifiée d'accès à l'ensemble des services du réseau : l'API (*Application Programming Interface*)."
+      "back": "Offrir aux applications une interface unifiée d'accès à l'ensemble des services du réseau : l'API (*Application Programming Interface*).",
+      "ref": "matieres/numr1-reseaux-internet/cours/06-architecture-client-serveur.html#def-middleware"
     },
     {
       "key": "numr1-client-moins-complexe",
       "chap": "Ch. 06 — L'architecture client/serveur et les sockets",
       "front": "Pourquoi une application cliente est-elle moins complexe qu'un serveur ?",
-      "back": "Elle dialogue le plus souvent avec un unique serveur et s'exécute comme un processus conventionnel ; un serveur peut nécessiter des accès privilégiés au middleware et gérer plusieurs clients."
+      "back": "Elle dialogue le plus souvent avec un unique serveur et s'exécute comme un processus conventionnel ; un serveur peut nécessiter des accès privilégiés au middleware et gérer plusieurs clients.",
+      "ref": "matieres/numr1-reseaux-internet/cours/06-architecture-client-serveur.html#sec-conception-client"
     },
     {
       "key": "numr1-serveur-iteratif-parallele",
       "chap": "Ch. 06 — L'architecture client/serveur et les sockets",
       "front": "Différence entre serveur itératif et serveur parallèle ?",
-      "back": "Itératif (séquentiel) : un seul client à la fois. Parallèle : mode concurrent, une nouvelle connexion peut être acceptée et traitée pendant le traitement des autres."
+      "back": "Itératif (séquentiel) : un seul client à la fois. Parallèle : mode concurrent, une nouvelle connexion peut être acceptée et traitée pendant le traitement des autres.",
+      "ref": "matieres/numr1-reseaux-internet/cours/06-architecture-client-serveur.html#def-serveur-iteratif-parallele"
     },
     {
       "key": "numr1-integrite-serveur-parallele",
       "chap": "Ch. 06 — L'architecture client/serveur et les sockets",
       "front": "Quand un serveur parallèle doit-il garantir l'intégrité des données ? Exemple du support ?",
-      "back": "Quand les requêtes ont un impact les unes sur les autres : deux clients achètent la dernière place du même train, il faut éviter que le second obtienne une place déjà vendue. Des requêtes indépendantes (additions) ne demandent pas de précaution."
+      "back": "Quand les requêtes ont un impact les unes sur les autres : deux clients achètent la dernière place du même train, il faut éviter que le second obtienne une place déjà vendue. Des requêtes indépendantes (additions) ne demandent pas de précaution.",
+      "ref": "matieres/numr1-reseaux-internet/cours/06-architecture-client-serveur.html#sec-serveur-parallele"
     },
     {
       "key": "numr1-syntaxe-imposee-serveur",
       "chap": "Ch. 06 — L'architecture client/serveur et les sockets",
       "front": "Qui définit la syntaxe des dialogues client/serveur, et quelles précautions prend-il ?",
-      "back": "Le serveur. Il limite les requêtes au strict minimum : pas de requêtes à risque (SELECT, DELETE), contrôle de tous les paramètres, pas de requêtes de maintenance exposées."
+      "back": "Le serveur. Il limite les requêtes au strict minimum : pas de requêtes à risque (SELECT, DELETE), contrôle de tous les paramètres, pas de requêtes de maintenance exposées.",
+      "ref": "matieres/numr1-reseaux-internet/cours/06-architecture-client-serveur.html#sec-dialogues-client-serveur"
     },
     {
       "key": "numr1-requete-http",
       "chap": "Ch. 06 — L'architecture client/serveur et les sockets",
       "front": "Forme d'une requête et d'une réponse HTTP (exemple du support) ?",
-      "back": "Requête : ligne `GET /chemin?paramètres HTTP/1.1`, puis en-têtes (`Host`, `User-Agent`, `Accept`…). Réponse : `HTTP/1.1 200 OK`, en-têtes (`Content-Type`, `Date`, `Server`…), puis le contenu HTML."
+      "back": "Requête : ligne `GET /chemin?paramètres HTTP/1.1`, puis en-têtes (`Host`, `User-Agent`, `Accept`…). Réponse : `HTTP/1.1 200 OK`, en-têtes (`Content-Type`, `Date`, `Server`…), puis le contenu HTML.",
+      "ref": "matieres/numr1-reseaux-internet/cours/06-architecture-client-serveur.html#sec-dialogue-http"
     },
     {
       "key": "numr1-commandes-pop3",
       "chap": "Ch. 06 — L'architecture client/serveur et les sockets",
       "front": "Rôle des commandes POP3 `USER`, `PASS`, `STAT`, `LIST` et `RETR n` ?",
-      "back": "Identifiant du compte ; mot de passe ; nombre de messages et volume total ; liste des messages (numéro, taille) ; récupération du message n."
+      "back": "Identifiant du compte ; mot de passe ; nombre de messages et volume total ; liste des messages (numéro, taille) ; récupération du message n.",
+      "ref": "matieres/numr1-reseaux-internet/cours/06-architecture-client-serveur.html#tbl-commandes-pop3"
     },
     {
       "key": "numr1-chiffrement-cle-publique",
       "chap": "Ch. 06 — L'architecture client/serveur et les sockets",
       "front": "Lors de l'échange initial (en clair) de TLS, quelle clé client et serveur transmettent-ils, et pourquoi ?",
-      "back": "Seulement la **clé publique** (qui sert à chiffrer) ; la clé privée, qui permet de déchiffrer, n'est jamais transmise puisque cette étape circule en clair."
+      "back": "Seulement la **clé publique** (qui sert à chiffrer) ; la clé privée, qui permet de déchiffrer, n'est jamais transmise puisque cette étape circule en clair.",
+      "ref": "matieres/numr1-reseaux-internet/cours/06-architecture-client-serveur.html#def-chiffrement-tls"
     },
     {
       "key": "numr1-sockets-standard",
       "chap": "Ch. 06 — L'architecture client/serveur et les sockets",
       "front": "Qu'est-ce que l'API sockets, et comment UNIX traite-t-il les sockets ?",
-      "back": "L'interface client/serveur née dans le monde UNIX et TCP/IP, standard de fait de la programmation réseau. Sous UNIX, une socket se manipule comme un fichier (descripteur, lecture, écriture, contrôle, fermeture)."
+      "back": "L'interface client/serveur née dans le monde UNIX et TCP/IP, standard de fait de la programmation réseau. Sous UNIX, une socket se manipule comme un fichier (descripteur, lecture, écriture, contrôle, fermeture).",
+      "ref": "matieres/numr1-reseaux-internet/cours/06-architecture-client-serveur.html#def-sockets-api"
     },
     {
       "key": "numr1-appels-udp",
       "chap": "Ch. 06 — L'architecture client/serveur et les sockets",
       "front": "Enchaînement des appels en mode non connecté (UDP), côté serveur et côté client ?",
-      "back": "Serveur : `socket`, `bind`, `recvfrom`, `sendto`. Client : `socket`, `sendto`, `recvfrom`, `close`."
+      "back": "Serveur : `socket`, `bind`, `recvfrom`, `sendto`. Client : `socket`, `sendto`, `recvfrom`, `close`.",
+      "ref": "matieres/numr1-reseaux-internet/cours/06-architecture-client-serveur.html#sec-sockets-udp"
     },
     {
       "key": "numr1-appels-tcp",
       "chap": "Ch. 06 — L'architecture client/serveur et les sockets",
       "front": "Enchaînement des appels en mode connecté (TCP), côté serveur et côté client ?",
-      "back": "Serveur : `socket`, `bind`, `listen`, `accept`, `read`, `write`, `close`. Client : `socket`, `connect`, `write`, `read`, `close`."
+      "back": "Serveur : `socket`, `bind`, `listen`, `accept`, `read`, `write`, `close`. Client : `socket`, `connect`, `write`, `read`, `close`.",
+      "ref": "matieres/numr1-reseaux-internet/cours/06-architecture-client-serveur.html#fig-dialogue-sockets"
     },
     {
       "key": "numr1-accept-nouvelle-socket",
       "chap": "Ch. 06 — L'architecture client/serveur et les sockets",
       "front": "Sur quelle socket le serveur TCP lit-il et écrit-il après `accept()` ?",
-      "back": "Sur la **nouvelle** socket renvoyée par `accept()`, dédiée à la connexion ; la socket initiale reste à l'écoute de nouvelles connexions."
+      "back": "Sur la **nouvelle** socket renvoyée par `accept()`, dédiée à la connexion ; la socket initiale reste à l'écoute de nouvelles connexions.",
+      "ref": "matieres/numr1-reseaux-internet/cours/06-architecture-client-serveur.html#sec-sockets-tcp"
     },
     {
       "key": "numr1-une-requete-par-connexion",
       "chap": "Ch. 06 — L'architecture client/serveur et les sockets",
       "front": "Bonne pratique en mode connecté quand un client a plusieurs requêtes ?",
-      "back": "Se déconnecter puis se reconnecter pour chaque requête : des requêtes multiples sur une même connexion font courir un risque de mauvais partage entre utilisateurs et de blocage."
+      "back": "Se déconnecter puis se reconnecter pour chaque requête : des requêtes multiples sur une même connexion font courir un risque de mauvais partage entre utilisateurs et de blocage.",
+      "ref": "matieres/numr1-reseaux-internet/cours/06-architecture-client-serveur.html#sec-bonnes-pratiques-tcp"
     },
     {
       "key": "numr1-serveur-parallele-fork",
       "chap": "Ch. 06 — L'architecture client/serveur et les sockets",
       "front": "Comment réaliser un serveur TCP parallèle avec des processus ?",
-      "back": "Après chaque `accept()`, le parent appelle `fork()` ; l'enfant traite la connexion puis fait `exit`, le parent retourne à `accept()`. (Variante : un thread par requête.)"
+      "back": "Après chaque `accept()`, le parent appelle `fork()` ; l'enfant traite la connexion puis fait `exit`, le parent retourne à `accept()`. (Variante : un thread par requête.)",
+      "ref": "matieres/numr1-reseaux-internet/cours/06-architecture-client-serveur.html#fig-serveur-fork"
     },
     {
       "key": "numr1-fork-retour",
       "chap": "Ch. 07 — Programmation réseau en C : processus et API sockets",
       "front": "Que fait `fork()` et que renvoie-t-il ?",
-      "back": "Il duplique le processus. Retour : $-1$ en cas d'erreur, $0$ dans le processus enfant, le *pid* de l'enfant dans le processus parent."
+      "back": "Il duplique le processus. Retour : $-1$ en cas d'erreur, $0$ dans le processus enfant, le *pid* de l'enfant dans le processus parent.",
+      "ref": "matieres/numr1-reseaux-internet/cours/07-api-sockets-c.html#def-fork"
     },
     {
       "key": "numr1-types-socket",
       "chap": "Ch. 07 — Programmation réseau en C : processus et API sockets",
       "front": "Que désignent `SOCK_STREAM`, `SOCK_DGRAM` et `SOCK_RAW` ?",
-      "back": "Mode connecté fiable (TCP/IP) ; mode non connecté non fiable (UDP/IP) ; mode brut, accès direct aux couches inférieures, réservé au superutilisateur."
+      "back": "Mode connecté fiable (TCP/IP) ; mode non connecté non fiable (UDP/IP) ; mode brut, accès direct aux couches inférieures, réservé au superutilisateur.",
+      "ref": "matieres/numr1-reseaux-internet/cours/07-api-sockets-c.html#def-attributs-socket"
     },
     {
       "key": "numr1-attributs-socket",
       "chap": "Ch. 07 — Programmation réseau en C : processus et API sockets",
       "front": "Quels sont les attributs d'une socket ?",
-      "back": "Un nom (descripteur de fichier), un type, un processus associé, une adresse (adresse IP + numéro de port)."
+      "back": "Un nom (descripteur de fichier), un type, un processus associé, une adresse (adresse IP + numéro de port).",
+      "ref": "matieres/numr1-reseaux-internet/cours/07-api-sockets-c.html#def-attributs-socket"
     },
     {
       "key": "numr1-cinq-appels-universels",
       "chap": "Ch. 07 — Programmation réseau en C : processus et API sockets",
       "front": "Quels sont les cinq appels système universels sous Unix et Linux ?",
-      "back": "`open()`, `close()`, `read()`, `write()`, `ioctl()`."
+      "back": "`open()`, `close()`, `read()`, `write()`, `ioctl()`.",
+      "ref": "matieres/numr1-reseaux-internet/cours/07-api-sockets-c.html#tbl-appels-universels"
     },
     {
       "key": "numr1-descripteurs-standard",
       "chap": "Ch. 07 — Programmation réseau en C : processus et API sockets",
       "front": "Quels descripteurs un processus possède-t-il à sa création ?",
-      "back": "0 : STDIN (clavier) ; 1 : STDOUT (écran) ; 2 : STDERR (écran par défaut)."
+      "back": "0 : STDIN (clavier) ; 1 : STDOUT (écran) ; 2 : STDERR (écran par défaut).",
+      "ref": "matieres/numr1-reseaux-internet/cours/07-api-sockets-c.html#sec-descripteurs-fichier"
     },
     {
       "key": "numr1-regle-or",
       "chap": "Ch. 07 — Programmation réseau en C : processus et API sockets",
       "front": "Qu'est-ce que la « règle d'or » des descripteurs de fichier ?",
-      "back": "L'appel qui crée un descripteur (`open()`, `socket()`…) renvoie la plus petite valeur positive ou nulle libre."
+      "back": "L'appel qui crée un descripteur (`open()`, `socket()`…) renvoie la plus petite valeur positive ou nulle libre.",
+      "ref": "matieres/numr1-reseaux-internet/cours/07-api-sockets-c.html#prp-regle-or"
     },
     {
       "key": "numr1-close1-printf",
       "chap": "Ch. 07 — Programmation réseau en C : processus et API sockets",
       "front": "Après `close(1)` puis `fd = open(\"toto.txt\", O_RDWR)`, que vaut `fd` et où va `printf(\"coucou\")` ?",
-      "back": "`fd` vaut 1 (plus petite valeur libre) ; `printf` écrit sur le descripteur 1, donc dans `toto.txt` et non à l'écran."
+      "back": "`fd` vaut 1 (plus petite valeur libre) ; `printf` écrit sur le descripteur 1, donc dans `toto.txt` et non à l'écran.",
+      "ref": "matieres/numr1-reseaux-internet/cours/07-api-sockets-c.html#exm-regle-or"
     },
     {
       "key": "numr1-sockaddr-in",
       "chap": "Ch. 07 — Programmation réseau en C : processus et API sockets",
       "front": "Champs de `struct sockaddr_in` ?",
-      "back": "`sin_family` (famille, `AF_INET`), `sin_port` (port), `sin_addr` (adresse IP, `struct in_addr` de 4 octets), `sin_zero[8]` (non utilisé). On la transtype en `struct sockaddr *` pour les appels."
+      "back": "`sin_family` (famille, `AF_INET`), `sin_port` (port), `sin_addr` (adresse IP, `struct in_addr` de 4 octets), `sin_zero[8]` (non utilisé). On la transtype en `struct sockaddr *` pour les appels.",
+      "ref": "matieres/numr1-reseaux-internet/cours/07-api-sockets-c.html#sec-structures-sockaddr"
     },
     {
       "key": "numr1-appel-socket",
       "chap": "Ch. 07 — Programmation réseau en C : processus et API sockets",
       "front": "Paramètres et valeur de retour de `socket()` ?",
-      "back": "`socket(af, type, protocole)` : famille (`AF_INET`), type (`SOCK_STREAM`, `SOCK_DGRAM`, `SOCK_RAW`), protocole (0 par défaut). Renvoie un descripteur de socket, ou $-1$ en cas d'erreur."
+      "back": "`socket(af, type, protocole)` : famille (`AF_INET`), type (`SOCK_STREAM`, `SOCK_DGRAM`, `SOCK_RAW`), protocole (0 par défaut). Renvoie un descripteur de socket, ou $-1$ en cas d'erreur.",
+      "ref": "matieres/numr1-reseaux-internet/cours/07-api-sockets-c.html#def-appel-socket"
     },
     {
       "key": "numr1-htons-ntohs",
       "chap": "Ch. 07 — Programmation réseau en C : processus et API sockets",
       "front": "À quoi servent `htons`, `htonl`, `ntohs` et `ntohl` ?",
-      "back": "Conversions entre l'ordre des octets de l'hôte et l'ordre réseau (*big endian*), pour les entiers courts (16 bits, ports) et longs (32 bits, adresses)."
+      "back": "Conversions entre l'ordre des octets de l'hôte et l'ordre réseau (*big endian*), pour les entiers courts (16 bits, ports) et longs (32 bits, adresses).",
+      "ref": "matieres/numr1-reseaux-internet/cours/07-api-sockets-c.html#def-ordre-octets-reseau"
     },
     {
       "key": "numr1-sendto-recvfrom",
       "chap": "Ch. 07 — Programmation réseau en C : processus et API sockets",
       "front": "Différence entre `sendto()` et `recvfrom()` en UDP ?",
-      "back": "`sendto()` envoie un datagramme aux coordonnées (`sockaddr`) du destinataire et renvoie le nombre d'octets émis ; `recvfrom()` reçoit un datagramme de façon bloquante, fournit les coordonnées de l'expéditeur et renvoie le nombre d'octets reçus."
+      "back": "`sendto()` envoie un datagramme aux coordonnées (`sockaddr`) du destinataire et renvoie le nombre d'octets émis ; `recvfrom()` reçoit un datagramme de façon bloquante, fournit les coordonnées de l'expéditeur et renvoie le nombre d'octets reçus.",
+      "ref": "matieres/numr1-reseaux-internet/cours/07-api-sockets-c.html#sec-sendto-recvfrom"
     },
     {
       "key": "numr1-bind-inaddr-any",
       "chap": "Ch. 07 — Programmation réseau en C : processus et API sockets",
       "front": "Rôle de `bind()`, et effet de `INADDR_ANY` ?",
-      "back": "Côté serveur, associer à la socket un numéro de port et l'adresse locale ($-1$ si erreur). Avec `sin_addr.s_addr = INADDR_ANY`, le serveur utilise l'adresse IP de la machine qui l'héberge."
+      "back": "Côté serveur, associer à la socket un numéro de port et l'adresse locale ($-1$ si erreur). Avec `sin_addr.s_addr = INADDR_ANY`, le serveur utilise l'adresse IP de la machine qui l'héberge.",
+      "ref": "matieres/numr1-reseaux-internet/cours/07-api-sockets-c.html#def-bind"
     },
     {
       "key": "numr1-listen-accept",
       "chap": "Ch. 07 — Programmation réseau en C : processus et API sockets",
       "front": "Rôles de `listen()` et `accept()` ?",
-      "back": "`listen(socket, taille_file)` crée la file d'attente des demandes de connexion ; `accept()`, bloquant, prend une demande de cette file et renvoie un **nouveau** descripteur de socket pour la connexion, avec les coordonnées du client."
+      "back": "`listen(socket, taille_file)` crée la file d'attente des demandes de connexion ; `accept()`, bloquant, prend une demande de cette file et renvoie un **nouveau** descripteur de socket pour la connexion, avec les coordonnées du client.",
+      "ref": "matieres/numr1-reseaux-internet/cours/07-api-sockets-c.html#def-accept"
     },
     {
       "key": "numr1-connect",
       "chap": "Ch. 07 — Programmation réseau en C : processus et API sockets",
       "front": "Rôle de `connect()` ?",
-      "back": "Côté client TCP, établir une connexion avec le serveur dont on donne les coordonnées ; appel bloquant jusqu'à l'établissement."
+      "back": "Côté client TCP, établir une connexion avec le serveur dont on donne les coordonnées ; appel bloquant jusqu'à l'établissement.",
+      "ref": "matieres/numr1-reseaux-internet/cours/07-api-sockets-c.html#def-connect"
     },
     {
       "key": "numr1-read-write-tcp",
       "chap": "Ch. 07 — Programmation réseau en C : processus et API sockets",
       "front": "Pourquoi `read()` et `write()` n'ont-ils pas besoin d'adresses en TCP ?",
-      "back": "Parce que la connexion établie fixe déjà les deux extrémités ; on les utilise comme sur un fichier. `read()` est bloquant."
+      "back": "Parce que la connexion établie fixe déjà les deux extrémités ; on les utilise comme sur un fichier. `read()` est bloquant.",
+      "ref": "matieres/numr1-reseaux-internet/cours/07-api-sockets-c.html#sec-read-write"
     },
     {
       "key": "numr1-serveur-exemple-iteratif",
       "chap": "Ch. 07 — Programmation réseau en C : processus et API sockets",
       "front": "Pourquoi le serveur `myserverTcp.c` du support est-il itératif, et comment le rendre parallèle ?",
-      "back": "Il traite chaque connexion dans sa boucle (`accept`, `sleep(10)`, `close`) : les autres attendent dans la file de `listen(sd, 5)`. On le rend parallèle en faisant traiter la connexion par un processus enfant créé par `fork()` après `accept()`."
+      "back": "Il traite chaque connexion dans sa boucle (`accept`, `sleep(10)`, `close`) : les autres attendent dans la file de `listen(sd, 5)`. On le rend parallèle en faisant traiter la connexion par un processus enfant créé par `fork()` après `accept()`.",
+      "ref": "matieres/numr1-reseaux-internet/cours/07-api-sockets-c.html#sec-exemple-serveur-tcp"
     }
   ]
 }

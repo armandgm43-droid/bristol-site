@@ -2,7 +2,7 @@
 
 > Tâches concrètes, classées par priorité. Cocher puis reporter dans `ETAT_PROJET.md` en fin de session.
 >
-> Dernière mise à jour : 1er décembre 2026 (tâches faites cochées d'après `ETAT_PROJET.md` ; section « En cours » ajoutée). Précédente : 19 octobre 2026 (archive 2A redistribuée, 14 matières du S7 mises en place).
+> Dernière mise à jour : 4 décembre 2026 (lien « Voir dans le cours » fait). Précédente : 1er décembre 2026 (tâches faites cochées d'après `ETAT_PROJET.md` ; section « En cours » ajoutée). Précédente : 19 octobre 2026 (archive 2A redistribuée, 14 matières du S7 mises en place).
 
 ## En cours (décembre 2026) — à faire par Armand
 
@@ -118,7 +118,7 @@
 - [ ] Si besoin : transférer la progression des paquets hérités de l'ancien site (figé) vers l'application locale. **Impossible avec l'export actuel** (cartes seulement) : dépend de la tâche « export/import de la progression » (section « Avant la publication »).
 - [ ] `scripts/verifier.py` : vérifications listées dans `architecture.md` §7.
 - [ ] Rendu PDF des quatre catégories (filtre Lua ou `tcolorbox`), et macros dans l'en-tête LaTeX.
-- [ ] Application de révision : lien « Voir dans le cours » (champ `ref`).
+- [x] Application de révision : lien « Voir dans le cours » (champ `ref`) (4 décembre 2026).
 
 ## Avant la publication (pour la promo)
 

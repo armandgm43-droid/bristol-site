@@ -18,6 +18,9 @@ Transformations appliquées au texte des cartes :
   ligne commence devant une ligne « - … » et autour d'un bloc $$…$$ ; une ligne vide
   sépare deux paragraphes et est conservée.
 
+Chaque carte reçoit aussi « ref » : adresse de la page du cours et ancre du label
+(matieres/…/cours/NN-slug.html#label), pour le lien « Voir dans le cours » de l'application.
+
 Dépendance : PyYAML.
 """
 import argparse
@@ -115,6 +118,12 @@ def labels_du_cours(chemin):
     return set(RE_LABEL.findall(chemin.read_text(encoding="utf-8")))
 
 
+def lien_cours(qmd, label):
+    """Adresse de la page rendue, relative à la racine du site : matieres/…/cours/NN-slug.html#label.
+    L'application la préfixe de « ../ » (elle est servie depuis revision/)."""
+    return qmd.resolve().relative_to(RACINE).with_suffix(".html").as_posix() + "#" + label
+
+
 def charger_matiere(dossier, macros, err):
     """Renvoie (code, nom du paquet, liste d'items) pour une matière."""
     fichiers = sorted((dossier / "flashcards").glob("*.yml"))
@@ -171,20 +180,27 @@ def charger_matiere(dossier, macros, err):
                 err.ajoute(ici, f"type inconnu « {carte.get('type')} »")
             if carte.get("source") is not None and carte.get("source") not in SOURCES:
                 err.ajoute(ici, f"source inconnue « {carte.get('source')} »")
-            ref = str(carte.get("ref", ""))
+            ref, lien = str(carte.get("ref", "")), ""
             if "#" in ref:
                 autre, label = ref.split("#", 1)
                 cible = cours.parent / autre
                 if not cible.is_file() or label not in labels_du_cours(cible):
                     err.ajoute(ici, f"ref introuvable : {ref}")
+                else:
+                    lien = lien_cours(cible, label)
             elif ref and ref not in labels:
                 err.ajoute(ici, f"ref introuvable dans {cours.name} : {ref}")
+            elif ref:
+                lien = lien_cours(cours, ref)
             faces = []
             for champ in ("question", "reponse"):
                 texte = joindre_lignes(str(carte.get(champ, "")))
                 controler_texte(texte, f"{ici}, {champ}", err)
                 faces.append(developper(texte, macros))
-            items.append({"key": cid, "chap": chap, "front": faces[0], "back": faces[1]})
+            item = {"key": cid, "chap": chap, "front": faces[0], "back": faces[1]}
+            if lien:
+                item["ref"] = lien
+            items.append(item)
     return code_dossier, fiche.get("title", code_dossier), items
 
 

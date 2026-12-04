@@ -4,7 +4,7 @@
 > À lire avec `CONTEXTE_PROJET.md` (le *pourquoi*) et `ETAT_PROJET.md` (l'état du projet).
 > Ces conventions s'appliquent à **toutes les matières**. Ce qui est propre à une matière (notations, convention de la TF…) va dans sa fiche matière, pas ici.
 >
-> Dernière mise à jour : 1er décembre 2026 (§ 11 : renvoi vers la règle Git de `CONTEXTE_PROJET.md` § 15.1). Précédentes : 31 octobre 2026 (TD corrigés dans des pages à part, § 12) ; 28 octobre 2026 (refonte complète de la direction artistique, § 13 ; classe `.attention` proposée, § 6).
+> Dernière mise à jour : 4 décembre 2026 (§ 10 : le champ `ref` sert aussi au lien « Voir dans le cours »). Précédentes : 1er décembre 2026 (§ 11 : renvoi vers la règle Git de `CONTEXTE_PROJET.md` § 15.1) ; 31 octobre 2026 (TD corrigés dans des pages à part, § 12) ; 28 octobre 2026 (refonte complète de la direction artistique, § 13 ; classe `.attention` proposée, § 6).
 
 Toute nouvelle convention est **proposée explicitement** avant d'être appliquée, puis ajoutée ici et dans le [journal des conventions](#12-journal-des-conventions).
 
@@ -329,7 +329,7 @@ cartes:
 | `type` | oui | voir 10.2 |
 | `question` | oui | recto |
 | `reponse` | oui | verso |
-| `ref` | oui | label du passage du cours dans le chapitre du fichier (`eq-…`, `def-…`, `sec-…`). Vers un autre chapitre : `NN-slug.qmd#label` |
+| `ref` | oui | label du passage du cours dans le chapitre du fichier (`eq-…`, `def-…`, `sec-…`). Vers un autre chapitre : `NN-slug.qmd#label`. Sert aussi au lien « Voir dans le cours » de l'application (depuis le 4 décembre 2026) : choisir le label le plus précis |
 | `source` | non | catégorie d'origine du contenu : `officiel`, `notes`, `notes-externes`, `complement` |
 | `tags` | non | mots-clés libres |
 
@@ -408,6 +408,7 @@ Le paquet généré est le **contenu complet** de la matière : ne jamais le mod
 | 2026-10-20 | Annales corrigées : sujet affiché **en images découpées question par question**, solution (bloc *Complément*) sous chaque question ; images régénérables par script ; sujets reproduits dans le recueil de TD traités comme des annales | Demande d'Armand (TSIG1) |
 | 2026-10-31 | **TD corrigés dans des pages à part** (`td/tdNN-slug.qmd`), comme les annales : énoncé découpé question par question, sous chaque question la correction d'Armand (`.notes`), le corrigé d'un tiers (`.notes-externes`), les explications de Claude (`.complement`). Les chapitres ne contiennent plus les corrections de TD, seulement une section « Exercices du TD » qui renvoie aux pages ; les labels `exr-…` des exercices sont déplacés dans les pages de TD (flashcards : `ref: ../td/tdNN-slug.qmd#exr-…`) | Demande d'Armand (EARF1, pilote) ; à étendre aux autres matières |
 | 2026-10-28 | **Refonte complète de la DA** (§ 13) : design system « Bristol 2026 » (neutres zinc, accent bleu, *Geist* et *Geist Mono* auto-hébergées, icônes Lucide), accueil généré par `scripts/catalogue.ts` (§ 13.7, remplace les compteurs écrits à la main), en-tête de contexte et « Pour continuer » sur les chapitres, page Annales, application de révision en mode concentration ; quatre catégories inchangées (couleurs reprises) ; classe `.attention` proposée (§ 6) | Demande d'Armand (« trop austère ») ; choix de mise en œuvre par défaut |
+| 2026-12-04 | Flashcards : le champ `ref` sert aussi au lien « Voir dans le cours » de l'application (adresse de la page et ancre calculées par `scripts/flashcards.py`) ; choisir le label le plus précis | Tâche « lien Voir dans le cours » du `TODO.md` ; choix de mise en œuvre par défaut |
 
 ---
 
