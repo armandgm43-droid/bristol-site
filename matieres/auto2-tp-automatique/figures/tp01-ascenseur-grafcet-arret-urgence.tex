@@ -1,0 +1,77 @@
+% Figure — Grafcet de l'ascenseur avec gestion de l'arrêt d'urgence (AUTO2, TP 1).
+% Étapes 0, 1, 2 et réceptivités u110, u120, u130 : d'après le Grafcet proposé par le poly [poly, p. 10, figure 1.2], redessiné.
+% Étapes 11, 12, 21, 22 (arrêt d'urgence) et réceptivité u130./i12 : d'après la solution du compte rendu de séance [cr-seance, p. 9-10].
+% Les actions o0 et o1 sont écrites en Ladder (affectation unique des sorties) : elles sont rappelées ici entre crochets.
+% Rendu SVG :
+%   latex -output-directory=<dossier temporaire> tp01-ascenseur-grafcet-arret-urgence.tex
+%   dvisvgm --no-fonts --exact-bbox -o tp01-ascenseur-grafcet-arret-urgence.svg <dossier temporaire>/tp01-ascenseur-grafcet-arret-urgence.dvi
+\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{sansmath}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\newcommand{\non}[1]{\overline{#1}}
+\begin{document}
+\sansmath
+\begin{tikzpicture}[font=\small,
+  etape/.style={draw,thick,minimum size=8mm,inner sep=0pt,fill=white},
+  init/.style={etape,double,double distance=1.3pt},
+  action/.style={draw,minimum height=7mm,minimum width=9mm,inner sep=3pt,fill=white}]
+  \newcommand{\tr}[3]{%
+    \draw[very thick] (#1-0.3,#2) -- (#1+0.3,#2);
+    \node[anchor=west,inner sep=2pt] at (#1+0.33,#2) {#3};}
+  % étape initiale
+  \node[init] (E0) at (0,0) {0};
+  \node[action,right=6mm of E0] (A0) {$t_0(4\,\mathrm{s})$};
+  \draw (E0) -- (A0);
+  \draw (E0.south) -- (0,-0.9);
+  \draw (-4,-0.9) -- (4,-0.9);
+  % montée
+  \draw (-4,-0.9) -- (-4,-2.0);
+  \tr{-4}{-1.45}{$u_{110}$}
+  \node[etape] (E1) at (-4,-2.4) {1};
+  \node[action,right=5mm of E1] (A1) {[$o_0$]};
+  \draw (E1) -- (A1);
+  \draw (E1.south) -- (-4,-3.3);
+  \draw (-6,-3.3) -- (-2,-3.3);
+  \draw (-6,-3.3) -- (-6,-4.4);
+  \tr{-6}{-3.85}{$i_{12}$}
+  \node[etape] (E11) at (-6,-4.8) {11};
+  \draw (E11.south) -- (-6,-6.3);
+  \tr{-6}{-5.75}{$\non{i_{12}}$}
+  \node[etape] (E12) at (-6,-6.7) {12};
+  \node[action,right=5mm of E12] (A12) {[$o_0$ si $\non{i_{12}}$]};
+  \draw (E12) -- (A12);
+  \draw (E12.south) -- (-6,-8.2);
+  \tr{-6}{-7.65}{$i_2+i_3+i_4+i_5+i_6$}
+  \draw (-2,-3.3) -- (-2,-8.2);
+  \tr{-2}{-4.8}{$u_{130}\cdot\non{i_{12}}$}
+  % descente
+  \draw (4,-0.9) -- (4,-2.0);
+  \tr{4}{-1.45}{$u_{120}$}
+  \node[etape] (E2) at (4,-2.4) {2};
+  \node[action,right=5mm of E2] (A2) {[$o_1$]};
+  \draw (E2) -- (A2);
+  \draw (E2.south) -- (4,-3.3);
+  \draw (2,-3.3) -- (6,-3.3);
+  \draw (2,-3.3) -- (2,-8.2);
+  \tr{2}{-4.8}{$u_{130}\cdot\non{i_{12}}$}
+  \draw (6,-3.3) -- (6,-4.4);
+  \tr{6}{-3.85}{$i_{12}$}
+  \node[etape] (E21) at (6,-4.8) {21};
+  \draw (E21.south) -- (6,-6.3);
+  \tr{6}{-5.75}{$\non{i_{12}}$}
+  \node[etape] (E22) at (6,-6.7) {22};
+  \node[action,right=5mm of E22] (A22) {[$o_1$ si $\non{i_{12}}$]};
+  \draw (E22) -- (A22);
+  \draw (E22.south) -- (6,-8.2);
+  \tr{6}{-7.65}{$i_2+i_3+i_4+i_5+i_6$}
+  % convergence en OU et rebouclage
+  \draw (-6,-8.2) -- (6,-8.2);
+  \draw (0,-8.2) -- (0,-8.7) -- (-7.6,-8.7) -- (-7.6,0.9) -- (0,0.9) -- (E0.north);
+  \draw[-{Stealth[length=2.6mm]}] (-7.6,-4.2) -- (-7.6,-3.6);
+\end{tikzpicture}
+\end{document}

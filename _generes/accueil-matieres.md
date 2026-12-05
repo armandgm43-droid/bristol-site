@@ -89,7 +89,7 @@
 <span class="sc-top"><span class="sc-code">TSIG3</span><span class="sc-domain">Automatique et signal</span></span>
 <span class="sc-name">TP de communications numériques (MATLAB)</span>
 <span class="sc-state">Travaux pratiques</span>
-<ul class="sc-res" aria-label="Ressources"><li><span class="i i-flask" aria-hidden="true"></span>2 TP</li></ul>
+<ul class="sc-res" aria-label="Ressources"><li><span class="i i-notebook" aria-hidden="true"></span>2 fiches</li><li><span class="i i-flask" aria-hidden="true"></span>2 TP</li></ul>
 </a>
 </div>
 <p class="library-empty" hidden>Aucune matière ne correspond à ce filtre.</p>

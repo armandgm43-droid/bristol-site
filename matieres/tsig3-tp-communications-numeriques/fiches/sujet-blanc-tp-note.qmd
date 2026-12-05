@@ -1,0 +1,218 @@
+---
+title: "Sujet blanc — TP noté de communications numériques"
+subtitle: "TSIG3 · 2 h 40 sur machine · fonctions à réécrire et questions d'observation · sujet d'entraînement corrigé"
+matiere: tsig3
+date-modified: 2026-12-05
+sources:
+  - id: message-tp-note
+    fichier: "message de l'équipe enseignante aux étudiants (décembre 2026)"
+    nature: officielle
+  - id: web-mpsk
+    fichier: "page « M-PSK » du site du cours"
+    nature: officielle
+  - id: web-rect
+    fichier: "page « Filtre rectangulaire » du site du cours"
+    nature: officielle
+  - id: web-rcos
+    fichier: "page « Racine de cosinus surélevé » du site du cours"
+    nature: officielle
+  - id: web-awgn
+    fichier: "page « Canal AWGN » du site du cours"
+    nature: officielle
+  - id: web-gray
+    fichier: "page « Codage de Gray » du site du cours"
+    nature: officielle
+  - id: web-ber
+    fichier: "page « Taux d'erreur binaire » du site du cours"
+    nature: officielle
+resources:
+  - "code/sujet-blanc/tsig3-sujet-blanc.zip"
+  - "code/sujet-blanc/tsig3-sujet-blanc-corrige.zip"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.content-hidden}
+Sujet inédit rédigé par Claude le 5 décembre 2026, dans le format annoncé par l'équipe enseignante pour le TP noté de la semaine du 7 décembre. Ce n'est pas un sujet officiel. Valeurs du corrigé : exécution sous GNU Octave 8.4 de `sujet_blanc_corrige.m` (graines fixées), avec des remplaçants de `rcosdesign`, `qfunc` et `scatterplot` de même formule, non fournis dans l'archive.
+
+:::
+
+::: {.complement}
+**Sujet d'entraînement inédit, pas un sujet officiel.** Il imite le format annoncé [message-tp-note] : un script à compléter section par section avec des champs « Votre réponse : », des fonctions `.m` à réécrire à partir de leur description, une fonction en **code à trous** (`compute_TEB`), sur les cinq thèmes de l'épreuve. Les valeurs du corrigé sont celles du script corrigé ; tes tirages aléatoires donneront des valeurs voisines.
+
+**Archives** : [sujet](code/sujet-blanc/tsig3-sujet-blanc.zip) (script `sujet_blanc_tsig3.m`, fonctions à écrire, `verifier_fonctions.m`) et [corrigé](code/sujet-blanc/tsig3-sujet-blanc-corrige.zip) (fonctions et script complets).
+
+**Mode d'emploi** : compose en 2 h 40 sans codes de TP ni assistant IA, comme le jour J. Dézippe le sujet dans un dossier vide. Pour chaque fonction, supprime la ligne `error(...)` marquée « A SUPPRIMER » et écris le code ; tape `verifier_fonctions` à tout moment pour lancer les tests des énoncés (OK / ECHEC). Si une fonction te bloque, copie **seulement celle-là** depuis le corrigé pour continuer (c'est le rôle des fonctions compilées `.p` le jour J). La [fiche de réimplémentation](fiche-reimplementation-tp-note.qmd) sert à réviser **avant**, pas pendant.
+
+Barème indicatif : partie 1 : 5 pts ; partie 2 : 3 pts ; partie 3 : 5 pts ; partie 4 : 3 pts ; partie 5 : 4 pts.
+
+:::
+
+## Partie 1 : modulation M-PSK, mapping naturel {#sec-sbt-p1}
+
+::: {.complement}
+Conventions [web-mpsk] : $\log_2 M$ bits par symbole, bit de poids fort en premier ; `constellation(k+1)` porte l'étiquette $k$ ; mapping naturel : $e^{j2\pi k/M}$.
+
+**Q1.1** Pour une 8-PSK à mapping naturel : a) bits par symbole, nombre de symboles pour 2400 bits ; b) phase du symbole 110 ; c) distance minimale ; d) $E_s$ et $E_b$.
+
+**Q1.2** Écrire `cstl_psk(M)` (naturel), `mod_psk`, `demod_psk` ; tests du script et de `verifier_fonctions`.
+
+**Q1.3** Tracer les constellations étiquetées pour $M$ = 4, 8, 16 (`plot_cstl`, facultatif).
+
+**Q1.4** Aller-retour sans canal pour $M$ = 2, 4, 8, 16 et $N$ = 2400 bits : afficher `isequal(u_hat, u)`.
+
+**Q1.5** Le script démodule `conj(x)` au lieu de `x` (effet d'un `y'` au lieu de `y.'`) en 8-PSK, sans bruit. a) Pourquoi des erreurs ? b) Quels symboles restent justes ? c) Pourquoi aucun message d'erreur ?
+
+:::
+
+:::: {.complement}
+
+::: {.solution}
+**Q1.1** a) $n_b = 3$ ; $2400/3 = 800$ symboles. b) $110_2 = 6$ : phase $6 \cdot 2\pi/8 = 3\pi/2$ (soit $-\pi/2$ pour `angle`). c) $d_\mathrm{min} = 2\sin(\pi/8) \approx 0{,}77$. d) $E_s = 1$, $E_b = 1/3$.
+
+**Q1.2** Codes : fiche de réimplémentation, [`cstl_psk`](fiche-reimplementation-tp-note.qmd#sec-tpn-cstl), [`mod_psk`](fiche-reimplementation-tp-note.qmd#sec-tpn-mod), [`demod_psk`](fiche-reimplementation-tp-note.qmd#sec-tpn-demod). Résultats : `3 -2` et `0 0 0 0 1 0 1 0 1`.
+
+**Q1.4** `isequal` vaut 1 pour les quatre ordres :
+```matlab
+c = cstl_psk(M);
+u_hat = demod_psk(mod_psk(u, c), c);
+fprintf('M = %2d : isequal = %d\n', M, isequal(u_hat, u));
+```
+
+**Q1.5** Mesuré : **42,2 %** de bits faux sans bruit. a) Conjuguer change la phase $\varphi$ en $-\varphi$ : le symbole d'étiquette $k$ est décidé en $M - k$ (modulo $M$), soit `0 7 6 5 4 3 2 1` pour $k$ = 0…7. Les bits faux en moyenne : $(2+1+2+0+2+1+2)/24 = 10/24 \approx 41{,}7$ %, cohérent avec la mesure. b) Les symboles réels, $k$ = 0 ($+1$) et $k$ = 4 ($-1$). c) Le code est valide pour MATLAB : `'` est la transposée **conjuguée**, une opération licite ; l'erreur ne se voit qu'aux résultats.
+
+:::
+
+::::
+
+## Partie 2 : codage de Gray {#sec-sbt-p2}
+
+::: {.complement}
+**Q2.1** a) Liste de Gray à 8 étiquettes par miroir. b) QPSK naturelle (00 → 1, 01 → $j$, 10 → −1, 11 → $-j$) : nombre d'erreurs binaires si 00 est décidé en 11. c) Lien entre TEB et TES avec Gray, à fort Eb/N0.
+
+**Q2.2** Ajouter `is_gray` à `cstl_psk` ; `cstl_psk(4, true)` doit donner `1, j, -j, -1`.
+
+**Q2.3** 16-PSK, 20 000 symboles, **même bruit** ($\sigma^2 = 0{,}02$) ajouté aux deux signaux : mesurer le TES et le TEB en mapping naturel et en Gray, puis le rapport des TEB.
+
+:::
+
+:::: {.complement}
+
+::: {.solution}
+**Q2.1** a) `000 001 011 010 110 111 101 100` [web-gray]. b) $-j$ est voisin de $1$ : 00 → 11 donne **2** erreurs binaires pour une seule erreur de symbole. c) Une erreur de symbole se fait presque toujours vers un voisin, qui ne diffère que d'un bit : $\mathrm{TEB} \approx \mathrm{TES}/\log_2 M$.
+
+**Q2.2** Code : fiche de réimplémentation, [`cstl_psk`](fiche-reimplementation-tp-note.qmd#sec-tpn-cstl).
+
+**Q2.3**
+```matlab
+cn = cstl_psk(M); cg = cstl_psk(M, true);
+u_nat  = demod_psk(mod_psk(u, cn) + n, cn);
+u_gray = demod_psk(mod_psk(u, cg) + n, cg);
+tes_gray = mean(any(reshape(u_gray ~= u, 4, []), 1));  % symbole faux si un bit faux
+teb_nat  = mean(u_nat ~= u);   teb_gray = mean(u_gray ~= u);
+```
+Mesuré : TES 0,050 (naturel) et 0,051 (Gray), quasi identiques : les symboles et le bruit sont les mêmes, seul l'étiquetage change. TEB **0,0232** (naturel) contre **0,0128** (Gray), rapport **1,8** ; $\mathrm{TES}/4 = 0{,}0128$ : le TEB de Gray vaut exactement TES/$\log_2 M$, comme prévu en Q2.1 c.
+
+:::
+
+::::
+
+## Partie 3 : mise en forme et récepteur optimal {#sec-sbt-p3}
+
+::: {.complement}
+Paramètres [web-rect] : $\Ts = 1\ \mathrm{\mu s}$, $F_e = 10$ MHz, $F_{se} = 10$.
+
+**Q3.1** Écrire `shaping` et `recepteur_optimal`.
+
+**Q3.2** Filtre rectangulaire `g = ones(1, Fse)`, 10 symboles BPSK sans bruit : tracer `r_l` et les `r_n`. a) Forme de `r_l`, valeur des `r_n`, lien avec $E_g$. b) Pourquoi décider à partir de l'indice `length(g)` ?
+
+**Q3.3** Échantillonner une demi-période symbole trop tôt (indices `length(g) - Fse/2 + (1:Ns-1)*Fse`) : nombre de valeurs distinctes en BPSK, expression en fonction de $s_n$ et $s_{n-1}$, effet en QPSK, nom du phénomène.
+
+**Q3.4** RRC : `g_rrc = rcosdesign(0.5, 8, Fse, 'sqrt')`, 5000 symboles QPSK. a) Taille de `g_rrc`, $E_g$, comparaison au rectangulaire. b) Le RRC seul vérifie-t-il Nyquist ? Et la cascade ? Pourquoi l'écart `max|r_n - Eg s_n|` n'est-il pas nul ? c) Bande occupée, et avec le filtre rectangulaire.
+
+:::
+
+:::: {.complement}
+
+::: {.solution}
+**Q3.1** Codes : fiche de réimplémentation, [`shaping`](fiche-reimplementation-tp-note.qmd#sec-tpn-shaping) et [`recepteur_optimal`](fiche-reimplementation-tp-note.qmd#sec-tpn-recepteur).
+
+**Q3.2** a) `r_l` est une suite de **triangles** de base $2\Ts$ (convolution de deux rectangles) ; les `r_n` tombent sur les sommets et valent $\pm 10 = \pm E_g$ (mesuré : `r_n ./ s` = 10 partout), car $r_n = R_g(0)\, s_n$ et $R_g(0) = \sum |g[n]|^2 = F_{se}$ [web-rect]. b) La cascade $p = g * g_a$ (filtre adapté rendu causal) est maximale au retard `length(g) - 1`, c'est-à-dire à l'indice MATLAB `length(g)` : c'est l'instant où toute l'énergie du premier symbole est recueillie, sans interférence des voisins.
+
+**Q3.3** Valeurs mesurées : `-10 0 10`, et $r = 5s_n + 5s_{n-1}$ exactement (écart nul) : à mi-chemin, le filtre adapté recueille la moitié du symbole courant et la moitié du précédent [web-rect]. En QPSK, chaque voie prend 3 valeurs : **9 points** (mesuré) au lieu de 4. C'est de l'**interférence entre symboles**, due au mauvais instant d'échantillonnage.
+
+**Q3.4** Mesuré : 81 échantillons, $E_g = 1{,}0000$ (`rcosdesign` normalise à l'énergie unité, contre $E_g = 10$ pour `ones(1,10)`), écart $3{,}65 \times 10^{-3}$.
+
+a) $8\Ts \times F_{se} + 1 = 81$ échantillons ; $r_n \approx s_n$ directement.
+
+b) Non : les échantillons de `g_rrc` tous les $\Ts$ autour du maximum valent −0,034, 0,359, −0,034… (non nuls). La cascade $g * g_a$ est un **cosinus surélevé**, qui vérifie Nyquist : ses échantillons hors centre valent au plus $7{,}4 \times 10^{-4}$ [web-rcos]. Ils ne sont pas exactement nuls à cause de la **troncature** du RRC à $8\Ts$ ; cumulée sur les symboles voisins, cette interférence résiduelle donne l'écart de $3{,}7 \times 10^{-3}$.
+
+c) $B = (1+\alpha)/\Ts = 1{,}5$ MHz. Le filtre rectangulaire a un spectre en $\sinc^2(f\Ts)$ : bande théoriquement infinie (lobe principal de 2 MHz, lobes secondaires lents à décroître).
+
+:::
+
+::::
+
+## Partie 4 : canal AWGN {#sec-sbt-p4}
+
+::: {.complement}
+**Q4.1** Écrire `canal_awgn` et `sigma2_ebn0`.
+
+**Q4.2** a) QPSK, filtre rectangulaire ($E_g = 10$), $E_b/N_0 = 4$ dB : calculer $\sigma^2$ à la main, puis avec `sigma2_ebn0`. b) Variation de $\sigma^2$ pour +3 dB et +10 dB. c) Un étudiant appelle `sigma2_ebn0(..., 1, 1, nb)` alors qu'il utilise `g = ones(1, 10)` : son TEB est-il trop haut ou trop bas, et de combien ses courbes sont-elles décalées ?
+
+:::
+
+:::: {.complement}
+
+::: {.solution}
+**Q4.1** Codes : fiche de réimplémentation, [`canal_awgn`](fiche-reimplementation-tp-note.qmd#sec-tpn-awgn) et [`sigma2_ebn0`](fiche-reimplementation-tp-note.qmd#sec-tpn-sigma2). Mesuré : `var(n)` = 0,0199, `var(real(n))` = 0,0100.
+
+**Q4.2** a) $10^{0{,}4} = 2{,}512$ ; $\sigma^2 = \dfrac{1 \times 10}{2 \times 2{,}512} = 1{,}99$ ; `sigma2_ebn0(4, 1, 10, 2)` = 1,9905. b) $\sigma^2$ est divisée par $10^{0{,}3} = 1{,}995 \approx 2$ pour +3 dB, par 10 pour +10 dB [web-awgn]. c) $\sigma^2$ est **10 fois trop petite** : le rapport signal à bruit réel est 10 dB meilleur que celui affiché. Le TEB mesuré est **trop bas**, et les courbes sont décalées de **10 dB vers la gauche** par rapport à la théorie.
+
+:::
+
+::::
+
+## Partie 5 : taux d'erreur binaire {#sec-sbt-p5}
+
+::: {.complement}
+**Q5.1** Compléter `compute_TEB.m` (code à trous, lignes `???`). Test : `compute_TEB(4, cstl_psk(4, true), ones(1, 10), 10, 5000, 100)`, $P_b \approx 0{,}0125$.
+
+**Q5.2** QPSK, Eb/N0 de 0 à 8 dB : TEB naturel, TEB Gray et $P_b$ sur un même `semilogy`. Position des courbes, rapport à fort Eb/N0, explication.
+
+**Q5.3** 8-PSK de Gray, Eb/N0 de 0 à 10 dB par pas de 2 : TEB avec le filtre rectangulaire et avec `g_rrc`. Le TEB dépend-il du filtre de mise en forme ?
+
+**Q5.4** Eb/N0 nécessaire en 8-PSK de Gray pour $P_b = 10^{-4}$.
+
+:::
+
+:::: {.complement}
+
+::: {.solution}
+**Q5.1** Code : fiche de réimplémentation, [`compute_TEB`](fiche-reimplementation-tp-note.qmd#sec-tpn-teb). Mesuré : TEB = 0,0106 pour $P_b$ = 0,0125 (15 % d'écart, dans la tolérance de 10-20 % donnée par le site [web-ber] : avec 100 erreurs, la précision relative est d'environ 10 %).
+
+**Q5.2** Valeurs mesurées :
+
+| Eb/N0 (dB) | 0 | 2 | 4 | 6 | 8 |
+|---|---|---|---|---|---|
+| $P_b$ | $7{,}9 \times 10^{-2}$ | $3{,}8 \times 10^{-2}$ | $1{,}3 \times 10^{-2}$ | $2{,}4 \times 10^{-3}$ | $1{,}9 \times 10^{-4}$ |
+| TEB Gray | $8{,}1 \times 10^{-2}$ | $3{,}8 \times 10^{-2}$ | $1{,}2 \times 10^{-2}$ | $2{,}6 \times 10^{-3}$ | $1{,}8 \times 10^{-4}$ |
+| TEB naturel | $1{,}1 \times 10^{-1}$ | $5{,}3 \times 10^{-2}$ | $1{,}9 \times 10^{-2}$ | $3{,}6 \times 10^{-3}$ | $2{,}8 \times 10^{-4}$ |
+
+La courbe de Gray suit $P_b$ ; la courbe naturelle est au-dessus, avec un rapport de 1,3 à 1,9 selon les points (≈ 1,5 en moyenne, ce qu'annonce le site [web-ber]). Explication : depuis un symbole, une erreur va vers l'un des deux voisins ; en naturel, l'un est à 1 bit d'écart et l'autre à 2 (00 ↔ 01 et 00 ↔ 11) : 1,5 bit faux en moyenne par erreur symbole, contre 1 en Gray.
+
+**Q5.3** Valeurs mesurées :
+
+| Eb/N0 (dB) | 0 | 2 | 4 | 6 | 8 | 10 |
+|---|---|---|---|---|---|---|
+| $P_b$ | $1{,}2 \times 10^{-1}$ | $7{,}9 \times 10^{-2}$ | $4{,}6 \times 10^{-2}$ | $2{,}1 \times 10^{-2}$ | $6{,}2 \times 10^{-3}$ | $1{,}0 \times 10^{-3}$ |
+| TEB rectangulaire | $1{,}2 \times 10^{-1}$ | $7{,}6 \times 10^{-2}$ | $4{,}6 \times 10^{-2}$ | $2{,}0 \times 10^{-2}$ | $6{,}8 \times 10^{-3}$ | $8{,}4 \times 10^{-4}$ |
+| TEB RRC | $1{,}2 \times 10^{-1}$ | $8{,}0 \times 10^{-2}$ | $4{,}9 \times 10^{-2}$ | $2{,}1 \times 10^{-2}$ | $5{,}9 \times 10^{-3}$ | $1{,}1 \times 10^{-3}$ |
+
+Les deux filtres donnent le **même TEB** (écarts de l'ordre de la précision de la mesure, 10 à 20 % avec 100 erreurs) : avec le filtre adapté et une cascade de Nyquist, l'échantillon de décision vaut $E_g s_n$ plus un bruit de variance proportionnelle à $E_g$, si bien que le rapport signal à bruit ne dépend que de $E_b/N_0$. Le choix du filtre joue sur la **bande occupée** (1,5 MHz pour le RRC contre un spectre en $\sinc^2$ pour le rectangulaire), pas sur les performances ; la petite interférence due à la troncature du RRC est négligeable devant le bruit.
+
+**Q5.4** `fzero(@(x) 2/3*qfunc(sqrt(6*sin(pi/8)^2*10^(x/10))) - 1e-4, 10)` donne **11,7 dB** (8,4 dB en QPSK par le même calcul), valeurs du site [web-ber].
+
+:::
+
+::::

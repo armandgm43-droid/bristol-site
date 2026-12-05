@@ -27,7 +27,7 @@
 <span class="tile-icon"><span class="i i-library" aria-hidden="true"></span></span>
 <span class="tile-label">Matières</span>
 <span class="tile-title">56 chapitres de cours</span>
-<span class="tile-sub">13 matières disponibles sur 17</span>
+<span class="tile-sub">14 matières disponibles sur 17</span>
 <span class="tile-go">Parcourir <span class="i i-arrow-right" aria-hidden="true"></span></span>
 </a>
 </div>
