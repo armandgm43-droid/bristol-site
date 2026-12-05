@@ -12,10 +12,11 @@ sources:
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+**Correspondances.** L'exercice I est identique à l'exercice I du [partiel 2014-2015](2014-2015-partiel.qmd#sec-ann1415-ex1) et à l'exercice II du [partiel 2013-2014](2013-2014-partiel.qmd#sec-ann1314-ex2) ($\beta = 50$). L'exercice II utilise les mêmes ingrédients (portes CMOS, seuil $V_{DD}/2$, saut de tension transmis par un condensateur) que le monostable à portes NOR du [partiel 2017-2018](2017-2018-partiel.qmd#sec-ann1718-ex4).
+
+::: {.content-hidden}
 Aucun corrigé disponible : **les solutions de cette page sont rédigées par Claude** et vérifiées par le calcul (simulation numérique pas à pas). À relire avec un œil critique ; signaler toute erreur. Les énoncés sont des extraits du scan du sujet [sujet-2015-2016] ; les annotations manuscrites d'un étudiant ont été effacées des images : table de vérité en marge des questions de l'exercice I, niveaux logiques « 0 » et « 1 » et flèche au-dessus de C1 sur le schéma de l'exercice II, lettres « c » et « e » sur le schéma de l'exercice I. L'en-tête de l'exercice II, à cheval sur les pages 2 et 3, est recomposé en une image.
 
-**Correspondances.** L'exercice I est identique à l'exercice I du [partiel 2014-2015](2014-2015-partiel.qmd#sec-ann1415-ex1) et à l'exercice II du [partiel 2013-2014](2013-2014-partiel.qmd#sec-ann1314-ex2) ($\beta = 50$). L'exercice II utilise les mêmes ingrédients (portes CMOS, seuil $V_{DD}/2$, saut de tension transmis par un condensateur) que le monostable à portes NOR du [partiel 2017-2018](2017-2018-partiel.qmd#sec-ann1718-ex4).
 :::
 
 ## Exercice I : transistor bipolaire commandé à travers un condensateur {#sec-ann1516-ex1}
@@ -31,6 +32,7 @@ Aucun corrigé disponible : **les solutions de cette page sont rédigées par Cl
 - saturé si $\beta I_B \geq I_{Csat}$, soit $I_B \geq 0{,}097$ mA pour $\beta = 100$.
 
 Notations : $u = V_{B1} - V_e$ (tension aux bornes de $C_2$), $i$ courant dans $R_g$ compté du générateur vers $C_2$. Jonction passante, le nœud de base vu par $C_2$ a pour modèle de Thévenin $V_{th} = \frac{V_{cc}\, r_{be} + V_{BE}\, R_2}{R_2 + r_{be}} = 0{,}623$ V, $R_{th} = R_2 \parallel r_{be} = 99{,}75\ \Omega$. Signal : 50 kHz, rapport cyclique 0,5, donc $T = 20$ µs et $T_1 = 10$ µs.
+
 :::
 ::::
 
@@ -43,6 +45,7 @@ $$I_B = \frac{V_{cc} - V_{BE}}{R_2 + r_{be}} = \frac{9{,}4}{40\,100} = 0{,}234\ 
 $\beta I_B = 23{,}4$ mA $\gg I_{Csat} = 9{,}65$ mA : **transistor saturé** (nettement, contrairement au cas $\beta = 50$ du [partiel 2013-2014](2013-2014-partiel.qmd#sec-ann1314-ex2)).
 $$\boxed{V_e = 0, \quad V_{B1} = 0{,}623\ \text{V}, \quad V_{C1} = 0{,}35\ \text{V}}$$
 Le condensateur est chargé sous $u = 0{,}623$ V.
+
 :::
 ::::
 
@@ -70,6 +73,7 @@ $$\boxed{V_{B1}(T_1^+) = V_{cc} - R_2 i' = -2{,}53\ \text{V}, \quad V_e(T_1^+) =
 $$\boxed{V_{B1}(T^-) = -0{,}26\ \text{V}, \quad V_e(T^-) = 2{,}56\ \text{V}, \quad V_{C1}(T^-) = 10\ \text{V}}$$
 **$t = T^+$.** $i = \frac{10 - 2{,}82 - 0{,}62}{10\,099{,}75} = 0{,}649$ mA :
 $$\boxed{V_{B1}(T^+) = 0{,}69\ \text{V}, \quad V_e(T^+) = 3{,}51\ \text{V}, \quad V_{C1}(T^+) = 0{,}35\ \text{V}}$$
+
 :::
 ::::
 
@@ -77,12 +81,13 @@ $$\boxed{V_{B1}(T^+) = 0{,}69\ \text{V}, \quad V_e(T^+) = 3{,}51\ \text{V}, \qua
 
 :::: {.complement}
 ::: {.solution}
-![Simulation des six premières périodes : $E_g$, $V_e$, $V_{B1}$, $V_{C1}$ (identique pour $\beta = 50$ et $\beta = 100$). Reconstruite (Claude) à partir du modèle de l'énoncé.](../figures/ann1314-transistor-chronogrammes.svg){#fig-ann1516-transistor}
+![Simulation des six premières périodes : $E_g$, $V_e$, $V_{B1}$, $V_{C1}$ (identique pour $\beta = 50$ et $\beta = 100$). Reconstruite à partir du modèle de l'énoncé.](../figures/ann1314-transistor-chronogrammes.svg){#fig-ann1516-transistor}
 
 - Alternances positives **écrêtées** vers 0,6 à 0,7 V par la jonction base-émetteur, qui joue le rôle de diode de « clamp » ;
 - alternances négatives « **dérivées** » : impulsion négative à chaque front descendant, puis remontée exponentielle ($\tau_2 = 50$ µs) jamais achevée en 10 µs ;
 - **régime transitoire** de quelques périodes, puis régime établi : $V_{B1}$ entre 0,64 et 0,67 V à l'état haut, de $-4{,}0$ V à $-1{,}5$ V à l'état bas ;
 - $V_{C1}$ est un créneau inversé (0,35 V / 10 V) : le montage est un inverseur ; le condensateur accélère la mise en conduction (pic de courant de base) et le blocage (base portée à une tension négative).
+
 :::
 ::::
 
@@ -97,6 +102,7 @@ $$\boxed{V_{B1}(T^+) = 0{,}69\ \text{V}, \quad V_e(T^+) = 3{,}51\ \text{V}, \qua
 **Rôle de $D_1$** (idéale, seuil 0 V, anode côté $V_2$) : elle conduit quand le courant va de $V_2$ vers $V_1$ ($V_2 > V_1$) et court-circuite alors $R_1$ : le condensateur se décharge par $R_2$ seule ($\tau_1 = R_2 C_1$). Quand le courant va de $V_1$ vers $V_2$, elle est bloquée et la charge se fait par $R_1 + R_2$ ($\tau_2 = (R_1 + R_2) C_1$).
 
 **Entrées sans protection** : rien n'empêche $V_2$ de sortir de $[0, V_{DD}]$, et l'entrée de la porte II ne consomme aucun courant.
+
 :::
 ::::
 
@@ -107,6 +113,7 @@ $$\boxed{V_{B1}(T^+) = 0{,}69\ \text{V}, \quad V_e(T^+) = 3{,}51\ \text{V}, \qua
 $V_c = 0$ : la sortie de II est à $V_{DD}$, donc $V_3 = 0$ et $V_1 = V_{DD}$. Régime permanent : aucun courant dans $C_1$ ni dans l'entrée de II, donc aucun courant dans $R_2$ et $R_1$ (ni dans $D_1$) : pas de chute de tension, $V_2 = V_1$.
 $$\boxed{V_1 = 5\ \text{V}, \quad V_2 = 5\ \text{V}, \quad V_3 = 0\ \text{V}}$$
 Le condensateur est chargé sous $V_2 - V_3 = 5$ V.
+
 :::
 ::::
 
@@ -120,6 +127,7 @@ $$\boxed{V_1(0^+) = 0, \quad V_2(0^+) = V_3 + 5 = 10\ \text{V}, \quad V_3(0^+) =
 $$V_2(t) = V_{2\,\infty} + \left(V_{2\,\text{initial}} - V_{2\,\infty}\right) e^{-t/\tau_1}, \qquad V_{2\,\text{initial}} = 2V_{DD} = 10\ \text{V}, \quad V_{2\,\infty} = V_1 = 0,$$
 $$\boxed{V_2(t) = 2V_{DD}\, e^{-t/\tau_1}, \qquad \tau_1 = R_2 C_1 = 10\ \text{k}\Omega \times 220\ \text{nF} = 2{,}2\ \text{ms}}$$
 La diode reste passante tant que $V_2 > V_1 = 0$, ce qui est le cas jusqu'à la commutation suivante.
+
 :::
 ::::
 
@@ -137,7 +145,8 @@ $$\boxed{V_2(t) = V_{DD} - \frac{3V_{DD}}{2}\, e^{-(t - T_1)/\tau_2}, \qquad \ta
 $$\boxed{T = (\tau_1 + \tau_2)\ln 3 = (R_1 + 2R_2)\, C_1 \ln 3 = 29{,}0\ \text{ms}}, \qquad f = 34{,}5\ \text{Hz}.$$
 $V_3$ est un signal rectangulaire dissymétrique : à $V_{DD}$ pendant 2,42 ms, à 0 pendant 26,6 ms (rapport cyclique 8,3 %) ; $D_1$ sert précisément à rendre les deux phases inégales.
 
-![Oscillateur à portes CMOS : $V_3$, $V_1$ et $V_2$ après le passage de $V_c$ à $V_{DD}$ ; en tirets, $V_2$ avec des diodes de protection d'entrée supposées idéales (question 4). Reconstruite (Claude) par simulation.](../figures/ann1516-oscillateur-cmos.svg){#fig-ann1516-oscillateur}
+![Oscillateur à portes CMOS : $V_3$, $V_1$ et $V_2$ après le passage de $V_c$ à $V_{DD}$ ; en tirets, $V_2$ avec des diodes de protection d'entrée supposées idéales (question 4). Reconstruite par simulation.](../figures/ann1516-oscillateur-cmos.svg){#fig-ann1516-oscillateur}
+
 :::
 ::::
 
@@ -155,5 +164,6 @@ $V_3$ est un signal rectangulaire dissymétrique : à $V_{DD}$ pendant 2,42 ms, 
 - charge de 0 vers $V_{DD}$ jusqu'à $V_{DD}/2$ : $\tau_2 \ln 2$.
 $$\boxed{T' = (R_1 + 2R_2)\, C_1 \ln 2 = 18{,}3\ \text{ms}} \quad (f' = 54{,}6\ \text{Hz})$$
 avec des diodes idéales, soit $(R_1 + 2R_2) C_1 \ln\frac{V_{DD} + 0{,}6}{V_{DD}/2} = 21{,}3$ ms avec des diodes de seuil 0,6 V. **La période diminue** (de 29,0 ms à environ 18 à 21 ms) parce que les excursions de $V_2$ au-delà des rails, qu'il fallait « rattraper » par la charge exponentielle, sont supprimées ; elle dépend en plus du seuil des diodes de protection, donc devient moins bien maîtrisée. Le rapport cyclique ($\tau_1 / (\tau_1 + \tau_2) = 8{,}3$ %) est inchangé.
+
 :::
 ::::

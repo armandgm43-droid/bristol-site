@@ -45,10 +45,12 @@ En pratique, cette répartition serait obtenue en calculant $S_l(f) = \TF(s_l(t)
 
 ::: {.complement}
 Cette grandeur est la **densité spectrale de puissance** (DSP). Le chapitre suit le support : rappels de probabilités (@sec-rappels-probabilites), processus aléatoires, stationnarité et DSP (@sec-processus-aleatoires), signaux cyclostationnaires (@sec-cyclostationnarite), puis **formule de Bennett**, qui donne la DSP d'un signal codé en ligne (@sec-bennett), et son application à une mise en forme en porte (@sec-dsp-porte). Les exercices du TD qui portent sur ce chapitre sont regroupés en @sec-exercices-td-dsp.
+
 :::
 
 ::: {.notes}
 **Ordre du cours.** En cours, les rappels de probabilités ont été donnés au début de la partie « III Transmission en présence de bruit » [notes, f. 2 v°], et les processus aléatoires et la DSP n'ont été traités qu'après le filtre adapté (chapitre 4) [notes, f. 4 v° et f. 5 r°]. Bristol suit l'ordre du support.
+
 :::
 
 ## Rappels de probabilités {#sec-rappels-probabilites}
@@ -62,6 +64,7 @@ Une **variable aléatoire** (VA) traduit le résultat d'une expérience faisant 
 
 - Une VA **discrète** $X$ ne peut prendre sa valeur que dans un ensemble discret $\mathcal{X}$. Exemples : $\mathcal{X} = \{0, 1\}$, $\{-1, 1\}$, $\{-3, -1, 1, 3\}$, $\{1, 2, 3, 4, 5, 6\}$.
 - Une VA **continue** $X$ ne peut prendre sa valeur que dans un ensemble continu $\mathcal{X}$. Exemples : $\mathcal{X} = \mathbb{R}$, $\mathbb{C}$, $[0, 1]$.
+
 :::
 
 ### Probabilité et loi de probabilité {#sec-loi-probabilite}
@@ -75,6 +78,7 @@ Soit $X$ une VA définie sur $\mathcal{X}$ et $A$ un ensemble mesurable de $\mat
 - $P(X \in \mathcal{X}) = 1$ et $P(X \in \emptyset) = 0$ ;
 - pour deux ensembles $A$ et $B$ : $P(X \in A \cup B) = P(X \in A) + P(X \in B) - P(X \in A \cap B)$ ;
 - pour deux ensembles **disjoints** ($A \cap B = \emptyset$) : $P(X \in A \cup B) = P(X \in A) + P(X \in B)$.
+
 :::
 
 **Cas des VA discrètes.** Si $\mathcal{X} = \{x_1, x_2, \dots, x_N\}$, la loi de probabilité d'une VA discrète est entièrement déterminée par les probabilités $P(X = x_i)$ pour tous les $x_i$, $i \in [1, N]$ [poly, p. 71].
@@ -91,6 +95,7 @@ F_X(x) = P(X \leq x) .
 $$
 
 Propriétés [poly, p. 72] : $F_X(x) \in [0, 1]$ ; $F_X(-\infty) = 0$ et $F_X(+\infty) = 1$ ; si $x_1 \geq x_2$, alors $F_X(x_1) \geq F_X(x_2)$ (fonction croissante).
+
 :::
 
 ::: {#def-densite-probabilite}
@@ -107,6 +112,7 @@ Propriétés [poly, p. 72] :
 - $f_X(x) \geq 0$ ;
 - $P(x_1 \leq X \leq x_2) = \int_{x_1}^{x_2} f_X(x)\, \mathrm{d}x$ ;
 - $P(-\infty \leq X \leq +\infty) = \int_{-\infty}^{+\infty} f_X(x)\, \mathrm{d}x = 1$.
+
 :::
 
 ### Espérance {#sec-esperance}
@@ -131,6 +137,7 @@ $$
 \qquad
 \E[h(X)] = \int_{\mathbb{R}} h(x)\, f_X(x)\, \mathrm{d}x .
 $$ {#eq-esperance-fonction}
+
 :::
 
 ::: {#prp-esperance}
@@ -139,16 +146,19 @@ $$ {#eq-esperance-fonction}
 - $\E[aX + b] = a\E[X] + b$ ;
 - pour deux VA $X$ et $Y$ : $\E[X + Y] = \E[X] + \E[Y]$ ;
 - pour deux VA $X$ et $Y$ **indépendantes** : $\E[XY] = \E[X]\,\E[Y]$ [poly, p. 74].
+
 :::
 
 ::: {#exr-va-discrete-pm1}
 ## VA discrète [poly, p. 75]
 
 On considère $\mathcal{X} = \{-1, 1\}$ et une VA $X$ telle que $P(X = -1) = p$, $p \in [0, 1]$. Que vaut $P(X = 1)$ ? Que vaut $\E[X]$ ?
+
 :::
 
 ::: {.complement}
 Solution (le support ne donne pas de réponse) : $P(X = 1) = 1 - p$, car les deux probabilités somment à 1, et $\E[X] = (-1)\, p + 1 \cdot (1 - p) = 1 - 2p$. En particulier $\E[X] = 0$ pour des symboles équiprobables ($p = 1/2$).
+
 :::
 
 ::: {#exr-va-uniforme}
@@ -165,10 +175,12 @@ f_X(x) =
 $$
 
 Montrer que $\int_{-\infty}^{+\infty} f_X(x)\, \mathrm{d}x = 1$. Que vaut $\E[X]$ ?
+
 :::
 
 ::: {.complement}
 Solution (le support ne donne pas de réponse) : $\int_{-\infty}^{+\infty} f_X(x)\, \mathrm{d}x = \int_0^2 \frac{1}{2}\, \mathrm{d}x = 1$, et $\E[X] = \int_0^2 \frac{x}{2}\, \mathrm{d}x = \left[\frac{x^2}{4}\right]_0^2 = 1$, le milieu de l'intervalle.
+
 :::
 
 ### Variance {#sec-variance}
@@ -183,26 +195,30 @@ $$
 $$ {#eq-variance}
 
 L'**écart-type** est la racine carrée de la variance.
+
 :::
 
 ::: {.notes}
 Au tableau [notes, f. 2 v°], la variance est écrite $\mathrm{Var}(X) = \E[|X|^2] - \E[X]^2$, ce qui coïncide avec @eq-variance pour une VA réelle. Le moment d'ordre 2 $\E[|X|^2]$ est ensuite développé pour une VA discrète (voir le bloc ci-dessous).
+
 :::
 
 ::: {.a-verifier .tranche #av-moment-ordre-2-notes}
-**Source** [notes, f. 2 v°] : « $\E[|X|^2] = \sum_{n=0}^{N-1} h(x_0)^2\, P(X = x_0)$ » (lecture confirmée par Armand, 2026-10-07 : indice $x_0$ et terme $h(\cdot)^2$).
+**Source** [notes, f. 2 v°] : « $\E[|X|^2] = \sum_{n=0}^{N-1} h(x_0)^2\, P(X = x_0)$ » (indice $x_0$ et terme $h(\cdot)^2$).
 
 **Problème** : l'indice de sommation est $n$, mais le terme général est écrit avec $x_0$ : tel quel, chaque terme de la somme est identique. Le terme $h(x_n)^2$ donne $\E[|X|^2]$ si $h$ est l'identité (VA réelle) ; avec une fonction $h$ quelconque, il donne $\E[h(X)^2]$.
 
 **Proposition** : indice $x_n$ dans le terme général, $\sum_{n=0}^{N-1} h(x_n)^2\, P(X = x_n)$ avec $h(x) = x$, c'est-à-dire $\E[|X|^2] = \sum_{n} |x_n|^2\, P(X = x_n)$ (formule de $\E[h(X)]$ de la @def-esperance appliquée à $|x|^2$).
 
-**Décision** : proposition retenue (Armand a laissé le choix à Claude, 2026-10-07).
+**Décision** : proposition retenue[ (Armand a laissé le choix à Claude, 2026-10-07)]{.content-hidden}.
+
 :::
 
 ::: {#exr-loi-uniforme-discrete}
 ## Loi uniforme discrète [poly, p. 77]
 
-On considère qu'une transmission s'effectue en utilisant des symboles BPSK. Ces symboles sont tirés aléatoirement dans un alphabet $\{-g_0, g_0\}$. Soit $A_n$ la VA représentant l'envoi d'un symbole ; on suppose $A_n$ uniformément distribué, c'est-à-dire $P(A_n = g_0) = P(A_n = -g_0) = \frac{1}{2}$. Que vaut $\E[A_n]$ (énoncé corrigé : le support écrit $\E[X]$, bloc `av-esperance-exercice-bpsk`) ? Que vaut $\mathrm{VAR}(A_n)$ ?
+On considère qu'une transmission s'effectue en utilisant des symboles BPSK. Ces symboles sont tirés aléatoirement dans un alphabet $\{-g_0, g_0\}$. Soit $A_n$ la VA représentant l'envoi d'un symbole ; on suppose $A_n$ uniformément distribué, c'est-à-dire $P(A_n = g_0) = P(A_n = -g_0) = \frac{1}{2}$. Que vaut $\E[A_n]$ (énoncé corrigé : le support écrit $\E[X]$, voir la [correction](#av-esperance-exercice-bpsk)) ? Que vaut $\mathrm{VAR}(A_n)$ ?
+
 :::
 
 ::: {.a-verifier .tranche #av-esperance-exercice-bpsk}
@@ -212,13 +228,15 @@ On considère qu'une transmission s'effectue en utilisant des symboles BPSK. Ces
 
 **Proposition** : lire « que vaut $\E[A_n]$ ? ».
 
-**Décision** : proposition retenue (Armand a laissé le choix à Claude, 2026-10-07).
+**Décision** : proposition retenue[ (Armand a laissé le choix à Claude, 2026-10-07)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 Solution (le support ne donne pas de réponse) : $\E[A_n] = \frac{1}{2}\, g_0 + \frac{1}{2}\,(-g_0) = 0$, puis $\mathrm{VAR}(A_n) = \E[|A_n|^2] - |\E[A_n]|^2 = g_0^2 - 0 = g_0^2$.
 
 Les symboles « BPSK » (*binary phase shift keying*, chapitre 6) sont ici, en bande de base, les deux symboles antipodaux $\pm g_0$ d'une 2-PAM.
+
 :::
 
 ### Loi gaussienne {#sec-loi-gaussienne}
@@ -233,6 +251,7 @@ f_X(x) = \frac{1}{\sqrt{2\pi\sigma^2}}\, e^{-\frac{(x - \mu)^2}{2\sigma^2}} .
 $$ {#eq-densite-gaussienne}
 
 On note $X \sim \mathcal{N}(\mu, \sigma^2)$.
+
 :::
 
 ::: {#prp-loi-gaussienne}
@@ -240,7 +259,7 @@ On note $X \sim \mathcal{N}(\mu, \sigma^2)$.
 
 D'après [poly, p. 78] :
 
-- soient $X$ et $Y$ telles que $X \sim \mathcal{N}(\mu, \sigma^2)$ et $Y = aX + b$ ; alors $Y \sim \mathcal{N}(a\mu + b,\ a^2\sigma^2)$ (variance corrigée : le support écrit $b^2\sigma^2$, bloc `av-variance-affine`) ;
+- soient $X$ et $Y$ telles que $X \sim \mathcal{N}(\mu, \sigma^2)$ et $Y = aX + b$ ; alors $Y \sim \mathcal{N}(a\mu + b,\ a^2\sigma^2)$ (variance corrigée : le support écrit $b^2\sigma^2$, voir la [correction](#av-variance-affine)) ;
 - en particulier, si $X \sim \mathcal{N}(0, 1)$ et $Y = \sigma X + \mu$, alors $Y \sim \mathcal{N}(\mu, \sigma^2)$ ;
 - intervalles de confiance : $\pm\sigma \to 67\ \%$ et $\pm 3\sigma \to 99\ \%$ (valeurs arrondies, voir le complément ci-dessous).
 
@@ -251,6 +270,7 @@ $$
 $$ {#eq-fonction-phi}
 
 la fonction de répartition de la loi $\mathcal{N}(0, 1)$.
+
 :::
 
 ::: {.a-verifier .tranche #av-variance-affine}
@@ -260,17 +280,20 @@ la fonction de répartition de la loi $\mathcal{N}(0, 1)$.
 
 **Proposition** : $Y \sim \mathcal{N}(a\mu + b,\ a^2\sigma^2)$.
 
-**Décision** : correction retenue par Armand (2026-10-07).
+**Décision** : correction retenue[ par Armand (2026-10-07)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 **Valeurs exactes des intervalles.** Pour une loi gaussienne, $P(|X - \mu| \leq \sigma) = 2\Phi(1) - 1 \approx 68{,}27\ \%$ et $P(|X - \mu| \leq 3\sigma) = 2\Phi(3) - 1 \approx 99{,}73\ \%$. Les valeurs du support et des notes (67 % et 99 %) sont des arrondis par défaut ; on trouve aussi couramment 68 % et 99,7 %, valeur employée par l'énoncé du TD (« $\pm 3\sigma$, soit 99,7 % de confiance ») [td, p. 4, ex. 5, q. 12].
+
 :::
 
 ![Densité de la loi gaussienne $\mathcal{N}(\mu, \sigma^2)$ et intervalles $\mu \pm \sigma$ et $\mu \pm 3\sigma$. D'après le support [poly, p. 78] et les notes de cours [notes, f. 2 v°], redessinée. Reconstruite : les probabilités indiquées (68,3 % et 99,7 %, en gris) sont calculées ; le support et les notes donnent les valeurs arrondies 67 % et 99 %.](../figures/03-loi-gaussienne.svg){#fig-loi-gaussienne}
 
 ::: {.notes}
 Au tableau [notes, f. 2 v°], la densité gaussienne est dessinée en cloche, avec les intervalles $\pm\sigma$ (« 67 % ») et $\pm 3\sigma$ (« 99 % ») marqués sous la courbe (@fig-loi-gaussienne).
+
 :::
 
 ::: {#exr-loi-gaussienne}
@@ -281,16 +304,18 @@ Soit $Z_n$ une VA vérifiant $Z_n \sim \mathcal{N}(0, \sigma^2)$, et $R_n$ la VA
 1. Quelle est la loi de $R_n$ ?
 2. Calculer la probabilité $P(R_n < 0)$ en utilisant la fonction $\Phi$.
 3. On suppose $g_0 = 1$ et $\sigma^2 = \frac{1}{16}$ : évaluer $P(R_n < 0)$ dans ce cas.
+
 :::
 
 ::: {.notes}
 Cet exercice a été posé au tableau [notes, f. 2 v°] (« Soit $Z_n \sim \mathcal{N}(0, \sigma^2)$, $R_n = g_0 + Z_n$ ») ; les notes s'arrêtent à l'énoncé.
+
 :::
 
 ::: {.complement}
 Solution (aucune source ne la donne) :
 
-1. $R_n = 1 \cdot Z_n + g_0$ est une transformation affine de $Z_n$ avec $a = 1$, $b = g_0$ : $R_n \sim \mathcal{N}(g_0, \sigma^2)$. (Avec la formule écrite p. 78, on obtiendrait à tort la variance $g_0^2\sigma^2$ : voir `av-variance-affine`.)
+1. $R_n = 1 \cdot Z_n + g_0$ est une transformation affine de $Z_n$ avec $a = 1$, $b = g_0$ : $R_n \sim \mathcal{N}(g_0, \sigma^2)$. (Avec la formule écrite p. 78, on obtiendrait à tort la variance $g_0^2\sigma^2$ : voir la [correction](#av-variance-affine).)
 2. $\frac{R_n - g_0}{\sigma} \sim \mathcal{N}(0, 1)$, donc
    $$
    P(R_n < 0) = P\!\left(\frac{R_n - g_0}{\sigma} < -\frac{g_0}{\sigma}\right) = \Phi\!\left(-\frac{g_0}{\sigma}\right) = 1 - \Phi\!\left(\frac{g_0}{\sigma}\right).
@@ -298,6 +323,7 @@ Solution (aucune source ne la donne) :
 3. $\sigma = \frac{1}{4}$, donc $P(R_n < 0) = \Phi(-4) \approx 3{,}2 \cdot 10^{-5}$.
 
 Dans le modèle du chapitre 2, $R_n = g_0 + Z_n$ est l'échantillon reçu quand le symbole $+1$ est émis sur une chaîne bruitée ; $P(R_n < 0)$ est alors la probabilité de décider à tort $-1$ avec un seuil en 0 (chapitre 4).
+
 :::
 
 ## Processus aléatoires {#sec-processus-aleatoires}
@@ -310,6 +336,7 @@ Dans le modèle du chapitre 2, $R_n = g_0 + Z_n$ est l'échantillon reçu quand 
 Un **processus aléatoire** (PA), ou signal aléatoire, peut être considéré comme une fonction de deux paramètres : un évènement $\omega$ et un temps $t$ [poly, p. 81].
 
 C'est une VA qui dépend du temps, dont la densité de probabilité, la moyenne, la variance… peuvent varier en fonction du temps. Un PA est noté $X(\omega, t)$ (processus **à temps continu**) ou $X(\omega, k)$ (processus **à temps discret**). Par la suite, on omet la variable $\omega$ et on note $X(t)$ et $X(k)$ (ou $X_k$).
+
 :::
 
 **Remarque** : un PA peut être à valeurs discrètes ou continues, et à temps discret ou continu [poly, p. 81].
@@ -322,12 +349,14 @@ s_l(t) = \sum_{m=-\infty}^{+\infty} A_m\, h(t - m\Ts),
 $$
 
 où les $A_m$ sont les **symboles envoyés** et $h(t)$ la **réponse impulsionnelle du filtre d'émission**. C'est un signal aléatoire : chaque épreuve $\omega$ (suite de symboles tirée) en donne une réalisation différente. Avec $h(t)$ porte d'amplitude 1 sur $[0, \Ts]$ et des symboles $\pm 1$, $s_l(t)$ est **à temps continu et à valeurs discrètes** (@fig-realisations-signal-aleatoire).
+
 :::
 
 ![Deux réalisations $\omega_0$ et $\omega_1$ du signal aléatoire $s_l(t)$ (symboles $\pm 1$, filtre $h(t)$ en porte d'amplitude 1 sur $[0, \Ts]$) ; à un instant $t$ fixé, $s_l(t)$ est une variable aléatoire. D'après les notes de cours [notes, f. 4 v°], redessinée. Reconstruite : les suites de symboles sont tirées au hasard, les notes n'en donnent qu'un croquis.](../figures/03-realisations-signal-aleatoire.svg){#fig-realisations-signal-aleatoire}
 
 ::: {.complement}
 Notation : dans ce chapitre, les symboles sont notés en majuscules, $A_m$, pour souligner que ce sont des variables aléatoires (comme dans le support, p. 87) ; ce sont les $a_n$ du chapitre 2.
+
 :::
 
 ### Moyenne et fonction d'autocorrélation {#sec-moyenne-autocorrelation}
@@ -344,6 +373,7 @@ m_X(t) = \E[X(t)] = \int_{-\infty}^{+\infty} x\, f_{X(t)}(x)\, \mathrm{d}x ,
 $$
 
 où $f_{X(t)}(x)$ est la densité de probabilité à l'instant $t$ [poly, p. 82].
+
 :::
 
 ::: {#def-autocorrelation}
@@ -362,6 +392,7 @@ R_X(t, \tau) = \E\!\left[X(t)\, X^*(t - \tau)\right] .
 $$ {#eq-autocorrelation}
 
 La fonction d'autocorrélation caractérise le lien entre deux instants $t_1$ et $t_2$ d'un PA.
+
 :::
 
 Généralement, on est conduit à émettre des hypothèses sur le PA afin de simplifier les calculs de sa moyenne et de son autocorrélation : c'est l'**hypothèse de stationnarité** [poly, p. 83].
@@ -375,6 +406,7 @@ Un PA est dit **stationnaire au sens large** (SSL) si sa moyenne et sa fonction 
 
 - $m_X(t) = m_X$ (constante) ;
 - $R_X(t, \tau) = R_X(\tau)$.
+
 :::
 
 ::: {#prp-autocorrelation-stationnaire}
@@ -391,6 +423,7 @@ La **puissance moyenne** du PA est
 $$
 P_X = \E\!\left[|X(t)|^2\right] = R_X(0) .
 $$ {#eq-puissance-moyenne}
+
 :::
 
 :::: {.notes}
@@ -403,6 +436,7 @@ R_X(\tau) = \E\!\left[X(t)\, X^*(t - \tau)\right]
 = \E\!\left[X^*(u + \tau)\, X(u)\right]^*
 = R_X^*(-\tau) .
 $$
+
 :::
 ::::
 
@@ -410,6 +444,7 @@ $$
 Dernière égalité : $\E[X(u)\, X^*(u + \tau)] = \E[X(u)\, X^*(u - (-\tau))] = R_X(-\tau)$, qui ne dépend pas de $u$ par stationnarité. Pour un PA réel, la conjugaison disparaît et l'on retrouve la parité.
 
 **Maximum en 0** (non démontré dans les sources) : par l'inégalité de Cauchy-Schwarz, $|\E[X(t)\, X^*(t - \tau)]|^2 \leq \E[|X(t)|^2]\, \E[|X(t - \tau)|^2] = R_X(0)^2$.
+
 :::
 
 ### Densité spectrale de puissance {#sec-dsp}
@@ -432,10 +467,12 @@ $$
 $$
 
 pour les PA à temps discret, où $T_e$ est la période d'échantillonnage.
+
 :::
 
 ::: {.complement}
 Un PA stationnaire de puissance finie a en général une énergie infinie : c'est bien sa **puissance** (moyenne) que la DSP répartit en fréquence, comme son nom l'indique ; le mot « énergie » du support est à prendre en ce sens.
+
 :::
 
 ::: {.notes}
@@ -446,26 +483,31 @@ R_X(\tau) = \int_{-\infty}^{+\infty} \Gamma_X(f)\, e^{j2\pi f\tau}\, \mathrm{d}f
 \qquad \text{d'où} \qquad
 R_X(0) = \int_{-\infty}^{+\infty} \Gamma_X(f)\, \mathrm{d}f .
 $$ {#eq-puissance-dsp}
+
 :::
 
 ::: {.complement}
 Avec @eq-puissance-moyenne, @eq-puissance-dsp signifie que **la puissance moyenne est l'aire sous la DSP** : $P_X = \int \Gamma_X(f)\, \mathrm{d}f$. La puissance contenue dans une bande de fréquences est l'intégrale de la DSP sur cette bande (en comptant les fréquences négatives et positives).
+
 :::
 
 #### Exemple : bruit blanc gaussien {#sec-bruit-blanc}
 
 ::: {.notes}
 **Bruit blanc gaussien** [notes, f. 5 r°]. Au tableau, la DSP du bruit blanc est dessinée **constante**, de niveau $\frac{N_0}{2}$ sur toutes les fréquences. La bande $[f_p - B,\ f_p + B]$, autour d'une fréquence $f_p$, est hachurée, avec l'indication « $N_0 B$ » (aire hachurée : $\frac{N_0}{2} \times 2B$) (@fig-bruit-blanc).
+
 :::
 
 ![DSP d'un bruit blanc, constante de niveau $N_0/2$ ; bande $[f_p - B, f_p + B]$ hachurée. D'après les notes de cours [notes, f. 5 r°], redessinée. Reconstruite : la bande symétrique des fréquences négatives $[-f_p - B, -f_p + B]$ est ajoutée en pointillés gris.](../figures/03-bruit-blanc.svg){#fig-bruit-blanc}
 
 ::: {.complement}
 **Aire hachurée et puissance totale.** L'aire hachurée vaut $\frac{N_0}{2} \times 2B = N_0 B$ : c'est la puissance portée par les fréquences **positives** de la bande. La DSP d'un bruit réel étant paire, la bande symétrique $[-f_p - B, -f_p + B]$ porte la même puissance (en pointillés gris sur la @fig-bruit-blanc) : par @eq-puissance-dsp, la puissance totale d'un bruit réel filtré dans cette bande (filtre passe-bande réel) est $2 N_0 B$.
+
 :::
 
 ::: {.complement}
 Un bruit **blanc** a une DSP constante sur toutes les fréquences, donc une autocorrélation $R_X(\tau) = \frac{N_0}{2}\,\delta(\tau)$ et une puissance totale infinie : c'est un modèle idéal, utilisé à travers des bandes finies. L'adjectif **gaussien** porte sur la loi des valeurs du bruit, pas sur sa DSP. Le bruit $z_l(t)$ de la chaîne (chapitre 2) est de ce type ; il est étudié au chapitre 4.
+
 :::
 
 ### Processus cyclostationnaires {#sec-cyclostationnarite}
@@ -479,6 +521,7 @@ Un PA est dit **cyclostationnaire** (au sens large) de période $\Ts$ si ses pro
 
 - $m_X(t) = m_X(t + \Ts)$ ;
 - $R_X(t, \tau) = R_X(t + \Ts, \tau)$.
+
 :::
 
 ::: {#def-dsp-cyclostationnaire}
@@ -497,6 +540,7 @@ $$
 $$ {#eq-autocorrelation-moyennee}
 
 est l'**autocorrélation moyennée** sur une période de cyclostationnarité.
+
 :::
 
 :::: {.notes}
@@ -516,17 +560,19 @@ m_Y(t) = \E[Y(t)] = \E[X(t - \theta)] = \E_\theta\!\left[\E[X(t - \theta) \mid \
 $$
 
 Les notes s'arrêtent après ce calcul.
+
 :::
 ::::
 
 ::: {.complement}
-**Fin du calcul.** Les notes écrivent « $m_Y(t)$ périodique » (lecture confirmée par Armand) ; le calcul montre plus précisément que $m_Y$ est **constante**, ce qui est cohérent avec la stationnarité annoncée (une constante est périodique de toute période). En effet, comme $m_X$ est périodique de période $T$, l'intégrale de $m_X(t - \theta)$ sur une période ne dépend pas de $t$ :
+**Fin du calcul.** Les notes écrivent « $m_Y(t)$ périodique »[ (lecture confirmée par Armand)]{.content-hidden} ; le calcul montre plus précisément que $m_Y$ est **constante**, ce qui est cohérent avec la stationnarité annoncée (une constante est périodique de toute période). En effet, comme $m_X$ est périodique de période $T$, l'intégrale de $m_X(t - \theta)$ sur une période ne dépend pas de $t$ :
 
 $$
 m_Y = \frac{1}{T} \int_0^{T} m_X(u)\, \mathrm{d}u \quad \text{(constante).}
 $$
 
 De même, $R_Y(t, \tau) = \E[X(t - \theta)\, X^*(t - \theta - \tau)] = \frac{1}{T} \int_0^T R_X(t - \theta, \tau)\, \mathrm{d}\theta = \tilde{R}_X(\tau)$, indépendant de $t$ : $Y$ est stationnaire au sens large, et son autocorrélation est l'**autocorrélation moyennée** de $X$ (@eq-autocorrelation-moyennee, avec $T = \Ts$). Cet exemple justifie la définition @eq-dsp-cyclostationnaire : la DSP d'un PA cyclostationnaire est celle du PA stationnaire obtenu en lui appliquant un retard aléatoire uniforme sur une période, ce qui revient à oublier l'origine des temps.
+
 :::
 
 ## Filtrage et formule de Bennett {#sec-bennett}
@@ -546,6 +592,7 @@ On montre en particulier que
 $$
 \Gamma_Y(f) = |H(f)|^2\, \Gamma_X(f) .
 $$ {#eq-filtrage-dsp}
+
 :::
 
 ### Formule de Bennett {#sec-formule-bennett}
@@ -567,12 +614,14 @@ Alors [poly, p. 87] :
 $$
 \Gamma_X(f) = \frac{1}{\Ts} \sum_{m=-\infty}^{+\infty} R_A[m]\, e^{-j2\pi f m\Ts}\, |H(f)|^2 .
 $$ {#eq-bennett}
+
 :::
 
 ::: {.complement}
 **Définition de $R_A[m]$** (le support ne la donne pas p. 87) : avec la convention de @eq-autocorrelation, $R_A[m] = \E[A_n\, A^*_{n-m}]$. C'est la convention de la correction du TD [td-correction, p. 5 et 8] et des notes ; elle donne bien le signe $-$ de l'exponentielle de @eq-bennett (voir la démonstration ci-dessous). L'énoncé du TD utilise l'autre convention (voir @sec-exercices-td-dsp).
 
 **Conditions d'application** : symboles formant un processus stationnaire (au sens large) à temps discret, mis en forme au rythme $1/\Ts$ par un filtre linéaire invariant $h(t)$ ; $X(t)$ est le signal émis $s_l(t)$ de la chaîne de transmission.
+
 :::
 
 Démonstration, d'après la correction du TD [td-correction, p. 4 à 7]. Le TD note $g(t)$ le filtre de mise en forme et $s_s(t)$ le signal des symboles : on les écrit ici $h(t)$ et $s_a(t)$ (notations du cours). On suppose $h$ borné et à support borné, de sorte que les sommes ne comportent qu'un nombre fini de termes non nuls, ce qui permet d'échanger espérance et sommes [td-correction, p. 4-5].
@@ -615,14 +664,17 @@ où $R_h(\tau) = \int h(t)\, h^*(t - \tau)\, \mathrm{d}t$ est l'autocorrélation
 $$
 \Gamma_{s_l}(f) = \frac{1}{\Ts} \sum_{d} R_A[d]\, e^{-j2\pi f d\Ts}\, |H(f)|^2 .
 $$
+
 :::
 
 ::: {.notes}
 Les notes appellent $R_h(\tau)$ la « **fonction d'autocorrélation déterministe** de $h(t)$ », écrite $R_h(t) = \int h(\tau)\, h^*(\tau - t)\, \mathrm{d}\tau$ [notes, f. 4 v°] (dans le calcul du filtre adapté, chapitre 4).
+
 :::
 
 ::: {.complement}
 Notation : la correction du TD écrit cette autocorrélation $v(\tau)$ [td-correction, p. 6] ; ce n'est pas le filtre global $v(t)$ de l'énoncé du TD (le $g(t)$ du cours). Le cours Bristol la note $R_h(\tau)$, comme les notes.
+
 :::
 
 **Interprétation** [td-correction, p. 7]. La DSP de $s_l(t)$ est le produit de la DSP du signal des symboles $s_a(t)$,
@@ -641,14 +693,17 @@ Si les symboles sont **indépendants, identiquement distribués et de moyenne nu
 $$
 \Gamma_{s_l}(f) = \sigma_A^2\, \frac{|H(f)|^2}{\Ts} .
 $$ {#eq-dsp-iid-centres}
+
 :::
 
 ::: {.notes}
 Le même résultat est obtenu au tableau par un calcul direct [notes, f. 5 v°] : voir @sec-dsp-porte.
+
 :::
 
 ::: {.complement}
 **Puissance du signal émis.** Avec la définition du TD ($P_{s_l} = \bar{R}_{s_l}(0)$, [TD, exercice 2](../td/td01-transmissions-bande-de-base.qmd#exr-td-bennett), q. 8), $P_{s_l} = \tilde{R}_{s_l}(0) = \frac{1}{\Ts} \sum_d R_A[d]\, R_h(-d\Ts)$. Pour des symboles iid centrés, $P_{s_l} = \frac{\sigma_A^2}{\Ts}\, R_h(0) = \frac{\sigma_A^2 E_h}{\Ts}$, où $E_h = \int |h(t)|^2\, \mathrm{d}t$ est l'énergie du filtre de mise en forme : énergie moyenne par symbole, divisée par la durée d'un symbole.
+
 :::
 
 ## Exemple : mise en forme par une porte {#sec-dsp-porte}
@@ -657,10 +712,12 @@ Le même résultat est obtenu au tableau par un calcul direct [notes, f. 5 v°] 
 ## DSP avec un filtre porte [poly, p. 88]
 
 On considère la chaîne de transmission de la @fig-chaine-dsp. Calculer la DSP de $s_l(t)$ lorsque $h(t)$ est le filtre porte entre $0$ et $\Ts$.
+
 :::
 
 ::: {.complement}
 Le support ne précise ni l'amplitude de la porte ni la loi des symboles. Les notes [notes, f. 5 v°] et le TD [td, p. 2] prennent une porte d'amplitude 1 ; les notes supposent des symboles centrés et indépendants, de variance notée $\sigma_a^2$ (notée $\sigma_A^2$ ailleurs dans ce chapitre, @cor-bennett-iid).
+
 :::
 
 :::: {.notes}
@@ -709,6 +766,7 @@ $$
 $$
 
 avec $h(t) = \Pi_{\Ts}\!\left(t - \frac{\Ts}{2}\right)$ et la transformée de la porte $\frac{\sin(\pi f \Ts)}{\pi f}$. La DSP est dessinée en lobe principal sur $[-1/\Ts, 1/\Ts]$, avec des lobes secondaires, et la bande est notée $B = 1/\Ts$ (entourée).
+
 :::
 ::::
 
@@ -719,7 +777,8 @@ avec $h(t) = \Pi_{\Ts}\!\left(t - \frac{\Ts}{2}\right)$ et la transformée de la
 
 **Proposition** : $\Gamma_{s_l}(f) = \sigma_a^2\, \Ts \sinc^2(f\Ts)$, maximum $\sigma_a^2\Ts$ (le « $\frac{\sigma_a^2}{\Ts}$ » du dessin correspondrait à $|H(0)|^2 = 1$, c'est-à-dire à une porte d'amplitude $1/\Ts$).
 
-**Décision** : résultat de la correction du TD retenu par Armand (2026-10-07) : $\Gamma_{s_l}(f) = \sigma_a^2\, \Ts \sinc^2(f\Ts)$, maximum $\sigma_a^2\Ts$.
+**Décision** : résultat de la correction du TD retenu[ par Armand (2026-10-07)]{.content-hidden} : $\Gamma_{s_l}(f) = \sigma_a^2\, \Ts \sinc^2(f\Ts)$, maximum $\sigma_a^2\Ts$.
+
 :::
 
 ::: {.complement}
@@ -738,9 +797,10 @@ $$
 $$ {#eq-dsp-porte}
 
 La DSP s'annule aux fréquences $k/\Ts$, $k \neq 0$. Son **lobe principal** occupe $[-1/\Ts, 1/\Ts]$ : c'est la bande $B = 1/\Ts$ des notes (au sens du support $[-B, B]$ du chapitre 2), soit deux fois la bande minimale de Nyquist $\frac{1}{2\Ts}$. Les lobes secondaires décroissent lentement, en $1/f^2$.
+
 :::
 
-![DSP du signal émis avec un filtre de mise en forme en porte de durée $\Ts$ et des symboles iid centrés de variance $\sigma_A^2$ : $\Gamma_{s_l}(f) = \sigma_A^2 \Ts \sinc^2(f\Ts)$ ; lobe principal sur $[-1/\Ts, 1/\Ts]$. D'après les notes de cours [notes, f. 5 v°] et la correction du TD [td-correction, p. 9], redessinée. Axes normalisés ($f\Ts$, $\Gamma_{s_l}/(\sigma_A^2 \Ts)$), échelle linéaire ; valeur au sommet $\sigma_A^2\Ts$, celle de la correction du TD (les notes donnent $\sigma_a^2/\Ts$, bloc `av-dsp-porte-notes`).](../figures/03-dsp-porte.svg){#fig-dsp-porte}
+![DSP du signal émis avec un filtre de mise en forme en porte de durée $\Ts$ et des symboles iid centrés de variance $\sigma_A^2$ : $\Gamma_{s_l}(f) = \sigma_A^2 \Ts \sinc^2(f\Ts)$ ; lobe principal sur $[-1/\Ts, 1/\Ts]$. D'après les notes de cours [notes, f. 5 v°] et la correction du TD [td-correction, p. 9], redessinée. Axes normalisés ($f\Ts$, $\Gamma_{s_l}/(\sigma_A^2 \Ts)$), échelle linéaire ; valeur au sommet $\sigma_A^2\Ts$, celle de la correction du TD (les notes donnent $\sigma_a^2/\Ts$, voir la [correction](#av-dsp-porte-notes)).](../figures/03-dsp-porte.svg){#fig-dsp-porte}
 
 ::: {.a-verifier .tranche #av-phase-tf-porte-td}
 **Source** [td-correction, p. 8] : « $G(f) = e^{j\pi T_s f}\, \mathcal{F}(\Pi_{T_s}(t)) = e^{j\pi T_s f}\, T_s \sinc(T_s f)$ » pour $g(t) = \Pi_{T_s}(t - T_s/2)$.
@@ -749,7 +809,8 @@ La DSP s'annule aux fréquences $k/\Ts$, $k \neq 0$. Son **lobe principal** occu
 
 **Proposition** : $H(f) = e^{-j\pi f\Ts}\, \Ts \sinc(f\Ts)$.
 
-**Décision** : convention de la TF de la matière, $e^{-j2\pi ft}$, retenue par Armand (2026-10-07, fiche matière) ; le signe de la correction du TD est corrigé en conséquence.
+**Décision** : convention de la TF de la matière, $e^{-j2\pi ft}$, retenue[ par Armand (2026-10-07, fiche matière)]{.content-hidden} ; le signe de la correction du TD est corrigé en conséquence.
+
 :::
 
 ## Exercices du TD {#sec-exercices-td-dsp}
@@ -776,5 +837,5 @@ Origine : support officiel, sauf mention *(notes)*, *(TD)* ou *(complément)*.
 - **Filtrage** : $\Gamma_Y(f) = |H(f)|^2\, \Gamma_X(f)$ ; le filtrage conserve stationnarité et cyclostationnarité (@prp-filtrage-processus, @eq-filtrage-dsp).
 - **Formule de Bennett** : si les symboles $A_m$ forment un processus **stationnaire** à temps discret, $X(t) = \sum_m A_m h(t - m\Ts)$ est **cyclostationnaire** de période $\Ts$ et $\Gamma_X(f) = \frac{|H(f)|^2}{\Ts} \sum_m R_A[m]\, e^{-j2\pi f m\Ts}$, avec $R_A[m] = \E[A_n A^*_{n-m}]$ (@thm-bennett) ; démonstration *(TD)*.
 - **Symboles iid centrés** : $\Gamma_{s_l}(f) = \sigma_A^2\, |H(f)|^2 / \Ts$ (@cor-bennett-iid) *(TD, notes)* ; la DSP a la forme de $|H(f)|^2$ : le filtre de mise en forme fixe la bande occupée *(TD)*.
-- **Porte de durée $\Ts$** : $\Gamma_{s_l}(f) = \sigma_A^2 \Ts \sinc^2(f\Ts)$, avec $\sinc(x) = \frac{\sin \pi x}{\pi x}$ ; lobe principal $[-1/\Ts, 1/\Ts]$, soit $B = 1/\Ts$ (@eq-dsp-porte) *(notes, TD ; sommet $\sigma_A^2\Ts$ d'après la correction du TD, les notes écrivent $\sigma_a^2/\Ts$ : `av-dsp-porte-notes`)*.
+- **Porte de durée $\Ts$** : $\Gamma_{s_l}(f) = \sigma_A^2 \Ts \sinc^2(f\Ts)$, avec $\sinc(x) = \frac{\sin \pi x}{\pi x}$ ; lobe principal $[-1/\Ts, 1/\Ts]$, soit $B = 1/\Ts$ (@eq-dsp-porte) *(notes, TD ; sommet $\sigma_A^2\Ts$ d'après la correction du TD, les notes écrivent $\sigma_a^2/\Ts$ : [correction](#av-dsp-porte-notes))*.
 - **Symboles non centrés** (OOK) : la moyenne $m_A$ crée des raies dans la DSP ; avec une porte, $\Gamma_{s_l}(f) = \frac{\Ts}{4}\sinc^2(f\Ts) + \frac{1}{4}\delta(f)$ ([TD, exercice 2, q. 11](../td/td01-transmissions-bande-de-base.qmd#exr-td-dsp-ook)) *(complément)*.

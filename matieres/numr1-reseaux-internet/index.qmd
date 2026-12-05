@@ -20,7 +20,10 @@ number-sections: false
 
 ## Chapitres
 
+::: {.content-hidden}
 Plan établi le 21 novembre 2026 d'après la structure des diapositives (parties 2 à 10 du support), validation déléguée par Armand. Les pages de titre, de plan, de conclusion et la synthèse du cours (présente à l'identique dans les deux parties) sont fusionnées dans les chapitres.
+
+:::
 
 | N° | Chapitre | Contenu | Statut |
 |---|---|---|---|
@@ -32,7 +35,12 @@ Plan établi le 21 novembre 2026 d'après la structure des diapositives (parties
 | 6 | [L'architecture client/serveur et les sockets](cours/06-architecture-client-serveur.qmd) | modèle, middleware, clients, serveurs itératifs et parallèles, POP3, HTTP, TLS ; sockets UDP et TCP (partie 2, p. 2-60) | [Flashcards générées]{.statut .flashcards} |
 | 7 | [Programmation réseau en C : processus et API sockets](cours/07-api-sockets-c.qmd) | `fork()`, descripteurs de fichier, `sockaddr_in`, `socket`, `bind`, `listen`, `accept`, `connect`, `sendto`/`recvfrom`, ordre des octets ; exemples complets (partie 2, p. 61-104) | [Flashcards générées]{.statut .flashcards} |
 
+Le TP sockets n'a pas de page propre ; il est cité au chapitre 7 (et au chapitre 6 pour HTTP). **116 flashcards**, paquet « NUMR1 ».
+
+::: {.content-hidden}
 Les sept chapitres ont été rédigés, vérifiés et validés le 21 novembre 2026 (validation déléguée par Armand) : **16 blocs *À vérifier***, tous tranchés (sigles, plages d'adresses, format ARP, numéro de séquence TCP, prototypes C…). Aucune note d'Armand : les deux pages de notes d'un ancien élève (2023) sont reprises au chapitre 1 en *Notes externes*. **116 flashcards** (17, 9, 16, 23, 20, 15 et 16 par chapitre), paquet « NUMR1 » de l'application de révision (généré par `scripts/flashcards.py`). Le TP sockets n'a pas de page propre ; il est cité au chapitre 7 (et au chapitre 6 pour HTTP).
+
+:::
 
 ## Table des notations
 
@@ -72,11 +80,17 @@ Le cours ne comporte presque pas de formules : la table recense les notations et
 ## Conventions de la matière
 
 - **Numéros de page** cités : pages du PDF. Les deux parties du support ont chacune leur numérotation (`tcpip-1`, `tcpip-2`).
+
+::: {.content-hidden}
 - **Sources** : la version de référence de la partie 1 est la v2.3 ; l'ancienne version (v2.2) est identique pour les p. 1-230 (sauf la p. 4), et sa fin (architecture client/serveur et *sockets* par P. Kadionik) est remplacée par la partie 2 : elle n'est pas citée.
+
+:::
+
 - **Tailles** : en octets dans les formats de trame et de paquet, en bits dans les schémas d'en-tête (mots de 32 bits, bit 0 à gauche, comme dans le support).
 - **Code** : le C du support (style K&R, `gethostbyname`, `bcopy`) est reproduit tel quel en blocs ```c ; les défauts relevés sont signalés en *Complément* ou en bloc *À vérifier*.
 - Pas de transformée de Fourier ni de convention mathématique particulière dans cette matière.
 
+::: {.content-hidden}
 ## Sources
 
 Inventaire complet : `analyses/inventaire-sources.md` (non publié). Sources brutes dans `sources/numr1/` (hors dépôt). Rapports d'analyse : `analyses/0N-*.md` ; compte rendu de la session du 21 novembre 2026 : `analyses/session-2026-11-21.md`.
@@ -91,10 +105,17 @@ Inventaire complet : `analyses/inventaire-sources.md` (non publié). Sources bru
 
 La nature `externe` désigne des documents qui ne viennent ni des enseignants ni d'Armand (notes et corrigés manuscrits d'un ancien élève, promotion 2023). Dans les chapitres, leur contenu est en bloc *Notes externes* (`conventions.md` § 5.1).
 
+:::
+
+## Bibliographie
+
 **Bibliographie du support** [tcpip-1, p. 247-248] : documents de formation réseaux du CNRS (Jean-Paul Gautier et Bernard Tuy) ; G. Pujolle, *Les réseaux* (Eyrolles) ; A. Tanenbaum, *Réseaux* (Pearson) ; J.-M. Rifflet, *UNIX. Programmation et communication* (McGraw-Hill) ; M. Gabassi et B. Dupouy, *L'informatique répartie sous UNIX* (Eyrolles) ; C. Blaess, *Programmation système en C sous Linux : signaux, processus, threads, IPC et sockets* (Eyrolles).
 
+::: {.content-hidden}
 ## Remarques
 
 - Un paquet de cartes hérité existe déjà pour cette matière : `reseaux.json` (225 cartes, préfixe `res-`, généré avant la méthode Bristol). Question ouverte 6 : le migrer ou le garder tel quel. Les nouvelles cartes (préfixe `numr1-`) forment le paquet distinct `numr1.json` ; le paquet hérité n'a pas été modifié.
 - Les programmes personnels du TP sockets sont rangés à part dans `sources/numr1/travaux/` (non publiés, non utilisés dans les chapitres).
 - Erreurs connues du support : voir les blocs tranchés de chaque chapitre (liste dans `analyses/session-2026-11-21.md`).
+
+:::

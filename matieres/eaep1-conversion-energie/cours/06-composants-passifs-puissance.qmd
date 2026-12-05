@@ -54,6 +54,7 @@ Condensateurs et inductances occupent une grande part du volume et du prix d'une
 
 ::: {.complement}
 Le filtre LC à vide atténue en $1/(LC\omega^2)$ au-delà de $\omega_0 = 1/\sqrt{LC}$ ; pour garder la même atténuation de la composante à $F$, on peut réduire $LC$ comme $1/F^2$ quand $F$ augmente : c'est la même loi que l'ondulation du buck, $\Delta U_s = \frac{\alpha(1-\alpha)U_e}{8LCF^2}$ ([chapitre 2](02-convertisseurs-dc-dc-non-isoles.qmd#eq-buck-delta-u)).
+
 :::
 
 ## Condensateurs de puissance {#sec-condensateurs}
@@ -76,6 +77,7 @@ où $E_d$ est le champ disruptif (claquage) et $S\,e$ le volume de diélectrique
 
 ::: {.complement}
 @eq-energie-condensateur s'obtient avec $U_{max} = E_d\,e$ : $\frac12\,\varepsilon\frac{S}{e}(E_d e)^2 = \frac12\varepsilon E_d^2\,Se$. L'énergie maximale volumique ne dépend que du diélectrique ($\varepsilon_r E_d^2$).
+
 :::
 
 ### Modèle et comportement en fréquence {#sec-condensateur-modele}
@@ -92,6 +94,7 @@ Au-dessous de $F_0$ le composant est capacitif, au-dessus il est **inductif** ; 
 
 ::: {.complement}
 Vérification sur le tableau du bureau d'études [be, p. 2] : $\frac{1}{2\pi\sqrt{4\ \text{nH} \times 270\ \mu\text{F}}} = 153$ kHz, $\frac{1}{2\pi\sqrt{5\ \text{nH} \times 1500\ \mu\text{F}}} = 58$ kHz, $\frac{1}{2\pi\sqrt{1{,}9\ \text{nH} \times 1\ \mu\text{F}}} = 3{,}65$ MHz. À la fréquence de découpage de 200 kHz du BE, l'électrolytique de 270 µF a $|Z_C| \approx 3$ mΩ, négligeable devant son ESR de 120 mΩ : **l'ondulation de sortie est fixée par l'ESR** ($\Delta U \approx ESR\cdot\Delta I_L$), pas par $C$ comme dans [l'équation de l'ondulation du buck](02-convertisseurs-dc-dc-non-isoles.qmd#eq-buck-delta-u) ; c'est pourquoi on met plusieurs condensateurs en parallèle (cas 3 et 4 du BE).
+
 :::
 
 ### Technologies {#sec-technologies-condensateurs}
@@ -135,6 +138,7 @@ $$ {#eq-energie-inductance}
 
 ::: {.complement}
 Dans un circuit avec entrefer d'épaisseur $e$ et de longueur magnétique $l_e$, $\mathcal{R} = \frac{1}{\mu_0 A_e}\left(e + \frac{l_e - e}{\mu_r}\right) \approx \frac{e}{\mu_0 A_e}$ si $\mu_r$ est grand : presque toute l'énergie $\frac{B^2}{2\mu_0}A_e e$ est stockée dans l'entrefer.
+
 :::
 
 ### Transformateur {#sec-transformateur}
@@ -143,6 +147,7 @@ Dans un circuit avec entrefer d'épaisseur $e$ et de longueur magnétique $l_e$,
 
 ::: {.complement}
 Le *flyback* ([chapitre 2](02-convertisseurs-dc-dc-non-isoles.qmd#sec-flyback)) est un cas de stockage volontaire : ce sont des inductances couplées (avec entrefer) et non un transformateur parfait.
+
 :::
 
 ### Inductances à air {#sec-inductances-air}
@@ -158,6 +163,7 @@ Pas de saturation, mais **beaucoup de volume et de rayonnement**.
 
 ::: {.complement}
 Le support ne précise pas les unités. Ces formules (de type Wheeler) donnent $L$ en µH avec les longueurs en **cm** ; en pouces, les coefficients usuels sont 1 au lieu de 0,1 pour un solénoïde ($L = \frac{r^2 n^2}{9r + 10l}$, $r$ rayon en pouces), d'où la prudence sur ce point.
+
 :::
 
 **Caractérisation** d'une inductance à air : module de l'impédance et phase en fonction de la fréquence ; modèle électrique équivalent de type B (analyseur HP4194A, E4990A) avec pertes globalisées : **effet de peau et effet de proximité en HF** ; une résonance avec la capacité parasite entre spires limite l'usage en haute fréquence [cours, p. 123].
@@ -189,7 +195,8 @@ avec $k_w$ le coefficient de remplissage en cuivre de la fenêtre bobinable (sec
 
 **Proposition** : « induction maximale limitée par les pertes fer ou la saturation ».
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 **Procédure simplifiée** [cours, p. 128-131] :
@@ -206,7 +213,8 @@ avec $k_w$ le coefficient de remplissage en cuivre de la fenêtre bobinable (sec
 
 **Proposition** : $A_L = \frac{L}{n^2} = \frac{1}{\mathcal{R}}$ (perméance), d'où $n = \sqrt{L/A_L}$.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ## Exercices du TD {#sec-exercices-td-ch06}
@@ -215,17 +223,24 @@ avec $k_w$ le coefficient de remplissage en cuivre de la fenêtre bobinable (sec
 ## Dimensionnement d'une inductance (TD, exercice 2)
 
 [td, p. 15-20] Réaliser $L = 80$ µH parcourue par un courant triangulaire entre 40 et 50 A, de période 10 µs. Noyaux 3F3 ($\mu_r = 1800$, $B_{sat} = 0{,}4$ T à 25 °C) E20/10/5, E42/21/15, E65/32/27. (1) Choix du circuit, nombre de spires, entrefer ; (2) fil de 3,88 mm de diamètre extérieur, section 11,28 mm² : bobinage réalisable, $R_{DC}$ ($\rho = 1{,}8 \cdot 10^{-8}$ Ω·m) ; (3) $R_{AC}$ à 100 kHz, en assimilant la composante alternative à une sinusoïde de même amplitude ; épaisseur de peau $\delta = 70\,f^{-0{,}5}$ mm ; (4) pertes cuivre ; (5) pertes ferrite.
+
+:::
+
+::: {.content-hidden}
+Solution rédigée par Claude (pas de corrigé), vérifiée par le calcul.
+
 :::
 
 :::: {.complement}
 ::: {.solution}
-Solution rédigée par Claude (pas de corrigé), vérifiée par le calcul ; les lectures d'abaques et la longueur moyenne de spire sont des estimations.
+Les lectures d'abaques et la longueur moyenne de spire sont des estimations.
 
 1. $L I_{max}^2 = 80\ \mu\text{H} \times 50^2 = 0{,}2$ J. L'abaque d'énergie stockable (annexe 4) ne dépasse pas ≈ 0,1-0,2 J pour E65/32/27 avec un entrefer de quelques mm : **seul le E65/32/27** convient. Contrôle par le calcul avec $B_{max} = B_{sat} = 0{,}4$ T à $I_{max}$ : $n A_e B_{max} = L I_{max}$ donne $n = \frac{80 \cdot 10^{-6}\times 50}{540 \cdot 10^{-6}\times 0{,}4} = 18{,}5$, soit **19 spires** ; entrefer total $e \approx \frac{\mu_0 n^2 A_e}{L} = \frac{\mu_0 L I_{max}^2}{B_{max}^2 A_e} \approx 2{,}9$ mm (@eq-nombre-spires avec $l_e = 147$ mm donne $n = 18{,}8$). Les mêmes calculs donnent 56 spires et 8,8 mm pour E42/21/15, 320 spires et 50 mm pour E20/10/5 : irréalisables.
 2. Fenêtre : 19 spires de 3,88 mm tiennent en deux couches (≈ 10 spires par couche sur la largeur de carcasse d'environ 39 mm, annexe 3) : réalisable. Avec une longueur moyenne de spire estimée à 150 mm : $R_{DC} = \rho\frac{n\,l_w}{S} = 1{,}8 \cdot 10^{-8} \times \frac{19 \times 0{,}15}{11{,}28 \cdot 10^{-6}} \approx 4{,}5$ mΩ.
 3. $f = 1/10\ \mu\text{s} = 100$ kHz ; $\delta = 70/\sqrt{10^5} = 0{,}22$ mm. Fil de cuivre de diamètre $d = \sqrt{4 \times 11{,}28/\pi} = 3{,}79$ mm : le courant alternatif n'utilise qu'une couronne de section $\pi[r^2 - (r - \delta)^2] \approx 2{,}48$ mm², donc $R_{AC} \approx R_{DC}\times\frac{11{,}28}{2{,}48} \approx 4{,}5\,R_{DC} \approx 21$ mΩ.
 4. Composante continue 45 A ; composante alternative d'amplitude 5 A, soit 3,54 A efficaces : $P_{cu} = R_{DC}\,45^2 + R_{AC}\,3{,}54^2 \approx 9{,}2 + 0{,}26 \approx 9{,}5$ W, dominées par la composante continue.
 5. Induction alternative crête : $\hat B = B_{max}\times\frac{5}{50} = 40$ mT à 100 kHz ; les pertes volumiques se lisent sur l'annexe 5 (3F3, 100 °C) et se multiplient par $V_e = 79\,000$ mm³ ; avec une lecture de l'ordre de 10 kW/m³ (mW/cm³), on obtient environ 1 W. Commentaire : les pertes cuivre dominent, car l'ondulation est faible devant le courant continu ; on pourrait réduire $n$ et donc $R_{DC}$ en acceptant un noyau plus gros.
+
 :::
 ::::
 

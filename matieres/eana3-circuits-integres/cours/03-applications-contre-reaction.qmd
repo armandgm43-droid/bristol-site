@@ -54,12 +54,21 @@ Bristol y rattache aussi les TD qui appliquent la théorie des chapitres 1 et 2 
 4. appliquer les résultats du [tableau de synthèse](02-amplificateurs-contre-reaction.qmd#sec-synthese-cr) : fonction de transfert $\frac{A}{1 + A\beta_F} \approx \frac{1}{\beta_F}$, impédances multipliées ou divisées par $1 + A\beta_F$ ;
 5. vérifier le signe du gain de boucle ($A\beta_F > 0$ : contre-réaction ; $A\beta_F < 0$ : réaction positive) et les unités ($A\beta_F$ sans dimension).
 
+:::
+
+::: {.content-hidden}
 Les solutions marquées *Complément* n'ont pas de corrigé dans les sources : elles sont proposées par Claude et restent sans corrigé officiel (chapitre validé le 2026-10-14, décisions déléguées par Armand).
+
 :::
 
 ## Adaptation d'impédance par dégénérescence inductive (exercice guidé) {#sec-degenerescence-inductive}
 
-Exercice guidé du cours 8 [support, p. 6-7] (fichier séparé identique : `support/cours08-degenerescence-inductive.pdf`). Aucune note de cours ne porte sur cette séance ; les solutions viennent d'un corrigé manuscrit externe du sujet de 2016-2017 [annale-2016-2017], qui s'arrête à la question 8.
+Exercice guidé du cours 8 [support, p. 6-7], tombé au [partiel 2016-2017](../annales/2016-2017-partiel-contre-reaction.qmd).
+
+::: {.content-hidden}
+Fichier séparé identique : `support/cours08-degenerescence-inductive.pdf`. Aucune note de cours ne porte sur cette séance ; les solutions viennent d'un corrigé manuscrit externe du sujet de 2016-2017 [annale-2016-2017], qui s'arrête à la question 8.
+
+:::
 
 ![Amplificateur faible bruit (LNA) à dégénérescence inductive (a) et son schéma équivalent aux petites variations découpé en quadripôles (b). (a) D'après le support [support, p. 6, figure 1], redessiné. (b) D'après le corrigé externe [annale-2016-2017, p. 1], redessiné.](../figures/03-lna-degenerescence.svg){#fig-lna-degenerescence}
 
@@ -89,6 +98,7 @@ Dans un récepteur de radiocommunication pour téléphone mobile GSM à 900 MHz,
 
 9. Expliciter le gain global du montage ($V_o/V_i$) à l'aide des propriétés de la contre-réaction identifiée à la question 2, des expressions de $A$ et $\beta_F$ établies précédemment, et de la relation entre $V_o$, $i_o$ et $R_L$.
 10. Ce gain est purement imaginaire, ce qui traduit un déphasage constant entre l'entrée et la sortie, induit par $C_{GS}$. Calculer le module de ce gain lorsque $R_L = 700\ \Omega$, dans les conditions de la question 8.
+
 :::
 
 :::: {.solution}
@@ -112,6 +122,7 @@ Corrigé externe [annale-2016-2017, p. 1-2] :
    $$
    L = \sqrt{\frac{Z_i}{g_m}}\,\frac{1}{\omega_0}, \qquad L = 12{,}5\ \mathrm{nH} .
    $$ {#eq-inductance-lna}
+
 :::
 ::::
 
@@ -122,7 +133,8 @@ Corrigé externe [annale-2016-2017, p. 1-2] :
 
 **Proposition** : $f = 900$ MHz, $\omega_0 = 2\pi \times 900 \cdot 10^6 \approx 5{,}65 \cdot 10^9$ rad/s ; $L = \frac{\sqrt{50/0{,}01}}{5{,}65 \cdot 10^9} = \frac{70{,}7}{5{,}65 \cdot 10^9} \approx 12{,}5$ nH (écrit ainsi dans @eq-inductance-lna).
 
-**Décision** : proposition retenue (Armand a délégué la décision ; calcul vérifié par Claude), 2026-10-14.
+**Décision** : proposition retenue[ (Armand a délégué la décision ; calcul vérifié par Claude), 2026-10-14]{.content-hidden}.
+
 :::
 
 ::: {.complement}
@@ -135,11 +147,17 @@ Corrigé externe [annale-2016-2017, p. 1-2] :
 10. Avec $L\omega_0 = \sqrt{Z_i/g_m} = \sqrt{50/0{,}01} \approx 70{,}7\ \Omega$ : $\left|\frac{V_o}{V_i}\right| = \frac{700}{70{,}7} \approx 9{,}9$, soit environ 20 dB.
 
 **Remarques.** La partie réelle $g_m L/C_{gs}$ de $Z_i$ ne dissipe aucune puissance dans une résistance : elle naît de la contre-réaction. C'est ce qui permet d'adapter le LNA à 50 Ω sans ajouter le bruit thermique d'une résistance physique. $g_m/C_{gs}$ est la pulsation de transition $\omega_T$ du transistor : $Z_i = \omega_T L$.
+
 :::
 
 ## Bandgap de Widlar (exercice guidé) {#sec-bandgap-widlar}
 
-Exercice guidé du cours 11 [support, p. 8-10] (fichier séparé identique : `support/cours11-bandgap-widlar.pdf`). Le chapitre 5 étudie les références de tension du point de vue de leur stabilité en température ; ici, l'accent est mis sur la contre-réaction.
+::: {.content-hidden}
+Fichier séparé identique : `support/cours11-bandgap-widlar.pdf`.
+
+:::
+
+Exercice guidé du cours 11 [support, p. 8-10]. Le chapitre 5 étudie les références de tension du point de vue de leur stabilité en température ; ici, l'accent est mis sur la contre-réaction.
 
 ![Référence de tension bandgap étudiée dans l'exercice. D'après le support [support, p. 8, figure 1], redessiné.](../figures/03-bandgap-widlar.svg){#fig-bandgap-widlar}
 
@@ -172,6 +190,7 @@ Une contre-réaction peut être identifiée dans ce circuit ; l'énoncé redessi
 9. On observera que le bloc $A$ est composé de 2 structures caractéristiques des montages bipolaires. Les identifier et indiquer le gain en tension de ce montage. En déduire $A$.
 10. En identifiant $i_o$ un courant de sortie du montage et $i_{fb}$ un courant de contre-réaction, calculer $\beta_F$.
 11. En déduire l'impédance de sortie. Commenter suivant la fonctionnalité du circuit proposée en 6.
+
 :::
 
 :::: {.solution}
@@ -200,6 +219,7 @@ Notes de 2023 [notes-2023-c11, p. 1-2] :
 9. $A = -g_m R_3$ : émetteur commun ($Q_{err}$) suivi d'un collecteur commun ($Q_{out}$).
 10. $\beta_F = \frac{1}{R_2}$.
 11. $Z_o = \frac{Z_s}{1 + A_{OL}} = \frac{1/g_m}{1 - \frac{1}{R_2} g_m R_3}$ ; les notes concluent : « $R_3$ proche de $R_2$ ⇒ $Z_o \approx \frac{1}{g_m}$ » et « $R_3 > R_2$ ⇒ $Z_o = -\frac{1}{g_m^2 R_3/R_2}$ » (voir le bloc ci-dessous).
+
 :::
 ::::
 
@@ -218,7 +238,8 @@ Z_o = \frac{Z_s}{1 + A\beta_F} \approx \frac{1/g_m}{1 + \beta R_3/R_2},
 $$
 très faible : la sortie se comporte comme une source de tension, ce qu'on attend d'une référence de tension (question 6).
 
-**Décision** : proposition retenue (Armand a délégué la décision ; calcul vérifié par Claude), 2026-10-14.
+**Décision** : proposition retenue[ (Armand a délégué la décision ; calcul vérifié par Claude), 2026-10-14]{.content-hidden}.
+
 :::
 
 ::: {.complement}
@@ -228,10 +249,12 @@ très faible : la sortie se comporte comme une source de tension, ce qu'on atten
 - Question 5 : les deux résistances $R_2$ ont la même tension à leurs bornes (question 7) : l'une va de $V_{ref}$ au collecteur de $Q_1$, au potentiel $V_{be_1}$ (diode), l'autre de $V_{ref}$ au collecteur de $Q_2$, au potentiel $V_{be_{err}}$ imposé par $Q_{err}$. Donc $I_1 = I_2 = \frac{\Delta V_{be}}{R_1}$, et $V_{ref} = R_2 I_1 + V_{be_1} = \frac{R_2}{R_1}\Delta V_{be} + V_{be}$, avec $V_{be} = V_{be_1} = V_{be_{err}}$ quand la boucle est à l'équilibre ; les notes écrivent les deux formes.
 - Question 6 : on obtient @eq-derivee-vref-widlar en remarquant que le terme entre parenthèses vaut $V_{ref} - V_{BG}$ d'après @eq-vref-widlar. La valeur 1,26 V est la tension de bande interdite du silicium extrapolée à 0 K (d'où le nom *bandgap*).
 - Question 7 : $Q_{err}$ est l'amplificateur d'erreur de la boucle : il ajuste la base de $Q_{out}$, donc $V_{ref}$, jusqu'à ce que les deux collecteurs soient au même potentiel ($V_{be}$).
+
 :::
 
 ::: {.notes-externes}
 Le corrigé externe du même auteur reprend les questions 1, 2, 4 et 5 [corr-2023-recueil, p. 11] avec deux erreurs (dénominateur $N I_S$ dans $V_{be_1}$, terme $V_{be_1}$ perdu à la question 5) ; il n'est pas repris ici.
+
 :::
 
 ### Stabilité et compensation {#sec-stabilite-compensation}
@@ -251,7 +274,7 @@ Les TD rattachés à ce chapitre sont corrigés question par question dans leurs
 
 - **Méthode** : schéma petits signaux → grandeur prélevée et mode de réinjection → découpage $A$/$\beta_F$ → formules du chapitre 2 ; vérifier le signe et les unités de $A\beta_F$ *(complément)*.
 - **Dégénérescence inductive** (LNA) : contre-réaction courant-série, $A = g_m$, $\beta_F = jL\omega - \frac{\omega^2 LC_{gs}}{g_m}$ ; $Z_i = \frac{1}{jC_{gs}\omega}(1 - \omega^2 LC_{gs}) + \frac{g_m L}{C_{gs}}$ (@eq-impedance-entree-lna), purement résistive à $\omega_0 = 1/\sqrt{LC_{gs}}$, où elle vaut $\frac{g_m L}{C_{gs}}$ ; $L = \sqrt{Z_i/g_m}/\omega_0$ (@eq-inductance-lna) *(corrigé externe ; partie 3 : complément)*.
-- **Bandgap de Widlar** : $\Delta V_{be} = V_T \ln N$ (PTAT, @eq-delta-vbe-widlar) ; $V_{ref} = \frac{R_2}{R_1}\Delta V_{be} + V_{be}$ (@eq-vref-widlar) ; $\frac{\mathrm{d}V_{ref}}{\mathrm{d}T} = \frac{V_{ref} - V_{BG}}{T}$ (@eq-derivee-vref-widlar), nulle pour $V_{ref} = V_{BG} = 1{,}26$ V ; contre-réaction tension-parallèle qui rend l'impédance de sortie très faible *(notes externes ; identification de $A$ et $\beta_F$ corrigée : bloc tranché `av-widlar-contre-reaction`)*.
+- **Bandgap de Widlar** : $\Delta V_{be} = V_T \ln N$ (PTAT, @eq-delta-vbe-widlar) ; $V_{ref} = \frac{R_2}{R_1}\Delta V_{be} + V_{be}$ (@eq-vref-widlar) ; $\frac{\mathrm{d}V_{ref}}{\mathrm{d}T} = \frac{V_{ref} - V_{BG}}{T}$ (@eq-derivee-vref-widlar), nulle pour $V_{ref} = V_{BG} = 1{,}26$ V ; contre-réaction tension-parallèle qui rend l'impédance de sortie très faible *(notes externes ; identification de $A$ et $\beta_F$ corrigée : voir la [correction](#av-widlar-contre-reaction))*.
 - **Dual-$V_T$** : $I_1 = \frac{V_{T_1} - V_{T_2}}{R}$, insensible à un décalage commun des tensions de seuil (irradiation) *(complément)*.
 - **Sens d'une boucle** : vérifier que la grandeur ramenée suit l'entrée ; sinon, échanger les bornes $+$ et $-$ de l'amplificateur (TD 3) *(complément)*.
-- **Régulateur LDO** : tension-série, $\beta_F = \frac{R_1}{R_1 + R_2}$, $V_{out} = V_{ref}(1 + R_2/R_1)$ ; un gain de boucle faible rejette mal les variations de l'alimentation ; une capacité de sortie ajoute un pôle et un risque d'instabilité *(complément ; gain de boucle recopié à tort : bloc ouvert `av-vdd-gain-recopie`, TD « VDD is not your BFF »)*.
+- **Régulateur LDO** : tension-série, $\beta_F = \frac{R_1}{R_1 + R_2}$, $V_{out} = V_{ref}(1 + R_2/R_1)$ ; un gain de boucle faible rejette mal les variations de l'alimentation ; une capacité de sortie ajoute un pôle et un risque d'instabilité *(complément ; gain de boucle recopié à tort : voir la [correction](../td/td-add-vdd-is-not-your-bff.qmd#av-vdd-gain-recopie), TD « VDD is not your BFF »)*.

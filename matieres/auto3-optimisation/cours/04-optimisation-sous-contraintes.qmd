@@ -18,8 +18,9 @@ sources:
 
 Ce chapitre traite le problème général du [chapitre 1](01-introduction-rappels.qmd#eq-probleme-general), avec des contraintes d'égalité, d'inégalité, puis les deux à la fois. L'idée directrice est géométrique : en un minimum sous contraintes, il n'existe plus de direction qui fasse décroître $J$ tout en respectant les contraintes ; cela se traduit par une relation entre le gradient de $J$ et les gradients des contraintes, formalisée par les **multiplicateurs de Lagrange** et les **conditions de Karush-Kuhn-Tucker (KKT)**.
 
-::: {.complement}
+::: {.content-hidden}
 **Sources.** Ce chapitre ne s'appuie que sur le support 2026-2027 [slides] : la version française antérieure ne contient pas la partie sur les contraintes (le fichier `cours-3-4` s'arrête aux algorithmes de descente). Les exemples du support sont résolus dans des blocs *Complément* (calculs de Claude, vérifiés).
+
 :::
 
 ## Contraintes d'égalité {#sec-contraintes-egalite}
@@ -36,6 +37,7 @@ avec $x \in \mathbb{R}^n$ la variable d'optimisation, $J : \mathbb{R}^n \to \mat
 $J(x) = x_1 + x_2$ et $g_1(x) = x_1^2 + x_2^2 - 2$, avec $x = [x_1, x_2]^T$ [slides, p. 111]. L'ensemble admissible est le cercle de centre $0$ et de rayon $\sqrt{2}$ ; les courbes de niveau de $J$ sont des droites parallèles.
 
 Objectif : partant d'un point admissible $x_0$, trouver une **direction de descente** $\delta x$ telle que $g_1(x_0 + \delta x) = 0$ et $J(x_0 + \delta x) < J(x_0)$.
+
 :::
 
 ### Direction de descente
@@ -44,12 +46,14 @@ Objectif : partant d'un point admissible $x_0$, trouver une **direction de desce
 ## Direction de descente
 
 Un vecteur $\delta x_k$ est une **direction de descente** s'il existe $\alpha > 0$ tel que, pour tout $\alpha_k$ vérifiant $0 < \alpha_k < \alpha$, $J(x_k + \alpha_k\delta x_k) < J(x_k)$ [slides, p. 112].
+
 :::
 
 ::: {#thm-direction-descente}
 ## Condition suffisante de descente
 
 Tout vecteur $\delta x_k$ tel que $\nabla J(x_k)^T\delta x_k < 0$ est une direction de descente [slides, p. 112].
+
 :::
 
 ::: {.proof}
@@ -58,6 +62,7 @@ $$
 J(x_k + \alpha_k\delta x_k) - J(x_k) = \alpha_k\nabla J(x_k)^T\delta x_k + o(\alpha_k).
 $$
 Il existe $\alpha > 0$ tel que, pour $0 < \alpha_k < \alpha$, $|o(\alpha_k)| < \alpha_k\,|\nabla J(x_k)^T\delta x_k|$ ; si $\nabla J(x_k)^T\delta x_k < 0$, le membre de droite est alors strictement négatif, donc $J(x_k + \alpha_k\delta x_k) < J(x_k)$.
+
 :::
 
 ::: {.a-verifier .tranche #av-descente-valeur-absolue}
@@ -67,7 +72,8 @@ Il existe $\alpha > 0$ tel que, pour $0 < \alpha_k < \alpha$, $|o(\alpha_k)| < \
 
 **Proposition** : $|o(\alpha_k)| < \alpha_k\,|\nabla J(x_k)^T\delta x_k|$ (version retenue dans la démonstration ci-dessus).
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ### Gradients et points critiques {#sec-gradients-points-critiques}
@@ -83,6 +89,7 @@ Le sens de la normale à la surface de contrainte est arbitraire, puisqu'on peut
 
 ::: {.complement}
 Inversement, si $\nabla J(x)$ n'est pas colinéaire à $\nabla g_1(x)$, sa projection sur la tangente à la contrainte est non nulle, et l'opposé de cette projection est une direction de descente admissible (au premier ordre). Les points critiques sont donc les points de la contrainte où **la courbe de niveau de $J$ est tangente à la contrainte** (@fig-egalite-cercle).
+
 :::
 
 ### Méthode des multiplicateurs de Lagrange {#sec-lagrange}
@@ -95,6 +102,7 @@ $$
 \mathcal{L}(x, \lambda) = J(x) + \sum_{i=1}^p\lambda_ig_i(x) = J(x) + \langle \lambda | g(x) \rangle ,
 $$ {#eq-lagrangien}
 où les $\lambda_i$ sont les **multiplicateurs de Lagrange**.
+
 :::
 
 ::: {#thm-lagrange}
@@ -109,6 +117,7 @@ $$
 \end{aligned}
 $$ {#eq-conditions-lagrange}
 Voir le bloc ci-dessous pour la portée exacte de l'équivalence.
+
 :::
 
 ::: {.a-verifier .tranche #av-lagrange-equivalence}
@@ -118,17 +127,20 @@ Voir le bloc ci-dessous pour la portée exacte de l'équivalence.
 
 **Proposition** : « Si $x^*$ est un minimum local régulier, il existe $\lambda^*$ vérifiant (41a)-(41b). Réciproquement, si $(x^*, \lambda^*)$ vérifie (41a)-(41b) et (41c) pour tout $y \neq 0$ tel que $\nabla g_i(x^*)^Ty = 0$ pour tout $i$, alors $x^*$ est un minimum local strict. »
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 **Lecture des conditions.** $\nabla_\lambda\mathcal{L} = g(x)$ : annuler la dérivée par rapport à $\lambda$ redonne les contraintes. $\nabla_x\mathcal{L} = \nabla J(x) + \sum_i\lambda_i\nabla g_i(x) = 0$ : en dimension 1 de contrainte, c'est exactement la colinéarité $\nabla J = -\lambda\nabla g_1$ des points critiques. On résout donc le système de $n + p$ équations à $n + p$ inconnues $(x, \lambda)$, puis on trie les solutions avec la condition du second ordre (hessienne du lagrangien en $x$, restreinte aux directions tangentes).
+
 :::
 
 ::: {#exm-lagrange-cercle}
 ## Résolution de l'exemple du cercle
 
 Résoudre l'@exm-egalite-cercle par la méthode des multiplicateurs de Lagrange [slides, p. 117].
+
 :::
 
 ::: {.complement}
@@ -138,9 +150,10 @@ $\mathcal{L}(x, \lambda) = x_1 + x_2 + \lambda(x_1^2 + x_2^2 - 2)$.
 - $\nabla_\lambda\mathcal{L} = x_1^2 + x_2^2 - 2 = 0 \Rightarrow \dfrac{2}{4\lambda^2} = 2 \Rightarrow \lambda = \pm\dfrac{1}{2}$.
 
 Deux points critiques : $\lambda = \frac{1}{2}$, $x = (-1, -1)$, $J = -2$ ; $\lambda = -\frac{1}{2}$, $x = (1, 1)$, $J = 2$. Second ordre : $\nabla_x^2\mathcal{L} = 2\lambda I$, définie positive pour $\lambda = \frac{1}{2}$ (**minimum**), définie négative pour $\lambda = -\frac{1}{2}$ (**maximum**). Le cercle étant compact, ce sont le minimum et le maximum globaux (théorème de Weierstrass, [chapitre 2](02-conditions-optimalite-moindres-carres.qmd#thm-weierstrass)).
+
 :::
 
-![Exemples 21-22 : courbes de niveau de $J = x_1 + x_2$ (droites), contrainte $g_1(x) = x_1^2 + x_2^2 - 2 = 0$ (cercle) et gradients aux deux points critiques. En $(-1, -1)$, $\nabla J$ et $\nabla g_1$ sont opposés ($\nabla J = -\frac{1}{2}\nabla g_1$) : minimum ; en $(1, 1)$, ils sont de même sens : maximum. D'après le support [slides, p. 111-115], recalculée ; points critiques ajoutés par Claude.](../figures/04-egalite-cercle.svg){#fig-egalite-cercle}
+![Exemples 21-22 : courbes de niveau de $J = x_1 + x_2$ (droites), contrainte $g_1(x) = x_1^2 + x_2^2 - 2 = 0$ (cercle) et gradients aux deux points critiques. En $(-1, -1)$, $\nabla J$ et $\nabla g_1$ sont opposés ($\nabla J = -\frac{1}{2}\nabla g_1$) : minimum ; en $(1, 1)$, ils sont de même sens : maximum. D'après le support [slides, p. 111-115], recalculée ; points critiques ajoutés.](../figures/04-egalite-cercle.svg){#fig-egalite-cercle}
 
 ::: {#exr-lagrange-parabole}
 ## Application
@@ -150,6 +163,7 @@ Minimiser $J(x_1, x_2) = x_1 + x_2$ sous $g_1(x_1, x_2) = 2x_1^2 - x_2 - 1 = 0$ 
 - dans le plan $\mathbb{R}^2$, tracer les courbes de niveau de $J$ et la contrainte $g_1$ ;
 - donner l'expression du lagrangien de ce problème ;
 - résoudre le problème d'optimisation.
+
 :::
 
 ::: {.complement}
@@ -157,9 +171,10 @@ Minimiser $J(x_1, x_2) = x_1 + x_2$ sous $g_1(x_1, x_2) = 2x_1^2 - x_2 - 1 = 0$ 
 - Lagrangien : $\mathcal{L}(x, \lambda) = x_1 + x_2 + \lambda(2x_1^2 - x_2 - 1)$.
 - Conditions : $\partial\mathcal{L}/\partial x_1 = 1 + 4\lambda x_1 = 0$, $\partial\mathcal{L}/\partial x_2 = 1 - \lambda = 0$, $g_1 = 0$. D'où $\lambda^* = 1$, $x_1^* = -\frac{1}{4}$, $x_2^* = 2 \cdot \frac{1}{16} - 1 = -\frac{7}{8}$, et $J^* = -\frac{9}{8}$.
 - Second ordre : $\nabla_x^2\mathcal{L} = \begin{pmatrix} 4\lambda & 0 \\ 0 & 0 \end{pmatrix} = \begin{pmatrix} 4 & 0 \\ 0 & 0 \end{pmatrix}$ ; $\nabla g_1(x^*) = (4x_1^*, -1)^T = (-1, -1)^T$, donc les directions tangentes sont $y = t(1, -1)^T$ et $y^T\nabla_x^2\mathcal{L}\,y = 4t^2 > 0$ pour $t \neq 0$ : **minimum local strict**. Il est global : en substituant $x_2 = 2x_1^2 - 1$, $J = 2x_1^2 + x_1 - 1$, parabole convexe de minimum $-\frac{9}{8}$ en $x_1 = -\frac{1}{4}$.
+
 :::
 
-![Exercice 8 : courbes de niveau de $J = x_1 + x_2$, contrainte $x_2 = 2x_1^2 - 1$ et solution $x^* = (-1/4 ; -7/8)$, où la droite de niveau $J = -9/8$ (pointillés rouges) est tangente à la parabole ; $\nabla J$ et $\nabla g_1$ y sont opposés. Tracé demandé par l'énoncé [slides, p. 118], solution de Claude.](../figures/04-exercice-parabole.svg){#fig-exercice-parabole}
+![Exercice 8 : courbes de niveau de $J = x_1 + x_2$, contrainte $x_2 = 2x_1^2 - 1$ et solution $x^* = (-1/4 ; -7/8)$, où la droite de niveau $J = -9/8$ (pointillés rouges) est tangente à la parabole ; $\nabla J$ et $\nabla g_1$ y sont opposés. Tracé demandé par l'énoncé [slides, p. 118], solution en complément.](../figures/04-exercice-parabole.svg){#fig-exercice-parabole}
 
 ### Exemple : pavé de volume maximal {#sec-exemple-pave}
 
@@ -169,6 +184,7 @@ Résolution de l'[exemple 2 du chapitre 1](01-introduction-rappels.qmd#exm-pave-
 - Sur la frontière ($a$, $b$ ou $c$ nul), $V = 0$ : le maximum est à l'intérieur, où seule la contrainte d'égalité compte.
 - Maximiser $V$ revient à minimiser $-V$ ; lagrangien $\mathcal{L} = -abc + \lambda(ab + ac + bc - 3)$. Conditions : $bc = \lambda(b + c)$, $ac = \lambda(a + c)$, $ab = \lambda(a + b)$. En soustrayant les deux premières : $c(b - a) = \lambda(b - a)$, donc $a = b$ ou $c = \lambda$ ; en raisonnant de même sur les autres paires (avec $a, b, c > 0$), on obtient $a = b = c$. La contrainte donne $3a^2 = 3$, soit $a = b = c = 1$ (un **cube**), $\lambda = \frac{1}{2}$ et $V^* = 1$.
 - Vérification directe : par l'inégalité arithmético-géométrique, $(ab \cdot ac \cdot bc)^{1/3} \leq \frac{ab + ac + bc}{3} = 1$, donc $(abc)^{2/3} \leq 1$ et $V \leq 1$, avec égalité pour $a = b = c = 1$. Le cube est donc le maximum global.
+
 :::
 
 ## Contraintes d'inégalité {#sec-contraintes-inegalite}
@@ -186,22 +202,25 @@ $$ {#eq-lagrangien-inegalite}
 ## Contrainte inactive
 
 $J(x) = (x_1 + 0{,}5)^2 + (x_2 - 0{,}5)^2$ et $h_1(x) = x_1^2 + x_2^2 - 2$ [slides, p. 121]. Si la contrainte est **inactive** au minimum local $x^*$ ($h_1(x^*) < 0$), ce minimum se trouve comme dans le cas sans contrainte.
+
 :::
 
 ::: {#exm-contrainte-active}
 ## Contrainte active
 
 $J(x) = (x_1 + 1{,}5)^2 + (x_2 - 1{,}5)^2$ et $h_1(x) = x_1^2 + x_2^2 - 1$ [slides, p. 122]. La solution du problème contraint est un point de la **frontière** de la contrainte ($h_1(x) = 0$). Objectif : partant d'un point admissible $x_0$, trouver une direction de descente telle que $h_1(x_0 + \delta x) = 0$ et $J(x_0 + \delta x) < J(x_0)$.
+
 :::
 
 ::: {.complement}
-**Solutions** (calculées par Claude).
+**Solutions**.
 
 - Exemple 23 : le minimum sans contrainte est le centre $(-0{,}5 ; 0{,}5)$ des cercles de niveau, et $h_1(-0{,}5 ; 0{,}5) = 0{,}5 - 2 < 0$ : il est admissible, la contrainte est inactive, $x^* = (-0{,}5 ; 0{,}5)$, $J^* = 0$, $\mu^* = 0$.
 - Exemple 24 : le centre $(-1{,}5 ; 1{,}5)$ est hors du disque unité ($h_1 = 3{,}5 > 0$). Le minimum est le point du cercle le plus proche du centre, $x^* = \left(-\frac{1}{\sqrt{2}} ; \frac{1}{\sqrt{2}}\right) \approx (-0{,}707 ; 0{,}707)$, avec $J^* = \left(\frac{3}{\sqrt{2}} - 1\right)^2 \approx 1{,}257$. Stationnarité du lagrangien : $2(x^* - c) + 2\mu x^* = 0$, avec $c = (-1{,}5 ; 1{,}5)$, d'où $\mu^* = \frac{3}{\sqrt{2}} - 1 \approx 1{,}121 > 0$.
+
 :::
 
-![Exemples 23 et 24 : courbes de niveau de $J$ et région admissible $h_1(x) \leq 0$ (disque bleu). À gauche, le minimum sans contrainte est dans le disque : contrainte inactive. À droite, il est hors du disque : le minimum contraint est sur le cercle, où $\nabla J(x^*)$ et $\nabla h_1(x^*)$ sont colinéaires et opposés. D'après le support [slides, p. 121-123], recalculée ; minima et gradients ajoutés par Claude.](../figures/04-inegalite-disque.svg){#fig-inegalite-disque}
+![Exemples 23 et 24 : courbes de niveau de $J$ et région admissible $h_1(x) \leq 0$ (disque bleu). À gauche, le minimum sans contrainte est dans le disque : contrainte inactive. À droite, il est hors du disque : le minimum contraint est sur le cercle, où $\nabla J(x^*)$ et $\nabla h_1(x^*)$ sont colinéaires et opposés. D'après le support [slides, p. 121-123], recalculée ; minima et gradients ajoutés.](../figures/04-inegalite-disque.svg){#fig-inegalite-disque}
 
 ### Points critiques et minima locaux {#sec-points-critiques-inegalite}
 
@@ -212,6 +231,7 @@ Sur la frontière de la région admissible [slides, p. 123] :
 
 ::: {.complement}
 **Conventions de signe.** Sur cette diapositive, $\mu$ est le coefficient de colinéarité ($\nabla J = \mu\nabla h_1$), d'où la condition $\mu < 0$. Dans le lagrangien @eq-lagrangien-inegalite et les conditions KKT ci-dessous, la stationnarité s'écrit $\nabla J + \mu\nabla h_1 = 0$, soit $\nabla J = -\mu\nabla h_1$, et la condition devient $\mu \geq 0$. Les deux écritures disent la même chose : $\nabla h_1$ pointe vers l'extérieur de la région admissible (là où $h_1$ augmente), et en un minimum sur la frontière, $-\nabla J$ (direction de plus forte descente) doit pointer vers l'extérieur, sinon on pourrait encore descendre en entrant dans la région. Dans l'exemple 24, le multiplicateur du lagrangien vaut $+1{,}121$, le coefficient de colinéarité $-1{,}121$.
+
 :::
 
 ### Conditions de Karush-Kuhn-Tucker {#sec-kkt}
@@ -229,6 +249,7 @@ $$
 \end{aligned}
 $$ {#eq-kkt-inegalite}
 et $\nabla_x^2\mathcal{L}(x^*, \mu^*)$ est semi-définie positive au voisinage du point critique.
+
 :::
 
 Le support écrit « *positive semi-defined* » (p. 124, 125, 128) pour « semi-définie positive » (correction de forme).
@@ -237,6 +258,7 @@ Le support écrit « *positive semi-defined* » (p. 124, 125, 128) pour « semi-
 - Comme pour Lagrange, ces conditions nécessaires supposent une **qualification des contraintes** (par exemple : gradients des contraintes actives linéairement indépendants en $x^*$), hypothèse que le support ne mentionne pas.
 - La condition du second ordre s'énonce classiquement pour les directions $y$ tangentes aux contraintes actives ($y^T\nabla_x^2\mathcal{L}\,y \geq 0$), comme au @thm-lagrange ; la formulation du support (« au voisinage du point critique ») est plus restrictive.
 - **Problème convexe** ($J$ et $h_j$ convexes) : les conditions KKT du premier ordre sont alors **suffisantes** pour un minimum global (ce qui est utilisé dans les annales).
+
 :::
 
 ### Contrainte active ou inactive {#sec-active-inactive}
@@ -262,7 +284,8 @@ La condition de complémentarité $\mu_j^*h_j(x^*) = 0$ conduit à distinguer de
 
 **Proposition** : $\nabla_xJ(x^*) = -\langle \mu^* | \nabla_xh_{1:m}(x^*) \rangle = -\sum_j\mu_j^*\nabla h_j(x^*)$.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ::: {.a-verifier .tranche #av-kkt-actif-mu-strict}
@@ -272,11 +295,13 @@ La condition de complémentarité $\mu_j^*h_j(x^*) = 0$ conduit à distinguer de
 
 **Proposition** : « $\mu_j^* \geq 0$, en général $\mu_j^* > 0$ ; $\mu_j^* = 0$ est possible si le minimum sans contrainte est sur la frontière ».
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
-**Méthode pratique** (synthèse de Claude). Pour $m$ contraintes, on examine les combinaisons de contraintes actives : pour chaque cas, on pose $\mu_j = 0$ pour les inactives et $h_j = 0$ pour les actives, on résout la stationnarité, puis on garde les solutions qui vérifient $h_j \leq 0$ (inactives) et $\mu_j \geq 0$ (actives). Exemple 24 : le cas « inactive » donne le centre $(-1{,}5 ; 1{,}5)$, non admissible ; le cas « active » donne $\mu^* = 1{,}121 \geq 0$ : c'est la solution.
+**Méthode pratique**. Pour $m$ contraintes, on examine les combinaisons de contraintes actives : pour chaque cas, on pose $\mu_j = 0$ pour les inactives et $h_j = 0$ pour les actives, on résout la stationnarité, puis on garde les solutions qui vérifient $h_j \leq 0$ (inactives) et $\mu_j \geq 0$ (actives). Exemple 24 : le cas « inactive » donne le centre $(-1{,}5 ; 1{,}5)$, non admissible ; le cas « active » donne $\mu^* = 1{,}121 \geq 0$ : c'est la solution.
+
 :::
 
 ## Contraintes d'égalité et d'inégalité {#sec-contraintes-mixtes}
@@ -302,10 +327,12 @@ $$
 \end{aligned}
 $$ {#eq-kkt-mixte}
 et $\nabla_x^2\mathcal{L}(x^*, \lambda^*, \mu^*)$ est semi-définie positive au voisinage du point critique.
+
 :::
 
 ::: {.complement}
 Les multiplicateurs $\lambda_i$ des contraintes d'égalité n'ont **pas de condition de signe** (une égalité est toujours active, et changer $g_i$ en $-g_i$ change le signe de $\lambda_i$) ; seuls les $\mu_j$ des inégalités doivent être positifs ou nuls. Les mêmes remarques qu'au @thm-kkt-inegalite s'appliquent (qualification des contraintes, condition du second ordre, suffisance dans le cas convexe).
+
 :::
 
 Pour s'entraîner sur ce chapitre : exercices KKT des annales corrigées ([partiel 2021-2022](../annales/2021-2022-partiel.qmd), contrainte non linéaire ; [partiel 2022-2023](../annales/2022-2023-partiel.qmd) et [test 2023-2024](../annales/2023-2024-test.qmd), contraintes linéaires).

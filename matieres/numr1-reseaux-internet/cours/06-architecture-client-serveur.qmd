@@ -35,6 +35,7 @@ L'architecture client/serveur est un modèle d'architecture **logicielle** (et s
 ## Modèle client/serveur
 
 Communication réalisée par **dialogue entre deux processus** : l'un est le **client**, l'autre le **serveur**. Les deux processus ne sont pas identiques et forment un **système coopératif** ; un serveur peut avoir **plusieurs clients simultanément**. Le résultat de la coopération est un échange de données : le client réceptionne les résultats délivrés par le serveur [tcpip-2, p. 5]. Le **service rendu** est le traitement effectué par le serveur [tcpip-2, p. 6].
+
 :::
 
 Le déroulement type est le suivant [tcpip-2, p. 5] :
@@ -55,6 +56,7 @@ Le déroulement type est le suivant [tcpip-2, p. 5] :
 ## Middleware (intergiciel)
 
 L'objectif essentiel du **middleware** ou **intergiciel** est d'offrir aux applications une **interface unifiée** permettant l'accès à l'ensemble des services disponibles sur le réseau : l'**API** (*Application Programming Interface*) [tcpip-2, p. 9].
+
 :::
 
 Le client et le serveur reposent chacun sur leur middleware, et les deux middlewares communiquent à travers le réseau [tcpip-2, p. 9-10, 28].
@@ -76,6 +78,7 @@ Exemples de clients [tcpip-2, p. 12-15] :
 
 ::: {.complement}
 La réponse du serveur `time.now` est au format **JSON** (paires `"clé":valeur` entre accolades), format courant des API Web.
+
 :::
 
 ## Conception du serveur {#sec-conception-serveur}
@@ -93,6 +96,7 @@ Le problème est de **gérer plusieurs clients simultanément**. Il existe deux 
 - Un **serveur parallèle** fonctionne en **mode concurrent**.
 
 [tcpip-2, p. 16]
+
 :::
 
 ### Serveur parallèle {#sec-serveur-parallele}
@@ -162,6 +166,7 @@ Cache-Control: no-cache
 
 ::: {.complement}
 `GET` est la méthode HTTP de lecture d'une ressource ; `200 OK` est le code de succès. Le TP sockets fait construire un serveur qui lit ces requêtes `GET` jusqu'à la séquence de fin d'en-tête `\r\n\r\n` (ligne vide) [tp-sockets, p. 8].
+
 :::
 
 ::: {.a-verifier .tranche #av-content-type-http}
@@ -171,7 +176,8 @@ Cache-Control: no-cache
 
 **Proposition** : garder l'exemple tel qu'il figure dans le support, en notant que la réponse HTML correspond à `Content-Type: text/html` (et une requête de navigateur à `Accept: text/html`).
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-21)]{.content-hidden}.
+
 :::
 
 ## Clients, serveurs et sécurité {#sec-securite-client-serveur}
@@ -185,13 +191,15 @@ Les transmissions contenant des informations **personnelles ou sensibles** ne do
 
 **Proposition** : « les protocoles HTTPS et TLS 1.3 ».
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-21)]{.content-hidden}.
+
 :::
 
 ::: {#def-chiffrement-tls}
 ## Chiffrement (TLS 1.3)
 
 Avant de se transmettre des données sensibles ou personnelles, le client et le serveur doivent s'échanger un **secret commun**. Comme cette étape est transmise en clair, ils ne transmettent pas la **clé privée** qui leur permettra de déchiffrer les messages reçus : ils transmettent uniquement la **clé publique**, qui permet de chiffrer les messages à envoyer [tcpip-2, p. 27].
+
 :::
 
 Le support signale que l'option Systèmes embarqués de 3e année inclut un module de cryptographie [tcpip-2, p. 27].
@@ -202,6 +210,7 @@ Le support signale que l'option Systèmes embarqués de 3e année inclut un modu
 ## API sockets
 
 Les *sockets* sont une interface client/serveur (API) utilisée à l'origine dans le monde **UNIX et TCP/IP**, étendue aujourd'hui du micro-ordinateur (*winsock*) au *mainframe*. L'API *sockets* est le **standard de fait** de la programmation réseau [tcpip-2, p. 29].
+
 :::
 
 Dans l'environnement UNIX, les *sockets* sont traitées **comme des fichiers** : on dispose des appels système d'ouverture (qui fournit un descripteur de référence), de lecture, d'écriture, de contrôle et de fermeture [tcpip-2, p. 29].
@@ -246,7 +255,8 @@ Déroulement [tcpip-2, p. 41, 45-56, 117] :
 
 **Proposition** : $N$ = taille de la file d'attente des demandes de connexion en attente d'`accept()` (définition de la p. 90).
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-21)]{.content-hidden}.
+
 :::
 
 ### Bonnes pratiques en mode connecté {#sec-bonnes-pratiques-tcp}
@@ -256,6 +266,7 @@ Déroulement [tcpip-2, p. 41, 45-56, 117] :
 
 ::: {.complement}
 Dans un serveur itératif, un client qui garde sa connexion ouverte pour enchaîner des requêtes bloque tous les autres pendant ce temps : d'où le conseil d'une requête par connexion.
+
 :::
 
 ## Serveur séquentiel et serveur parallèle {#sec-serveur-sequentiel-parallele}

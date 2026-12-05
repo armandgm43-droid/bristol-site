@@ -27,6 +27,7 @@ Un circuit intégré se définit **par opposition à un circuit discret** [conce
 
 - dans un **circuit discret**, chaque composant (« élément de circuit ») possède son propre substrat, et l'interconnexion est réalisée par des fils externes ;
 - un **circuit intégré** correspond à un **unique substrat** (monolithique) de matériau semi-conducteur, souvent du silicium, sur lequel sont implantés les composants électroniques élémentaires et les fils d'interconnexion.
+
 :::
 
 La conductivité électrique d'un semi-conducteur est intermédiaire entre celle des métaux et celle des isolants [conception, p. 2].
@@ -40,12 +41,14 @@ Réalisation des nombreuses étapes de développement — le **flot de conceptio
 
 - **Point d'entrée** : une **spécification fonctionnelle** (fonctionnement voulu), avec des contraintes non fonctionnelles (surface, coût, consommation…).
 - **Point de sortie** : un fichier décrivant les **dessins des masques** (*layout*) de la puce, qui permet de fabriquer les masques utilisés dans l'unité de fabrication (*fab*, fonderie).
+
 :::
 
 ::: {#def-asic}
 ## ASIC (*Application Specific Integrated Circuit*)
 
 Circuit qui intègre, sur une même puce, l'ensemble des éléments actifs nécessaires à la réalisation d'une fonction ou d'un ensemble électronique répondant à un **besoin spécifique** [conception, p. 3]. Les ASIC s'opposent aux circuits intégrés à **usage général** (microprocesseurs, mémoires…). Le résultat de la conception d'un ASIC est son *layout* et/ou la description des données stockées dans sa mémoire embarquée.
+
 :::
 
 Le **layout** est l'ensemble des masques nécessaires à la fabrication du circuit : masques de dépôt ou de lithographie, un pour chaque étape de fabrication. Une technologie CMOS classique compte **une vingtaine de masques** [conception, p. 4] (exemple du support : *layout* d'un inverseur CMOS).
@@ -62,6 +65,7 @@ Le **layout** est l'ensemble des masques nécessaires à la fabrication du circu
 
 ::: {.complement}
 Lecture du tableau : on descend d'un niveau de liberté (et de coût de développement) à chaque ligne. Le *full-custom* permet de choisir la technologie elle-même ; les *standard cells* imposent une technologie existante et sa bibliothèque ; le FPGA impose même le circuit, que l'on se contente de configurer. Les FPGA restent en moyenne 5 fois plus gros, 3 fois plus lents et 15 fois plus consommateurs que les ASIC *standard cells* (estimation de 2020, [conception, p. 27] ; voir aussi le [chapitre 1](01-technologies-familles-logiques.qmd#sec-contexte-integration)).
+
 :::
 
 ## Flot de conception d'un ASIC {#sec-flot-asic}
@@ -81,6 +85,7 @@ Le flot générique comporte cinq étapes [conception, p. 7] : **spécification 
 ## Description RTL
 
 Toute architecture de système numérique peut être décrite sous forme de **portes logiques, de bascules D et de mémoires**, organisées dans une *netlist* : c'est la **description RTL** [conception, p. 18].
+
 :::
 
 ::: {.a-verifier .tranche #av-rtl-sigle}
@@ -90,7 +95,8 @@ Toute architecture de système numérique peut être décrite sous forme de **po
 
 **Proposition** : RTL = *Register Transfer Level*.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 À partir de la description RTL [conception, p. 18] :
@@ -116,6 +122,7 @@ Toute architecture de système numérique peut être décrite sous forme de **po
 
 ::: {.complement}
 Lecture : le *full-custom* gagne sur toutes les performances (taille, fréquence, consommation) et en grande série, mais son coût de développement et de fabrication en petite série est prohibitif ; le FPGA est un compromis, peu coûteux à développer mais peu performant en consommation et inadapté à la grande série ; le circuit discret reste le plus simple à développer et le seul à mêler facilement plusieurs physiques (multi-physique). La transcription des pictogrammes est une lecture de leurs couleurs et de leurs expressions (vert souriant, bleu souriant, jaune neutre, rouge mécontent).
+
 :::
 
 ## Industrie et feuille de route {#sec-industrie-roadmap}
@@ -135,6 +142,7 @@ Circuit intégré pouvant être personnalisé pour une application spécifique, 
 - des **pistes d'interconnexion** qui traversent les matrices et donnent accès à tous les éléments.
 
 Les portes, mémoires et interconnexions sont programmées par une **chaîne binaire**, le **fichier de configuration** du FPGA, généré à partir de la description du circuit écrite dans un langage normalisé : le **VHDL**.
+
 :::
 
 On dit « programmation » au lieu de « configuration » par abus de langage [conception, p. 22].
@@ -156,6 +164,7 @@ On dit « programmation » au lieu de « configuration » par abus de langage [c
 
 ::: {.complement}
 Les cellules EEPROM/flash et SRAM sont celles du [chapitre 2](02-memoires.qmd) (@tbl-programmation-interconnexions reprend la [grille flottante](02-memoires.qmd#def-grille-flottante) et la [cellule 6T](02-memoires.qmd#def-sram-6t)). Conséquence pratique de la volatilité : un FPGA à SRAM doit être reconfiguré à chaque mise sous tension, à partir d'une mémoire non volatile externe (modes de configuration : [chapitre 5](05-circuits-fpga.qmd#sec-modes-configuration)).
+
 :::
 
 **Industrie des FPGA** [conception, p. 26-27] : croissance mondiale de 7 à 8 % par an (prévision 2021-2026, hors COVID) ; tendances : FPGA à SRAM, marché *low-end*, internet des objets, télécommunications ; principaux fabricants : Xilinx, Intel, Microchip Technology, Lattice, QuickLogic (États-Unis). Exemple : Virtex UltraScale+ VU19P (Xilinx, 2019), 16 nm, 35 milliards de transistors, 9 millions de cellules logiques, 2 000 E/S.
@@ -173,6 +182,7 @@ Le support construit le flot pas à pas, en regard du flot « officiel » de Xil
 
 ::: {.complement}
 Les deux simulations n'ont pas le même rôle : la simulation **comportementale** vérifie la fonction décrite en VHDL, sans aucun délai matériel ; la simulation **avec *timing*** utilise les délais réels des ressources choisies au placement-routage et vérifie que le circuit fonctionne à la fréquence visée. Les contraintes (affectation des broches, fréquence d'horloge…) sont saisies avec la description et exploitées à l'implémentation. Les étapes de synthèse, de placement et de routage sont faites à la main dans les TD du [chapitre 5](05-circuits-fpga.qmd#sec-exercices-td-fpga).
+
 :::
 
 ## À retenir {#sec-retenir-conception}

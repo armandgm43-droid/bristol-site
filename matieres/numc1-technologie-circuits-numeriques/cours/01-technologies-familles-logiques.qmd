@@ -50,6 +50,7 @@ Le choix d'une famille logique, comme celui du mode de conception, se fait en fo
 
 ::: {.complement}
 Lecture du tableau : l'ECL est la plus rapide mais de loin la plus consommatrice et la plus chère ; les familles CMOS consomment très peu (en statique) et ont la meilleure marge de bruit ; le BiCMOS combine vitesse et faible consommation pour un prix un peu plus élevé.
+
 :::
 
 ## Rappels sur le transistor MOS {#sec-rappels-mos}
@@ -72,6 +73,7 @@ K_{N,P} = \frac12\,\mu_{N,P}\,C_{ox}\,\frac{W}{L},
 $$ {#eq-kn}
 
 où $C_{ox}$ est la capacité surfacique de l'oxyde de grille, $\mu_{N,P}$ la mobilité des porteurs dans le canal N ou P, $W$ et $L$ la largeur et la longueur de grille.
+
 :::
 
 Pour le **PMOS** (avec $V_{BS} = 0$) [techno, p. 4] : bloqué si $V_{GS} > -|V_T|$ ; sinon linéaire si $V_{DS} > V_{GS} + |V_T|$, avec $I_D = -K_P\bigl(2(V_{GS} + |V_T|)V_{DS} - V_{DS}^2\bigr)$, et saturé si $V_{DS} < V_{GS} + |V_T|$, avec $I_D = -K_P(V_{GS} + |V_T|)^2$.
@@ -89,6 +91,7 @@ La frontière entre linéaire et saturé est la courbe $V_{DS} = V_{GS} - V_T$.
 
 ::: {.complement}
 **Deux notations.** Sur la diapositive des régimes (p. 5), $K_n$ désigne $\mu_n C_{ox}$ (le facteur $W/L$ est écrit à part), alors que la diapositive du modèle (p. 4) note $K_N = \frac12\mu_N C_{ox}\frac{W}{L}$. Les deux écritures sont cohérentes : $I_{D,sat} = \frac{K_n}{2}\frac{W}{L}(V_{GS}-V_T)^2 = K_N(V_{GS}-V_T)^2$, et pour $V_{DS}$ petit, $I_D \approx 2K_N(V_{GS}-V_T)V_{DS}$, d'où $R_{DS} = 1/\bigl(2K_N(V_{GS}-V_T)\bigr) = 1/\bigl(K_n\frac{W}{L}(V_{GS}-V_T)\bigr)$. Dans la suite, $K_N$ est celui de @eq-kn.
+
 :::
 
 ## La famille CMOS {#sec-famille-cmos}
@@ -99,6 +102,7 @@ La frontière entre linéaire et saturé est la courbe $V_{DS} = V_{GS} - V_T$.
 ## Porte CMOS (MOS complémentaire)
 
 Une porte CMOS associe un réseau **pull-up** de PMOS, entre $V_{DD}$ et la sortie, et un réseau **pull-down** de NMOS, entre la sortie et la masse, commandés par les mêmes entrées [techno, p. 5]. Exemple : l'inverseur (un PMOS, un NMOS).
+
 :::
 
 Caractéristiques de la famille CMOS [techno, p. 5] :
@@ -130,6 +134,7 @@ Pour $S = \overline{f(A, B, C, \ldots)}$ : **une opération = un NMOS + un PMOS*
 3. la sortie vaut $\overline{f}$ : une porte CMOS simple est toujours **inverseuse**.
 
 Exemple : $S = \overline{A\cdot(B + C)}$ : NMOS A en série avec (B ∥ C) ; PMOS A en parallèle avec (B série C).
+
 :::
 
 **En réalité** [techno, p. 7] :
@@ -162,10 +167,12 @@ Approche générique, utilisée en TD [techno, p. 8] : chaque transistor passant
 - PMOS de largeur $k$ : résistance $2R/k$ (mobilité PMOS = ½ mobilité NMOS), capacités $kC$.
 
 Exemple du support : inverseur (NMOS de largeur 1, PMOS de largeur 2) avec un *fan-out* de 1. Les capacités du nœud de sortie (drains : $2C + C$ ; grilles de l'inverseur chargé : $2C + C$) donnent une capacité totale de $6C$ ; les capacités qui ne commutent pas sont sans effet.
+
 :::
 
 ::: {.complement}
 Avec ce modèle, le temps de propagation est la somme $t_p = \sum_k R_k C_k$ des produits « résistance du chemin vers le rail × capacité du nœud » (constante de temps d'Elmore). Pour l'inverseur à *fan-out* 1 : $t_{pHL} = R \cdot 6C = 6RC$, et $t_{pLH} = (2R/2)\cdot 6C = 6RC$ : le PMOS deux fois plus large compense sa mobilité deux fois plus faible, d'où $t_{pLH} = t_{pHL}$. La méthode est appliquée aux portes complexes dans les annales [2016-2017](../annales/2016-2017-partiel.qmd#sec-ann1617-ex2), [2017-2018](../annales/2017-2018-partiel.qmd#sec-ann1718-ex1) et [2019-2020](../annales/2019-2020-partiel.qmd#sec-ann1920-ex1).
+
 :::
 
 ### Consommation {#sec-cmos-consommation}
@@ -181,7 +188,8 @@ Avec ce modèle, le temps de propagation est la somme $t_p = \sum_k R_k C_k$ des
 
 **Proposition** : $I_D = K\,e^{(V_{GS} - V_T)q/nkT}\,\bigl(1 - e^{-qV_{DS}/kT}\bigr)$.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 2. $I_{stat2}$, **courant d'effet tunnel** à travers l'isolant de grille (SiO₂) : l'oxyde est très fin, par exemple 10 Å pour les technologies 130 nm [techno, p. 9].
@@ -196,6 +204,7 @@ $P_{dyn}$ ne dépend que de $V_{DD}$ et de $C_L$ (et de $F$, $\alpha$), **pas du
 
 ::: {.complement}
 Pourquoi $E_\text{fournie} = C_L V_{DD}^2$ : pour charger $C_L$ de 0 à $V_{DD}$, l'alimentation débite la charge $Q = C_L V_{DD}$ sous la tension constante $V_{DD}$, soit $Q V_{DD}$. La moitié est stockée dans $C_L$, l'autre moitié dissipée dans le PMOS ; à la décharge, l'énergie stockée est dissipée dans le NMOS. Sur un cycle complet (0 → 1 → 0), l'énergie dissipée est donc $C_L V_{DD}^2$, d'où @eq-pdyn.
+
 :::
 
 Tendances avec la miniaturisation (graphes du support, p. 10) : la taille de grille diminue, $V_{DD}$ diminue, $V_T$ diminue, $F_{clk}$ augmente, la puissance augmente.
@@ -212,12 +221,14 @@ Logique à trois états (0, 1, haute impédance HZ), pour la **gestion de bus** 
 ## Porte de transmission (*pass-transistor logic*)
 
 Interrupteur logique ou analogique contrôlé : $out = in \cdot C$ [techno, p. 11]. Elle est basée sur le *switch* CMOS (un NMOS et un PMOS en parallèle, commandés en opposition), sur charge capacitive ou à forte impédance.
+
 :::
 
 Le NMOS conduit tant que $V_{GSN} > V_T$, c'est-à-dire pour $V_{in} < V_{DD} - V_T$ ; le PMOS conduit tant que $V_{GSP} < -|V_T|$, c'est-à-dire pour $V_{in} > |V_T|$. À eux deux, ils transmettent toute la plage 0 – $V_{DD}$. En conduction, $V_{GS} > V_T$ et $I_D$ est faible : $V_{DS} \approx 0$. Avantage : **routage plus simple** qu'en CMOS [techno, p. 11].
 
 ::: {.complement}
 Un NMOS seul transmet bien un 0 mais un 1 dégradé ($V_{DD} - V_T$) ; un PMOS seul transmet bien un 1 mais un 0 dégradé ($|V_T|$). C'est la raison de l'association des deux.
+
 :::
 
 ### Pseudo-NMOS {#sec-pseudo-nmos}
@@ -233,6 +244,7 @@ Le réseau pull-up est remplacé par un seul PMOS **dont la grille est à la mas
 - $t_{pLH}$ dépend du PMOS (faible, donc lent), $t_{pHL}$ du NMOS diminué du courant du PMOS.
 
 Avantage : $n + 1$ transistors pour $n$ entrées au lieu de $2n$.
+
 :::
 
 ### Dynamic-MOS {#sec-dynamic-mos}
@@ -248,6 +260,7 @@ Conséquence : $t_{pLH} = 0$ et $t_{pHL} = f(C_L)$.
 
 ::: {.complement}
 $t_{pLH} = 0$ parce que la sortie est déjà à 1 au début de l'évaluation : seule une transition 1 → 0 peut se produire. La sortie n'est valide que pendant l'évaluation, et les entrées doivent rester stables pendant cette phase. La famille « Dynamic BiMOS » de l'annale [2019-2020](../annales/2019-2020-partiel.qmd#sec-ann1920-ex2) reprend ce principe.
+
 :::
 
 ## Familles logiques bipolaires {#sec-familles-bipolaires}
@@ -269,6 +282,7 @@ Principe de la logique saturée (vu en EA205) : le transistor bipolaire est util
 ## TTL (*Transistor Transistor Logic*)
 
 Partie active (transistor-transistor) : deux NPN et deux résistances [techno, p. 13]. Le transistor d'entrée $Q_1$ commande la base de $Q_2$.
+
 :::
 
 **Entrée au niveau haut** ($V_e = V_{CC}$) [techno, p. 14] : $Q_1$ est en **mode actif inverse** ($\beta_r \approx 0{,}01$), $Q_2$ est **saturé** ; $I_{stat} \neq 0$. Valeurs du schéma : base de $Q_1$ à +2,1 V, courant $I = (5 - 2{,}1)/4 = 0{,}73$ mA dans la résistance de 4 kΩ, injecté dans la base de $Q_2$ (+1,4 V) ; courant collecteur de $Q_2$ : $(5 - 0{,}9)/1{,}6 = 2{,}6$ mA. Le support s'appuie sur le modèle d'**Ebers-Moll**.
@@ -280,7 +294,8 @@ Partie active (transistor-transistor) : deux NPN et deux résistances [techno, p
 
 **Proposition** : $I_{IH} = \beta_R I$, de l'ordre de 7 à 15 µA selon $\beta_R$ (0,01 à 0,02) ; avec la valeur du texte ($\beta_r = 0{,}01$), $I_{IH} \approx 7\ \mu$A. Retenir l'ordre de grandeur (quelques µA, courant **entrant** dans l'émetteur de $Q_1$).
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 **Entrée au niveau bas** ($V_e \to 0$, commutation 1 → 0) [techno, p. 14] : $Q_1$ est passant et **désature la base de $Q_2$**, qui se bloque ; $I_{stat} \neq 0$. Valeurs du schéma : $v_I = 0{,}2$ V, base de $Q_1$ à 0,9 V, $I = (5 - 0{,}9)/4 \approx 1$ mA **sortant** de l'entrée ; base de $Q_2$ à 0,3 V ($Q_2$ bloqué).
@@ -299,6 +314,7 @@ Le support laisse à compléter $V_{OL}$, $V_{OH}$, $I_{stat}$, $t_{pLH}$, $t_{p
 
 ::: {.complement}
 Ordres de grandeur (TTL standard, valeurs de manuel, non données par le support) : $V_{OL} \approx V_{CE,sat}(Q_3) \approx 0{,}2$ V ; à vide, $V_{OH} \approx V_{CC} - V_{BE}(Q_4) - V_D \approx 5 - 0{,}7 - 0{,}7 = 3{,}6$ V ; $I_{stat} \neq 0$ dans les deux états (courant dans la résistance de base de $Q_1$, et dans $Q_2$ à l'état haut de l'entrée). Vérification de la condition de blocage de $Q_4$ : $V_{BEQ3} + V_{CEQ2} - V_{CEQ3} \approx 0{,}7 + 0{,}2 - 0{,}2 = 0{,}7$ V $< 1{,}4$ V.
+
 :::
 
 **Porte NAND-NOR TTL** [techno, p. 16] :
@@ -313,6 +329,7 @@ Ordres de grandeur (TTL standard, valeurs de manuel, non données par le support
 
 ::: {.complement}
 La diode Schottky entre base et collecteur empêche le transistor d'entrer en saturation profonde : le temps de désaturation $t_s$ (le plus long des temps de commutation) disparaît presque. Le nom « TTL-LS » est celui de la famille commerciale correspondante (*Low-power Schottky*) ; le support l'appelle « TTL-S faible consommation ».
+
 :::
 
 ### La famille ECL {#sec-ecl}
@@ -321,6 +338,7 @@ La diode Schottky entre base et collecteur empêche le transistor d'entrer en sa
 ## ECL (*Emitter Coupled Logic*)
 
 Logique **non saturée** (ou logique en courant) à paire différentielle : $Q_1$ (entrée $V_e$) et $Q_{ref}$ (tension $V_{ref}$) ont leurs émetteurs reliés à une résistance $R_e$ [techno, p. 17].
+
 :::
 
 - $V_e > V_{ref}$ : $Q_1$ conduit, $Q_{ref}$ est bloqué ; $V_{inv}$ au niveau bas, $V_{ninv}$ au niveau haut.
@@ -357,6 +375,7 @@ La majorité des CI numériques sont basés sur des portes logiques CMOS ; leurs
 
 ::: {.complement}
 Le « pas de tension de seuil » du FD-SOI est à comprendre au sens du support (canal entièrement déplété, contrôle électrostatique renforcé) : un transistor FD-SOI a bien une tension de seuil, mais elle est réglable par polarisation de la face arrière.
+
 :::
 
 ## Exercices du TD {#sec-exercices-td-familles}
@@ -373,11 +392,17 @@ La feuille du TD [td-bicmos, p. 1] donne cinq schémas d'inverseurs, chacun char
 - **E** : comme B, avec $R_P$ entre la base de $Q_{NP}$ et la sortie, et $R_N$ entre la base de $Q_{NN}$ et la masse.
 
 Comparer ces inverseurs : niveaux de sortie, vitesse de commutation sur $C_L$, consommation.
+
+:::
+
+::: {.content-hidden}
+Aucun corrigé n'est disponible ; analyse rédigée par Claude.
+
 :::
 
 :::: {.complement}
 ::: {.solution}
-Aucun corrigé n'est disponible ; analyse rédigée par Claude d'après les schémas et le cours ([BiCMOS](#sec-bicmos)).
+Analyse d'après les schémas et le cours ([BiCMOS](#sec-bicmos)).
 
 - **A (CMOS)** : $V_{OL} = 0$, $V_{OH} = V_{DD}$, $I_{stat} = 0$ ; mais le courant de charge de $C_L$ est limité par les MOS : lent sur une forte charge.
 - **B** : les NPN fournissent un fort courant (étage basse impédance), donc une commutation rapide sur $C_L$. Mais l'excursion est réduite : la sortie monte au plus à $V_{DD} - V_{BE}$ (quand $Q_{NP}$ conduit) et descend au plus à $V_{BE}$ (quand $Q_{NN}$ conduit). Surtout, rien ne **retire la charge des bases** : à l'ouverture, les NPN se bloquent lentement, et les deux NPN peuvent conduire en même temps pendant la transition (courant de court-circuit).
@@ -386,6 +411,7 @@ Aucun corrigé n'est disponible ; analyse rédigée par Claude d'après les sch�
 - **E** : $R_P$ relie la base de $Q_{NP}$ à la sortie : une fois $Q_{NP}$ bloqué en fin de transition, $P$ continue à tirer la sortie vers $V_{DD}$ à travers $R_P$ ; de même, $N$ et $R_N$ tirent la sortie vers la masse. L'excursion devient **pleine** (0 – $V_{DD}$) en régime établi, la commutation rapide restant assurée par les NPN : c'est la réponse au défaut d'excursion signalé par le support.
 
 Hypothèse de lecture : les connexions ont été lues sur le schéma de la feuille de TD ; en cas de doute sur une liaison, se reporter à [td-bicmos, p. 1]. La famille « Dynamic BiMOS » de l'annale [2019-2020](../annales/2019-2020-partiel.qmd#sec-ann1920-ex2) prolonge ce TD.
+
 :::
 ::::
 

@@ -37,8 +37,14 @@ sources:
 
 Ce chapitre couvre les § 10 et 11 du plan de la note de cours [cours-v03, p. 12] : § 10 « Commande à temps discret » (introduction, schéma de principe, schéma d'étude, commande à temps discret) et § 11 « Synthèse fréquentielle d'un régulateur discret » à l'aide de l'**approximation en Delta**, de la **transformation bilinéaire** et de la **transformation de Tustin**, chacune avec « définition, méthodologie, exemple ». L'objectif annoncé est l'« établissement de l'équation récurrente qui sera implémentée » [cours-v03, p. 10]. Les outils (transformée en Z, réponse en fréquences d'un filtre numérique, choix de $T$) sont au [chapitre 4](04-signaux-echantillonnes-transformee-z.qmd).
 
+::: {.content-hidden}
+Sources : le texte officiel vient du support « Synthèse fréquentielle d'un correcteur numérique » [synthese-freq] ; les pages manuscrites de l'ancien élève [notes-2023-cours-ancien, p. 76-91] suivent le même déroulé avec des exemples détaillés (*Notes externes*, voir l'origine de ces pages au [chapitre 4](04-signaux-echantillonnes-transformee-z.qmd)).
+
+:::
+
 ::: {.complement}
-Sources (Claude) : le texte officiel vient du support « Synthèse fréquentielle d'un correcteur numérique » [synthese-freq] ; les pages manuscrites de l'ancien élève [notes-2023-cours-ancien, p. 76-91] suivent le même déroulé avec des exemples détaillés (*Notes externes*, voir l'origine de ces pages au [chapitre 4](04-signaux-echantillonnes-transformee-z.qmd)). Notations harmonisées : consigne $e$, sortie $s$, période $T$ (le support écrit $r$, $y$ et $T_e$), $\omega_e = 2\pi/T$.
+Le texte officiel vient du support « Synthèse fréquentielle d'un correcteur numérique » ; les notes manuscrites de l'ancien élève (*Notes externes*) suivent le même déroulé avec des exemples détaillés. Notations harmonisées : consigne $e$, sortie $s$, période $T$ (le support écrit $r$, $y$ et $T_e$), $\omega_e = 2\pi/T$.
+
 :::
 
 ## Schéma de principe d'une commande numérique {#sec-schema-principe-numerique}
@@ -47,6 +53,7 @@ Soit un procédé $G(p)$ commandé par calculateur selon le schéma de principe 
 
 ::: {.notes-externes}
 [notes-2023-cours-ancien, p. 76] : $s(t)$ est la mesure, $u(t)$ la commande ; $s[mT]$ la mesure échantillonnée, $e[mT]$ la consigne échantillonnée, $\varepsilon[mT]$ l'erreur échantillonnée, $u[mT]$ la commande échantillonnée.
+
 :::
 
 ![Schéma de principe (haut) et schéma d'étude (bas) d'une commande numérique. D'après le support [synthese-freq, p. 1, figures 1 et 2] et les notes externes [notes-2023-cours-ancien, p. 76-78], redessinés ; notations harmonisées ($e$, $s$, $T$).](../figures/05-commande-numerique.svg){#fig-commande-numerique}
@@ -61,16 +68,18 @@ Justification de chaque modèle [notes-2023-cours-ancien, p. 76-78] :
 - **Consigne** : on peut considérer que la consigne échantillonnée $e[mT]$ est issue de la consigne continue $e(t)$ échantillonnée par un échantillonneur de période $T$.
 - **Modèle du CAN** : un échantillonneur de période $T$.
 - **Modèle du CNA** : le rôle du CNA est d'**interpoler** la commande entre deux instants d'échantillonnage $mT$ et $(m+1)T$. L'interpolation la plus simple est de **maintenir constante** (bloquer) la sortie du CNA à la valeur de l'instant $mT$, entre les instants $mT$ et $(m+1)T$. Le modèle du CNA est le **bloqueur d'ordre 0**, de transfert $B_0(p)$. Sa réponse impulsionnelle est $b_0(t) = u(t) - u(t - T)$ (créneau de hauteur 1 entre $0$ et $T$), d'où $B_0(p) = \frac{1}{p} - \frac{e^{-Tp}}{p}$.
+
 :::
 
 $$
 B_0(p) = \frac{1 - e^{-Tp}}{p}.
 $$ {#eq-bloqueur-ordre-zero}
 
-![Modèle du CNA : maintien de chaque échantillon pendant une période (gauche) et réponse impulsionnelle du bloqueur d'ordre zéro $b_0(t) = u(t) - u(t-T)$, $u$ étant ici l'échelon unité (droite). D'après les notes externes [notes-2023-cours-ancien, p. 77], redessinée ; échantillons choisis par Claude.](../figures/05-bloqueur.svg){#fig-bloqueur}
+![Modèle du CNA : maintien de chaque échantillon pendant une période (gauche) et réponse impulsionnelle du bloqueur d'ordre zéro $b_0(t) = u(t) - u(t-T)$, $u$ étant ici l'échelon unité (droite). D'après les notes externes [notes-2023-cours-ancien, p. 77], redessinée ; échantillons choisis pour la figure.](../figures/05-bloqueur.svg){#fig-bloqueur}
 
 ::: {.notes-externes}
 Le **procédé commandé vu du calculateur** est [notes-2023-cours-ancien, p. 78] : $G_0(p) = B_0(p)\,G(p)$, avec $B_0(p) = \frac{1 - e^{-Tp}}{p}$.
+
 :::
 
 Sa transmittance discrète s'écrit [synthese-freq, p. 7] :
@@ -81,10 +90,12 @@ $$ {#eq-g0z}
 
 ::: {.notes-externes}
 Démonstration [notes-2023-cours-ancien, p. 80] : $\mathcal{Z}[B_0G] = \mathcal{Z}\left[\frac{G}{p}\right] - \mathcal{Z}\left[e^{-Tp}\frac{G}{p}\right] = \mathcal{Z}\left[\frac{G}{p}\right] - z^{-1}\mathcal{Z}\left[\frac{G}{p}\right] = \frac{z-1}{z}\,\mathcal{Z}\left[\frac{G(p)}{p}\right]$ (propriété de retard du [chapitre 4](04-signaux-echantillonnes-transformee-z.qmd#prp-retard-avance-z)).
+
 :::
 
 ::: {.complement}
-Deux remarques (Claude). (1) Dans $b_0(t) = u(t) - u(t - T)$, $u$ désigne l'**échelon unité**, pas la commande. (2) Le bloqueur se comporte comme un **retard d'environ $T/2$** : $B_0(j\omega) = T\,e^{-j\omega T/2}\,\frac{\sin(\omega T/2)}{\omega T/2}$, de phase $-\omega T/2$. C'est le déphasage que l'approximation en $\Delta$ néglige et que l'exemple chiffre à environ $-2°$ (@sec-exemple-w-tustin). $B_0$ et $G$ ne sont séparés par aucun échantillonneur : il faut calculer $\mathcal{Z}\{B_0G\}$ et non $B_0(z)\,G(z)$ ([chapitre 4](04-signaux-echantillonnes-transformee-z.qmd#eq-blocs-serie-z)).
+Deux remarques. (1) Dans $b_0(t) = u(t) - u(t - T)$, $u$ désigne l'**échelon unité**, pas la commande. (2) Le bloqueur se comporte comme un **retard d'environ $T/2$** : $B_0(j\omega) = T\,e^{-j\omega T/2}\,\frac{\sin(\omega T/2)}{\omega T/2}$, de phase $-\omega T/2$. C'est le déphasage que l'approximation en $\Delta$ néglige et que l'exemple chiffre à environ $-2°$ (@sec-exemple-w-tustin). $B_0$ et $G$ ne sont séparés par aucun échantillonneur : il faut calculer $\mathcal{Z}\{B_0G\}$ et non $B_0(z)\,G(z)$ ([chapitre 4](04-signaux-echantillonnes-transformee-z.qmd#eq-blocs-serie-z)).
+
 :::
 
 ## Fonction de transfert discrète de la boucle {#sec-ft-boucle-discrete}
@@ -110,7 +121,7 @@ $$
 H(z) = \frac{\mathcal{Z}[B_0(p)G(p)]}{1 + \mathcal{Z}[B_0(p)G(p)]}.
 $$ {#eq-h-discrete}
 
-Avec $G(p) = \frac{K}{p(p+4)}$ et $T = 0{,}1$ s : $\mathcal{Z}[B_0G] = \frac{K}{4}\,\frac{z-1}{z}\,\mathcal{Z}\left[\frac{4}{p^2(p+4)}\right] = \frac{K}{4}\,\frac{z-1}{z}\left(\frac{Tz}{(z-1)^2} - \frac{(1 - e^{-4T})z}{4(z-1)(z - e^{-4T})}\right) = \frac{K}{4}\left(\frac{T}{z-1} - \frac{1 - e^{-4T}}{4(z - e^{-4T})}\right)$, et (voir `av-h-exemple-k`) :
+Avec $G(p) = \frac{K}{p(p+4)}$ et $T = 0{,}1$ s : $\mathcal{Z}[B_0G] = \frac{K}{4}\,\frac{z-1}{z}\,\mathcal{Z}\left[\frac{4}{p^2(p+4)}\right] = \frac{K}{4}\,\frac{z-1}{z}\left(\frac{Tz}{(z-1)^2} - \frac{(1 - e^{-4T})z}{4(z-1)(z - e^{-4T})}\right) = \frac{K}{4}\left(\frac{T}{z-1} - \frac{1 - e^{-4T}}{4(z - e^{-4T})}\right)$, et (voir la [correction](#av-h-exemple-k)) :
 
 $$
 H(z) = \frac{0{,}07z + 0{,}06}{16z^2 + (0{,}07K - 26{,}72)z + (0{,}06K + 10{,}72)}.
@@ -121,6 +132,7 @@ $$
 $$
 s[mT] = 1{,}67\,s[(m-1)T] - 0{,}67\,s[(m-2)T] + 4{,}37\cdot10^{-3}K\,\varepsilon[(m-1)T] + 3{,}75\cdot10^{-3}K\,\varepsilon[(m-2)T].
 $$
+
 :::
 
 ::: {.a-verifier .tranche #av-h-exemple-k}
@@ -130,16 +142,23 @@ $$
 
 **Proposition** : $H(z) = \dfrac{K\,(0{,}07z + 0{,}06)}{16z^2 + (0{,}07K - 26{,}72)z + (0{,}06K + 10{,}72)}$.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-21)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
-**Vérification** (Claude). Avec $aT = 0{,}4$ et $e^{-0{,}4} = 0{,}6703$ : $\mathcal{Z}[B_0G] = \frac{K}{16}\,\frac{(4T - 1 + e^{-4T})z + (1 - e^{-4T} - 4Te^{-4T})}{(z-1)(z - e^{-4T})} = \frac{K}{16}\,\frac{0{,}0703z + 0{,}0616}{z^2 - 1{,}6703z + 0{,}6703}$ : les coefficients $0{,}07$, $0{,}06$, $1{,}67$, $0{,}67$, $26{,}72 = 16 \times 1{,}67$ et $10{,}72 = 16 \times 0{,}67$ sont confirmés. Avec les coefficients non arrondis, ceux de l'équation récurrente valent $4{,}40\cdot10^{-3}K$ et $3{,}85\cdot10^{-3}K$ (les notes divisent les valeurs arrondies 0,07 et 0,06 par 16). Cette équation relie la sortie à l'erreur (boucle ouverte, $C = 1$) ; avec un régulateur, $H(z) = \frac{C(z)\,\mathcal{Z}[B_0G]}{1 + C(z)\,\mathcal{Z}[B_0G]}$ lorsque $F = 1$, $C(z)$ se trouvant entre deux échantillonneurs.
+**Vérification**. Avec $aT = 0{,}4$ et $e^{-0{,}4} = 0{,}6703$ : $\mathcal{Z}[B_0G] = \frac{K}{16}\,\frac{(4T - 1 + e^{-4T})z + (1 - e^{-4T} - 4Te^{-4T})}{(z-1)(z - e^{-4T})} = \frac{K}{16}\,\frac{0{,}0703z + 0{,}0616}{z^2 - 1{,}6703z + 0{,}6703}$ : les coefficients $0{,}07$, $0{,}06$, $1{,}67$, $0{,}67$, $26{,}72 = 16 \times 1{,}67$ et $10{,}72 = 16 \times 0{,}67$ sont confirmés. Avec les coefficients non arrondis, ceux de l'équation récurrente valent $4{,}40\cdot10^{-3}K$ et $3{,}85\cdot10^{-3}K$ (les notes divisent les valeurs arrondies 0,07 et 0,06 par 16). Cette équation relie la sortie à l'erreur (boucle ouverte, $C = 1$) ; avec un régulateur, $H(z) = \frac{C(z)\,\mathcal{Z}[B_0G]}{1 + C(z)\,\mathcal{Z}[B_0G]}$ lorsque $F = 1$, $C(z)$ se trouvant entre deux échantillonneurs.
+
 :::
 
 ### Exercice du TD {#sec-exercices-td-boucle}
 
-[TD 4 (2023) : boucle de commande](../td/td04-2023-boucle-de-commande.qmd#sec-td4-boucle) : fonction de transfert discrète et réponse indicielle d'une boucle échantillonnée avec $G(p) = \frac{2}{p(1 + 0{,}1p)}$ et $T = 0{,}1$ s ; la période d'échantillonnage est trop longue. L'énoncé n'a pas été fourni : l'exercice est reconstitué à partir du corrigé d'un ancien élève.
+[TD 4 (2023) : boucle de commande](../td/td04-2023-boucle-de-commande.qmd#sec-td4-boucle) : fonction de transfert discrète et réponse indicielle d'une boucle échantillonnée avec $G(p) = \frac{2}{p(1 + 0{,}1p)}$ et $T = 0{,}1$ s ; la période d'échantillonnage est trop longue.
+
+::: {.content-hidden}
+L'énoncé n'a pas été fourni : l'exercice est reconstitué à partir du corrigé d'un ancien élève.
+
+:::
 
 ## Synthèse à l'aide de l'approximation en Delta {#sec-synthese-delta}
 
@@ -153,6 +172,7 @@ $$
 $$ {#eq-delta}
 
 Cette approximation s'appelle **transformation en $\Delta$**, ou $\gamma$ pour les anglo-saxons. Pour approximer un correcteur continu $C(p)$ par un correcteur discret, il suffit de remplacer la variable $p$ par $\Delta(z)$ : $C_\Delta(z^{-1}) = C\!\left(\frac{1 - z^{-1}}{T}\right)$ [synthese-freq, p. 2].
+
 :::
 
 **Méthodologie** (figure 3 du support) [synthese-freq, p. 3] : on connaît la transmittance du procédé en boucle ouverte $G(p)$ → calcul du correcteur continu $C(p)$ → approximation de $C(p)$ par $C_\Delta(z^{-1})$ en remplaçant $p$ par $\Delta(z)$ → implantation sur calculateur de l'équation récurrente associée à $C_\Delta(z^{-1})$.
@@ -178,10 +198,12 @@ d'où l'**équation récurrente**, puis l'implantation :
 $$
 u[kT] = -\sum_{d=1}^{D} b_d\,u[(k-d)T] + \sum_{n=0}^{N} a_n\,\varepsilon[(k-n)T].
 $$ {#eq-equation-recurrente}
+
 :::
 
 ::: {.complement}
-Lecture (Claude) : l'équation récurrente calcule la commande à l'instant $kT$ à partir de l'erreur **actuelle** et des erreurs et commandes **passées** ; elle est causale parce que le dénominateur commence par 1 (coefficient de $z^0$). C'est la forme qu'on implante (chapitre 6). Les bornes supérieures des sommes sont peu lisibles dans les notes ; elles valent l'ordre du numérateur ($N$) et du dénominateur ($D$).
+Lecture : l'équation récurrente calcule la commande à l'instant $kT$ à partir de l'erreur **actuelle** et des erreurs et commandes **passées** ; elle est causale parce que le dénominateur commence par 1 (coefficient de $z^0$). C'est la forme qu'on implante (chapitre 6). Les bornes supérieures des sommes sont peu lisibles dans les notes ; elles valent l'ordre du numérateur ($N$) et du dénominateur ($D$).
+
 :::
 
 ### Exemple {#sec-exemple-delta}
@@ -210,10 +232,12 @@ $$
 $$
 u[kT] = 0{,}8929\,u[(k-1)T] + 1{,}8025\,\varepsilon[kT] - 1{,}75\,\varepsilon[(k-1)T].
 $$ {#eq-recurrente-delta}
+
 :::
 
 ::: {.complement}
-**Vérification** (Claude). $|G(j6)| = \frac{40}{6\sqrt{36 + 6{,}25}} = 1{,}0256$ ($0{,}22$ dB), $\operatorname{Arg} = -90° - \arctan(6/2{,}5) = -157{,}4°$ ; $a = \frac{1 + \sin37°}{1 - \sin37°} = 4{,}02$ ; $C_0 = 0{,}4875$ ; $0{,}49 \times 4 \times \frac{1{,}03}{1{,}12} = 1{,}8025$, $\frac{1{,}96}{1{,}12} = 1{,}75$, $\frac{1}{1{,}12} = 0{,}8929$ : toutes les valeurs sont confirmées. Le PD est la méthode du [chapitre 3](03-synthese-pidf-temps-continu.qmd#sec-synthese-pd), appliquée à $G(p)$ puisque $G_0 \approx G$.
+**Vérification**. $|G(j6)| = \frac{40}{6\sqrt{36 + 6{,}25}} = 1{,}0256$ ($0{,}22$ dB), $\operatorname{Arg} = -90° - \arctan(6/2{,}5) = -157{,}4°$ ; $a = \frac{1 + \sin37°}{1 - \sin37°} = 4{,}02$ ; $C_0 = 0{,}4875$ ; $0{,}49 \times 4 \times \frac{1{,}03}{1{,}12} = 1{,}8025$, $\frac{1{,}96}{1{,}12} = 1{,}75$, $\frac{1}{1{,}12} = 0{,}8929$ : toutes les valeurs sont confirmées. Le PD est la méthode du [chapitre 3](03-synthese-pidf-temps-continu.qmd#sec-synthese-pd), appliquée à $G(p)$ puisque $G_0 \approx G$.
+
 :::
 
 ## Synthèse à l'aide de la transformation bilinéaire (en W) {#sec-transformation-w}
@@ -234,6 +258,7 @@ et
 $$
 \nu = \tan\left(\frac{T}{2}\,\omega\right) = \tan\left(\pi\,\frac{\omega}{\omega_e}\right), \quad \text{pseudo-pulsation, sans unité.}
 $$ {#eq-pseudo-pulsation}
+
 :::
 
 En effet [synthese-freq, p. 4], la dernière relation peut s'écrire $w = \frac{z - 1}{z + 1}$ ; or $z = e^{j\omega T}$, d'où $w = \frac{e^{j\omega T} - 1}{e^{j\omega T} + 1} = \frac{e^{j\omega T/2} - e^{-j\omega T/2}}{e^{j\omega T/2} + e^{-j\omega T/2}}$, soit $w = \operatorname{th}\left(j\frac{\omega T}{2}\right)$, ou $w = j\tan\left(\frac{T}{2}\,\omega\right)$.
@@ -245,12 +270,14 @@ En effet [synthese-freq, p. 4], la dernière relation peut s'écrire $w = \frac{
 - à droite de $\nu = 1$, il n'y a plus correspondance des décades.
 
 Point de repère $\nu = 1$ (indépendant de $T$ et du procédé). On peut donc tracer une **pseudo-réponse en fréquences** avec l'échelle $\nu$, qui correspondra à une réponse en fréquences à un facteur d'échelle près.
+
 :::
 
-![Correspondance entre la pulsation $\omega$, la pseudo-pulsation $\nu$ de la transformation en W (axe de droite) et la pulsation $\nu'$ de Tustin (axe de gauche, normalisée par $\omega_e$) : $\nu' \approx \omega$ (et $\nu \approx \pi\omega/\omega_e$) loin de $\omega_e/2$ ; repère $\omega = \omega_e/4$ ($\nu = 1$, $\nu' = \omega_e/\pi$). D'après le support [synthese-freq, p. 3-4 et 6] et les notes externes [notes-2023-cours-ancien, p. 86 et 88], redessinée sous forme de courbe (calcul de Claude).](../figures/05-echelles-w-tustin.svg){#fig-echelles-w-tustin}
+![Correspondance entre la pulsation $\omega$, la pseudo-pulsation $\nu$ de la transformation en W (axe de droite) et la pulsation $\nu'$ de Tustin (axe de gauche, normalisée par $\omega_e$) : $\nu' \approx \omega$ (et $\nu \approx \pi\omega/\omega_e$) loin de $\omega_e/2$ ; repère $\omega = \omega_e/4$ ($\nu = 1$, $\nu' = \omega_e/\pi$). D'après le support [synthese-freq, p. 3-4 et 6] et les notes externes [notes-2023-cours-ancien, p. 86 et 88], redessinée sous forme de courbe (calcul complémentaire).](../figures/05-echelles-w-tustin.svg){#fig-echelles-w-tustin}
 
 ::: {.complement}
-Pourquoi cela marche (Claude) : la transformation $z = \frac{1+w}{1-w}$ envoie le **cercle unité** du plan $z$ sur l'**axe imaginaire** du plan $w$ (et l'intérieur du cercle sur le demi-plan gauche). La réponse en fréquences discrète $G_0(e^{j\omega T})$, périodique, devient une fonction $G_0(j\nu)$ de $\nu \in [0, +\infty[$ qui se trace et se lit comme un diagramme de Bode continu ; les critères de stabilité et la synthèse PIDF du [chapitre 3](03-synthese-pidf-temps-continu.qmd#sec-methodologie-pidf) s'appliquent sans changement en remplaçant $p$ par $w$ et $\omega$ par $\nu$. Contrairement à l'approximation en $\Delta$, aucune approximation n'est faite : on travaille sur le vrai procédé échantillonné $G_0(z)$, bloqueur compris.
+Pourquoi cela marche : la transformation $z = \frac{1+w}{1-w}$ envoie le **cercle unité** du plan $z$ sur l'**axe imaginaire** du plan $w$ (et l'intérieur du cercle sur le demi-plan gauche). La réponse en fréquences discrète $G_0(e^{j\omega T})$, périodique, devient une fonction $G_0(j\nu)$ de $\nu \in [0, +\infty[$ qui se trace et se lit comme un diagramme de Bode continu ; les critères de stabilité et la synthèse PIDF du [chapitre 3](03-synthese-pidf-temps-continu.qmd#sec-methodologie-pidf) s'appliquent sans changement en remplaçant $p$ par $w$ et $\omega$ par $\nu$. Contrairement à l'approximation en $\Delta$, aucune approximation n'est faite : on travaille sur le vrai procédé échantillonné $G_0(z)$, bloqueur compris.
+
 :::
 
 ### Méthodologie de synthèse {#sec-methodologie-w}
@@ -267,6 +294,7 @@ La méthodologie de synthèse d'un correcteur numérique par la transformation e
 
 ::: {.notes-externes}
 Même organigramme dans les notes [notes-2023-cours-ancien, p. 87], avec les domaines : $G_0(p) = B_0(p)G(p)$ (continu) → $G_0(z) = \mathcal{Z}[G_0(p)] = \frac{z-1}{z}\mathcal{Z}\left[\frac{G(p)}{p}\right]$ (discret) → transformation en W, $z = \frac{1+w}{1-w}$ → $G_0(w) = G_0(j\nu)$ (pseudo-continu) → étude de $G_0(j\nu)$ → $C(w) = C(j\nu)$ → transformation en W inverse, $w = \frac{1 - z^{-1}}{1 + z^{-1}}$ → $C(z^{-1}) = \frac{U(z)}{\varepsilon(z)} = \frac{\sum_n a_n z^{-n}}{1 + \sum_d b_d z^{-d}}$ (discret) → équation récurrente @eq-equation-recurrente.
+
 :::
 
 ### Étude de la stabilité {#sec-stabilite-pseudo-continu}
@@ -279,6 +307,7 @@ $$
 
 ::: {.complement}
 Ce critère est celui du revers dans Bode du [chapitre 2](02-analyse-boucle-fermee.qmd#sec-marges), écrit en pseudo-pulsation ; il suppose, comme en continu, une boucle ouverte sans pôle instable. Attention : $G_0(w)$ a en général un **zéro instable** en $w = 1$ (voir l'exemple), dû au bloqueur ; il ajoute du déphasage mais ne rend pas le critère inapplicable.
+
 :::
 
 ## Synthèse à l'aide de la transformation de Tustin {#sec-transformation-tustin}
@@ -297,16 +326,19 @@ et
 $$
 \nu' = \frac{2}{T}\tan\left(\frac{T}{2}\,\omega\right) = \frac{\omega_e}{\pi}\tan\left(\pi\,\frac{\omega}{\omega_e}\right), \quad \text{véritable pulsation en rad/s.}
 $$ {#eq-pulsation-tustin}
+
 :::
 
 ::: {.notes-externes}
 [notes-2023-cours-ancien, p. 88-89] : comparaison des échelles $\nu'$, $\nu$ et $\omega$ : $\nu' = \frac{\omega_e}{1000\pi}$, …, $\frac{\omega_e}{\pi}$ correspondent à $\nu = 0{,}001$, …, $1$ et à $\omega = \frac{\omega_e}{1000\pi}$, …, $\frac{\omega_e}{4}$. Deux zones : à gauche du point de repère $\frac{\omega_e}{\pi}$, il y a **directement égalité** entre $\nu'$ et $\omega$. Méthodologie de synthèse : même méthodologie que pour la transformation bilinéaire.
 
 [notes-2023-fiche, p. 15] : « pour passer en Tustin : $w = w'\,\frac{T}{2}$ ».
+
 :::
 
 ::: {.complement}
-Lien entre les deux transformations (Claude) : $w' = \frac{2}{T}\,w$, donc $\nu' = \frac{2}{T}\,\nu$. Tustin est la transformation en W **remise à l'échelle** pour que $\nu' \approx \omega$ aux basses fréquences ($\tan x \approx x$) : on lit directement des pulsations en rad/s, alors que $\nu$ est sans unité. Un correcteur synthétisé en $w$ ou en $w'$ donne **le même** $C(z^{-1})$ si les pulsations caractéristiques sont dans le rapport $2/T$. Tustin est aussi la « méthode des trapèzes » d'intégration numérique ($p \to \frac{2}{T}\frac{1 - z^{-1}}{1 + z^{-1}}$), d'où la fonction `c2d(…, 'tustin')` de Matlab utilisée au [chapitre 6](06-implantation-regulateur-numerique.qmd#sec-implantation-cascade).
+Lien entre les deux transformations : $w' = \frac{2}{T}\,w$, donc $\nu' = \frac{2}{T}\,\nu$. Tustin est la transformation en W **remise à l'échelle** pour que $\nu' \approx \omega$ aux basses fréquences ($\tan x \approx x$) : on lit directement des pulsations en rad/s, alors que $\nu$ est sans unité. Un correcteur synthétisé en $w$ ou en $w'$ donne **le même** $C(z^{-1})$ si les pulsations caractéristiques sont dans le rapport $2/T$. Tustin est aussi la « méthode des trapèzes » d'intégration numérique ($p \to \frac{2}{T}\frac{1 - z^{-1}}{1 + z^{-1}}$), d'où la fonction `c2d(…, 'tustin')` de Matlab utilisée au [chapitre 6](06-implantation-regulateur-numerique.qmd#sec-implantation-cascade).
+
 :::
 
 ## Exemple : synthèse d'un PD en W et en Tustin {#sec-exemple-w-tustin}
@@ -344,16 +376,17 @@ $$ {#eq-cz-tustin-support}
 ::: {.notes-externes}
 Le même exemple détaillé dans les notes [notes-2023-cours-ancien, p. 89-91], avec le cahier des charges de l'exemple en $\Delta$ ($\omega_u = 6$ rad/s, $M_\varphi = 60°$) et la même période $T = 0{,}01$ s « pour comparer les résultats » :
 
-- $G_0(z) = 16\,\frac{z-1}{z}\,\mathcal{Z}\left[\frac{2{,}5}{p^2(p + 2{,}5)}\right]$, avec $\mathcal{Z}\left[\frac{a}{p^2(p+a)}\right] = \frac{Tz}{(z-1)^2} - \frac{(1 - e^{-aT})z}{a(z-1)(z - e^{-aT})}$, $a = 2{,}5$, $T = 0{,}01$, d'où $G_0(z) = \frac{1{,}9834\cdot10^{-3}z + 1{,}96698\cdot10^{-2}}{(z-1)(z - 0{,}9753)}$ (voir `av-g0z-exposant-notes`).
+- $G_0(z) = 16\,\frac{z-1}{z}\,\mathcal{Z}\left[\frac{2{,}5}{p^2(p + 2{,}5)}\right]$, avec $\mathcal{Z}\left[\frac{a}{p^2(p+a)}\right] = \frac{Tz}{(z-1)^2} - \frac{(1 - e^{-aT})z}{a(z-1)(z - e^{-aT})}$, $a = 2{,}5$, $T = 0{,}01$, d'où $G_0(z) = \frac{1{,}9834\cdot10^{-3}z + 1{,}96698\cdot10^{-2}}{(z-1)(z - 0{,}9753)}$ (voir la [correction](#av-g0z-exposant-notes)).
 - Passage en pseudo-continu : $G_0(w)$ et $G_0(w')$ comme ci-dessus. Point de repère : $\nu = 1$ en W, $\nu' = \frac{2}{T} = 200$ rad/s en Tustin ; cassure $\nu_c = 0{,}0125$.
 - $\omega_u = 6$ rad/s : $\nu_u = \tan\left(\frac{T}{2}\omega_u\right) = 0{,}03 < 1$, cohérent (tangente en radians) ; $\nu'_u = \frac{2}{T}\tan\left(\frac{T}{2}\omega_u\right) = 6$.
 - Dans les deux cas : $|G_0(j\nu_u)|_\mathrm{dB} = 0{,}22$ dB et $\operatorname{Arg}[G_0(j\nu_u)] = -159°$. « Remarque : avec l'approximation en $\Delta$, on avait $-157°$ ; le CNA ($B_0(p)$) apporte un déphasage de $-2°$, donc l'approximation était justifiée. »
 - On veut $|C(j\nu_u)G_0(j\nu_u)| = 1$ et $\operatorname{Arg} = -120°$ : il faut un régulateur PD, $C(w) = C_0\,\frac{1 + w/\nu_b}{1 + w/\nu_h}$ (en Tustin : $C_0'$, $\nu_b'$, $\nu_h'$).
 - En W : $\phi_m = +39°$, $a = 4{,}4$, $\nu_b = \nu_u/\sqrt{a} = 1{,}43\cdot10^{-2}$, $\nu_h = \nu_u\sqrt{a} = 6{,}29\cdot10^{-2}$, $C_0 = 0{,}46$. En Tustin : $\phi_m = +39°$, $a = 4{,}4$, $\nu_b' = 2{,}8604$, $\nu_h' = 12{,}5857$, $C_0' = 0{,}46$.
-- D'où $C(z^{-1}) = \dfrac{1{,}93139 - 1{,}87693z^{-1}}{1 - 0{,}88159z^{-1}}$ (voir `av-coefficient-cz-notes`), « même résultat avec la transformation en W ou la transformation en $w'$ inverse », et l'équation récurrente, « calculée pour $T = 0{,}01$ s » :
+- D'où $C(z^{-1}) = \dfrac{1{,}93139 - 1{,}87693z^{-1}}{1 - 0{,}88159z^{-1}}$ (voir la [correction](#av-coefficient-cz-notes)), « même résultat avec la transformation en W ou la transformation en $w'$ inverse », et l'équation récurrente, « calculée pour $T = 0{,}01$ s » :
 $$
 u[kT] = 0{,}88159\,u[(k-1)T] + 1{,}93139\,\varepsilon[kT] - 1{,}877093\,\varepsilon[(k-1)T].
 $$
+
 :::
 
 ::: {.a-verifier .tranche #av-g0z-exposant-notes}
@@ -363,7 +396,8 @@ $$
 
 **Proposition** : $1{,}96698\cdot10^{-3}$ (en accord avec @eq-g0z-exemple).
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-21)]{.content-hidden}.
+
 :::
 
 ::: {.a-verifier .tranche #av-coefficient-cz-notes}
@@ -373,16 +407,18 @@ $$
 
 **Proposition** : $u[kT] = 0{,}8816\,u[(k-1)T] + 1{,}9314\,\varepsilon[kT] - 1{,}8769\,\varepsilon[(k-1)T]$.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-21)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
-**Vérifications et comparaisons** (Claude).
+**Vérifications et comparaisons**.
 
 - $G_0(z)$ : $16\left(T - \frac{1 - e^{-aT}}{a}\right) = 1{,}98344\cdot10^{-3}$ et $e^{-0{,}025} = 0{,}97531$ : confirmés. $G_0(w)$ : en posant $z = \frac{1+w}{1-w}$, on trouve exactement les zéros $w = 1$ et $w = -240{,}0$, les pôles $0$ et $-0{,}0124993$ et le gain $0{,}0800$ ; $G_0(w')$ s'en déduit par $w = w'T/2$ ($240 \times 200 = 48000$, $0{,}0125 \times 200 = 2{,}5$, $1 \times 200 = 200$).
 - À $\nu'_u = 6$ : $|G_0| = 0{,}219$ dB, $\operatorname{Arg} = -159{,}1°$ ; $\phi_m = 39{,}1°$, $a = \frac{1 + \sin39°}{1 - \sin39°} = 4{,}40$ ; $C_0 = \frac{1}{\sqrt{4{,}4} \times 1{,}0255} = 0{,}465$ : valeurs des notes confirmées.
 - Le correcteur du **support** ($0{,}48$, $2{,}9$, $12{,}3$) correspond à $a = 12{,}3/2{,}9 = 4{,}24$ : il apporte $+38{,}2°$ à $\nu'_u = 6$ (marge de phase $59{,}1°$) et $|C\,G_0| = 1{,}02$, soit le cahier des charges à l'arrondi près ; ses valeurs sont moins précises que celles des notes, mais pas fausses. Normalisé, @eq-cz-tustin-support s'écrit $\frac{1{,}9457 - 1{,}8901z^{-1}}{1 - 0{,}8841z^{-1}}$ (vérifié : $0{,}48\,(1 \pm 200/2{,}9) = 33{,}58$ et $-32{,}62$ ; $1 \pm 200/12{,}3 = 17{,}26$ et $-15{,}26$).
 - Comparaison des trois régulateurs pour le même cahier des charges et $T = 0{,}01$ s : $\Delta$ (@eq-recurrente-delta) $\frac{1{,}8025 - 1{,}75z^{-1}}{1 - 0{,}8929z^{-1}}$ ; W ou Tustin (notes) $\frac{1{,}9314 - 1{,}8769z^{-1}}{1 - 0{,}8816z^{-1}}$. Leurs gains diffèrent d'environ 7 % ($1{,}8025$ contre $1{,}9314$) et leurs pôles de 1 % : le $\Delta$ ignore les $-2°$ du bloqueur et approxime $p$ ; avec $f_e = 100 f_u$, l'écart reste faible, comme l'annonce la règle du [chapitre 4](04-signaux-echantillonnes-transformee-z.qmd#sec-choix-te).
+
 :::
 
 ## Exemples et partiels {#sec-exemples-partiels-discret}

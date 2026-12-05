@@ -47,10 +47,12 @@ Au chapitre 2, le critère de Nyquist permet de supprimer l'interférence entre 
 3. comment choisir le filtre de réception : **filtre adapté** (@sec-recepteur-optimal), filtres demi-Nyquist (@sec-demi-nyquist), et expression finale de la probabilité d'erreur en fonction de $E_b/N_0$ (@sec-pb-eb-n0).
 
 Le chapitre utilise les rappels de probabilités du chapitre 3 (loi gaussienne, fonction $\Phi$) et, pour le bruit filtré, la DSP et la formule du filtrage des processus aléatoires. Les exercices du TD qui portent sur ce chapitre sont regroupés en @sec-exercices-td-bruit.
+
 :::
 
 ::: {.notes}
 **Ordre du cours.** En cours, ce chapitre a été traité **avant** le chapitre 3 : la partie « III Transmission en présence de bruit » commence par les rappels de probabilités [notes, f. 2 v°], se poursuit par les probabilités d'erreur, le seuil optimal et la $M$-PAM [notes, f. 3 r° à f. 4 r°], puis le filtre adapté [notes, f. 4 v°] ; les processus aléatoires et la DSP ne viennent qu'ensuite. Bristol suit l'ordre du support.
+
 :::
 
 ## Probabilités d'erreur {#sec-probabilites-erreur}
@@ -63,6 +65,7 @@ La **probabilité d'erreur symbole** est la probabilité qu'un symbole décidé 
 $$
 P_s = P(\hat{A}_n \neq A_n) = \sum_{a \in \mathcal{A}} P(A_n = a)\, P(\hat{A}_n \neq A_n \mid A_n = a) .
 $$ {#eq-ps-definition}
+
 :::
 
 ::: {#def-probabilite-erreur-binaire}
@@ -77,10 +80,12 @@ P_b = P(\hat{B}_n \neq B_n)
 &= P(B_n = 0)\, P(\hat{B}_n = 1 \mid B_n = 0) + P(B_n = 1)\, P(\hat{B}_n = 0 \mid B_n = 1) .
 \end{aligned}
 $$ {#eq-pb-definition}
+
 :::
 
 ::: {.complement}
 Ces décompositions sont la **formule des probabilités totales** : les évènements $\{A_n = a\}$, $a \in \mathcal{A}$, sont disjoints et leur réunion est certaine. Les symboles, les bits et le bruit étant aléatoires, on les note ici en majuscules ($A_n$, $B_n$, $R_n$, $Z'_n$), comme au chapitre 3 ; ce sont les $a_n$, $b_k$, $r_n$, $z'_n$ du chapitre 2.
+
 :::
 
 :::: {.notes}
@@ -99,6 +104,7 @@ P\Big(\bigcup_{m=0}^{M-1} \{A_n = a_m \text{ et } \hat{A}_n \neq a_m\}\Big)
 $$
 
 La probabilité d'erreur binaire est ensuite écrite $P_b = P(\hat{B}_k \neq B_k)$, développée sans les probabilités a priori (voir le bloc ci-dessous).
+
 ::::
 
 ::: {.a-verifier .tranche #av-pb-notes-probabilites-a-priori}
@@ -108,7 +114,8 @@ La probabilité d'erreur binaire est ensuite écrite $P_b = P(\hat{B}_k \neq B_k
 
 **Proposition** : $P_b = P(B_k = 1)\, P(\hat{B}_k = 0 \mid B_k = 1) + P(B_k = 0)\, P(\hat{B}_k = 1 \mid B_k = 0)$ (@eq-pb-definition) ; pour des bits équiprobables, $P_b = \frac{1}{2}\left[P(\hat{B}_k = 0 \mid B_k = 1) + P(\hat{B}_k = 1 \mid B_k = 0)\right]$.
 
-**Décision** : proposition retenue : poids $P(B_k = 1)$ et $P(B_k = 0)$ rétablis, marque sur le $B_k$ conditionnant considérée comme parasite (Armand a laissé le choix à Claude, 2026-10-07).
+**Décision** : proposition retenue : poids $P(B_k = 1)$ et $P(B_k = 0)$ rétablis, marque sur le $B_k$ conditionnant considérée comme parasite[ (Armand a laissé le choix à Claude, 2026-10-07)]{.content-hidden}.
+
 :::
 
 ## Cas d'une modulation binaire {#sec-modulation-binaire}
@@ -131,38 +138,46 @@ On suppose pour la suite $g_0 \in \mathbb{R}^+$ [poly, p. 101].
 
 ::: {.complement}
 @eq-modele-bruit est le modèle discret du chapitre 2 ([équation du modèle discret](02-communication-sans-bruit.qmd#eq-modele-discret)) dont le terme d'IES est nul grâce au critère de Nyquist ; il reste le bruit filtré et échantillonné $Z'_n$, dont la variance $\sigma^2$ dépend du filtre de réception (@sec-recepteur-optimal).
+
 :::
 
 ::: {.notes}
 Au tableau [notes, f. 3 r° et f. 3 v°] : « On a en présence de bruit $R_n = g_0 A_n + Z'_n$ », avec l'association bits → symboles dessinée sur un axe : $B_n = 0 \to A_n = -1$ et $B_n = 1 \to A_n = 1$. C'est aussi l'association de la correction du TD [td-correction, p. 11].
+
 :::
 
 ::: {#exr-loi-conditionnelle}
 ## Loi conditionnelle [poly, p. 99]
 
 Soit $A$ une variable aléatoire dans l'alphabet de symboles BPSK $\{-1, 1\}$, et $Z$ une variable aléatoire telle que $Z \sim \mathcal{N}(0, \sigma^2)$ ; $A$ et $Z$ sont indépendants. On définit $R = g_0 A + Z$, $g_0 \in \mathbb{R}^+$. Quelle est la loi de $R$ conditionnellement à $A = 1$ ?
+
 :::
 
 ::: {.solution}
 Réponse du support : $\mathcal{N}(g_0, \sigma^2)$.
+
 :::
 
 ::: {.complement}
 Justification : sachant $A = 1$, $R = g_0 + Z$ est une transformation affine de $Z$ ($a = 1$, $b = g_0$) ; par la propriété de la loi gaussienne du chapitre 3 (variance $a^2\sigma^2$, [loi gaussienne](03-dsp-signaux-codes-en-ligne.qmd#prp-loi-gaussienne)), $R \sim \mathcal{N}(g_0, \sigma^2)$. L'indépendance de $A$ et $Z$ garantit que la loi de $Z$ n'est pas modifiée par le conditionnement.
+
 :::
 
 ::: {#exr-probabilite-erreur-conditionnelle}
 ## Erreur conditionnelle [poly, p. 100]
 
 Avec les mêmes hypothèses, que vaut la probabilité d'erreur conditionnellement à $A = 1$ si la décision est prise selon la règle : $R \geq \gamma \Rightarrow \hat{A} = 1$ et $R < \gamma \Rightarrow \hat{A} = -1$ ?
+
 :::
 
 ::: {.solution}
 Réponse du support : $P(R < \gamma \mid A = 1)$.
+
 :::
 
 ::: {.complement}
 Justification : sachant $A = 1$, il y a erreur si et seulement si l'on décide $\hat{A} = -1$, c'est-à-dire si $R < \gamma$. La réponse $P(R < \gamma)$, sans conditionnement, mélangerait les deux symboles émis.
+
 :::
 
 ### Règle de décision et seuil optimal {#sec-seuil-optimal}
@@ -201,6 +216,7 @@ $$ {#eq-pb-gamma}
 
 ::: {.complement}
 Notation : le support écrit $f_{Z'}$ (p. 104-106) puis $f_Z$ (p. 107), les notes $f_Z$ ; il s'agit dans tous les cas de la densité du bruit échantillonné $Z'_n$. Les deux inégalités larges de la règle de décision du support ($R_n \geq \gamma$ et $R_n \leq \gamma$, p. 101) se recouvrent en $R_n = \gamma$ ; cet évènement est de probabilité nulle pour un bruit à densité, donc sans effet sur $P_b$ (on a écrit $R_n < \gamma$ dans la règle).
+
 :::
 
 **Choix optimal de $\gamma^*(p_0)$** [poly, p. 107]. Minimiser $P_b$ revient à annuler $\frac{\mathrm{d}P_b(\gamma)}{\mathrm{d}\gamma}$, ainsi :
@@ -216,7 +232,8 @@ $$
 
 **Proposition** : p. 107, $-p_0 f_Z(\gamma + g_0) + p_1 f_Z(\gamma - g_0) = 0$ ; p. 128, $\int h(u)\, h_a(-u)\, \mathrm{d}u$. C'est ce qui est écrit dans ce chapitre.
 
-**Décision** : corrections retenues ($z \to \gamma$ p. 107, $\mathrm{d}t \to \mathrm{d}u$ p. 128) (Armand a laissé le choix à Claude, 2026-10-07).
+**Décision** : corrections retenues ($z \to \gamma$ p. 107, $\mathrm{d}t \to \mathrm{d}u$ p. 128)[ (Armand a laissé le choix à Claude, 2026-10-07)]{.content-hidden}.
+
 :::
 
 Comme le bruit considéré est gaussien, centré, de variance $\sigma^2$,
@@ -255,11 +272,13 @@ Le même feuillet détaille l'un des termes de $P_b$ : si $B_n = 0$, alors $A_n 
 $$
 P(\hat{B}_n = 1 \mid B_n = 0) = P(R_n \geq \gamma \mid B_n = 0) = P(-g_0 + Z_n \geq \gamma) = P(Z_n \geq \gamma + g_0) = \int_{\gamma + g_0}^{+\infty} f_Z(z)\, \mathrm{d}z .
 $$
+
 :::
 ::::
 
 ::: {.complement}
 Le « $\log$ » du support (p. 107) est le logarithme **népérien** $\ln$, comme dans les notes : c'est lui qui provient de l'exponentielle gaussienne. La condition $\frac{\mathrm{d}P_b}{\mathrm{d}\gamma} = 0$ donne bien un **minimum** : la dérivée $-p_0 f_Z(\gamma + g_0) + p_1 f_Z(\gamma - g_0)$ a le signe de $\frac{2\gamma g_0}{\sigma^2} - \ln\frac{p_0}{p_1}$ (après division par $p_0 f_Z(\gamma + g_0) > 0$ et passage au logarithme), négatif avant $\gamma^*$ et positif après.
+
 :::
 
 ![Seuil optimal $\gamma^*(p_0)$, normalisé par $\sigma^2/(2g_0)$. D'après le support [poly, p. 108], redessinée (courbe recalculée à partir de @eq-seuil-optimal ; axe vertical normalisé).](../figures/04-seuil-optimal.svg){#fig-seuil-optimal}
@@ -272,20 +291,24 @@ Le « $\log$ » du support (p. 107) est le logarithme **népérien** $\ln$, comm
 
 ::: {.notes}
 Formulation du tableau [notes, f. 3 v°] : si $p_0 = p_1 = 0{,}5$ **et le bruit est gaussien**, alors le seuil est la **médiatrice** entre les deux symboles.
+
 :::
 
 ::: {.complement}
 Interprétation : si le bit 0 (symbole $-g_0$) est plus probable ($p_0 > \frac{1}{2}$), le seuil se déplace vers $+g_0$, ce qui agrandit la région de décision de $-g_0$. Le déplacement est proportionnel à $\sigma^2$ : à faible bruit, le seuil reste près du milieu, car les observations l'emportent sur les probabilités a priori.
+
 :::
 
 ::: {#exr-seuil-ook}
 ## Seuil optimal pour des symboles $\{0, 1\}$ [poly, p. 110]
 
 Soit $A$ une variable aléatoire dans l'alphabet de symboles $\{0, 1\}$, $Z \sim \mathcal{N}(0, \sigma^2)$, $A$ et $Z$ indépendants, et $R = g_0 A + Z$, $g_0 \in \mathbb{R}^+$. Règle de décision : $R \geq \gamma \Rightarrow \hat{A} = 1$ et $R < \gamma \Rightarrow \hat{A} = 0$. Si $A$ est distribuée de manière uniforme, quelle est la valeur optimale de $\gamma$ pour minimiser la probabilité d'erreur binaire ? (Propositions : $+\infty$ ; $1$ ; $0{,}5$ ; $0$.)
+
 :::
 
 ::: {.solution}
-Réponse du support : $0{,}5$. Réponse retenue : $\gamma^* = \frac{g_0}{2}$, qui vaut $0{,}5$ pour $g_0 = 1$ (bloc `av-quiz-seuil-ook`).
+Réponse du support : $0{,}5$. Réponse retenue : $\gamma^* = \frac{g_0}{2}$, qui vaut $0{,}5$ pour $g_0 = 1$ (voir la [correction](#av-quiz-seuil-ook)).
+
 :::
 
 ::: {.a-verifier .tranche #av-quiz-seuil-ook}
@@ -295,17 +318,20 @@ Réponse du support : $0{,}5$. Réponse retenue : $\gamma^* = \frac{g_0}{2}$, qu
 
 **Proposition** : réponse $\gamma^* = \frac{g_0}{2}$, soit $0{,}5$ pour $g_0 = 1$ ; ajouter « $g_0 = 1$ » à l'énoncé, ou garder l'énoncé et donner $\frac{g_0}{2}$ comme réponse.
 
-**Décision** : réponse retenue $\gamma^* = \frac{g_0}{2}$ ; la réponse du support, $0{,}5$, correspond au cas $g_0 = 1$ (Armand a laissé le choix à Claude, 2026-10-07).
+**Décision** : réponse retenue $\gamma^* = \frac{g_0}{2}$ ; la réponse du support, $0{,}5$, correspond au cas $g_0 = 1$[ (Armand a laissé le choix à Claude, 2026-10-07)]{.content-hidden}.
+
 :::
 
 ::: {#exr-pire-probabilite}
 ## Pire probabilité d'erreur [poly, p. 111]
 
 Avec les mêmes hypothèses, quelle est la « pire » valeur pour la probabilité d'erreur d'une décision binaire ? (Propositions : $1$ ; $0$ ; $0{,}5$ ; $+\infty$.)
+
 :::
 
 ::: {.solution}
-Réponse du support : $0$. Réponse retenue : $0{,}5$ (bloc `av-quiz-pire-probabilite`).
+Réponse du support : $0$. Réponse retenue : $0{,}5$ (voir la [correction](#av-quiz-pire-probabilite)).
+
 :::
 
 ::: {.a-verifier .tranche #av-quiz-pire-probabilite}
@@ -315,7 +341,8 @@ Réponse du support : $0$. Réponse retenue : $0{,}5$ (bloc `av-quiz-pire-probab
 
 **Proposition** : réponse C, $0{,}5$.
 
-**Décision** : réponse retenue : C, $0{,}5$ (Armand a laissé le choix à Claude, 2026-10-07).
+**Décision** : réponse retenue : C, $0{,}5$[ (Armand a laissé le choix à Claude, 2026-10-07)]{.content-hidden}.
+
 :::
 
 ### Probabilité d'erreur pour des symboles équiprobables {#sec-pb-equiprobable}
@@ -338,11 +365,13 @@ $$ {#eq-pb-binaire}
 
 **Proposition** : $0{,}5 \int_0^{+\infty} \dots$ au premier terme de la deuxième ligne (écrit ainsi ci-dessus).
 
-**Décision** : facteur $0{,}5$ rétabli (Armand a laissé le choix à Claude, 2026-10-07).
+**Décision** : facteur $0{,}5$ rétabli[ (Armand a laissé le choix à Claude, 2026-10-07)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 **Étapes du calcul.** Premier terme : changement de variable $z' = \frac{z + g_0}{\sigma}$ ; la borne $z = 0$ devient $z' = \frac{g_0}{\sigma}$. Second terme : $z' = -\frac{z - g_0}{\sigma}$ ; les bornes $z = -\infty$ et $z = 0$ deviennent $z' = +\infty$ et $z' = \frac{g_0}{\sigma}$, et le changement de signe de $\mathrm{d}z$ remet les bornes dans l'ordre. Les deux termes sont égaux par symétrie : la probabilité d'erreur est la même quel que soit le bit émis.
+
 :::
 
 :::: {.notes}
@@ -355,7 +384,8 @@ $$
 Q(x) = \frac{1}{\sqrt{2\pi}} \int_x^{+\infty} e^{-\frac{u^2}{2}}\, \mathrm{d}u,
 $$
 
-(numérateur lu « 1 », bloc `av-definition-q-notes`). Le support utilise $Q$ sans la définir.
+(numérateur lu « 1 », voir la [correction](#av-definition-q-notes)). Le support utilise $Q$ sans la définir.
+
 :::
 ::::
 
@@ -366,11 +396,13 @@ $$
 
 **Proposition** : $Q(x) = \frac{1}{\sqrt{2\pi}} \int_x^{+\infty} e^{-\frac{u^2}{2}}\, \mathrm{d}u$.
 
-**Décision** : lecture « 1 » retenue : $Q(x) = \frac{1}{\sqrt{2\pi}} \int_x^{+\infty} e^{-u^2/2}\, \mathrm{d}u$ (Armand a laissé le choix à Claude, 2026-10-07).
+**Décision** : lecture « 1 » retenue : $Q(x) = \frac{1}{\sqrt{2\pi}} \int_x^{+\infty} e^{-u^2/2}\, \mathrm{d}u$[ (Armand a laissé le choix à Claude, 2026-10-07)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 Avec le coefficient $\frac{1}{\sqrt{2\pi}}$, $Q(x)$ est la probabilité qu'une variable $\mathcal{N}(0, 1)$ dépasse $x$ : $Q(x) = 1 - \Phi(x)$, où $\Phi$ est la fonction de répartition de $\mathcal{N}(0, 1)$ du chapitre 3 ([fonction $\Phi$](03-dsp-signaux-codes-en-ligne.qmd#eq-fonction-phi)). Propriétés utiles : $Q$ est décroissante, $Q(0) = \frac{1}{2}$, $Q(-x) = 1 - Q(x)$, $Q(x) < \frac{1}{2}$ pour $x > 0$. Exemple : $Q(4) \approx 3{,}2 \cdot 10^{-5}$ (exercice de la loi gaussienne du chapitre 3, [exercice](03-dsp-signaux-codes-en-ligne.qmd#exr-loi-gaussienne)).
+
 :::
 
 ![Probabilité d'erreur binaire $P_b = Q(g_0/\sigma)$ en fonction de $20 \log_{10}(g_0/\sigma)$. D'après le support [poly, p. 113], redessinée (courbe recalculée à partir de @eq-pb-binaire).](../figures/04-pb-rsb.svg){#fig-pb-rsb}
@@ -379,14 +411,17 @@ Avec le coefficient $\frac{1}{\sqrt{2\pi}}$, $Q(x)$ est la probabilité qu'une v
 ## Rapport signal sur bruit
 
 Le rapport $\frac{g_0}{\sigma}$ est appelé **rapport signal sur bruit** (RSB, ou SNR pour *signal-to-noise ratio*). C'est un paramètre important pour la couche PHY. Il est habituellement exprimé en dB. Ici, $\frac{g_0}{\sigma}$ est un **rapport d'amplitudes**. On le rencontre également comme un rapport d'énergies noté $\frac{E_b}{N_0}$ (@sec-pb-eb-n0) [poly, p. 113].
+
 :::
 
 ::: {.notes}
 Au tableau [notes, f. 3 v°] : le décibel s'applique à un **rapport de puissances**, $10 \log_{10}(\cdot)$.
+
 :::
 
 ::: {.complement}
 Les deux écritures sont cohérentes : $\frac{g_0}{\sigma}$ est un rapport d'amplitudes, donc $\frac{g_0^2}{\sigma^2}$ est un rapport de puissances, et $10 \log_{10}\frac{g_0^2}{\sigma^2} = 20 \log_{10}\frac{g_0}{\sigma}$ : c'est l'abscisse de la @fig-pb-rsb. $P_b$ décroît très vite avec le RSB : environ $1{,}6 \cdot 10^{-1}$ à 0 dB, $7{,}8 \cdot 10^{-4}$ à 10 dB.
+
 :::
 
 ## Cas d'une modulation M-aire {#sec-modulation-m-aire}
@@ -407,6 +442,7 @@ $$ {#eq-ps-equiprobables}
 
 ::: {.notes}
 Au tableau [notes, f. 4 r°], le terme $P(\hat{A}_n \neq a_m \mid A_n = a_m)$ est désigné comme la « probabilité d'erreur si $a_m$ est envoyé ».
+
 :::
 
 ### Exemple de la 4-PAM {#sec-exemple-4pam-bruit}
@@ -451,12 +487,14 @@ Ainsi, pour $M = 4$ :
 $$
 P_s = \frac{3}{2}\, Q\!\left(\frac{g_0}{\sigma}\right) .
 $$ {#eq-ps-4pam}
+
 :::
 
 ![Densités de $R_n$ sachant chacun des symboles de la 4-PAM équiprobable, et seuils optimaux $\gamma_0$, $\gamma_1$, $\gamma_2$ ; en couleur, la probabilité d'erreur sachant $A_n = a_1$ (deux queues). D'après le support [poly, p. 116 à 119], redessinée. Paramètres choisis : $g_0 = 1$, $\sigma = 0{,}6$.](../figures/04-seuils-4pam.svg){#fig-seuils-4pam}
 
 ::: {.complement}
 Chaque symbole est à la distance $g_0$ des seuils qui l'entourent (par exemple $a_1 g_0 = -g_0$, seuils $-2g_0$ et $0$). Une queue gaussienne au-delà d'une distance $g_0$ vaut $Q(g_0/\sigma)$, comme dans le cas binaire : les deux symboles des extrémités n'ont qu'un voisin (une queue), les deux symboles intérieurs en ont deux (deux queues).
+
 :::
 
 ::: {.notes}
@@ -467,6 +505,7 @@ P_s = \frac{1}{4}\left(P(\hat{A}_n \neq a_0 \mid A_n = a_0) + P(\hat{A}_n \neq a
 = \frac{1}{4}\left[Q\!\left(\frac{g_0}{\sigma}\right) + 2Q\!\left(\frac{g_0}{\sigma}\right) + 2Q\!\left(\frac{g_0}{\sigma}\right) + Q\!\left(\frac{g_0}{\sigma}\right)\right]
 = \frac{3}{2}\, Q\!\left(\frac{g_0}{\sigma}\right) .
 $$
+
 :::
 
 ### Généralisation à la M-PAM {#sec-generalisation-mpam}
@@ -485,6 +524,7 @@ Cas particuliers :
 - $M = 2$ : $P_s = Q\!\left(\frac{g_0}{\sigma}\right)$ ;
 - $M = 4$ : $P_s = \frac{3}{2}\, Q\!\left(\frac{g_0}{\sigma}\right)$ ;
 - $M \to \infty$ : $P_s \to 2Q\!\left(\frac{g_0}{\sigma}\right)$.
+
 :::
 
 :::: {.notes}
@@ -494,25 +534,30 @@ Démonstration faite au tableau [notes, f. 4 r°], sur la constellation $\{\dots
 $$
 P_s = \frac{2Q\!\left(\frac{g_0}{\sigma}\right) + 2(M - 2)\, Q\!\left(\frac{g_0}{\sigma}\right)}{M} = 2\, \frac{M - 1}{M}\, Q\!\left(\frac{g_0}{\sigma}\right) .
 $$
+
 :::
 ::::
 
 ::: {.complement}
 Conditions d'application : symboles équiprobables, régulièrement espacés de $2g_0$ (constellation $\{\pm 1, \pm 3, \dots, \pm(M - 1)\}$ multipliée par $g_0$), seuils au milieu des intervalles, bruit gaussien centré de variance $\sigma^2$ indépendant des symboles.
+
 :::
 
 ::: {#exr-ps-croissante}
 ## Propriétés de $P_s$ [poly, p. 122]
 
 Pour une $M$-PAM à symboles équiprobables, $P_s = 2\frac{M - 1}{M} Q\!\left(\frac{g_0}{\sigma}\right)$. Soit $\sigma^2 \in \mathbb{R}^{+*}$ et $g_0 = 1$. Laquelle de ces affirmations est correcte ? (A) $P_s$ est une fonction croissante de $M$ ; (B) $\forall M$, $P_s < 1$ ; (C) ni A ni B ; (D) A et B.
+
 :::
 
 ::: {.solution}
 Réponse du support : D (A et B).
+
 :::
 
 ::: {.complement}
 Justification : $\frac{M - 1}{M} = 1 - \frac{1}{M}$ croît avec $M$, donc $P_s$ aussi (à $g_0$ et $\sigma$ fixés, ajouter des symboles en gardant leur espacement multiplie les voisins). Et $Q(1/\sigma) < \frac{1}{2}$ pour $\sigma > 0$, donc $P_s < 2 \cdot 1 \cdot \frac{1}{2} = 1$.
+
 :::
 
 ### Probabilité d'erreur binaire de la M-PAM {#sec-pb-mpam}
@@ -537,10 +582,12 @@ Ainsi, quel que soit $M$, on trouve
 $$
 P_b = 2\, \frac{M - 1}{\log_2(M)\, M}\, Q\!\left(\frac{g_0}{\sigma}\right) .
 $$ {#eq-pb-mpam}
+
 :::
 
 ::: {.complement}
 **Justification et conditions.** Une erreur symbole fausse au moins un des $\log_2(M)$ bits du symbole, d'où $P_b \geq P_s/\log_2(M)$ (et $P_b \leq P_s$). À fort RSB, presque toutes les erreurs symbole se font vers un **symbole voisin** ; avec un étiquetage de Gray, deux voisins ne diffèrent que d'un bit, si bien qu'une erreur symbole ne fausse qu'un bit : $P_b \simeq P_s/\log_2(M)$. @eq-pb-mpam est donc une **approximation**, valable pour un étiquetage de Gray et un RSB suffisant, bien que le support l'écrive avec le signe $=$ ; pour $M = 2$, elle est exacte ($P_b = P_s$). Il en va de même des expressions de $P_{b,\min}$ qui en découlent (@eq-pb-min-eh, @eq-pb-min-eb-n0, @eq-pb-min-mpam).
+
 :::
 
 ::: {.notes}
@@ -555,10 +602,12 @@ $$ {#eq-pb-mpam}
 : Construction en miroir de l'étiquetage de Gray, d'après les notes de cours [notes, f. 4 r°]. {#tbl-gray-miroir}
 
 Remarque du tableau [notes, f. 4 r°] : $g_0$ et $\sigma$ **dépendent du choix des filtres** $h$ et $h_a$.
+
 :::
 
 ::: {.complement}
 L'étiquetage de la 8-PAM ainsi obtenu est celui de la correction du TD (exercice 1 : $000 \to -7$, …, $100 \to 7$) ; celui de la 4-PAM est celui du cours (chapitre 2, [constellation 4-PAM](02-communication-sans-bruit.qmd#exm-4pam-gray)). Deux étiquettes voisines diffèrent d'un seul bit, y compris de part et d'autre du « miroir ».
+
 :::
 
 ## Récepteur optimal {#sec-recepteur-optimal}
@@ -571,6 +620,7 @@ Précédemment, on a montré que la probabilité d'erreur binaire $P_b$ était u
 ## Filtre adapté
 
 Un **filtre adapté** (*matched filter*) est un filtre linéaire qui maximise le rapport $\frac{g_0}{\sigma}$ aux instants de décision $n\Ts$ [poly, p. 125].
+
 :::
 
 ### Expression de $g_0$ {#sec-expression-g0}
@@ -587,10 +637,12 @@ avec $H(f)$ et $H_a(f)$ les transformées de Fourier de $h$ et $h_a$.
 
 ::: {.notes}
 Au tableau [notes, f. 4 v°] : $g(t) = \int G(f)\, e^{j2\pi ft}\, \mathrm{d}f$ (transformée de Fourier inverse du filtre global).
+
 :::
 
 ::: {.complement}
 $g_0 = g(0) = \int h(u)\, h_a(0 - u)\, \mathrm{d}u$ (définition de la convolution), et $g(0) = \int G(f)\, e^{j2\pi f \cdot 0}\, \mathrm{d}f = \int H(f)\, H_a(f)\, \mathrm{d}f$ par transformée de Fourier inverse. Le canal est supposé sans déformation ($h_c = \delta$).
+
 :::
 
 ### Variance du bruit filtré {#sec-variance-bruit-filtre}
@@ -618,11 +670,13 @@ où la seconde égalité est obtenue en utilisant l'égalité de Parseval.
 
 **Proposition** : $\sigma^2 = R_{Z'_n}(0) = \E\left[|Z'_l(n\Ts)|^2\right]$.
 
-**Décision** : correction retenue, $\sigma^2 = \E[|Z'_l(n\Ts)|^2]$ (Armand a laissé le choix à Claude, 2026-10-07).
+**Décision** : correction retenue, $\sigma^2 = \E[|Z'_l(n\Ts)|^2]$[ (Armand a laissé le choix à Claude, 2026-10-07)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 Les étapes s'appuient sur le chapitre 3 : le filtrage conserve la stationnarité, la moyenne de sortie est $m_{Z_l} H_a(0) = 0$, et $\Gamma_{Z'_l} = |H_a|^2\, \Gamma_{Z_l}$ ([formule du filtrage](03-dsp-signaux-codes-en-ligne.qmd#eq-filtrage-dsp)) ; la puissance est l'aire sous la DSP, $\sigma^2 = R_{Z'_l}(0) = \int \Gamma_{Z'_l}(f)\, \mathrm{d}f$ ([puissance et DSP](03-dsp-signaux-codes-en-ligne.qmd#eq-puissance-dsp)). Le bruit filtré est **gaussien**, car obtenu par filtrage linéaire d'un processus gaussien (correction du TD, [exercice 4](../td/td01-transmissions-bande-de-base.qmd#exr-td-probabilite-erreur)). Contrairement au bruit blanc, sa variance est finie : le filtre de réception limite la bande du bruit.
+
 :::
 
 ### Expression du filtre adapté {#sec-expression-filtre-adapte}
@@ -659,12 +713,14 @@ En notant $E_h = \int_{\mathbb{R}} |h(t)|^2\, \mathrm{d}t$ l'énergie du filtre 
 $$
 \left(\frac{g_0^2}{\sigma^2}\right)_{\max} = \frac{2E_h}{N_0} .
 $$ {#eq-rsb-max}
+
 :::
 
 ::: {.complement}
 **Application de Cauchy-Schwarz** (étape non détaillée par le support) : on pose $u(t) = h(t)$ et $v(t) = h_a(-t)$, de sorte que $\int u\, v = \int h(u)\, h_a(-u)\, \mathrm{d}u$ et $\int v^2 = \int |h_a|^2$ (changement de variable $t \to -t$). Le dénominateur se simplifie avec $\int v^2$, et il reste $\frac{g_0^2}{\sigma^2} \leq \frac{2}{N_0} \int |h|^2$. L'égalité a lieu pour $h_a(-t) = \lambda h(t)$, c'est-à-dire $h_a(t) = \lambda h(-t)$.
 
 **Le coefficient $\lambda$.** Le rapport $g_0/\sigma$ ne dépend pas de $\lambda$ (il multiplie $g_0$ et $\sigma$) : $\lambda$ peut être choisi à convenance, la correction du TD prenant $\lambda \in \mathbb{C}^*$ et en général $\lambda = 1$ [td-correction, p. 9]. Le support impose $\lambda \in \mathbb{R}^+$, ce qui garde $g_0 > 0$, hypothèse de la règle de décision (@sec-hypotheses-binaire). Pour un filtre $h$ **complexe**, l'inégalité de Cauchy-Schwarz s'écrit avec $|\int u\, v|^2 \leq \int |u|^2 \int |v|^2$, égalité pour $v = \lambda u^*$ : d'où le conjugué de @eq-filtre-adapte ; pour $h$ réel, $h^*(-t) = h(-t)$.
+
 :::
 
 ::: {.notes}
@@ -677,10 +733,12 @@ G(f) = \lambda\, |H(f)|^2,
 $$
 
 où $R_h$ est la « fonction d'autocorrélation déterministe de $h(t)$ ». En marge, deux choix de $\lambda$ : $\lambda = 1$, ou $\lambda = \frac{1}{R_h(0)}$.
+
 :::
 
 ::: {.complement}
 Avec $\lambda = \frac{1}{R_h(0)} = \frac{1}{E_h}$, le filtre global vaut $g(0) = g_0 = 1$ : les échantillons reçus sont alors directement à l'échelle de la constellation ($R_n = A_n + Z'_n$). Avec $\lambda = 1$, $g_0 = E_h$.
+
 :::
 
 **Probabilité d'erreur minimale.** De plus, la probabilité d'erreur binaire est donnée par [poly, p. 129]
@@ -691,6 +749,7 @@ $$ {#eq-pb-min-eh}
 
 ::: {.complement}
 @eq-pb-min-eh s'obtient en remplaçant $\frac{g_0}{\sigma}$ par sa valeur maximale $\sqrt{2E_h/N_0}$ (@eq-rsb-max) dans @eq-pb-mpam : mêmes conditions (M-PAM, symboles équiprobables, étiquetage de Gray, approximation à fort RSB pour $M > 2$).
+
 :::
 
 ### Remarques : filtre global et causalité {#sec-filtre-adapte-causal}
@@ -698,7 +757,7 @@ $$ {#eq-pb-min-eh}
 D'après [poly, p. 130] :
 
 - le filtre global $g(t) = \int_{\mathbb{R}} h(u)\, h_a(t - u)\, \mathrm{d}u = \int_{\mathbb{R}} h(u)\, h(u - t)\, \mathrm{d}u = R_h(t)$ est l'**autocorrélation déterministe** de $h(t)$ ;
-- $h(t)$ causal $\Rightarrow$ $h_a(t)$ non causal. En pratique, on rend ce filtre causal en retardant sa réponse impulsionnelle d'une durée $T \geq T_h$ ($T_h$ étant la « longueur » de $h(t)$). En général on prend $h_a(t) = h^*(T_h - t)$ (formule corrigée : le support écrit $h(t - T_h)$, bloc `av-filtre-adapte-causal`). Donc $g(t) = R_h(t - T_h)$, ce qui implique que l'instant optimal de décision est en $t = T_h$, car $R_h(t)$ est maximal en zéro.
+- $h(t)$ causal $\Rightarrow$ $h_a(t)$ non causal. En pratique, on rend ce filtre causal en retardant sa réponse impulsionnelle d'une durée $T \geq T_h$ ($T_h$ étant la « longueur » de $h(t)$). En général on prend $h_a(t) = h^*(T_h - t)$ (formule corrigée : le support écrit $h(t - T_h)$, voir la [correction](#av-filtre-adapte-causal)). Donc $g(t) = R_h(t - T_h)$, ce qui implique que l'instant optimal de décision est en $t = T_h$, car $R_h(t)$ est maximal en zéro.
 
 ::: {.a-verifier .tranche #av-filtre-adapte-causal}
 **Source** [poly, p. 130] : « En général on prend $h_a(t) = h(t - T_h)$. Donc $g(t) = R_h(t - T_h)$ ». Point déjà relevé dans `CONTEXTE_PROJET.md` (§ 18.4).
@@ -707,17 +766,20 @@ D'après [poly, p. 130] :
 
 **Proposition** : $h_a(t) = h^*(T_h - t)$, d'où $g(t) = R_h(t - T_h)$ (la conclusion du support est alors juste).
 
-**Décision** : correction retenue, $h_a(t) = h^*(T_h - t)$, conforme aux notes et au TD (Armand a laissé le choix à Claude, 2026-10-07).
+**Décision** : correction retenue, $h_a(t) = h^*(T_h - t)$, conforme aux notes et au TD[ (Armand a laissé le choix à Claude, 2026-10-07)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 Pour la première remarque, l'égalité $h_a(t - u) = h(u - t)$ suppose $h$ réel ($h_a(t) = h(-t)$) ; dans le cas complexe, $g(t) = \int h(u)\, h^*(u - t)\, \mathrm{d}u = R_h(t)$, avec la définition de $R_h$ du chapitre 3. $R_h$ est maximal en 0 (inégalité de Cauchy-Schwarz) et vaut $R_h(0) = E_h$ : avec le filtre adapté non causal, on échantillonne en $t = n\Ts$ et $g_0 = E_h$ ; avec le filtre retardé de $T_h$, on échantillonne en $T_h + n\Ts$ (comme pour le retard d'échantillonnage du chapitre 2, [exercice du débit maximal](02-communication-sans-bruit.qmd#exr-debit-max-porte)).
+
 :::
 
 ![Filtre adapté à une porte $h(t)$ de durée $\Ts$ : (a) $h(t)$, filtre adapté non causal $h^*(-t)$ et filtre adapté causal $h^*(D - t)$ ; (b) filtre global $g(t) = R_h(t - D)$, triangle de sommet $\Ts$ en $t = D$, et ses échantillons aux instants $n\Ts$ (nuls sauf en $D$ : critère de Nyquist vérifié aux instants $D + n\Ts$). D'après les notes de cours [notes, f. 4 v°] et la correction du TD [td-correction, p. 10-11, fig. 4 à 6], redessinée. Retard choisi : $D = \Ts$.](../figures/04-filtre-adapte-porte.svg){#fig-filtre-adapte-porte}
 
 ::: {.notes}
 Au tableau [notes, f. 4 v°], pour $h(t)$ porte sur $[0, \Ts]$ : $h^*(-t)$ est dessiné sur $[-\Ts, 0]$, puis décalé d'un retard $D$ pour le rendre causal, avec la condition encadrée $D \geq \Ts$ ; le filtre global est dessiné en triangle sur $[-\Ts, \Ts]$ (@fig-filtre-adapte-porte).
+
 :::
 
 ## Partage optimal du canal de Nyquist {#sec-demi-nyquist}
@@ -734,6 +796,7 @@ On va donc utiliser le même filtre à l'émission et à la réception. Ce résu
 ## Filtre demi-Nyquist
 
 On appelle **filtre demi-Nyquist** un filtre $h(t)$ tel que $H(f) = \sqrt{N_y(f)}$, où $N_y(f)$ vérifie le critère de Nyquist [poly, p. 132].
+
 :::
 
 ::: {.complement}
@@ -742,6 +805,7 @@ On appelle **filtre demi-Nyquist** un filtre $h(t)$ tel que $H(f) = \sqrt{N_y(f)
 Notation : le support note ici $H_l(f)$ le canal, noté $h_c(t)$ ailleurs dans le cours ($h_l(t)$ dans le TD).
 
 La correction du TD emploie le même terme : le filtre adapté de l'exercice 4 y est qualifié de « demi-Nyquist » [td-correction, p. 13].
+
 :::
 
 ## Lien entre $P_b$ et $E_b/N_0$ {#sec-pb-eb-n0}
@@ -758,6 +822,7 @@ E_b = P\, \Tb = \frac{P}{D_b},
 $$ {#eq-energie-bit}
 
 où $P$ représente la puissance moyenne du signal utile transmis et $\Tb$ est le temps bit.
+
 :::
 
 Le signal transmis s'écrit $s_l(t) = \sum_n A_n\, h(t - n\Ts)$. Comme $s_l(t)$ est un signal cyclostationnaire, on montre que $P = \int_{\mathbb{R}} \Gamma_{s_l}(f)\, \mathrm{d}f$. On a montré précédemment que $\Gamma_{s_l}(f) = \frac{\sigma_a^2\, |H(f)|^2}{\Ts}$ ; en conséquence [poly, p. 135],
@@ -768,6 +833,7 @@ $$ {#eq-puissance-signal-emis}
 
 ::: {.complement}
 Conditions : $\Gamma_{s_l}(f) = \sigma_a^2 |H(f)|^2/\Ts$ est la formule de Bennett pour des symboles **indépendants, identiquement distribués et centrés** de variance $\sigma_a^2$ (notée $\sigma_A^2$ au chapitre 3, [corollaire](03-dsp-signaux-codes-en-ligne.qmd#cor-bennett-iid)) ; $\int |H(f)|^2\, \mathrm{d}f = E_h$ par l'égalité de Parseval. C'est le résultat du complément « Puissance du signal émis » du chapitre 3.
+
 :::
 
 Ainsi [poly, p. 137] :
@@ -798,6 +864,7 @@ $$ {#eq-pb-min-mpam}
 - Variance de la $M$-PAM $\{\pm 1, \pm 3, \dots, \pm(M - 1)\}$ équiprobable : $\sigma_a^2 = \frac{2}{M}\sum_{k=1}^{M/2} (2k - 1)^2 = \frac{M^2 - 1}{3}$ ; $\sigma_a^2 = 1$ pour $M = 2$, $5$ pour $M = 4$.
 - **Cas binaire** ($M = 2$) : $P_{b,\min} = Q\!\left(\sqrt{\frac{2E_b}{N_0}}\right)$, résultat de la correction du TD ([exercice 4](../td/td01-transmissions-bande-de-base.qmd#exr-td-probabilite-erreur)). Le RSB d'amplitude vaut alors $\frac{g_0}{\sigma} = \sqrt{2E_b/N_0}$, soit $20\log_{10}\frac{g_0}{\sigma} = 10\log_{10}\frac{E_b}{N_0} + 3\ \mathrm{dB}$.
 - **Lecture de la @fig-pb-eb-n0** : à $E_b/N_0$ fixé, $P_b$ augmente avec $M$ ; à 10 dB, $P_b \approx 3{,}9 \cdot 10^{-6}$ pour $M = 2$ et $\approx 2 \cdot 10^{-3}$ pour $M = 4$. Augmenter $M$ augmente l'efficacité spectrale (chapitre 2) mais demande plus d'énergie par bit pour la même probabilité d'erreur.
+
 :::
 
 ## Exercices du TD {#sec-exercices-td-bruit}

@@ -12,12 +12,16 @@ sources:
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
-Aucun corrigé disponible : **les solutions de cette page sont rédigées par Claude** et vérifiées par le calcul (SymPy). À relire avec un œil critique ; signaler toute erreur. Les énoncés sont des extraits de photos d'un tirage papier [sujet-2017-2018] (éclairage corrigé, page redressée) ; aucune annotation d'étudiant n'y figure. Les sous-questions a), b)… sont découpées une par une.
-
 **Correspondances.** L'exercice III reprend l'exercice I du [partiel 2013-2014](2013-2014-partiel.qmd#sec-ann1314-ex1) avec $R_D = 10\ \Omega$ au lieu de $50\ \Omega$. Les exercices I et II (schéma aux variations, schéma instantané) ont la même structure que les exercices I et II du [partiel 2022-2023](2022-2023-partiel.qmd#sec-ann2223-ex1). Le monostable de l'exercice IV rappelle le LM555 du [partiel 2013-2014](2013-2014-partiel.qmd#sec-ann1314-ex3) et l'oscillateur à portes CMOS du [partiel 2015-2016](2015-2016-partiel.qmd#sec-ann1516-ex2).
 
+::: {.content-hidden}
+Aucun corrigé disponible : **les solutions de cette page sont rédigées par Claude** et vérifiées par le calcul (SymPy). À relire avec un œil critique ; signaler toute erreur. Les énoncés sont des extraits de photos d'un tirage papier [sujet-2017-2018] (éclairage corrigé, page redressée) ; aucune annotation d'étudiant n'y figure. Les sous-questions a), b)… sont découpées une par une.
+
+:::
+
+::: {.complement}
 **Méthode commune aux exercices I et II.** Au repos (régime continu établi), un condensateur est un circuit ouvert et une inductance un court-circuit. Juste après une discontinuité, la **tension** d'un condensateur et le **courant** d'une inductance sont continus : dans le schéma aux variations (superposition, sources continues éteintes) qui donne le saut $\Delta V$ à $t = 0^+$, un condensateur est un court-circuit et une inductance un circuit ouvert ; dans le schéma instantané, le condensateur est remplacé par une source de tension égale à sa tension à $0^-$.
+
 :::
 
 ## Exercice I : échelon et schéma aux variations (5 pts) {#sec-ann1718-ex1}
@@ -35,6 +39,7 @@ Au repos ($t < 0$, $E_g = 0$, régime établi) :
 - $L$ : court-circuit, $B$ est relié directement à $E$.
 
 Il reste $A$, relié à $E$ par $2R$, à la masse par $2R$ et à $B = E$ par $R$ ; $B$ relié à $E$ (fil) et à la masse par $R$.
+
 :::
 ::::
 
@@ -45,6 +50,7 @@ Il reste $A$, relié à $E$ par $2R$, à la masse par $2R$ et à $B = E$ par $R$
 $B$ est relié à $E$ par l'inductance court-circuitée :
 $$\boxed{V_s(0^-) = E = 12\ \text{V}}$$
 Pour la suite : loi des nœuds en $A$, $\frac{E - V_A}{2R} + \frac{E - V_A}{R} = \frac{V_A}{2R}$, d'où $V_A(0^-) = \frac{3E}{4} = 9$ V ; tension du condensateur $V_A - E_g = 9$ V. Courant dans l'inductance : $i_L = \frac{V_s}{R} + \frac{V_s - V_A}{R} = 0{,}12 + 0{,}03 = 0{,}15$ A.
+
 :::
 ::::
 
@@ -59,6 +65,7 @@ Schéma aux variations à $t = 0^+$ (seule la variation $\Delta E_g = E = 12$ V 
 - $L$ : circuit ouvert (son courant ne varie pas instantanément).
 
 Il reste : $\Delta E_g$ en $A$, les deux $2R$ de $A$ à la masse (sans effet, la source étant idéale), et le diviseur $R$ (de $A$ à $B$), $R$ (de $B$ à la masse).
+
 :::
 ::::
 
@@ -68,6 +75,7 @@ Il reste : $\Delta E_g$ en $A$, les deux $2R$ de $A$ à la masse (sans effet, la
 ::: {.solution}
 $\Delta V_A = \Delta E_g = E$ ; le pont diviseur $R$-$R$ donne
 $$\boxed{\Delta V_s = \Delta V_A \frac{R}{R + R} = \frac{E}{2} = 6\ \text{V}}$$
+
 :::
 ::::
 
@@ -78,6 +86,7 @@ $$\boxed{\Delta V_s = \Delta V_A \frac{R}{R + R} = \frac{E}{2} = 6\ \text{V}}$$
 Superposition :
 $$\boxed{V_s(0^+) = V_s(0^-) + \Delta V_s = 12 + 6 = 18\ \text{V}}$$
 **Vérification directe** : à $0^+$, $V_A = 9 + 12 = 21$ V (condensateur), $i_L = 0{,}15$ A (inductance) ; loi des nœuds en $B$ : $0{,}15 + \frac{21 - V_s}{100} = \frac{V_s}{100}$ donne bien $V_s = 18$ V. La sortie dépasse $E$ : l'inductance impose son courant et le condensateur transmet tout l'échelon. Les valeurs de $L$ et $C$ ne servent pas ici (elles fixeraient la suite du régime transitoire).
+
 :::
 ::::
 
@@ -87,6 +96,7 @@ $$\boxed{V_s(0^+) = V_s(0^-) + \Delta V_s = 12 + 6 = 18\ \text{V}}$$
 
 ::: {.complement}
 **Convention.** La flèche de $\Delta V_C$ est dessinée de $B$ vers $A$ ; avec la convention usuelle (la pointe désigne le premier potentiel), $\Delta V_C = V_A - V_B$. Le titre « les deux interrupteurs K se ferme » est lu « se ferment ».
+
 :::
 
 ![](sujets/2017-2018-partiel-ex2-qa.png){fig-alt="Question a : représenter le schéma équivalent au repos (1 pt)."}
@@ -97,6 +107,7 @@ Au repos ($t < 0$) : les deux $K$ sont ouverts, $C$ est un circuit ouvert.
 
 - $A$ n'est relié qu'à la masse par $R$ : aucun courant, $V_A = 0$ ;
 - $B$ est le point bas d'un pont de trois résistances $R$ en série entre $E$ et la masse (deux au-dessus, une en dessous).
+
 :::
 ::::
 
@@ -105,6 +116,7 @@ Au repos ($t < 0$) : les deux $K$ sont ouverts, $C$ est un circuit ouvert.
 :::: {.complement}
 ::: {.solution}
 $$\boxed{V_s(0^-) = E\,\frac{R}{3R} = \frac{E}{3} = 4\ \text{V}}$$
+
 :::
 ::::
 
@@ -114,6 +126,7 @@ $$\boxed{V_s(0^-) = E\,\frac{R}{3R} = \frac{E}{3} = 4\ \text{V}}$$
 ::: {.solution}
 $$\boxed{\Delta V_C(0^-) = V_A - V_B = 0 - 4 = -4\ \text{V}}$$
 (l'armature côté $B$ est à 4 V au-dessus de l'armature côté $A$).
+
 :::
 ::::
 
@@ -127,6 +140,7 @@ $$\boxed{\Delta V_C(0^-) = V_A - V_B = 0 - 4 = -4\ \text{V}}$$
 - le condensateur impose alors $V_B = V_A - \Delta V_C = 12 + 4 = 16$ V, quelles que soient les résistances reliées à $B$ (elles ne fixent que les courants).
 $$\boxed{V_s(0^+) = 16\ \text{V}}$$
 Courants à $0^+$ (vérification) : $\frac{16}{100} = 160$ mA dans la résistance du bas, $\frac{16 - 12}{100} = 40$ mA remontant vers $E$ par la résistance du haut (celle du milieu est court-circuitée par le second $K$), soit 200 mA fournis par $E$ à travers $C$. Le second interrupteur n'intervient que dans l'évolution ultérieure (asymptote $V_s(\infty) = E/2 = 6$ V, constante de temps $C\,(R \parallel R) = 50$ µs ; hors question).
+
 :::
 ::::
 
@@ -149,6 +163,7 @@ $$V_e = R I_0 = 1\ \text{V}, \qquad V_A = V_e + V_D + R_D I_0 = 1 + 0{,}6 + 0{,}
 **b)**
 $$\boxed{V_e(0^-) = R I_0 = 1\ \text{V}}$$
 et $u_C(0^-) = 1$ V (aucun courant dans $R_g$, $V_g = e_g = 0$).
+
 :::
 ::::
 
@@ -167,6 +182,7 @@ Vérifications : $i_{D1} = \frac{5{,}620 - 5{,}6}{10} = 1{,}98$ mA $> 0$ ; $V_A 
 **c)**
 $$\boxed{V_s(0^+) = V_D + R_D I_0 = 0{,}6 + 0{,}01 = 0{,}61\ \text{V}}$$
 Avec $R_D = 10\ \Omega$ au lieu de $50\ \Omega$ ([2013-2014](2013-2014-partiel.qmd#sec-ann1314-ex1)), $V_e(0^+)$ passe de 5,66 à 5,62 V et $V_s(0^+)$ de 0,65 à 0,61 V : la diode $D_1$ écrête plus franchement.
+
 :::
 ::::
 
@@ -179,6 +195,7 @@ Avec $R_D = 10\ \Omega$ au lieu de $50\ \Omega$ ([2013-2014](2013-2014-partiel.q
 La porte II, entrées reliées, est un inverseur : $V_4 = \overline{V_3}$. La porte I donne $V_2 = \overline{V_1 + V_4}$ : $V_2 = V_{dd}$ seulement si $V_1$ et $V_4$ sont tous deux bas.
 
 **Information manquante** : l'énoncé ne dit pas si les entrées ont des diodes de protection. On suppose, comme dans le [sujet 2015-2016](2015-2016-partiel.qmd#sec-ann1516-ex2), qu'elles n'en ont pas ; cela ne change que la valeur de $V_3$ juste après $T_H$ (question 5).
+
 :::
 ::::
 
@@ -189,6 +206,7 @@ La porte II, entrées reliées, est un inverseur : $V_4 = \overline{V_3}$. La po
 Régime établi : aucun courant dans $C_1$ ni dans l'entrée de la porte II, donc aucun courant dans $R_1$ : $V_3 = V_{dd}$. Alors $V_4 = 0$ ; avec $V_1 = 0$, $V_2 = V_{dd}$.
 $$\boxed{V_2(0^-) = 10\ \text{V}, \quad V_3(0^-) = 10\ \text{V}, \quad V_4(0^-) = 0}$$
 Le condensateur est déchargé ($V_2 - V_3 = 0$). C'est l'état stable du monostable.
+
 :::
 ::::
 
@@ -199,6 +217,7 @@ Le condensateur est déchargé ($V_2 - V_3 = 0$). C'est l'état stable du monost
 $V_1$ passe à $V_{dd}$ : $V_2$ tombe à 0. La tension de $C_1$ est continue (nulle) : $V_3$ suit le saut de $-V_{dd}$ et tombe à 0, sous le seuil, donc $V_4$ passe à $V_{dd}$.
 $$\boxed{V_2(0^+) = 0, \quad V_3(0^+) = 0, \quad V_4(0^+) = 10\ \text{V}}$$
 $V_4 = V_{dd}$ maintient $V_2 = 0$ même quand $V_1$ redescend à $T_1$ : la porte I est verrouillée par la réaction, d'où la condition $T_1 < T_H$ (et la durée de sortie indépendante de $T_1$).
+
 :::
 ::::
 
@@ -211,6 +230,7 @@ $$V_3(t) = V_{dd}\left(1 - e^{-t/R_1C_1}\right) \qquad (V_3(0^+) = 0,\ V_3(\inft
 $V_4$ rebascule quand $V_3$ atteint le seuil $V_{dd}/2$ :
 $$1 - e^{-T_H/R_1C_1} = \frac12 \quad\Longrightarrow\quad \boxed{T_H = R_1 C_1 \ln 2 \approx 0{,}69\, R_1 C_1}$$
 indépendant de $V_{dd}$, le seuil étant une fraction fixe de l'alimentation.
+
 :::
 ::::
 
@@ -220,6 +240,7 @@ indépendant de $V_{dd}$, le seuil étant une fraction fixe de l'alimentation.
 ::: {.solution}
 $$R_1 = \frac{T_H}{C_1 \ln 2} = \frac{10 \cdot 10^{-6}}{10^{-9} \times 0{,}693} \quad\Longrightarrow\quad \boxed{R_1 \approx 14{,}4\ \text{k}\Omega}$$
 (valeur normalisée la plus proche en série E12 : 15 kΩ, soit $T_H = 10{,}4$ µs).
+
 :::
 ::::
 
@@ -232,8 +253,9 @@ $$R_1 = \frac{T_H}{C_1 \ln 2} = \frac{10 \cdot 10^{-6}}{10^{-9} \times 0{,}693} 
 - $V_3$ : saute de 10 V à 0 en $t = 0$, remonte en exponentielle vers 10 V et atteint 5 V en $T_H$ ; à $T_H$, $V_2$ remonte de 10 V et $V_3$ saute de 5 V à **15 V**, puis redescend vers 10 V avec la même constante de temps : $V_3 = V_{dd} + \frac{V_{dd}}{2}\, e^{-(t - T_H)/R_1C_1}$ (avec des diodes de protection, ce pic serait écrêté vers 10,6 V) ;
 - $V_4$ : $V_{dd}$ de 0 à $T_H$ (impulsion de sortie de durée $T_H = 10$ µs), 0 ensuite.
 
-![Monostable à portes NOR : $V_1$, $V_2$, $V_3$, $V_4$ pour $R_1 = 14{,}4$ kΩ, $C_1 = 1$ nF, $T_1 = 1$ µs (valeur arbitraire « très petite »), entrées sans protection. Reconstruite (Claude).](../figures/ann1718-monostable-nor.svg){#fig-ann1718-monostable}
+![Monostable à portes NOR : $V_1$, $V_2$, $V_3$, $V_4$ pour $R_1 = 14{,}4$ kΩ, $C_1 = 1$ nF, $T_1 = 1$ µs (valeur arbitraire « très petite »), entrées sans protection. Reconstruite.](../figures/ann1718-monostable-nor.svg){#fig-ann1718-monostable}
 
 Le retour à l'état stable n'est complet qu'après quelques $R_1 C_1$ (le condensateur doit se décharger) : une nouvelle impulsion trop rapprochée donnerait une durée de sortie plus courte.
+
 :::
 ::::

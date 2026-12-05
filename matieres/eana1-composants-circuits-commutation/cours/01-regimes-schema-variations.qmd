@@ -33,34 +33,50 @@ sources:
 
 ## Introduction {#sec-intro-commutation}
 
-::: {.notes-externes}
+::: {.content-hidden}
 **Origine du cours.** Aucun support officiel de la matière n'est disponible. Ce chapitre est reconstruit à partir des notes manuscrites d'un étudiant de la promotion 2023 [notes-2023, p. 1] ; elles ne sont pas celles d'Armand. Les notes sont titrées « Composants et circuits de commutation 1/2 » ; seule la première page est écrite, la seconde est blanche [notes-2023, p. 2].
+
+:::
+
+::: {.notes-externes}
+**Origine du cours.** Aucun support officiel de la matière n'est disponible : ce chapitre est reconstruit à partir des notes d'un étudiant de la promotion 2023 [notes-2023, p. 1].
+
 :::
 
 ::: {.complement}
-**Ce que couvre ce chapitre, et ce qu'il ne couvre pas.** La page de notes porte sur l'étude d'un circuit au moment d'une **commutation** (fermeture d'un interrupteur, échelon d'un générateur) : les régimes successifs du circuit et le **schéma aux variations**. Les explications, démonstrations et méthodes ajoutées autour de ces notes sont des compléments de Claude ; les exemples sont des exercices de partiels (énoncés officiels, solutions de Claude).
+**Ce que couvre ce chapitre, et ce qu'il ne couvre pas.** La page de notes porte sur l'étude d'un circuit au moment d'une **commutation** (fermeture d'un interrupteur, échelon d'un générateur) : les régimes successifs du circuit et le **schéma aux variations**. Les exemples sont des exercices de partiels.
 
 Les annales de la matière abordent aussi d'autres sujets, pour lesquels **aucune source de cours n'existe** et qui ne sont donc pas traités ici : diodes en commutation à caractéristique linéarisée ([2013-2014](../annales/2013-2014-partiel.qmd#sec-ann1314-ex1), [2017-2018](../annales/2017-2018-partiel.qmd#sec-ann1718-ex3)), transistor bipolaire commandé à travers un condensateur ([2013-2014](../annales/2013-2014-partiel.qmd#sec-ann1314-ex2), [2014-2015](../annales/2014-2015-partiel.qmd#sec-ann1415-ex1), [2015-2016](../annales/2015-2016-partiel.qmd#sec-ann1516-ex1)), circuits de temporisation et multivibrateurs (LM555, astable à AOP, oscillateur à portes CMOS, monostable à portes NOR), pompe de charge à diodes ([2022-2023](../annales/2022-2023-partiel.qmd#sec-ann2223-ex3)). Leurs corrigés, dans les pages d'annales, réutilisent la méthode de ce chapitre.
+
+:::
+
+::: {.content-hidden}
+Les explications, démonstrations et méthodes ajoutées autour de ces notes sont des compléments de Claude ; les exemples sont des exercices de partiels (énoncés officiels, solutions de Claude).
+
 :::
 
 ## Tension d'un condensateur : potentiel et différence de potentiel {#sec-potentiel-ddp}
 
 ::: {.notes-externes}
 $\Delta V_{C_2}$ est à la fois un potentiel et une différence de potentiel [notes-2023, p. 1].
+
 :::
 
 ::: {.complement}
 Le circuit auquel se rapporte $C_2$ n'est pas dans les notes. La remarque s'applique à tout condensateur dont une armature est reliée à la masse : sa tension $\Delta V_C = V_+ - V_-$ est une **différence de potentiel**, mais comme $V_- = 0$, elle est aussi le **potentiel** de l'autre armature. Pour un condensateur « flottant » (aucune armature à la masse, comme celui de liaison des exemples ci-dessous), il faut au contraire distinguer la tension $\Delta V_C$, qui est continue (@sec-continuite), des potentiels de ses armatures, qui peuvent sauter ensemble.
 
 Dans ce chapitre, la lettre $\Delta$ désigne une **différence de potentiel** (tension aux bornes d'un composant) et la lettre $\delta$ un **saut** à l'instant de commutation (@eq-saut).
+
 :::
 
 ::: {.notes-externes}
 Une capacité non soumise à un potentiel se déchargera à travers sa résistance de fuite après un certain temps [notes-2023, p. 1].
+
 :::
 
 ::: {.complement}
 Un condensateur réel n'est pas parfaitement isolant : on le modélise par une capacité $C$ en parallèle avec une grande résistance de fuite $R_f$. Laissé sans source, il se décharge avec la constante de temps $R_f C$. C'est ce qui justifie l'hypothèse de la section suivante : un condensateur resté longtemps sans source est **entièrement déchargé**.
+
 :::
 
 ## Les régimes d'un circuit commuté {#sec-regimes}
@@ -76,18 +92,20 @@ Les notes décrivent un circuit comportant une source de tension $U$, un interru
 - **à $t = +\infty$** : **régime permanent**.
 
 « On s'intéressera surtout aux régimes impulsionnel, transitoire et permanent. »
+
 :::
 
 ::: {.complement}
-**Circuit supposé.** Le schéma du circuit n'a pas été recopié dans les notes. Le circuit le plus simple compatible avec toutes les affirmations ci-dessus est celui de la @fig-regimes-chronogramme (a) : source $U$, interrupteur $K$, condensateur $C$ en série, résistance $R$ vers la masse, $V_{out}$ pris aux bornes de $R$. C'est une **hypothèse** de Claude, utile pour suivre le raisonnement. Avec ce circuit :
+**Circuit supposé.** Le schéma du circuit n'a pas été recopié dans les notes. Le circuit le plus simple compatible avec toutes les affirmations ci-dessus est celui de la @fig-regimes-chronogramme (a) : source $U$, interrupteur $K$, condensateur $C$ en série, résistance $R$ vers la masse, $V_{out}$ pris aux bornes de $R$. C'est une **hypothèse**, utile pour suivre le raisonnement. Avec ce circuit :
 
 - au repos, aucun courant ne circule : le côté droit de $K$ est à 0 (par $C$ déchargé et $R$), le côté gauche à $U$ ;
 - à $0^+$, $C$ déchargé transmet tout le saut : $V_{out}(0^+) = U - \Delta V_C(0^+) = U$ ;
 - pour $t > 0$, $C$ se charge à travers $R$ : $V_{out}(t) = U\,e^{-t/RC}$ ;
 - à $+\infty$, $C$ est chargé à $U$, plus aucun courant ne circule : $V_{out} = 0$.
+
 :::
 
-![Un circuit commuté et ses régimes successifs. (a) Circuit **entièrement reconstruit** par Claude (absent des notes), en pointillés gris. (b) Découpage en régimes d'après les notes externes [notes-2023, p. 1] ; la courbe $V_{out}(t) = U\,e^{-t/RC}$, calculée sur le circuit (a), est ajoutée (pointillés gris).](../figures/01-regimes-chronogramme.svg){#fig-regimes-chronogramme}
+![Un circuit commuté et ses régimes successifs. (a) Circuit **entièrement reconstruit** (absent des notes), en pointillés gris. (b) Découpage en régimes d'après les notes externes [notes-2023, p. 1] ; la courbe $V_{out}(t) = U\,e^{-t/RC}$, calculée sur le circuit (a), est ajoutée (pointillés gris).](../figures/01-regimes-chronogramme.svg){#fig-regimes-chronogramme}
 
 ### Définitions {#sec-def-regimes}
 
@@ -96,18 +114,21 @@ Les notes décrivent un circuit comportant une source de tension $U$, un interru
 ## Régime permanent (repos)
 
 État établi du circuit, avant la commutation ($t < 0$, appelé aussi **repos**) ou longtemps après ($t \to +\infty$) [notes-2023, p. 1].
+
 :::
 
 ::: {#def-regime-impulsionnel}
 ## Régime impulsionnel
 
 Régime des **transitions instantanées** : état du circuit à l'instant $t = 0^+$ qui suit immédiatement la commutation [notes-2023, p. 1].
+
 :::
 
 ::: {#def-regime-transitoire}
 ## Régime transitoire
 
 Évolution du circuit pour $t > 0$, entre le régime impulsionnel et le nouveau régime permanent [notes-2023, p. 1].
+
 :::
 ::::
 
@@ -119,6 +140,7 @@ x(t) = x(\infty) + \big[x(0^+) - x(\infty)\big]\,e^{-t/\tau}, \qquad t > 0 .
 $$ {#eq-transitoire-premier-ordre}
 
 Les régimes impulsionnel ($x(0^+)$) et permanent ($x(\infty)$) donnent donc les deux valeurs nécessaires pour écrire tout le régime transitoire.
+
 :::
 
 ### Continuité de la tension d'un condensateur et du courant d'une inductance {#sec-continuite}
@@ -131,9 +153,11 @@ En l'absence d'impulsion de courant (respectivement de tension) infinie :
 
 - la **tension** aux bornes d'un condensateur est continue : $\Delta V_C(0^+) = \Delta V_C(0^-)$ ;
 - le **courant** dans une inductance est continu : $i_L(0^+) = i_L(0^-)$.
+
 :::
 
 Justification : un saut de tension $\Delta V_C$ en un temps nul demanderait un courant $i = C\,\mathrm{d}\Delta V_C/\mathrm{d}t$ infini, donc une énergie $\frac{1}{2}C\,\Delta V_C^2$ transférée instantanément ; de même pour $\frac{1}{2}L\,i_L^2$. Les autres grandeurs (courant d'un condensateur, tension d'une inductance, potentiels des nœuds, tension d'une résistance) peuvent sauter. C'est cette propriété qu'utilisent les notes à $t = 0^+$ (@sec-exemple-regimes).
+
 ::::
 
 ## Schéma aux variations {#sec-schema-variations}
@@ -151,6 +175,7 @@ Tous les potentiels invariants sont des **courts-circuits** (sauf l'alimentation
 $$
 \delta U = U(0^+) - U(0^-), \qquad \delta I = I(0^+) - I(0^-) .
 $$ {#eq-saut}
+
 :::
 
 ![Équivalences du schéma aux variations : composants réactifs en régime impulsionnel et en régime permanent, sources. D'après les notes externes [notes-2023, p. 1], redessinée ; les mentions entre parenthèses sous $\delta U$ et $\delta I$ sont ajoutées.](../figures/01-equivalences-variations.svg){#fig-equivalences-variations}
@@ -162,6 +187,7 @@ $$ {#eq-saut}
 - **inductance en RI** : son courant ne varie pas, $\delta i_L = 0$ : pour les variations, c'est un circuit ouvert ;
 - **en RP** (régime continu établi) : un condensateur ne conduit pas, une inductance n'a pas de tension à ses bornes, d'où les équivalences inverses ; elles servent au schéma **au repos** ($t < 0$) et au régime final ($t \to \infty$) ;
 - **sources** : une source **invariante** a une variation nulle ; une source de tension invariante devient un court-circuit ($\delta U = 0$), une source de courant invariante un circuit ouvert ($\delta I = 0$). Seule la source **commutée** (« l'alimentation commutée » des notes, le générateur qui fait l'échelon) subsiste, avec la valeur de son saut. C'est l'extinction des sources du théorème de superposition.
+
 :::
 
 ### Méthode {#sec-methode-variations}
@@ -179,6 +205,7 @@ V_{out}(0^+) = V_{out}(0^-) + \delta V_{out} .
 $$ {#eq-superposition-variations}
 
 Conditions : circuit **linéaire** (résistances, condensateurs, inductances, sources ; pas de diode ni de transistor qui changerait d'état à la commutation) et grandeurs réactives continues (@prp-continuite).
+
 :::
 
 ### Variante : le schéma instantané {#sec-schema-instantane}
@@ -190,6 +217,7 @@ Les partiels demandent aussi un **schéma instantané** [sujet-2017-2018, p. 1] 
 - chaque inductance par une **source de courant** égale à son courant à $0^-$, $i_L(0^-)$.
 
 On obtient directement $V_{out}(0^+)$. Cette méthode est la plus directe quand la commutation **modifie le circuit** (interrupteur qui s'ouvre ou se ferme, diode qui change d'état) : les circuits avant et après ne sont plus les mêmes, et la superposition @eq-superposition-variations ne s'applique pas telle quelle. Le schéma aux variations s'emploie quand seule la valeur d'une source change (échelon d'un générateur).
+
 :::
 
 ## Exemples tirés des annales {#sec-exemples-annales}
@@ -200,6 +228,7 @@ On obtient directement $V_{out}(0^+)$. Cette méthode est la plus directe quand 
 ![Énoncé de l'exercice I [sujet-2022-2023, p. 1].](../annales/sujets/2022-2023-partiel-ex1.png){#fig-enonce-variations-2022 fig-alt="Exercice I, schéma aux variations, avec E = 20 V, R = 1 kΩ, C = 1 µF, L = 1 µH. Vin(t) vaut E avant t = 0 puis augmente de 1 V. Schéma : générateur Vin(t) relié par une résistance R au nœud A ; en A, une résistance R vers E et l'inductance L vers la masse ; A relié par le condensateur C au nœud B ; en B, une résistance R vers E et une résistance R vers la masse ; Vout(t) est la tension de B."}
 
 Questions : schéma au repos, $V_{out}(0^-)$, $\delta V_{in}$, schéma aux variations à $0^+$, $\delta V_{out}$, $V_{out}(0^+)$ [sujet-2022-2023, p. 1].
+
 :::
 
 :::: {.complement}
@@ -211,6 +240,7 @@ $$\delta V_{out} = \delta V_{in}\,\frac{R/3}{R + R/3} = \frac{\delta V_{in}}{4} 
 4. **Superposition** : $V_{out}(0^+) = 10 + 0{,}25 = 10{,}25$ V.
 
 Corrigé détaillé, avec vérification directe : [partiel 2022-2023, exercice I](../annales/2022-2023-partiel.qmd#sec-ann2223-ex1).
+
 :::
 ::::
 
@@ -220,6 +250,7 @@ Corrigé détaillé, avec vérification directe : [partiel 2022-2023, exercice I
 ![Énoncé de l'exercice II [sujet-2017-2018, p. 1].](../annales/sujets/2017-2018-partiel-ex2.png){#fig-enonce-instantane-2017 fig-alt="Exercice II, avec E = 12 V, R = 100 Ω, C = 1 µF. À t = 0, les deux interrupteurs K se ferment. Schéma : source E, interrupteur K vers le point F relié au nœud A ; en A, une résistance R vers la masse et le condensateur C vers le nœud B (tension ΔVc fléchée de B vers A) ; en B, une résistance R vers la masse (tension Vs) et deux résistances R en série vers E ; le second interrupteur K court-circuite la résistance R reliée à B."}
 
 Questions : schéma au repos, $V_s(0^-)$, $\Delta V_C(0^-)$, puis $V_s(0^+)$ « à l'aide du schéma instantané » [sujet-2017-2018, p. 1].
+
 :::
 
 :::: {.complement}
@@ -231,6 +262,7 @@ Les interrupteurs modifient le circuit : on utilise le schéma instantané (@sec
 3. **Schéma instantané** : $K$ fermé impose $V_A(0^+) = E = 12$ V ; le condensateur, remplacé par une source de $-4$ V, impose $V_B = V_A + 4 = 16$ V : $V_s(0^+) = 16$ V, au-dessus de l'alimentation.
 
 Corrigé détaillé : [partiel 2017-2018, exercice II](../annales/2017-2018-partiel.qmd#sec-ann1718-ex2). L'exercice I du même sujet ([échelon et schéma aux variations](../annales/2017-2018-partiel.qmd#sec-ann1718-ex1)) applique la méthode de la @sec-methode-variations avec une inductance.
+
 :::
 ::::
 

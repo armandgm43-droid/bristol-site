@@ -22,16 +22,22 @@ sources:
 
 {{< include /_macros.qmd >}}
 
+::: {.content-hidden}
+Mode d'emploi d'origine : « les réponses de la partie « Théorie générale » (la préparation demandée) et les prévisions sont **rédigées par Claude** (blocs *Complément*) ; toutes les valeurs numériques ont été recalculées ». Le compte rendu [cr-2023-lc] est rangé sous le nom `2023-tp04-05-cr.pdf`, mais il porte sur ce TP.
+
+:::
+
 ::: {.complement}
 **Mode d'emploi.** TP tournant : selon le binôme, il est fait en 4^e^ ou en 5^e^ séance, en alternance avec les [modulations AM et FM](tp04-modulations-am-fm.qmd). La page suit l'ordre de l'énoncé [poly, p. 59-69] :
 
 - les questions de l'énoncé sont résumées en texte normal (support officiel) ;
-- les réponses de la partie « Théorie générale » (la préparation demandée) et les prévisions sont **rédigées par Claude** (blocs *Complément*) ; toutes les valeurs numériques ont été recalculées ;
-- les tableaux **« Trame du CR »** donnent la prévision et laissent la colonne *Mesure* vide, sauf pour les valeurs déjà mesurées par Armand en séance ($|A_v|$ et $R_s$, *Notes de cours*, [mesures-armand]), qui servent aux applications numériques.
+- les réponses de la partie « Théorie générale » (la préparation demandée) et les prévisions sont en blocs *Complément* ;
+- les tableaux **« Trame du CR »** donnent la prévision et laissent la colonne *Mesure* vide, sauf pour les valeurs déjà mesurées en séance ($|A_v|$ et $R_s$, *Notes de cours*, [mesures-armand]), qui servent aux applications numériques.
 
-Le compte rendu d'un binôme de 2023 [cr-2023-lc] (rangé sous le nom `2023-tp04-05-cr.pdf`, mais il porte sur ce TP) fournit des valeurs mesurées, reprises en *Notes externes* pour donner un ordre de grandeur. Il contient des erreurs, signalées.
+Le compte rendu d'un binôme de 2023 [cr-2023-lc] fournit des valeurs mesurées, reprises en *Notes externes* pour donner un ordre de grandeur. Il contient des erreurs, signalées.
 
 Cours associé : oscillateurs et critère de Barkhausen ([EANA3, chapitre 4](../../eana3-circuits-integres/cours/04-oscillateurs.qmd)).
+
 :::
 
 **Maquette** [poly, p. 66] : inverseur CMOS non bufférisé U1A (CD4069UB), $V_{cc} = 10$ V ; $R_1 = 1\ \mathrm{M\Omega}$ entre l'entrée (Vin, J5) et la sortie (Vout, J3) ; réseau de retour en π : $C_3$ côté sortie, bobine $L_1 = 220\ \mathrm{\mu H}$, $C_4$ côté entrée (VR, J7) ; cavalier S2 pour ouvrir la boucle ; entrée de test U2 par $C_5 = 0{,}1\ \mathrm{\mu F}$. Le schéma porte $C_3 = C_4 = 1$ nF ; les manipulations utilisent $C_3 = 1$ nF et $C_4 = 3{,}3$ nF [poly, p. 62-63].
@@ -50,10 +56,12 @@ Pour deux transistors parfaitement complémentaires, la caractéristique est sym
 $$V_i = V_o = \frac{V_{cc}}{2} = 5\ \mathrm{V}.$$
 
 Sur la caractéristique de transfert, ce point est l'intersection avec la première bissectrice, au **milieu de la zone de forte pente** : c'est là que le gain est maximal et que la porte est linéaire pour de petits signaux.
+
 :::
 
 ::: {.notes-externes}
 Même résultat : point de repos à $V_{DD}/2$ grâce à $R_1$ ; mesuré : $V_{out} = 4{,}91$ V [cr-2023-lc, p. 1 et 5].
+
 :::
 
 **Schéma dynamique** [poly, p. 60] : avec le modèle du MOS (source $g_{m1}v_{gs}$ en parallèle avec $r_{ds1}$, sans capacités parasites), donner le schéma de l'inverseur complet, son impédance de sortie $R_s$ (à $v_{gs} = 0$) et son gain à vide $A_v$. Le poly note $g_m = g_{m1} + g_{m2}$ [poly, p. 62].
@@ -64,12 +72,14 @@ En dynamique, $V_{DD}$ et $V_{SS}$ sont à la masse : les deux sources sont à l
 $$R_s = r_{ds1} \parallel r_{ds2} = \frac{r_{ds}}{2}, \qquad A_v = \frac{v_{out}}{v_{in}} = -g_m R_s = -(g_{m1} + g_{m2})\frac{r_{ds}}{2} = -g_{m1}r_{ds1}$$ {#eq-tp54-gain-inverseur}
 
 (les deux dernières égalités avec $g_{m1} = g_{m2}$ et $r_{ds1} = r_{ds2}$).
+
 :::
 
 **Schéma équivalent complet** [poly, p. 60] : sans signal sur U2, avec les pertes de la bobine (résistance série $r$) et $R_1$ très grande.
 
 ::: {.complement}
 Voir @fig-tp54-schema : source $g_m v_{in}$ et $R_s$ en sortie ; $C_3$ entre Vout et la masse ; $r$ et $L_1$ en série de Vout à VR ; $C_4$ entre VR et la masse ; boucle fermée : $v_R = v_{in}$. $R_1$ (1 MΩ) est négligée devant les impédances du réseau, et l'impédance d'entrée de la porte est infinie.
+
 :::
 
 ![Schéma petits signaux de l'oscillateur, boucle fermée. Reconstruit d'après le schéma de la maquette [poly, p. 66] et le modèle du MOS [poly, p. 60] (Complément).](../figures/tp05-schema-petits-signaux.svg){#fig-tp54-schema}
@@ -85,6 +95,7 @@ On ouvre la boucle en S2 : on attaque l'entrée par $v_{in}$ et on récupère $v
 $$A = \frac{v_{out}}{v_{in}} = -g_m\,(R_s \parallel Z_c).$$
 - **$B$** : le diviseur $Z_L$, $Z_4$ (rien ne charge VR) :
 $$B = \frac{v_R}{v_{out}} = \frac{Z_4}{Z_L + Z_4} = \frac{1}{1 - LC_4\omega^2 + j\,rC_4\omega}.$$
+
 :::
 
 ### II.2 Calcul des conditions d'oscillation {#sec-tp54-conditions}
@@ -115,10 +126,12 @@ $$F_o = \frac{1}{2\pi\sqrt{L\,C_{eq}}},\quad C_{eq} = \frac{C_3 C_4}{C_3 + C_4};
 **Incertitude.** $F_o \propto (L\,C_{eq})^{-1/2}$, donc $\dfrac{\Delta F_o}{F_o} = \dfrac{1}{2}\left(\dfrac{\Delta L}{L} + \dfrac{\Delta C_{eq}}{C_{eq}}\right)$, avec $\dfrac{\Delta C_{eq}}{C_{eq}} = \dfrac{C_4}{C_3 + C_4}\dfrac{\Delta C_3}{C_3} + \dfrac{C_3}{C_3 + C_4}\dfrac{\Delta C_4}{C_4} \le 10\ \%$. Au pire : $\Delta F_o/F_o = \frac12(10\ \% + 10\ \%)$, soit **10 %** ; en sommant quadratiquement (erreurs indépendantes) : 6,4 %.
 
 **Applications numériques** ($L = 220\ \mathrm{\mu H}$, $C_3 = 1$ nF, $C_4 = 3{,}3$ nF, $r \to 0$) : $C_{eq} = 0{,}767$ nF, $F_o \approx$ **387 kHz** (± 39 kHz au pire) ; démarrage si $|A_v| \ge 3{,}3$. Avec $C_3 = C_4 = 1$ nF (valeurs du schéma) : $F_o = 480$ kHz et il suffit de $|A_v| \ge 1$.
+
 :::
 
 ::: {.notes-externes}
 Le binôme de 2023 écrit $\omega_o = 1/\sqrt{L(C_3 + C_4)}$, trouve $f_o = 164$ kHz, et prend $|T(j\omega_o)| = 2g_m R_s = 16{,}8$ (gain à vide) comme condition de démarrage [cr-2023-lc, p. 4 et 8].
+
 :::
 
 ::: {.a-verifier #av-tp54-erreurs-cr2023}
@@ -127,6 +140,7 @@ Le binôme de 2023 écrit $\omega_o = 1/\sqrt{L(C_3 + C_4)}$, trouve $f_o = 164$
 **Problème** : (1) $C_3$ et $C_4$ sont en série dans la boucle, pas en parallèle (@eq-tp54-cas-limite) ; (2) le gain de boucle à $\omega_o$ vaut $|A_v|\,C_3/C_4$ et non $|A_v|$ ; (3) avec $A_v = -2g_{m1}R_s$, on a $g_{m1} = |A_v|/(2R_s)$. (4) $R_s = 213\ \Omega$ contredit la mesure de séance ($2{,}98\ \mathrm{k\Omega}$, [mesures-armand]) ; leur méthode ($V_{vide} = 4{,}91$, $V_{charge} = 4{,}81$, soit 2 % d'écart) est très sensible aux erreurs de lecture.
 
 **Proposition** : $F_o = 1/(2\pi\sqrt{L C_3C_4/(C_3+C_4)})$ ; $G_o = |A_v|\,C_3/C_4$ ; avec leurs mesures ($|A_v| = 16{,}8$, $R_s = 213\ \Omega$) : $g_m = g_{m1} + g_{m2} = 79$ mS, $g_{m1} = 39$ mS, $r_{ds1} = 426\ \Omega$ ; retenir plutôt $R_s = 2{,}98\ \mathrm{k\Omega}$ (mesure de séance).
+
 :::
 
 ## Trame du CR — Manipulation {#sec-tp54-manipulation}
@@ -145,14 +159,17 @@ $$V_{charge} = V_{vide}\,\frac{R_L}{R_L + R_s} \ \Rightarrow\ R_s = R_L\left(\fr
 Avec $R_L = 10\ \mathrm{k\Omega}$ et $R_s \approx 3\ \mathrm{k\Omega}$, $V_{charge}$ baisse d'environ 23 % : la mesure est précise. Si $R_s$ n'était que de quelques centaines d'ohms, la baisse ne serait que de quelques % et une petite erreur de lecture fausserait fortement $R_s$ (c'est probablement ce qui est arrivé en 2023, voir plus bas).
 
 **Exploitation** (@eq-tp54-gain-inverseur) : $g_m = |A_v|/R_s$, $g_{m1} = g_m/2$, $r_{ds1} = 2R_s$.
+
 :::
 
 ::: {.notes}
 Mesures en séance : $|A_v| = 15{,}6$ ; $R_s = 2{,}98\ \mathrm{k\Omega}$ [mesures-armand]. D'où $g_m = |A_v|/R_s = 5{,}23$ mS, $g_{m1} = 2{,}62$ mS, $r_{ds1} = 2R_s = 5{,}96\ \mathrm{k\Omega}$ ; contrôle : $g_{m1}r_{ds1} = 15{,}6 = |A_v|$.
+
 :::
 
 ::: {.notes-externes}
 Mesures de 2023 : $V_{out} = 4{,}91$ V ; $|A_v| = 840\ \mathrm{mV}/50\ \mathrm{mV} = 16{,}8$ à 1 kHz ; $V_{vide} = 4{,}91$, $V_{charge} = 4{,}81$ avec 10 kΩ, d'où $R_s = 213\ \Omega$ [cr-2023-lc, p. 5-6].
+
 :::
 
 | Grandeur | Prévision | Mesure | Commentaire |
@@ -178,6 +195,7 @@ Mesures de 2023 : $V_{out} = 4{,}91$ V ; $|A_v| = 840\ \mathrm{mV}/50\ \mathrm{m
 À 455 kHz : $L\omega = 220\ \mathrm{\mu H} \times 2\pi \times 455\ \mathrm{kHz} = 629\ \Omega$, donc
 
 $$r = \frac{L\omega}{Q_0} = \frac{629}{88} = 7{,}15\ \Omega \qquad (\text{équivalent parallèle } R = Q_0L\omega = 55{,}3\ \mathrm{k\Omega}).$$
+
 :::
 
 ### 3° Calcul numérique des paramètres d'oscillation {#sec-tp54-calcul-numerique}
@@ -197,6 +215,7 @@ Formules : @eq-tp54-frequence et @eq-tp54-gain-demarrage, avec les mesures de s�
 | $G_o = T(j\omega_o) = \lvert A_v\rvert/\text{diviseur}$ | @eq-tp54-gain-demarrage | **4,19 ≥ 1** : démarrage assuré | 13,0 |
 
 L'hypothèse $R_s \gg 1/(C_3\omega)$ (≈ 410 Ω) est vérifiée (rapport ≈ 7). En revanche, le terme de pertes $R_s r C_3 C_4\omega_o^2$ n'est plus négligeable : il réduit $G_o$ d'environ 11 % par rapport au cas limite $|A_v|\,C_3/C_4 = 4{,}73$. C'est l'effet annoncé plus haut : à $R_s$ grand, les pertes de la bobine comptent davantage.
+
 :::
 
 | Grandeur | Valeur calculée (mesures de séance) | Commentaire |
@@ -212,7 +231,8 @@ L'hypothèse $R_s \gg 1/(C_3\omega)$ (≈ 410 Ω) est vérifiée (rapport ≈ 7)
 
 **Problème** : avec ces valeurs, $F_o$ théorique vaut 387,7 kHz (avec la correction $r/R_s$ et $R_s = 2{,}98\ \mathrm{k\Omega}$), en dehors de la plage de balayage et 13 % sous la mesure de 2023 (au-delà des 10 % d'incertitude). Avec $C_3 = C_4 = 1$ nF (valeurs du schéma, [poly, p. 66]) on trouverait 480 kHz. Par ailleurs, une bande de 1,7 kHz est bien plus étroite que celle de la boucle avec $L_1$ (≈ 48 kHz à −3 dB avec $R_s = 2{,}98\ \mathrm{k\Omega}$, § 4.1) ; elle ressemble plutôt au résonateur céramique (oscillation prévue vers 446 kHz, § 6°).
 
-**Proposition** : pas d'erreur de l'énoncé : la fréquence théorique (387,7 kHz) et la mesure (400 kHz) sont compatibles avec les tolérances ; le balayage « 400 à 500 kHz » est seulement un peu étroit (la bande commence à 361 kHz). Bloc à lever si Armand est d'accord.
+**Proposition** : pas d'erreur de l'énoncé : la fréquence théorique (387,7 kHz) et la mesure (400 kHz) sont compatibles avec les tolérances ; le balayage « 400 à 500 kHz » est seulement un peu étroit (la bande commence à 361 kHz). [Bloc à lever si Armand est d'accord.]{.content-hidden}
+
 :::
 
 ### 4° Mesure en boucle ouverte {#sec-tp54-boucle-ouverte}
@@ -225,10 +245,12 @@ L'hypothèse $R_s \gg 1/(C_3\omega)$ (≈ 410 Ω) est vérifiée (rapport ≈ 7)
 **Résonance attendue.** D'après @eq-tp54-gain-boucle, $|T|$ ne présente un vrai maximum près de $F_o$ que si $R_s$ est grand devant les impédances du réseau. C'est le cas avec $R_s = 2{,}98\ \mathrm{k\Omega}$ (@fig-tp54-boucle-ouverte) : maximum $|T| \approx 4{,}24$ vers 384 kHz, à 1 % sous $F_o$ ; bande à −3 dB ≈ **358 à 406 kHz** (≈ 48 kHz, $Q \approx 8$) ; phase ≈ ±23° à $F_o \pm 10$ kHz. Le maximum d'amplitude localise donc bien la résonance, mais il est large : fixer $F_o$ précisément par **$V_R$ en phase avec $V_{in}$** (mode XY : droite de pente positive). Avec les 213 Ω du CR de 2023, au contraire, $|T|$ décroîtrait régulièrement sans pic.
 
 **Sondes** : une sonde ×10 (≈ 10-15 pF) sur J3 s'ajoute à $C_3$ (1 nF) et abaisse $F_o$ d'environ 0,5 % ; sur J7, elle est négligeable devant $C_4$.
+
 :::
 
 ::: {.notes}
 Mesures en séance [mesures-armand], $C_4 = 3{,}3$ nF : résonance à **400 kHz**, $V_R = 753$ mV pour $V_{in} = 206{,}2$ mV, soit un gain de boucle de **3,65** ; bande à −3 dB (niveau $753/\sqrt{2}$ mV) de **361 à 421 kHz** (60 kHz, $Q \approx 6{,}7$). Deux premiers relevés, faits avec un autre composant branché par erreur (446,4 kHz, puis 410 kHz), ne sont pas retenus.
+
 :::
 
 ::: {.complement}
@@ -246,6 +268,7 @@ Mesures en séance [mesures-armand], $C_4 = 3{,}3$ nF : résonance à **400 kHz*
 | Gain, $C_4 = 1$ nF | 10,7 | 13,0 | 10,7 |
 
 Le modèle ajusté sur la seule mesure à 3,3 nF **prédit la mesure à 1 nF** (fréquence et gain) : le modèle @eq-tp54-gain-boucle est validé. La résistance de perte effective est environ deux fois celle déduite de $Q_0 = 88$ ($Q \approx L\omega/r \approx 34$ à 400 kHz) : $Q_0$ a été mesuré à l'impédancemètre, à faible signal et à 455 kHz ; en fonctionnement s'ajoutent les pertes des condensateurs, des sondes et de la porte, attribuées ici à $r$ (méthode de l'énoncé, § 2°).
+
 :::
 
 ![Gain de boucle $T(j\omega)$ calculé par @eq-tp54-gain-boucle ($L_1 = 220\ \mathrm{\mu H}$, $r = 7{,}15\ \Omega$, $C_3 = 1$ nF, $C_4 = 3{,}3$ nF) pour les mesures de séance ($R_s = 2{,}98\ \mathrm{k\Omega}$, $|A_v| = 15{,}6$) et pour celles du CR de 2023 ($R_s = 213\ \Omega$, $|A_v| = 16{,}8$) : la sélectivité dépend fortement de $R_s$. La phase s'annule près de $F_o$ dans les deux cas. Calcul (Complément).](../figures/tp05-boucle-ouverte.svg){#fig-tp54-boucle-ouverte}
@@ -261,18 +284,22 @@ Le modèle ajusté sur la seule mesure à 3,3 nF **prédit la mesure à 1 nF** (
 
 ::: {.complement}
 Avec $C_4 = 1$ nF : $G_o \approx |A_v|\,C_3/C_4 = |A_v|$, soit environ **3 fois plus** (13,0 par @eq-tp54-gain-demarrage avec les mesures de séance, § 3°), et $F_o$ monte vers 480 kHz. Un gain de boucle trop grand fait croître l'oscillation jusqu'à une **saturation franche** de la porte : $V_{out}$ devient presque carré, riche en harmoniques ; la distorsion augmente, la fréquence dépend davantage des non-linéarités (moins stable), et l'oscillateur peut tendre vers un fonctionnement en relaxation.
+
 :::
 
 ::: {.notes-externes}
 Mesures de 2023, faites « à $f = F_o = 164$ kHz » : $V_{out}/V_{in} = 1{,}8$ avec $C_4 = 3{,}3$ nF, et $0{,}2$ avec $C_4 = 1$ nF ; conclusion du binôme : « pour $C_4 = 3{,}3$ nF la condition de Barkhausen est vérifiée, pour $C_4 = 1$ nF ce n'est plus le cas » [cr-2023-lc, p. 9].
+
 :::
 
 ::: {.notes}
 Mesure en séance [mesures-armand], $C_4 = 1$ nF : $F_o = 497$ kHz, $V_R = 2{,}2$ V pour $V_{in} = 206$ mV, soit un gain de boucle de **10,7**, environ 2,9 fois celui obtenu avec 3,3 nF : le gain augmente bien quand $C_4$ diminue, contrairement au CR de 2023.
+
 :::
 
 ::: {.complement}
 À $V_{in} = 206$ mV, la sortie de la porte atteint environ $15{,}6 \times 0{,}206 \approx 3{,}2$ V : on est près de la limite du régime linéaire (5 V autour du repos). Une légère compression du gain n'est pas exclue ; refaire un point à $V_{in} \approx 50$ mV permettrait de le vérifier.
+
 :::
 
 ::: {.a-verifier #av-tp54-gain-c4-cr2023}
@@ -281,6 +308,7 @@ Mesure en séance [mesures-armand], $C_4 = 1$ nF : $F_o = 497$ kHz, $V_R = 2{,}2
 **Problème** : la théorie (@eq-tp54-cas-limite) prévoit l'inverse : $G_o$ est **multiplié** par 3,3 quand $C_4$ passe de 3,3 nF à 1 nF. La mesure de 2023 a été faite à 164 kHz, leur $f_o$ théorique erroné ([voir plus haut](#av-tp54-erreurs-cr2023)), loin de la fréquence de phase nulle, et porte sur $V_{out}/V_{in}$ et non sur $V_R/V_{in}$ : elle ne mesure pas $G_o$.
 
 **Proposition** : mesurer $V_R/V_{in}$ (J7/J5) à la fréquence où la phase est nulle, pour chaque valeur de $C_4$.
+
 :::
 
 | Grandeur | Prévision | Mesure | Commentaire |
@@ -296,17 +324,21 @@ Mesure en séance [mesures-armand], $C_4 = 1$ nF : $F_o = 497$ kHz, $V_R = 2{,}2
 À $F_o$, le rapport $T/|A_v|$ vaut $1/3{,}73 = 0{,}27$ avec les mesures de séance (§ 3° ; $C_3/C_4 = 0{,}30$ sans pertes). L'équilibre $V_R = V_{in}$ est atteint quand le gain de la porte pour le fondamental tombe à ≈ 3,7, au lieu de 15,6 en petits signaux. **Borne supérieure** : si $V_{out}$ devient un carré de 10 Vcàc, $V_R \le 0{,}27 \times 6{,}37 = 1{,}71$ V crête, soit **≈ 3,4 Vcàc** au plus sur $V_{in}$ et $V_R$.
 
 **Spectres attendus** : $V_{out}$ écrêté symétriquement (repos à $V_{cc}/2$) contient surtout des harmoniques **impairs** (carré : $H_3/H_1 = 1/3$, −9,5 dB ; $H_5/H_1$ −14 dB) ; $H_2$ reste faible si l'écrêtage est symétrique. Le réseau de retour filtre : $|B(n\omega_o)|/|B(\omega_o)|$ vaut **−13,8 dB** pour $n = 2$ et **−21,2 dB** pour $n = 3$ (calcul avec $r \to 0$) ; $V_R$ reste donc quasi sinusoïdal même quand $V_{out}$ se déforme.
+
 :::
 
 | Grandeur | Prévision | Mesure | Commentaire |
 |---|---|---|---|
 | Amplitude quand $V_R = V_{in}$ | ≤ 1,7 V crête (≤ 1,49 V avec le modèle ajusté) | 2,7 Vcàc = 1,35 V crête | 90 % de la borne |
+
 ::: {.notes}
 Mesure en séance [mesures-armand] : $V_R = V_{in}$ pour **2,7 Vcàc** (1,35 V crête).
+
 :::
 
 ::: {.complement}
 Avec le modèle ajusté de 4.1, $V_R/V_{out} = 3{,}65/15{,}6 = 0{,}234$ au fondamental à $F_o$ ; la borne devient $0{,}234 \times 6{,}37 = 1{,}49$ V crête (3,0 Vcàc). La mesure en est à 90 % : le fondamental de $V_{out}$ vaut ≈ $1{,}35/0{,}234 = 5{,}8$ V crête, $V_{out}$ est donc nettement écrêté : c'est le fondamental d'une sinusoïde d'amplitude ≈ 7 V écrêtée à ±5 V, pour laquelle $H_3/H_1 \approx -18$ dB (un vrai carré donnerait 6,37 V et −9,5 dB). Le gain de la porte vis-à-vis du fondamental est tombé de 15,6 (petits signaux) à ≈ 4,3 : c'est cette compression qui fixe l'amplitude.
+
 :::
 
 | Grandeur | Prévision | Mesure | Commentaire |
@@ -322,6 +354,7 @@ Avec le modèle ajusté de 4.1, $V_R/V_{out} = 3{,}65/15{,}6 = 0{,}234$ au fonda
 
 ::: {.complement}
 On doit retrouver, à quelques ‰ près, la fréquence de phase nulle mesurée en 4.1, et des amplitudes proches de celles du point d'équilibre $V_R = V_{in}$ de 4.3 : le rebouclage réalise exactement cette condition. Le spectre de $V_{out}$ doit ressembler à celui relevé en 4.3 à l'équilibre.
+
 :::
 
 | Grandeur | Prévision | Mesure | Commentaire |
@@ -334,12 +367,14 @@ On doit retrouver, à quelques ‰ près, la fréquence de phase nulle mesurée 
 
 ::: {.notes}
 Mesures en séance [mesures-armand], boucle fermée, $C_4 = 3{,}3$ nF : oscillation à **395 kHz** ; spectre de $V_{out}$ : $A_2$ à **−40 dB** et $A_3$ à **−20 dB** de $A_1$.
+
 :::
 
 ::: {.complement}
 **Fréquence** : 1,3 % sous la fréquence de phase nulle de 4.1. En saturation, la porte ajoute un petit déphasage (et ses capacités parasites comptent davantage) ; la boucle compense en glissant le long de la phase du réseau, qui ne tourne que d'environ 2° par kHz autour de $F_o$ (bande de 60 kHz) : un déphasage de quelques degrés suffit à expliquer 5 kHz.
 
 **$A_2 = -40$ dB** : écrêtage très symétrique, cohérent avec le repos à $V_{cc}/2$ (5 V mesurés au 1°). **$A_3 = -20$ dB** ($A_3/A_1 = 0{,}1$) : bien moins que les −9,5 dB d'un carré ; c'est la valeur d'une sinusoïde écrêtée à environ 70 % de sa crête, ce qui correspond au fondamental déduit de 4.3 (≈ 5,8 V crête) : boucle ouverte et boucle fermée concordent. La saturation douce de la porte arrondit encore les fronts et abaisse $H_3$.
+
 :::
 
 ### 6° Résonateur céramique à la place de la bobine {#sec-tp54-resonateur}
@@ -362,6 +397,7 @@ Mesures en séance [mesures-armand], boucle fermée, $C_4 = 3{,}3$ nF : oscillat
 Diviser $C_{eq}$ par 3,3 ne déplace la fréquence que de 3 kHz (0,7 %) : la réactance du résonateur varie très vite entre $F_s$ et $F_p$, d'où la **stabilité en fréquence**, bien meilleure qu'avec $L_1$ (où $F_o \propto C_{eq}^{-1/2}$ bougerait de 80 %).
 
 **Correction due aux pertes** : comme pour $r$ (@eq-tp54-frequence), la résistance du résonateur ajoute $R/(R_s C_3\omega)$ à la réactance à compenser. Avec $R \approx 14\ \Omega$ (tableau) et $R_s = 2{,}98\ \mathrm{k\Omega}$ : +1,7 Ω seulement, négligeable : $F_o \approx 446{,}05$ kHz.
+
 :::
 
 | Grandeur | Prévision | Mesure | Commentaire |
@@ -374,10 +410,12 @@ Diviser $C_{eq}$ par 3,3 ne déplace la fréquence que de 3 kHz (0,7 %) : la ré
 
 ::: {.notes}
 Mesure en séance [mesures-armand] : avec le résonateur céramique, $C_3 = 1$ nF et $C_4 = 3{,}3$ nF, oscillation à **446 kHz**.
+
 :::
 
 ::: {.complement}
 La prévision tirée du tableau d'impédance (446,0 à 446,05 kHz) est retrouvée à mieux que 0,1 %, alors qu'avec $L_1$ l'écart théorie-mesure était de 3 % (400 kHz pour 387,7 kHz prévus) et que la fréquence bougeait de 1,3 % entre boucle ouverte et boucle fermée. Le résonateur impose la fréquence : sa réactance varie si vite entre $F_s$ et $F_p$ que ni la tolérance des condensateurs, ni le déphasage de la porte saturée ne la déplacent sensiblement. C'est l'intérêt d'un résonateur céramique ou d'un quartz.
+
 :::
 
 ## À retenir {#sec-retenir-tp54}

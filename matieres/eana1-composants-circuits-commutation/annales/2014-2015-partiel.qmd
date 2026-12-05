@@ -12,10 +12,11 @@ sources:
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+**Correspondances.** L'exercice I est l'exercice II du [partiel 2013-2014](2013-2014-partiel.qmd#sec-ann1314-ex2) avec $\beta = 100$ au lieu de 50, et l'exercice I du [partiel 2015-2016](2015-2016-partiel.qmd#sec-ann1516-ex1) à l'identique. Le trigger de l'exercice II est un comparateur à hystérésis, comme le LM555 monté en trigger du [partiel 2013-2014](2013-2014-partiel.qmd#sec-ann1314-ex3).
+
+::: {.content-hidden}
 Aucun corrigé disponible : **les solutions de cette page sont rédigées par Claude** et vérifiées par le calcul (simulation numérique pas à pas pour le transistor et l'astable). À relire avec un œil critique ; signaler toute erreur. Les énoncés sont des extraits de photos d'un tirage papier [sujet-2014-2015] ; deux lettres manuscrites d'un étudiant (« a » et « b » près de la sortie de l'AOP, exercice II) ont été effacées des images.
 
-**Correspondances.** L'exercice I est l'exercice II du [partiel 2013-2014](2013-2014-partiel.qmd#sec-ann1314-ex2) avec $\beta = 100$ au lieu de 50, et l'exercice I du [partiel 2015-2016](2015-2016-partiel.qmd#sec-ann1516-ex1) à l'identique. Le trigger de l'exercice II est un comparateur à hystérésis, comme le LM555 monté en trigger du [partiel 2013-2014](2013-2014-partiel.qmd#sec-ann1314-ex3).
 :::
 
 ## Exercice I : transistor bipolaire commandé à travers un condensateur {#sec-ann1415-ex1}
@@ -28,6 +29,7 @@ Aucun corrigé disponible : **les solutions de cette page sont rédigées par Cl
 **Problème** : lecture douteuse (« c » ou « e » mal imprimé) ; une résistance base-collecteur n'aurait pas de sens dans ce modèle, et les sujets 2013-2014 et 2015-2016, identiques par ailleurs, écrivent « r~be~ = 100 Ω ».
 
 **Proposition** : lire $r_{be} = 100\ \Omega$ (résistance dynamique de la jonction base-émetteur), comme dans la suite de cette page.
+
 :::
 
 :::: {.complement}
@@ -39,6 +41,7 @@ Aucun corrigé disponible : **les solutions de cette page sont rédigées par Cl
 - saturé si $\beta I_B \geq I_{Csat}$, soit $I_B \geq 0{,}097$ mA pour $\beta = 100$.
 
 Notations : $u = V_{B1} - V_e$ (tension aux bornes de $C_2$), $i$ courant dans $R_g$ compté du générateur vers $C_2$. Jonction passante, le nœud de base vu par $C_2$ a pour modèle de Thévenin $V_{th} = \frac{V_{cc}\, r_{be} + V_{BE}\, R_2}{R_2 + r_{be}} = 0{,}623$ V, $R_{th} = R_2 \parallel r_{be} = 99{,}75\ \Omega$. Signal : 50 kHz, rapport cyclique 0,5, donc $T = 20$ µs et $T_1 = 10$ µs.
+
 :::
 ::::
 
@@ -51,6 +54,7 @@ $$I_B = \frac{V_{cc} - V_{BE}}{R_2 + r_{be}} = \frac{9{,}4}{40\,100} = 0{,}234\ 
 $\beta I_B = 23{,}4$ mA $\gg I_{Csat} = 9{,}65$ mA : **transistor saturé** (nettement, contrairement au cas $\beta = 50$ de 2013-2014).
 $$\boxed{V_e = 0, \quad V_{B1} = 0{,}623\ \text{V}, \quad V_{C1} = 0{,}35\ \text{V}}$$
 Le condensateur est chargé sous $u = 0{,}623$ V.
+
 :::
 ::::
 
@@ -78,6 +82,7 @@ $$\boxed{V_{B1}(T_1^+) = V_{cc} - R_2 i' = -2{,}53\ \text{V}, \quad V_e(T_1^+) =
 $$\boxed{V_{B1}(T^-) = -0{,}26\ \text{V}, \quad V_e(T^-) = 2{,}56\ \text{V}, \quad V_{C1}(T^-) = 10\ \text{V}}$$
 **$t = T^+$.** $i = \frac{10 - 2{,}82 - 0{,}62}{10\,099{,}75} = 0{,}649$ mA :
 $$\boxed{V_{B1}(T^+) = 0{,}69\ \text{V}, \quad V_e(T^+) = 3{,}51\ \text{V}, \quad V_{C1}(T^+) = 0{,}35\ \text{V}}$$
+
 :::
 ::::
 
@@ -85,12 +90,13 @@ $$\boxed{V_{B1}(T^+) = 0{,}69\ \text{V}, \quad V_e(T^+) = 3{,}51\ \text{V}, \qua
 
 :::: {.complement}
 ::: {.solution}
-![Simulation des six premières périodes : $E_g$, $V_e$, $V_{B1}$, $V_{C1}$ (identique pour $\beta = 50$ et $\beta = 100$). Reconstruite (Claude) à partir du modèle de l'énoncé.](../figures/ann1314-transistor-chronogrammes.svg){#fig-ann1415-transistor}
+![Simulation des six premières périodes : $E_g$, $V_e$, $V_{B1}$, $V_{C1}$ (identique pour $\beta = 50$ et $\beta = 100$). Reconstruite à partir du modèle de l'énoncé.](../figures/ann1314-transistor-chronogrammes.svg){#fig-ann1415-transistor}
 
 - Alternances positives **écrêtées** vers 0,6 à 0,7 V par la jonction base-émetteur, qui joue le rôle de diode de « clamp » ;
 - alternances négatives « **dérivées** » : impulsion négative à chaque front descendant, puis remontée exponentielle ($\tau_2 = 50$ µs) jamais achevée en 10 µs ;
 - **régime transitoire** de quelques périodes, puis régime établi : $V_{B1}$ entre 0,64 et 0,67 V à l'état haut, de $-4{,}0$ V à $-1{,}5$ V à l'état bas ;
 - $V_{C1}$ est un créneau inversé (0,35 V / 10 V) : le montage est un inverseur ; le condensateur accélère la mise en conduction (pic de courant de base) et le blocage (base portée à une tension négative).
+
 :::
 ::::
 
@@ -103,6 +109,7 @@ $$\boxed{V_{B1}(T^+) = 0{,}69\ \text{V}, \quad V_e(T^+) = 3{,}51\ \text{V}, \qua
 L'entrée plus reçoit une fraction de la sortie (réaction positive) :
 $$V^+ = k\, S, \qquad k = \frac{R_1}{R_1 + R_2}.$$
 L'AOP en comparateur donne $S = +V_{SAT}$ si $V^+ > V^- = V_C$, $S = -V_{SAT}$ si $V^+ < V_C$.
+
 :::
 ::::
 
@@ -113,9 +120,10 @@ L'AOP en comparateur donne $S = +V_{SAT}$ si $V^+ > V^- = V_C$, $S = -V_{SAT}$ s
 - Si $S = +V_{SAT}$, $V^+ = +kV_{SAT}$ : la sortie reste haute tant que $V_C < kV_{SAT}$ et bascule à $-V_{SAT}$ quand $V_C$ dépasse $+kV_{SAT}$.
 - Si $S = -V_{SAT}$, $V^+ = -kV_{SAT}$ : la sortie reste basse tant que $V_C > -kV_{SAT}$ et rebascule quand $V_C$ passe sous $-kV_{SAT}$.
 
-![Caractéristique $S(V_C)$ du trigger inverseur : cycle d'hystérésis de seuils $\pm kV_{SAT}$, $k = R_1/(R_1 + R_2)$. Reconstruite (Claude).](../figures/ann1415-trigger-caracteristique.svg){#fig-ann1415-trigger}
+![Caractéristique $S(V_C)$ du trigger inverseur : cycle d'hystérésis de seuils $\pm kV_{SAT}$, $k = R_1/(R_1 + R_2)$. Reconstruite.](../figures/ann1415-trigger-caracteristique.svg){#fig-ann1415-trigger}
 
 C'est un **comparateur à hystérésis inverseur**, de largeur de cycle $2kV_{SAT}$. Entre les seuils, la sortie dépend du passé (mémoire).
+
 :::
 ::::
 
@@ -129,6 +137,7 @@ Pour $S$ constant, à partir de $V_C(t_0)$ :
 $$\boxed{S = +V_{SAT} :\ V_C(t) = V_{SAT} + \left(V_C(t_0) - V_{SAT}\right) e^{-(t - t_0)/RC}}$$
 $$\boxed{S = -V_{SAT} :\ V_C(t) = -V_{SAT} + \left(V_C(t_0) + V_{SAT}\right) e^{-(t - t_0)/RC}}$$
 $V_C$ tend vers la valeur de $S$, mais le trigger bascule avant de l'atteindre (seuils $\pm kV_{SAT}$, $k < 1$).
+
 :::
 ::::
 
@@ -145,6 +154,7 @@ $$V_C(t) = -V_{SAT} + (1 + k)V_{SAT}\, e^{-(t - t_1)/RC},$$
 jusqu'à $V_C = -kV_{SAT}$, atteint au bout de
 $$\Delta t = RC \ln\frac{1 + k}{1 - k} = RC \ln\left(1 + \frac{2R_1}{R_2}\right).$$
 La phase montante suivante ($S = +V_{SAT}$, de $-kV_{SAT}$ à $+kV_{SAT}$) dure le même $\Delta t$ par symétrie. $S(t)$ est donc un créneau symétrique $\pm V_{SAT}$ (première alternance raccourcie à $t_1$), et $V_C(t)$ une suite d'arcs d'exponentielles entre $\pm kV_{SAT}$.
+
 :::
 ::::
 
@@ -152,9 +162,10 @@ La phase montante suivante ($S = +V_{SAT}$, de $-kV_{SAT}$ à $+kV_{SAT}$) dure 
 
 :::: {.complement}
 ::: {.solution}
-![Astable à AOP : $V_C(t)$ et $S(t)$ pour les valeurs de la question 6 ($V_{SAT} = 14$ V, $R = 2{,}2$ kΩ, $C = 4{,}7$ µF, $R_1 = 2R_2$), avec $V_C(0) = 0$ et $S(0) = +V_{SAT}$ (choix par défaut). Reconstruite (Claude) par simulation.](../figures/ann1415-astable-chronogrammes.svg){#fig-ann1415-astable}
+![Astable à AOP : $V_C(t)$ et $S(t)$ pour les valeurs de la question 6 ($V_{SAT} = 14$ V, $R = 2{,}2$ kΩ, $C = 4{,}7$ µF, $R_1 = 2R_2$), avec $V_C(0) = 0$ et $S(0) = +V_{SAT}$ (choix par défaut). Reconstruite par simulation.](../figures/ann1415-astable-chronogrammes.svg){#fig-ann1415-astable}
 
 Sur le tracé : première montée de 0 à $+kV_{SAT}$ en $t_1$, puis oscillation entre $\pm kV_{SAT}$ ; $S$ bascule à chaque fois que $V_C$ touche un seuil.
+
 :::
 ::::
 
@@ -165,6 +176,7 @@ Sur le tracé : première montée de 0 à $+kV_{SAT}$ en $t_1$, puis oscillation
 Période en régime établi : deux demi-périodes $\Delta t$,
 $$T = 2RC \ln\frac{1 + k}{1 - k} = 2RC\ln\left(1 + \frac{2R_1}{R_2}\right) \quad\Longrightarrow\quad \boxed{f = \frac{1}{2RC\ln\left(1 + \dfrac{2R_1}{R_2}\right)}}$$
 Elle ne dépend pas de $V_{SAT}$ (les seuils lui sont proportionnels) : seulement de $RC$ et du rapport $R_1/R_2$.
+
 :::
 ::::
 
@@ -179,6 +191,7 @@ $k = \frac{2R_2}{3R_2} = \frac23$, $RC = 2{,}2 \cdot 10^3 \times 4{,}7 \cdot 10^
 - Demi-période : $\Delta t = RC \ln 5 = 16{,}6$ ms.
 $$\boxed{T = 2RC\ln 5 = 33{,}3\ \text{ms}, \qquad f = 30{,}0\ \text{Hz}}$$
 Ce sont les valeurs reportées sur la [figure de la question 4](#fig-ann1415-astable). L'énoncé demande « l'application numérique de la question 4 » (le tracé) ; la fréquence de la question 5 est donnée en plus.
+
 :::
 ::::
 
@@ -194,5 +207,6 @@ $S_2$ ouvert : la branche verticale ($S_2$ et sa résistance) n'est parcourue pa
 - condensateurs en parallèle : $C + C = 2C$.
 $$\tau = 2R \times 2C \quad\Longrightarrow\quad \boxed{\text{réponse E : } \tau = 4RC}$$
 (Avec $S_2$ fermé, la résistance de la branche verticale se mettrait en parallèle avec celle du bas, source éteinte : $R + R/2$ en série avec $2C$, soit $\tau = 3RC$.)
+
 :::
 ::::

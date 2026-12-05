@@ -13,10 +13,16 @@ sources:
 
 {{< include /_macros.qmd >}}
 
+::: {.content-hidden}
+Énoncé découpé question par question [td1-2]. Le document distribué contient des **éléments de correction** de l'enseignant, repris en texte normal ; les vérifications et compléments de Claude sont en *Complément*. Aucun corrigé d'élève pour ce TD.
+
+:::
+
 ::: {.complement}
-Énoncé découpé question par question [td1-2]. Le document distribué contient des **éléments de correction** de l'enseignant, repris en texte normal ; les vérifications et compléments de Claude sont en *Complément*. Aucun corrigé d'élève pour ce TD. La figure de Nichols de la p. 2 est celle du [TD 1-1](td01-1-synthese-pi.qmd#sec-td1-1-q1).
+La figure de Nichols de la p. 2 est celle du [TD 1-1](td01-1-synthese-pi.qmd#sec-td1-1-q1).
 
 Cours associé : [action dérivée](../cours/03-synthese-pidf-temps-continu.qmd#sec-action-d) et [synthèse d'un régulateur PD](../cours/03-synthese-pidf-temps-continu.qmd#prp-synthese-pd) (question 9) ; [exemple d'application du support](../cours/03-synthese-pidf-temps-continu.qmd#sec-exemple-pidf) (exemple 2).
+
 :::
 
 ## Exemple 1, question 9 : régulateur PD {#sec-td1-2-q9}
@@ -25,6 +31,7 @@ Cours associé : [action dérivée](../cours/03-synthese-pidf-temps-continu.qmd#
 ## Exemple 1 (suite du TD 1-1)
 
 ![](sujets/td01-2-enonce.png){fig-alt="TD1, exemple 1. Boucle à retour unitaire yc, ε, C(p), u, G(p), y avec G(p) = 150(1 + p/400) / [(1 + p/10)(1 + p/40)(1 + p/60)]."}
+
 :::
 
 Même procédé que le [TD 1-1](td01-1-synthese-pi.qmd#eq-g-td1), dont les questions 1 à 8 sont reprises sans changement.
@@ -45,13 +52,14 @@ C_0 = \frac{1}{\sqrt a\,|G(j\omega_u)|} = 0{,}20.
 $$
 
 ::: {.complement}
-Vérification (Claude) avec les données du TD : $a = \dfrac{1 + \sin 25°}{1 - \sin 25°} = 2{,}464$ ([chapitre 3](../cours/03-synthese-pidf-temps-continu.qmd#eq-a-phim)), $\omega_b = 44{,}6$ rad/s, $\omega_h = 109{,}9$ rad/s, $C_0 = 0{,}201$ : exacts. Le correcteur est
+Vérification avec les données du TD : $a = \dfrac{1 + \sin 25°}{1 - \sin 25°} = 2{,}464$ ([chapitre 3](../cours/03-synthese-pidf-temps-continu.qmd#eq-a-phim)), $\omega_b = 44{,}6$ rad/s, $\omega_h = 109{,}9$ rad/s, $C_0 = 0{,}201$ : exacts. Le correcteur est
 $$
 C(p) = 0{,}20\,\frac{1 + \frac{p}{44{,}6}}{1 + \frac{p}{109{,}8}}.
 $$
 Pic de commande : $u(0^+) = C_0\,a\,e_0 = 0{,}50\,e_0$. Le PD seul ne contient pas d'intégration : le procédé n'en ayant pas non plus, l'erreur statique vaut $e_0/(1 + C_0 \times 150) = 3{,}2\ \%$ de $e_0$ ; la précision parfaite demanderait d'ajouter une action I (PID).
 
-Les valeurs « $+10$ dB, $-160°$ à 70 rad/s » ne sont pas celles du procédé : voir le bloc tranché [`av-valeurs-td1-70rads`](td01-1-synthese-pi.qmd#av-valeurs-td1-70rads) du TD 1-1 (avec les vraies valeurs, $a = 6{,}31$ et $C_0 = 0{,}057$). La méthode reste la bonne.
+Les valeurs « $+10$ dB, $-160°$ à 70 rad/s » ne sont pas celles du procédé : voir la [correction](td01-1-synthese-pi.qmd#av-valeurs-td1-70rads) du TD 1-1 (avec les vraies valeurs, $a = 6{,}31$ et $C_0 = 0{,}057$). La méthode reste la bonne.
+
 :::
 
 ## Exemple 2 : régulateur PIDF {#sec-td1-2-exemple2}
@@ -61,5 +69,6 @@ Les valeurs « $+10$ dB, $-160°$ à 70 rad/s » ne sont pas celles du procédé
 Le TD ne donne pas de correction de cet exemple. Ses données sont celles de l'exemple d'application du support, traité en entier au [chapitre 3](../cours/03-synthese-pidf-temps-continu.qmd#sec-exemple-pidf) [td1-2, p. 3] (PIDF, puis plusieurs solutions pour réduire le pic de commande).
 
 ::: {.complement}
-Démarche en résumé (Claude ; détail et valeurs au chapitre 3) : $\omega_u = 3/t_r = 20$ rad/s ; la précision statique parfaite impose une intégration, la marge de 60° avec $\operatorname{Arg}[G] = -160°$ impose une avance de phase, et l'on ajoute une action de filtrage : structure PIDF, réglée avec $\omega_i = \omega_u/10$, $\omega_f = 10\,\omega_u$, puis $\phi_m$, $a$ et $C_0$, et vérification du pic de commande $C_0\,a^n\,e_0$.
+Démarche en résumé (détail et valeurs au chapitre 3) : $\omega_u = 3/t_r = 20$ rad/s ; la précision statique parfaite impose une intégration, la marge de 60° avec $\operatorname{Arg}[G] = -160°$ impose une avance de phase, et l'on ajoute une action de filtrage : structure PIDF, réglée avec $\omega_i = \omega_u/10$, $\omega_f = 10\,\omega_u$, puis $\phi_m$, $a$ et $C_0$, et vérification du pic de commande $C_0\,a^n\,e_0$.
+
 :::

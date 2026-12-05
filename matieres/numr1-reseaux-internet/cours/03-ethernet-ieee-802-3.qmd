@@ -47,6 +47,7 @@ Méthode d'accès au support d'Ethernet [tcpip-1, p. 87] :
 
 - **CSMA** : *Carrier Sense Multiple Access*, accès multiple avec écoute de la porteuse ;
 - **CD** : *Collision Detection*, détection de collision.
+
 :::
 
 **Ce qui est pris en charge** [tcpip-1, p. 88] : simplicité, faible coût ; peu de fonctions optionnelles ; pas de priorité ; on ne peut pas faire taire son voisin ; débit de 10 Mb/s.
@@ -94,6 +95,7 @@ Ethernet est donc un réseau **probabiliste**, **sans chef** et **égalitaire** 
 
 ::: {.complement}
 Les 26 octets de protocole sont $7 + 1 + 6 + 6 + 2 + 4$. La trame proprement dite (sans préambule ni SFD) fait donc de $6 + 6 + 2 + 46 + 4 = 64$ à $6 + 6 + 2 + 1500 + 4 = 1518$ octets, d'où les « 64 + 8 » et « 1518 + 8 » du support.
+
 :::
 
 **Espace intertrame** [tcpip-1, p. 96] : il est au minimum de **9,6 µs**, soit 96 temps bit (12 octets). Une machine ne peut pas émettre toutes ses trames en même temps, seulement les unes à la suite des autres : le réseau est utilisé dans un délai relativement faible. Cet espace permet aux circuits électroniques de retrouver l'état de repos du support, et aux autres machines de prendre la main à ce moment-là.
@@ -109,6 +111,7 @@ Les 26 octets de protocole sont $7 + 1 + 6 + 6 + 2 + 4$. La trame proprement dit
 ## Adresse IEEE 802.3 (adresse MAC)
 
 Adresse de **48 bits (6 octets)**, notée en hexadécimal, octets séparés par deux-points, par exemple `08:00:20:05:B3:A7` (détails dans la RFC 1700). Les premiers octets identifient le constructeur : Cisco `00:00:0C:XX:XX:XX`, Sun `08:00:20:XX:XX:XX`, HP `08:00:09:XX:XX:XX` [tcpip-1, p. 99].
+
 :::
 
 ::: {.a-verifier .tranche #av-syntaxe-adresse-mac}
@@ -118,13 +121,15 @@ Adresse de **48 bits (6 octets)**, notée en hexadécimal, octets séparés par 
 
 **Proposition** : ne retenir qu'une syntaxe, `08:00:20:05:B3:A7`.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-21)]{.content-hidden}.
+
 :::
 
 L'adresse **destinataire** peut représenter l'adresse physique d'une machine locale, ou toutes les machines du réseau local (**broadcast**). L'adresse **source** représente seulement l'adresse physique de la station émettrice [tcpip-1, p. 100].
 
 ::: {.complement}
 L'adresse de broadcast Ethernet est `FF:FF:FF:FF:FF:FF` (tous les bits à 1) : elle est utilisée par ARP ([chapitre 4](04-protocole-ip-arp-icmp.qmd#sec-arp)).
+
 :::
 
 ### Longueur, Type et FCS {#sec-longueur-fcs}
@@ -175,12 +180,14 @@ Le support déroule l'exemple suivant [tcpip-1, p. 109-110] (@fig-collision) : A
 ## RTD et *Slot Time*
 
 Le temps aller-retour **RTD** (*Round Trip Delay*) est fixé à **50 µs**, soit environ 63 octets. On fixe un ***Slot Time*** de **51,2 µs (64 octets)** : une collision ne peut se produire que pendant le *Slot Time* [tcpip-1, p. 111].
+
 :::
 
 La station émettrice ne peut pas se déconnecter avant la fin du *Slot Time*, pour avoir la certitude que la transmission s'est passée sans collision. Pour respecter la valeur du RTD, on impose des limitations sur la longueur entre les stations les plus distantes et sur le nombre de segments [tcpip-1, p. 111].
 
 ::: {.complement}
 Vérification des valeurs : à 10 bits/µs, 50 µs correspondent à 500 bits, soit 62,5 octets (« ≈ 63 octets ») ; 64 octets font 512 bits, soit 51,2 µs. Le *Slot Time* est le temps d'émission de la plus petite trame (64 octets hors préambule) : une station qui émet une trame valide est donc toujours encore en train d'émettre quand une éventuelle collision lui revient.
+
 :::
 
 ### Détection {#sec-detection-collision}
@@ -200,6 +207,7 @@ Après une collision, la station attend $R \times 51{,}2\ \mu\mathrm{s} = R \tim
 
 ::: {.complement}
 Le support ne dit pas comment $R$ est choisi. Dans la norme, $R$ est tiré **au hasard** (algorithme de *backoff* exponentiel binaire : après la $k$-ième collision, $R$ est choisi entre 0 et $2^{\min(k,10)} - 1$), afin que deux stations entrées en collision ne réémettent pas au même instant.
+
 :::
 
 ## Différences entre IEEE 802.3 et Ethernet {#sec-differences-8023-ethernet}
@@ -230,19 +238,34 @@ Ethernet (DIX) n'a **pas de sous-couche LLC**. Sa trame porte un champ **Type** 
 
 **Transceiver** : appelé **MAU** (*Medium Attachment Unit*). C'est une **prise vampire** : un boîtier avec deux pointes qui percent le câble, l'une jusqu'à l'âme (qui véhicule les données), l'autre jusqu'à la protection (référence). Avantage : pose sans couper le câble et sans interrompre le trafic. Inconvénient : précautions pour ne pas couper l'âme [tcpip-1, p. 121].
 
-**Bilan** [tcpip-1, p. 122] : très bien normalisé depuis longtemps, pas de perturbation quand on ajoute une station ; mais coût, câble difficilement maniable, longueur des ajouts, transceiver vampire non récupérable quand on enlève une station. Les photographies du support (câble, prise vampire) ne sont pas reproduites [tcpip-1, p. 123-124].
+**Bilan** [tcpip-1, p. 122] : très bien normalisé depuis longtemps, pas de perturbation quand on ajoute une station ; mais coût, câble difficilement maniable, longueur des ajouts, transceiver vampire non récupérable quand on enlève une station.
+
+::: {.content-hidden}
+Les photographies du support (câble, prise vampire) ne sont pas reproduites [tcpip-1, p. 123-124].
+
+:::
 
 ### 10Base2 : câble coaxial fin {#sec-10base2}
 
 Coaxial 50 Ω de diamètre 4,6 mm (Ethernet fin, *thin*) ; longueur maximale 185 m (10Base2 ≈ 200 m) ; topologie en bus avec 30 transceivers au maximum espacés de 0,5 m au minimum ; connecteur **BNC** [tcpip-1, p. 125].
 
-Avantages : moins cher, plus maniable que 10Base5. Inconvénient : si on enlève un transceiver (volontairement ou non), on arrête tout le réseau [tcpip-1, p. 126]. Photographies non reproduites [tcpip-1, p. 127-128].
+Avantages : moins cher, plus maniable que 10Base5. Inconvénient : si on enlève un transceiver (volontairement ou non), on arrête tout le réseau [tcpip-1, p. 126].
+
+::: {.content-hidden}
+Photographies non reproduites [tcpip-1, p. 127-128].
+
+:::
 
 ### 10BaseT : paires torsadées {#sec-10baset}
 
 « T » pour *Twisted*. Câble de 2 paires torsadées de 100 Ω non blindées (**UTP**) ; topologie physique en **étoile** (liaisons point à point) ; longueur maximale station/répéteur 100 m ; connecteur **RJ45** 2 paires (émission/réception) [tcpip-1, p. 129].
 
-Avantages : câble universel utilisé pour les débits Ethernet plus élevés (100BaseT, 1000BaseT) ; insensible aux erreurs de manipulation des utilisateurs. Inconvénient : limitation en distance [tcpip-1, p. 130]. Photographies non reproduites [tcpip-1, p. 131-132].
+Avantages : câble universel utilisé pour les débits Ethernet plus élevés (100BaseT, 1000BaseT) ; insensible aux erreurs de manipulation des utilisateurs. Inconvénient : limitation en distance [tcpip-1, p. 130].
+
+::: {.content-hidden}
+Photographies non reproduites [tcpip-1, p. 131-132].
+
+:::
 
 | Norme | Support | Longueur max. d'un segment | Topologie | Connecteur |
 |---|---|---|---|---|

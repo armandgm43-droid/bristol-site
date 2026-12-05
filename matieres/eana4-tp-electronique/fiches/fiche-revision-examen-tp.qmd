@@ -18,10 +18,16 @@ sources:
 
 {{< include /_macros.qmd >}}
 
+::: {.content-hidden}
+Fiche rédigée par Claude.
+
+:::
+
 ::: {.complement}
-**Fiche rédigée par Claude** pour l'examen individuel de TP (2 h, 50 % de la note de la matière [poly, p. 1]), passé **sur paillasse**. Elle s'appuie sur l'énoncé, sur les pages des cinq TP et sur les comptes rendus corrigés d'Armand [cr-armand] (valeurs mesurées et remarques du correcteur). Les valeurs « attendues » sont celles de la séance : à l'examen, les composants et les réglages peuvent différer, ce sont les **ordres de grandeur et les méthodes** qui comptent.
+**Fiche de révision** pour l'examen individuel de TP (2 h, 50 % de la note de la matière [poly, p. 1]), passé **sur paillasse**. Elle s'appuie sur l'énoncé, sur les pages des cinq TP et sur les comptes rendus corrigés [cr-armand] (valeurs mesurées et remarques du correcteur). Les valeurs « attendues » sont celles de la séance : à l'examen, les composants et les réglages peuvent différer, ce sont les **ordres de grandeur et les méthodes** qui comptent.
 
 Pages détaillées : [TP 1](../tp/tp01-commutation-diode-mosfet.qmd) · [TP 2](../tp/tp02-contre-reaction.qmd) · [TP 3](../tp/tp03-mosfet-hautes-frequences.qmd) · [TP 4/5](../tp/tp04-modulations-am-fm.qmd) · [TP 5/4](../tp/tp05-oscillateur-lc.qmd).
+
 :::
 
 ## Ce qui fait perdre des points {#sec-fr-correcteur}
@@ -39,6 +45,7 @@ Pages détaillées : [TP 1](../tp/tp01-commutation-diode-mosfet.qmd) · [TP 2](.
 - vocabulaire exact : contre-réaction **tension-parallèle**, **courant-série** (TP 2) ; une sonde ×10 **atténue** (TP 1) ; pertes quasi nulles **par commutation** pour une Schottky, il reste les pertes **en conduction** (TP 1) ;
 - ne pas oublier le gain $K$ du multiplieur dans les amplitudes du spectre AM (TP 4) ;
 - rédaction lisible : une préparation « très difficile à déchiffrer » coûte des points (TP 5).
+
 :::
 
 ## Réflexes de paillasse {#sec-fr-methodes}
@@ -64,6 +71,7 @@ Pages détaillées : [TP 1](../tp/tp01-commutation-diode-mosfet.qmd) · [TP 2](.
 **Oscilloscope** : couplage DC pour voir le point de repos, AC pour un petit signal sur un continu ; déclencher sur le signal **le plus lent** (le modulant en AM, pas la porteuse) ; curseurs pour $t_{rr}$, dépassements ; fonction math $u \times i$ pour une puissance ; mode **XY** pour le trapèze AM ; fonction mémoire pour comparer deux réglages.
 
 **Analyseur de spectre** : vérifier le niveau maximal admissible ; régler centre et *span*, **RBW** plus petite que l'écart entre raies, niveau de référence, 10 dB/div ; les niveaux sont en **dBm** ($P_{dBm} = 10\log(P/1\ \mathrm{mW})$ ; 50 mV efficaces sur 50 Ω : −13 dBm) ; seuls les **écarts relatifs** sont fiables quand il y a un atténuateur.
+
 :::
 
 ## TP 1 — Commutation de diode et de MOSFET {#sec-fr-tp1}
@@ -82,6 +90,7 @@ Pages détaillées : [TP 1](../tp/tp01-commutation-diode-mosfet.qmd) · [TP 2](.
 | Avec diode de roue libre | plus de surtension | $V_{DS} \le V_{DD} + V_F$ | le courant de $L$ circule dans la diode ; elle doit être **rapide** |
 
 **Formules** : $P_{blocage} = Q_r\,|V_{ss}|\,f$ avec $Q_r \approx \tfrac12 |I_{RM}|\,t_{rr}$ ; $D_1 = e^{-\pi z/\sqrt{1 - z^2}}$, $F_p = F_0\sqrt{1 - z^2}$, $C = 1/(L\,(2\pi F_0)^2)$.
+
 :::
 
 ## TP 2 — Contre-réaction {#sec-fr-tp2}
@@ -97,6 +106,7 @@ Pages détaillées : [TP 1](../tp/tp01-commutation-diode-mosfet.qmd) · [TP 2](.
 **Point de repos** (mesuré) : $V_B = 0{,}59$ V, $V_C = 6{,}5$ V, $I_C = 1{,}59$ mA, $\beta = 79{,}5$ ; d'où $g_m = I_C/U_T$, $r_{be} = \beta/g_m$, $r_{ce} = V_A/I_C$. **Recalculer les prévisions avec $\beta$ mesuré** : l'écart −171 / −105 disparaît presque (−113).
 
 **Questions classiques** : pourquoi le gain change peu avec 47 kΩ (source de ≈ 1 Ω quasi idéale : la CR parallèle n'agit pas sur $v_e$, $R_2$ ne fait que charger la sortie) ; rôle de la résistance de 1 Ω ($v_e = e_g/51$) ; sens des condensateurs polarisés (+ au potentiel continu le plus haut) ; $\hat e_g$ max ≈ 130 mV ($\hat v_{be} \le U_T/10$).
+
 :::
 
 ## TP 3 — MOSFET en hautes fréquences {#sec-fr-tp3}
@@ -114,12 +124,14 @@ Pages détaillées : [TP 1](../tp/tp01-commutation-diode-mosfet.qmd) · [TP 2](.
 | Cascode | même gain, $C_{gs} + 2C_{gd}$ | 152 kHz | −53,5 ; 165 kHz |
 
 **Écart sur $F_{CH}$** : $C_{gd}$ réelle presque double de la valeur lue, multipliée par 50 par l'effet Miller ; avec les capacités mesurées, la théorie redonne 11,3 kHz.
+
 :::
 
 ## TP 4/5 — Modulations AM et FM {#sec-fr-tp4}
 
 ::: {.notes}
-**Mesures d'Armand** [cr-armand, TP 4, p. 3-9] : porteuse 455 kHz ; multiplieur $K \approx 0{,}12\ \mathrm{V^{-1}}$ (0,1 nominal pour l'AD633) ; $m = 0{,}8$ visé avec $X_m = 2$ V, d'où $X_0 = 2{,}5$ V ; trapèze en XY : $AA' = 0{,}8$ V, $BB' = 5{,}6$ V, $BB'/AA' = 7$, d'où $m = 0{,}75$ ; détecteur d'enveloppe : déclencher sur le modulant (1 kHz), et pour $m > 1$ on récupère $|x(t)|$ (surmodulation) ; OOK (carré 1 kHz, 4 V crête à crête, offset 2 V) : raies espacées de 1 kHz, enveloppe en sinus cardinal, raies de rang pair nulles ; rapport cyclique 20 % : premier zéro à 5 kHz. FM : porteuse non modulée −36 dBm (−33 dBm prévus) ; $m = 2{,}405$ (porteuse éteinte, $J_0 = 0$) : raies conformes à Bessel, bande occupée 6 kHz (Carson 6,8 kHz) ; $m = 10$ : 24 kHz (Carson 22 kHz) ; NBFM $m = 0{,}4$ ($\Delta f = 400$ Hz) : spectre semblable à l'AM, raie de rang 1 à −49 dBm, soit $J_1 = 0{,}170$, contre 0,191 par la formule approchée du compte rendu ($J_1(0{,}4) = 0{,}196$ exactement) ; bande occupée ≈ 2 kHz.
+**Mesures en séance** [cr-armand, TP 4, p. 3-9] : porteuse 455 kHz ; multiplieur $K \approx 0{,}12\ \mathrm{V^{-1}}$ (0,1 nominal pour l'AD633) ; $m = 0{,}8$ visé avec $X_m = 2$ V, d'où $X_0 = 2{,}5$ V ; trapèze en XY : $AA' = 0{,}8$ V, $BB' = 5{,}6$ V, $BB'/AA' = 7$, d'où $m = 0{,}75$ ; détecteur d'enveloppe : déclencher sur le modulant (1 kHz), et pour $m > 1$ on récupère $|x(t)|$ (surmodulation) ; OOK (carré 1 kHz, 4 V crête à crête, offset 2 V) : raies espacées de 1 kHz, enveloppe en sinus cardinal, raies de rang pair nulles ; rapport cyclique 20 % : premier zéro à 5 kHz. FM : porteuse non modulée −36 dBm (−33 dBm prévus) ; $m = 2{,}405$ (porteuse éteinte, $J_0 = 0$) : raies conformes à Bessel, bande occupée 6 kHz (Carson 6,8 kHz) ; $m = 10$ : 24 kHz (Carson 22 kHz) ; NBFM $m = 0{,}4$ ($\Delta f = 400$ Hz) : spectre semblable à l'AM, raie de rang 1 à −49 dBm, soit $J_1 = 0{,}170$, contre 0,191 par la formule approchée du compte rendu ($J_1(0{,}4) = 0{,}196$ exactement) ; bande occupée ≈ 2 kHz.
+
 :::
 
 ::: {.complement}
@@ -129,12 +141,14 @@ Pages détaillées : [TP 1](../tp/tp01-commutation-diode-mosfet.qmd) · [TP 2](.
 - OOK (créneau de rapport cyclique $\alpha$, période $T$) : raies tous les $1/T$, enveloppe $|\mathrm{sinc}(\alpha T f)|$, zéros tous les $1/(\alpha T)$.
 - FM : $m = \Delta f/f_m$ ; raie $n$ d'amplitude $|J_n(m)|$ relativement à la porteuse non modulée, soit $\Delta_{dB} = -20\log|J_n(m)|$ ; $J_0(2{,}405) = 0$ ; Carson $B \approx 2(\Delta f + f_m)$ ; NBFM ($m \ll 1$) : seulement $f_0$ et $f_0 \pm f_m$, $J_1(m) \approx m/2$.
 - Puissance : $P_{dBm} = 10\log\dfrac{V_{eff}^2/R}{1\ \mathrm{mW}}$.
+
 :::
 
 ## TP 5/4 — Oscillateur LC {#sec-fr-tp5}
 
 ::: {.notes}
-**Mesures d'Armand** [cr-armand, TP 5, p. 4-8] : point de repos $V_{out} \approx 5$ V ($V_{cc}/2$, grâce à $R_1$) ; $|A_v| = 15{,}6$ à 10 kHz (204 mV en entrée) ; $V_{vide} = 3{,}78$ V, $V_{charge} = 2{,}45$ V sur 10 kΩ, d'où $R_s$ ; bobine : $Q_0 = 88$ à 455 kHz, $r = L\omega/Q_0 = 7{,}15\ \Omega$ ; prévision $F_0 = 392$ kHz, $G_0 = 4{,}18$. Boucle ouverte : maximum à 400 kHz, bande à −3 dB ≈ 361-421 kHz, $G_0 = 753/206 = 3{,}65$ ; $C_4 = 1$ nF : 497 kHz, $G_0 = 10{,}7$ ; 4.3 : $V_R = V_{in}$ à 2,7 V. Boucle fermée : 395 kHz ; harmoniques $A_2$ à −40 dB, $A_3$ à −20 dB. Résonateur céramique : $F_s = 447{,}1$ kHz, $F_p = 457{,}5$ kHz, oscillation mesurée à 446,3 kHz.
+**Mesures en séance** [cr-armand, TP 5, p. 4-8] : point de repos $V_{out} \approx 5$ V ($V_{cc}/2$, grâce à $R_1$) ; $|A_v| = 15{,}6$ à 10 kHz (204 mV en entrée) ; $V_{vide} = 3{,}78$ V, $V_{charge} = 2{,}45$ V sur 10 kΩ, d'où $R_s$ ; bobine : $Q_0 = 88$ à 455 kHz, $r = L\omega/Q_0 = 7{,}15\ \Omega$ ; prévision $F_0 = 392$ kHz, $G_0 = 4{,}18$. Boucle ouverte : maximum à 400 kHz, bande à −3 dB ≈ 361-421 kHz, $G_0 = 753/206 = 3{,}65$ ; $C_4 = 1$ nF : 497 kHz, $G_0 = 10{,}7$ ; 4.3 : $V_R = V_{in}$ à 2,7 V. Boucle fermée : 395 kHz ; harmoniques $A_2$ à −40 dB, $A_3$ à −20 dB. Résonateur céramique : $F_s = 447{,}1$ kHz, $F_p = 457{,}5$ kHz, oscillation mesurée à 446,3 kHz.
+
 :::
 
 ::: {.a-verifier #av-fr-rs-tp5}
@@ -143,10 +157,12 @@ Pages détaillées : [TP 1](../tp/tp01-commutation-diode-mosfet.qmd) · [TP 2](.
 **Problème** : l'application numérique de cette expression donne $13{,}3\ \mathrm{k\Omega\cdot V}/2{,}45\ \mathrm{V} = 5{,}43\ \mathrm{k\Omega}$. Soit une tension a été mal lue sur la photo ou mal reportée (2,98 kΩ correspond à $V_{charge} \approx 2{,}91$ V), soit le calcul est faux ; $g_m = |A_v|/(2R_s)$, $F_0$ et $G_0$ en dépendent.
 
 **Proposition** : vérifier $V_{charge}$ sur la feuille de séance ; avec 2,45 V, $R_s = 5{,}43\ \mathrm{k\Omega}$ et $g_m = 15{,}6/(2 \times 5{,}43\ \mathrm{k\Omega}) = 1{,}44$ mS.
+
 :::
 
 ::: {.complement}
 **Formules** : inverseur CMOS $A_v = -g_m R_s$ ($g_m = g_{m1} + g_{m2}$, $R_s = r_{ds}/2$) ; bobine $r = L\omega/Q$ ; oscillation $F_0 = \dfrac{1}{2\pi\sqrt{L\,C_3C_4/(C_3 + C_4)}}$ (387 kHz avec 220 µH, 1 nF, 3,3 nF ; ±10 % si $L$ et $C$ à 10 %) ; démarrage $G_0 = |A_v|\,C_3/C_4 \ge 1$ (Barkhausen : $T = +1$, phase 0, $|T| \ge 1$ pour démarrer) ; augmenter $G_0$ (par exemple $C_4 = 1$ nF) rend la sortie plus écrêtée, donc plus riche en harmoniques. Résonateur céramique : oscillation entre $F_s$ et $F_p$, très stable.
+
 :::
 
 ## Le jour de l'examen {#sec-fr-jour-j}
@@ -157,4 +173,5 @@ Pages détaillées : [TP 1](../tp/tp01-commutation-diode-mosfet.qmd) · [TP 2](.
 3. **Prévoir l'ordre de grandeur avant de mesurer** (une ligne de calcul) : une valeur aberrante se voit tout de suite (sonde en ×1 au lieu de ×10, GBF pas en High Z, −6 dB au lieu de −3 dB).
 4. Chaque résultat : **valeur + unité + 2-3 chiffres significatifs + une phrase d'interprétation** (accord ou écart, et pourquoi).
 5. En fin d'épreuve : alimentation coupée, poste rangé (le comportement compte dans le contrôle continu [poly, p. 1]).
+
 :::

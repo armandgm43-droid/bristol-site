@@ -20,12 +20,18 @@ sources:
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+::: {.content-hidden}
 Aucun corrigé officiel ni corrigé d'élève pour ce sujet (le corrigé manuscrit `corriges/2023-partiel-2016-2017-session-1.pdf` porte sur un **autre** sujet, de commande à temps discret) : **toutes les solutions de cette page sont rédigées par Claude**, et les calculs ont été vérifiés par le calcul formel (Python, `sympy`). À relire avec un œil critique ; signaler toute erreur.
 
+Le fichier `annales/2017-2018-partiel-commande-lineaire.pdf` [sujet-1718-cl] est une **photo du même sujet** (même date, mêmes feuilles).
+
+:::
+
+::: {.complement}
 Le sujet, manuscrit, vient de l'ancien module AU201 (responsable A. Oustaloup), antérieur à la note de cours actuelle de P. Melchior. Il appelle « fréquence » une **pulsation** (rad/s) et « sensibilité de l'entrée » la **fonction de sensibilité** de la commande $u$ [cours-v03, p. 17]. Notations de la correction : procédé $G$, chaîne de réaction $R$, gain $K$, consigne $E$, sortie $S$, commande $U$, perturbation de sortie $P_s$, boucle ouverte $\beta$, pulsation au gain unité $\omega_u$, marge de phase $M_\varphi$. Le gain $K$ n'a pas de valeur numérique dans le sujet : les résultats sont donnés en fonction de $K$, et les figures prennent $K = 10$ pour l'exemple.
 
-Le fichier `annales/2017-2018-partiel-commande-lineaire.pdf` [sujet-1718-cl] est une **photo du même sujet** (même date, mêmes feuilles) : voir la [page 2017-2018](2017-2018-partiel-commande-lineaire.qmd). La commande à grand gain était déjà l'objet de la question C-1 du [partiel de 2014-2015](2014-2015-partiel-commande-lineaire.qmd#sec-ann1415cl-c).
+Le partiel 2017-2018 reprend **le même sujet** : voir la [page 2017-2018](2017-2018-partiel-commande-lineaire.qmd). La commande à grand gain était déjà l'objet de la question C-1 du [partiel de 2014-2015](2014-2015-partiel-commande-lineaire.qmd#sec-ann1415cl-c).
+
 :::
 
 ## Problème : principe de la commande à grand gain {#sec-ann1617cl-pb}
@@ -38,6 +44,7 @@ Le fichier `annales/2017-2018-partiel-commande-lineaire.pdf` [sujet-1718-cl] est
 **Problème** : le schéma de la commande à grand gain n'est pas reproduit dans le sujet, et le cours AU201 correspondant ne fait pas partie des sources AUTO1 (la note de cours Melchior ne traite pas la commande à grand gain). La place de $K$, $G$ et $R$ est donc supposée. De même, « en régulation » (questions 4 et 5) ne précise pas le point d'entrée de la perturbation.
 
 **Proposition** : schéma classique de la commande à grand gain, gain $K$ dans la chaîne directe, procédé $G$, chaîne de réaction $R$ sur la mesure : $\varepsilon = E - R\,S$, $U = K\,\varepsilon$, $S = G\,U + P_s$, avec une perturbation $P_s$ **en sortie** du procédé. Ce schéma redonne exactement les formes annoncées par le sujet (deux passe-bas en cascade en asservissement, une avance de phase en régulation), ce qui le rend très probable. Toute la correction repose sur ce schéma.
+
 :::
 
 :::: {.complement}
@@ -47,6 +54,7 @@ Le fichier `annales/2017-2018-partiel-commande-lineaire.pdf` [sujet-1718-cl] est
 - une **boucle élémentaire** à retour unitaire, de régulateur $C(p) = K\,R(p)$ et de procédé $G(p)$, dont l'écart est $\varepsilon' = E' - S$.
 
 On peut alors appliquer tels quels les résultats du cours sur la boucle élémentaire [cours-v03, p. 17].
+
 ::::
 
 ![](sujets/2016-2017-partiel-commande-lineaire-ex1-q1.png){fig-alt="Question 1 : déterminer l'expression de la transmittance en boucle ouverte de la boucle de commande élémentaire issue de la restructuration."}
@@ -56,6 +64,7 @@ On peut alors appliquer tels quels les résultats du cours sur la boucle éléme
 $$\beta(p) = C(p)\,G(p) = K\,R(p)\,G(p) = K\left(1 + \frac{p}{\omega_0}\right)\frac{G_0}{\left(1 + \dfrac{p}{\omega_0}\right)^2}$$
 $$\boxed{\beta(p) = \frac{K G_0}{1 + \dfrac{p}{\omega_0}}}$$
 Le zéro de $R$ compense l'un des deux pôles du procédé : la boucle ouverte se réduit à un **premier ordre** de gain statique $K G_0$ (soit $10\,K$) et de pulsation de cassure $\omega_0 = 1$ rad/s.
+
 :::
 ::::
 
@@ -74,6 +83,7 @@ $$M_\varphi = 180° - \arctan\frac{\omega_u}{\omega_0} = 90° + \arctan\frac{\om
 (par exemple $90{,}6°$ pour $K G_0 = 100$), et la marge de gain est infinie : la boucle reste stable **quel que soit** $K$. C'est tout l'intérêt de la chaîne de réaction : seul, le procédé du deuxième ordre tendrait vers $-180°$ ; l'avance de phase de $R$ (+90° en haute fréquence) ramène la boucle à $-90°$.
 
 ![Lieu de Black de la boucle ouverte $\beta(j\omega) = K G_0/(1 + j\omega/\omega_0)$ pour $K G_0 = 100$ ($K = 10$, valeur choisie pour l'exemple). Figure calculée.](../figures/ann-2016-cl-black.svg){#fig-ann1617cl-black}
+
 :::
 ::::
 
@@ -94,6 +104,7 @@ $$\boxed{\frac{S(p)}{E(p)} = \frac{K G_0}{1 + K G_0}\cdot\frac{1}{1 + \dfrac{p}{
 - pulsations de cassure $\omega_0 = 1$ rad/s et $\omega_0' \approx K G_0\,\omega_0 = 10\,K$ rad/s, c'est-à-dire $\omega_0' \approx \omega_u$.
 
 **Interprétation.** Le premier passe-bas, en $\omega_0$, vient du préfiltre $1/R$ : la boucle fermée garde le pôle lent du procédé. Le grand gain rend la boucle précise et insensible à $G$ (en basse fréquence, $S/E \approx 1/R$), mais il **n'accélère pas** l'asservissement : la constante de temps dominante reste $1/\omega_0 = 1$ s (temps de réponse à 5 % de l'ordre de $3/\omega_0 = 3$ s). Le second passe-bas, en $\omega_0' \approx \omega_u$, est la bande passante de la boucle élémentaire.
+
 :::
 ::::
 
@@ -117,6 +128,7 @@ C'est la forme d'un **correcteur à avance de phase** (zéro en $\omega_0$ avant
 ![Gain de la transmittance en régulation $S/P_s$ pour $K G_0 = 100$ ($K = 10$, valeur choisie pour l'exemple) : courbe réelle et diagramme asymptotique. Figure calculée.](../figures/ann-2016-cl-regulation.svg){#fig-ann1617cl-regulation}
 
 **Interprétation.** La perturbation est atténuée tant que $\omega < \omega_0'$, et ne l'est plus du tout au-delà : $\omega_0'$ est la **pulsation de coupure en régulation**. Comme $\omega_0' \approx K G_0\,\omega_0$, la régulation est d'autant plus rapide et efficace que $K$ est grand, contrairement à l'asservissement (question 3), limité par $\omega_0$ : c'est en régulation que le grand gain paie.
+
 :::
 ::::
 
@@ -146,5 +158,6 @@ $$\frac{U}{E} \approx \frac{\beta}{G R} = K, \qquad \frac{U}{P_s} \approx -\frac
 Contrôle par le calcul exact : $\dfrac{U}{E} = \dfrac{K}{1 + K G_0}\cdot\dfrac{1 + p/\omega_0}{1 + p/\omega_0'}$, qui va de $\dfrac{K}{1 + K G_0} \approx \dfrac{1}{G_0}$ en statique à $K$ en haute fréquence ; et $\dfrac{U}{P_s} = -\dfrac{K\,(1 + p/\omega_0)^2}{1 + K G_0 + p/\omega_0}$.
 
 **Interprétation.** En haute fréquence, la sensibilité de l'entrée vaut le grand gain $K$ en asservissement, et **croît encore** de 20 dB par décade en régulation, à cause de l'action dérivée contenue dans $R$ : tout bruit de mesure est fortement amplifié sur la commande. C'est l'inconvénient majeur de la commande à grand gain (question C-1 du [partiel de 2014-2015](2014-2015-partiel-commande-lineaire.qmd#sec-ann1415cl-c)) ; en pratique, $R$ doit être complétée par un filtrage ($R$ seule, avec plus de zéros que de pôles, n'est d'ailleurs pas réalisable physiquement) et $K$ limité par l'amplitude de commande admissible.
+
 :::
 ::::

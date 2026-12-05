@@ -17,10 +17,21 @@ sources:
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+::: {.content-hidden}
 Énoncé découpé question par question [td, p. 3-6] ; sous chaque question, dans cet ordre : le corrigé manuscrit d'un ancien élève (*Notes externes*, [corrige-2023-td01]), puis les explications et contrôles ajoutés par Claude (*Complément*). Il n'y a pas de notes d'Armand sur ce TD. Les blocs *À vérifier* signalent des erreurs du corrigé de 2023 (ou de l'énoncé) ; ils ont tous été tranchés le 21 novembre 2026 (validation déléguée par Armand) et restent visibles avec la mention *Corrigé*.
 
-Les exercices sont numérotés dans l'ordre du recueil ; la partie II-1 (filtre RIF) est scindée en deux exercices (5 et 6), un par question. Le recueil numérote « II » deux parties successives. Les corrections étaient auparavant dans les chapitres [2](../cours/02-systemes-discrets-convolution.qmd#sec-exercices-td-ch02), [3](../cours/03-tfd-interpretation-frequentielle.qmd#sec-exercices-td-ch03) et [5](../cours/05-representation-en-phase.qmd#sec-exercices-td-ch05) ; les sujets d'examen reproduits en fin de recueil sont corrigés dans les [annales](../index.qmd#sec-partiel).
+:::
+
+::: {.complement}
+Sous chaque question : le corrigé d'un ancien élève (*Notes externes*), puis des explications (*Complément*). Les blocs *Corrigé* signalent les erreurs relevées dans ce corrigé ou dans l'énoncé.
+
+Les exercices sont numérotés dans l'ordre du recueil ; la partie II-1 (filtre RIF) est scindée en deux exercices (5 et 6), un par question. Le recueil numérote « II » deux parties successives. Les sujets d'examen reproduits en fin de recueil sont corrigés dans les [annales](../index.qmd#sec-partiel).
+
+:::
+
+::: {.content-hidden}
+Les corrections étaient auparavant dans les chapitres [2](../cours/02-systemes-discrets-convolution.qmd#sec-exercices-td-ch02), [3](../cours/03-tfd-interpretation-frequentielle.qmd#sec-exercices-td-ch03) et [5](../cours/05-representation-en-phase.qmd#sec-exercices-td-ch05).
+
 :::
 
 
@@ -30,6 +41,7 @@ Les exercices sont numérotés dans l'ordre du recueil ; la partie II-1 (filtre 
 ## Convolution de deux séquences finies
 
 ![](sujets/td01-ex1.png){fig-alt="I - Manipulation des systèmes à temps discret linéaires et invariants (SLI). I-1 Caractérisation d'un SLI : le produit de convolution. Un système SLI est caractérisé par sa réponse impulsionnelle h(n) (i.e. lorsque l'entrée est δ(n)) qui relie l'entrée et la sortie du système par la relation y(n) = h(n) * x(n) = Σ h(n − k) x(k) = Σ h(k) x(n − k), sommes de k = −∞ à +∞. Application 1 : soit la réponse impulsionnelle d'un SLI donnée par le graphe de h(n) : h(−1) = 1, h(0) = 2, h(1) = 1, h(2) = −1, nulle ailleurs."}
+
 :::
 
 Cours associé : [convolution discrète](../cours/02-systemes-discrets-convolution.qmd#sec-convolution-discrete)
@@ -47,11 +59,13 @@ Par exemple $y[0] = h[-1]\,x[1] + h[0]\,x[0] = 1 \times 2 + 2 \times 1 = 4$. On 
 | $y[n]$ | $1$ | $4$ | $8$ | $8$ | $3$ | $-2$ | $-1$ |
 
 et $y[n] = 0$ ailleurs [corrige-2023-td01, p. 1-2].
+
 :::
 ::::
 
 ::: {.complement}
 Contrôles rapides : le support de $y$ va de $-1 + 0 = -1$ à $2 + 3 = 5$, soit $4 + 4 - 1 = 7$ échantillons ; la somme des $y[n]$ vaut $\bigl(\sum_n h[n]\bigr)\bigl(\sum_n x[n]\bigr) = 3 \times 7 = 21$, et l'on a bien $1 + 4 + 8 + 8 + 3 - 2 - 1 = 21$.
+
 :::
 
 
@@ -61,6 +75,7 @@ Contrôles rapides : le support de $y$ va de $-1 + 0 = -1$ à $2 + 3 = 5$, soit 
 ## Convolution de deux portes
 
 ![](sujets/td01-ex2.png){fig-alt="Application 2 : on rappelle que la sortie d'un système linéaire invariant (SLI) peut s'exprimer sous la forme y(n) = Σ x(k) h(n − k), somme de k = −∞ à +∞. Posons h(n) = 7u(4 − n)u(n − 1), où u(n) désigne l'échelon à temps discret."}
+
 :::
 
 Cours associé : [convolution discrète](../cours/02-systemes-discrets-convolution.qmd#sec-convolution-discrete)
@@ -72,6 +87,7 @@ Cours associé : [convolution discrète](../cours/02-systemes-discrets-convoluti
 1. $u[4-n] = 1$ pour $n \leq 4$ et $u[n-1] = 1$ pour $n \geq 1$ : $h[n] = 7$ pour $1 \leq n \leq 4$, $0$ ailleurs. De même $x[n] = 1$ pour $3 \leq n \leq 7$, $0$ ailleurs (cinq échantillons).
 
 [corrige-2023-td01, p. 3-4]
+
 :::
 ::::
 
@@ -86,11 +102,13 @@ Cours associé : [convolution discrète](../cours/02-systemes-discrets-convoluti
 | $y[n]$ | $7$ | $14$ | $21$ | $28$ | $28$ | $21$ | $14$ | $7$ |
 
 et $y[n] = 0$ ailleurs [corrige-2023-td01, p. 3-4].
+
 :::
 ::::
 
 ::: {.complement}
 $y[n] = 7 \times \operatorname{card}\{k \in [\![1, 4]\!] : n - k \in [\![3, 7]\!]\}$ : la convolution de deux portes de longueurs 4 et 5 est un **trapèze** de longueur $4 + 5 - 1 = 8$, de plateau $7 \times \min(4, 5) = 28$.
+
 :::
 
 
@@ -100,6 +118,7 @@ $y[n] = 7 \times \operatorname{card}\{k \in [\![1, 4]\!] : n - k \in [\![3, 7]\!
 ## Association de deux SLI en série
 
 ![](sujets/td01-ex3.png){fig-alt="I-2 Association des SLI : schéma x(n) → h1(n) → h2(n) → y(n), avec h(n) = h1(n) * h2(n)."}
+
 :::
 
 Cours associé : [association de systèmes discrets](../cours/02-systemes-discrets-convolution.qmd#sec-association-systemes)
@@ -130,6 +149,7 @@ $$
 $$
 
 [corrige-2023-td01, p. 4-6]
+
 :::
 ::::
 
@@ -137,6 +157,7 @@ $$
 - Les bornes $0 \leq k \leq n$ viennent de $u[k]\,u[n-k]$ ; pour $n < 0$, la somme est vide et $h_\mathrm{eq}[n] = 0$ (cascade de deux systèmes causaux : causale).
 - Les deux résultats coïncident : $\bigl(\frac14\bigr)^n 2^{n+1} = 2\bigl(\frac12\bigr)^n$. Contrôle : $h_\mathrm{eq}[0] = 1$ et $h_\mathrm{eq}[1] = h_1[1] + h_2[1] = \frac12 + \frac14 = \frac34 = 2 \times \frac12 - \frac14$.
 - La méthode 1 utilise la transformée en $z$ et la décomposition en éléments simples du [chapitre 4](../cours/04-implementation-equations-differences.qmd#sec-generalisation-elements-simples).
+
 :::
 
 
@@ -146,6 +167,7 @@ $$
 ## Causalité et filtre à phase nulle
 
 ![](sujets/td01-ex4.png){fig-alt="II – Notion de causalité et de filtre à phase nulle. Nous cherchons à filtrer des données x(n) en nombre fini à l'aide d'un filtre dont la réponse fréquentielle de phase est nulle. Malheureusement, la synthèse d'un filtre à phase nulle n'est accessible qu'à travers l'utilisation d'un filtre non-causal."}
+
 :::
 
 Cours associé : [causalité](../cours/02-systemes-discrets-convolution.qmd#sec-causalite), [filtre à phase linéaire](../cours/05-representation-en-phase.qmd#sec-phase-lineaire)
@@ -157,11 +179,13 @@ Cours associé : [causalité](../cours/02-systemes-discrets-convolution.qmd#sec-
 1. Un filtre non causal calcule $y[n] = T\bigl[x[n+P], \dots, x[n-K]\bigr]$ : il utilise des échantillons **futurs** ($x[n+1], x[n+2], \dots$) en plus du présent et du passé. Le corrigé rappelle à côté la condition de temps réel : latence inférieure à $T_e$.
 
 [corrige-2023-td01, p. 6-8]
+
 :::
 ::::
 
 ::: {.complement}
 - **Question 1 : non.** Si $h[k] \neq 0$ pour un $k < 0$, le calcul de $y[n] = \sum_k h[k]\, x[n-k]$ demande $x[n-k]$ avec $n - k > n$, échantillon pas encore acquis à l'instant $n$. Si $h[k] = 0$ pour $k < -D$, on peut calculer $y[n-D]$ à l'instant $n$ : traitement avec un retard de $D$ échantillons, mais pas en temps réel au sens strict. D'où le traitement **hors ligne**, sur des données stockées. Voir la [causalité au chapitre 2](../cours/02-systemes-discrets-convolution.qmd#sec-causalite).
+
 :::
 
 ![](sujets/td01-ex4-q2.png){fig-alt="Question n°2 : nous supposons que l'on a stocké en mémoire toutes les données à filtrer. Nous envisageons deux techniques de création du filtre à partir d'un filtre réel causal. 1re méthode opérant en trois étapes : étape 1, filtrer x(n) à partir de h(n) (x(n) → h(n) → g(n)) ; étape 2, effectuer un changement d'échelle (−1) g(−n) de la sortie du filtre de l'étape 1, puis filtrer la séquence résultante à partir de h(n) (g(−n) → h(n) → r(n)) ; étape 3, effectuer un changement d'échelle (−1) de la sortie du filtre de l'étape 2 : y1(n) = r(−n). 2e méthode opérant aussi en trois étapes : étape 1, filtrer x(n) à partir de h(n) (x(n) → h(n) → g(n)) ; étape 2, effectuer un changement d'échelle (−1) du signal x(n), puis filtrer la séquence résultante à partir de h(n) (x(−n) → h(n) → r(n)) ; étape 3, effectuer un changement d'échelle (−1) de la sortie du filtre de l'étape 2 : y2(n) = g(n) + r(−n). Déterminer les réponses fréquentielles des deux filtres h1(n) et h2(n) qui lient respectivement x(n) à y1(n) et y2(n). Les exprimer en fonction de |H(w)| et de arg(H(w)) où H(w) est la transformée de Fourier de h(n)."}
@@ -185,6 +209,7 @@ $$
 il ne conserve pas le même profil que le filtre initial.
 
 [corrige-2023-td01, p. 6-8]
+
 :::
 ::::
 
@@ -195,12 +220,14 @@ il ne conserve pas le même profil que le filtre initial.
 3. $\omega = 2\pi f$ : pour $f \in [-\frac{f_e}{2}, \frac{f_e}{2}]$, $\omega \in [-\pi, \pi]$ (fréquence normalisée $[-\frac12, \frac12]$). $|H_1(\omega)|$ est le même rectangle que $|H(\omega)|$ entre $\frac{\pi}{4}$ et $\frac{3\pi}{4}$ : « rien ne change pour $H_1$ ». $|H_2(\omega)|$ est nul hors de $[\frac{\pi}{4}, \frac{3\pi}{4}]$ et, dans cette bande, part de sa valeur maximale en $\frac{\pi}{4}$, s'annule en $\frac{\pi}{2}$ et remonte en $\frac{3\pi}{4}$.
 
 [corrige-2023-td01, p. 6-8]
+
 :::
 ::::
 
 ::: {.complement}
 - **Question 3, valeurs.** $\operatorname{Arg}(H(\omega)) = \omega$, donc $|H_2(\omega)| = 2\,|\cos\omega|$ dans la bande : $\sqrt2 \approx 1{,}41$ en $\frac{\pi}{4}$ et $\frac{3\pi}{4}$, $0$ en $\frac{\pi}{2}$. $H_2$ est réelle mais change de signe en $\frac{\pi}{2}$ : phase $0$ sur $[\frac{\pi}{4}, \frac{\pi}{2}[$ et $\pi$ sur $]\frac{\pi}{2}, \frac{3\pi}{4}]$. $H_1 = |H|^2 \geq 0$ est réelle positive : **phase rigoureusement nulle**, et module identique ici ($|H|^2 = |H|$ puisque $|H|$ vaut 0 ou 1).
 - **Comparaison.** La méthode 1 (filtrer, retourner, refiltrer, retourner) donne un vrai filtre à phase nulle de module $|H|^2$ ; la méthode 2 ne donne la bonne amplitude que là où la phase de $h$ est proche de 0 ($\cos \approx 1$), et déforme fortement la bande passante dès que la phase tourne.
+
 :::
 
 
@@ -210,6 +237,7 @@ il ne conserve pas le même profil que le filtre initial.
 ## Propriétés d'un filtre RIF
 
 ![](sujets/td01-ex5.png){fig-alt="II – Représentation en fréquence et RIF. II-1 Filtre à réponse impulsionnelle finie : un filtre à réponse impulsionnelle finie (RIF) est caractérisé par l'équation suivante : y(n) = Σ h(k) x(n − k), somme de k = 0 à M − 1."}
+
 :::
 
 Cours associé : [stabilité](../cours/02-systemes-discrets-convolution.qmd#sec-stabilite-sli), [causalité](../cours/02-systemes-discrets-convolution.qmd#sec-causalite)
@@ -224,6 +252,7 @@ Oui pour les quatre propriétés [corrige-2023-td01, p. 8-9] :
 - **invariance** : $y[n] = h[0]\,x[n] + h[1]\,x[n-1] + \dots$ se réalise par une chaîne de retards $z^{-1}$ et de coefficients $h[k]$ fixes, qui ne dépendent pas de $n$ ;
 - **stabilité** : $h[n] = h[0]\,\delta[n] + h[1]\,\delta[n-1] + \dots + h[M-1]\,\delta[n-M+1]$ est finie, donc $\sum_n |h[n]| \leq M_h < \infty$ ([condition de stabilité](../cours/02-systemes-discrets-convolution.qmd#eq-cns-stabilite)) ;
 - **causalité** : $k$ va de $0$ à $M-1$, la sortie n'utilise que les entrées présente et passées.
+
 :::
 ::::
 
@@ -234,6 +263,7 @@ Oui pour les quatre propriétés [corrige-2023-td01, p. 8-9] :
 ## Réponse en fréquence de $y[n] = x[n] - x[n-4]$
 
 ![](sujets/td01-ex6.png){fig-alt="Question n°2 (partie II-1) : on considère le filtre particulier H régi par l'équation suivante : y(n) = x(n) − x(n − 4)."}
+
 :::
 
 Cours associé : [réponse en fréquence](../cours/03-tfd-interpretation-frequentielle.qmd#sec-reponse-frequence), [réponse à une sinusoïde](../cours/03-tfd-interpretation-frequentielle.qmd#sec-reponse-sinusoide)
@@ -254,6 +284,7 @@ $$
 Le module, tracé sur $[-\frac12, \frac12]$, est formé de quatre arches de hauteur 2.
 
 [corrige-2023-td01, p. 9-11]
+
 :::
 ::::
 
@@ -264,12 +295,14 @@ Le module, tracé sur $[-\frac12, \frac12]$, est formé de quatre arches de haut
 
 **Proposition** : $Y(f) = X(f)\,(1 - e^{-j8\pi f})$, d'où $H(f) = 1 - e^{-j8\pi f}$ (forme retenue dans la solution ci-dessus).
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-21)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 - **Zéros et maxima** : $|H(f)|$ s'annule en $f = 0, \pm\frac14, \pm\frac12$ et vaut 2 en $f = \pm\frac18, \pm\frac38$ (filtre « en peigne »).
 - **Phase** (non tracée dans le corrigé) : $\operatorname{Arg}(H(f)) = \frac{\pi}{2} - 4\pi f$ là où $\sin(4\pi f) > 0$, et $-\frac{\pi}{2} - 4\pi f$ là où $\sin(4\pi f) < 0$ (modulo $2\pi$). Elle est linéaire par morceaux, de pente $-4\pi$ (retard de 2 échantillons, voir le [chapitre 5](../cours/05-representation-en-phase.qmd#sec-phase-lineaire)), avec des sauts de $\pi$ aux zéros de $|H|$.
+
 :::
 
 ![](sujets/td01-ex6-qb.png){fig-alt="❷-b : démontrer que la sortie d'un filtre quelconque de réponse impulsionnelle h(n) excité par la séquence x1(n) = A exp(j2πf0nTe) est donnée par la relation y(n) = A|H(f0)| exp(j2πf0nTe + jArg(H(f0))), où arg(H(f0)) est l'argument de H(f) pour la fréquence f0."}
@@ -279,11 +312,13 @@ Le module, tracé sur $[-\frac12, \frac12]$, est formé de quatre arches de haut
 b. $y[n] = \sum_{k=0}^{M-1} h[k]\, A\, e^{j2\pi f_0 (n-k)} = A\, e^{j2\pi f_0 n} \sum_{k} h[k]\, e^{-j2\pi f_0 k} = A\, e^{j2\pi f_0 n}\, H(f_0)$ : la somme est l'expression de la TF évaluée en $f_0$. D'où $y[n] = A\,|H(f_0)|\, e^{j2\pi f_0 n + j\operatorname{Arg}(H(f_0))}$. Pour $x[n] = A\cos(2\pi f_0 n)$, on prend la partie réelle : $y[n] = A\,|H(f_0)|\cos\bigl(2\pi f_0 n + \operatorname{Arg}(H(f_0))\bigr)$ ; pour une somme $\sum_i a_i \cos(2\pi f_i n)$, $y[n] = \sum_i a_i\,|H(f_i)|\cos\bigl(2\pi f_i n + \operatorname{Arg}(H(f_i))\bigr)$.
 
 [corrige-2023-td01, p. 9-11]
+
 :::
 ::::
 
 ::: {.complement}
 - Le passage à la partie réelle en b suppose $h[n]$ **réelle** : alors $H(-f_0) = H^*(f_0)$ et les deux exponentielles de $\cos$ donnent des sorties conjuguées.
+
 :::
 
 ![](sujets/td01-ex6-qc.png){fig-alt="❷-c : quelle est la séquence de sortie y(n) du filtre H sachant que la séquence d'entrée est la suivante : x(n) = cos(πn/2) + cos(πn/4) avec −∞ ≤ n ≤ +∞ ? Indication : utiliser ❷-b."}
@@ -297,11 +332,13 @@ y[n] = 2\cos\Bigl(\frac{\pi n}{4}\Bigr).
 $$
 
 [corrige-2023-td01, p. 9-11]
+
 :::
 ::::
 
 ::: {.complement}
 - **Contrôle direct de c** : $\cos\bigl(\frac{\pi(n-4)}{2}\bigr) = \cos\bigl(\frac{\pi n}{2} - 2\pi\bigr) = \cos\bigl(\frac{\pi n}{2}\bigr)$ et $\cos\bigl(\frac{\pi(n-4)}{4}\bigr) = -\cos\bigl(\frac{\pi n}{4}\bigr)$ ; donc $y[n] = 2\cos\bigl(\frac{\pi n}{4}\bigr)$.
+
 :::
 
 ![](sujets/td01-ex6-qd.png){fig-alt="❷-d : expliquer les résultats obtenus à la question (❷-c) en analysant ceux de la question (❷-a). En outre, si la séquence x(n) présentait un terme de moyenne (mx), pouvez-vous donner la moyenne associée au processus y(n) ?"}
@@ -311,11 +348,13 @@ $$
 d. $f_0 = \frac14$ tombe sur un zéro de $|H|$ : la composante est éliminée ; $f_1 = \frac18$ tombe sur un maximum (gain 2, phase nulle). La moyenne est la composante à $f = 0$, où $H(0) = 0$ : $m_y = 0$.
 
 [corrige-2023-td01, p. 9-11]
+
 :::
 ::::
 
 ::: {.complement}
 - Moyenne : directement, $\E\{y[n]\} = m_x - m_x = 0$.
+
 :::
 
 
@@ -325,6 +364,7 @@ d. $f_0 = \frac14$ tombe sur un zéro de $|H|$ : la composante est éliminée ; 
 ## Filtres en quadrature
 
 ![](sujets/td01-ex7.png){fig-alt="II-2 Filtres en quadrature : on considère un système caractérisé par la réponse impulsionnelle suivante : hA(nTe) = 0.5δ(nTe) − δ((n − 1)Te) + 0.5δ((n − 2)Te)."}
+
 :::
 
 Cours associé : [réponse en fréquence](../cours/03-tfd-interpretation-frequentielle.qmd#sec-reponse-frequence), [fréquence normalisée](../cours/03-tfd-interpretation-frequentielle.qmd#sec-frequence-normalisee)
@@ -336,11 +376,13 @@ Cours associé : [réponse en fréquence](../cours/03-tfd-interpretation-frequen
 1. Causal : n'utilise que des éléments du passé et du présent ; stable : réponse impulsionnelle finie.
 
 [corrige-2023-td01, p. 11-12]
+
 :::
 ::::
 
 ::: {.complement}
 - Linéarité et invariance (question 1) : c'est un RIF, voir l'[exercice 5](#exr-td-rif-proprietes).
+
 :::
 
 ![](sujets/td01-ex7-q2.png){fig-alt="Question n°2 : tracer la caractéristique en module de la réponse fréquentielle associée à hA(n). Conclusion sur le type d'action fréquentielle associée à hA(n)."}
@@ -353,6 +395,7 @@ $$
 Le module est maximal en $f = \pm\frac12$ : **passe-haut** (courbe « PH » du corrigé, tracée avec la courbe « PB » de $H_C$).
 
 [corrige-2023-td01, p. 11-12]
+
 :::
 ::::
 
@@ -363,11 +406,13 @@ Le module est maximal en $f = \pm\frac12$ : **passe-haut** (courbe « PH » du c
 
 **Proposition** : $|H_A(f)| = 1 - \cos(2\pi f) = 2\sin^2(\pi f)$, nul en $f = 0$, égal à 2 en $f = \pm\frac12$.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-21)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 - $H_A(f) = -2\sin^2(\pi f)\, e^{-j2\pi f}$ : phase linéaire $\pi - 2\pi f$ (réponse impulsionnelle symétrique, retard d'un échantillon).
+
 :::
 
 ![](sujets/td01-ex7-q3.png){fig-alt="Question n°3 : on considère la transformation suivante : hC(nTe) = (−1)^n hA(nTe) pour tout entier n. Donner la relation existant entre HA(f) et HC(f) et tracer la réponse fréquentielle HC(f) connaissant hA(n). Conclusion."}
@@ -380,12 +425,14 @@ $$
 $H_C$ est le **passe-bas** obtenu en décalant $H_A$ de $\frac12$. Les deux branches se calculent avec les mêmes coefficients : $x_\mathrm{PH}[n] = h_A[0]\,x[n] + h_A[1]\,x[n-1] + \dots$ et $x_\mathrm{PB}[n] = h_A[0]\,x[n] - h_A[1]\,x[n-1] + \dots$
 
 [corrige-2023-td01, p. 11-12]
+
 :::
 ::::
 
 ::: {.complement}
 - $h_C[n] = 0{,}5\,\delta[n] + \delta[n-1] + 0{,}5\,\delta[n-2]$ et $|H_C(f)| = 1 + \cos(2\pi f) = 2\cos^2(\pi f)$ : 2 en $f = 0$, nul en $f = \pm\frac12$ ($\pm f_e/2$).
 - Conclusion : multiplier $h[n]$ par $(-1)^n = e^{j\pi n}$ décale la réponse en fréquence de $\frac12$ ($f_e/2$) et transforme un passe-bas en passe-haut et inversement. Les deux modules sont symétriques par rapport à $f = \frac14$ et $|H_A(f)| + |H_C(f)| = 2$ : ils se partagent la bande en deux moitiés complémentaires, d'où le nom de filtres en quadrature (filtres miroirs).
+
 :::
 
 
@@ -395,6 +442,7 @@ $H_C$ est le **passe-bas** obtenu en décalant $H_A$ de $\frac12$. Les deux bran
 ## Identification des coefficients d'un RIF symétrique
 
 ![](sujets/td01-ex8.png){fig-alt="II-3 Identification des coefficients du filtre et gabarit fréquentiel. L'objectif de cet exercice est de concevoir un filtre, c'est-à-dire de calculer les coefficients de sa réponse impulsionnelle. Le filtre est un filtre causal dont la réponse impulsionnelle est symétrique de longueur 5 (c'est-à-dire que h(n) = h(4 − n), n = 0, 1, 2, 3, 4). Sa réponse fréquentielle est caractérisée par : |H(e^j0)| = 0, |H(e^j0.5π)| = 1, |H(e^jπ)| = 0 (conditions écrites avec des barres de module)."}
+
 :::
 
 Cours associé : [filtre à phase linéaire](../cours/05-representation-en-phase.qmd#sec-phase-lineaire)
@@ -421,6 +469,7 @@ $$
 (1) $-$ (3) donne $h[1] = 0$ ; puis le corrigé conclut $h[2] = \pm\frac12$ et $h[0] = \pm\frac14$.
 
 [corrige-2023-td01, p. 13]
+
 :::
 ::::
 
@@ -431,7 +480,8 @@ $$
 
 **Proposition** (modifiée le 21 novembre 2026) : $h[1]\bigl[e^{-j\omega} + e^{-j3\omega}\bigr]$ ; $h[1] = h[3] = 0$ et deux solutions opposées, $h = \bigl(\frac14, 0, -\frac12, 0, \frac14\bigr)$ ou $h = \bigl(-\frac14, 0, \frac12, 0, -\frac14\bigr)$, de même module $|H(\omega)| = \sin^2\omega$. La version précédente de ce bloc retenait une solution unique en lisant la condition (2) sans module ; cette lecture est écartée, l'énoncé portant des barres de module.
 
-**Décision** : proposition modifiée retenue, validation déléguée par Armand (2026-11-21) : la condition sans module avancée au point (b) de la version précédente est contredite par l'énoncé (barres de module) ; seules les deux solutions opposées sont données.
+**Décision** : proposition modifiée retenue[, validation déléguée par Armand (2026-11-21)]{.content-hidden} : la condition sans module avancée au point (b) de la version précédente est contredite par l'énoncé (barres de module) ; seules les deux solutions opposées sont données.
+
 :::
 
 ::: {.complement}
@@ -440,8 +490,10 @@ $$
 H(\omega) = -\sin^2(\omega)\, e^{-j2\omega}, \qquad |H(\omega)| = \sin^2\omega = \sin^2(2\pi f).
 $$
 Le module vaut 0 en $f = 0$ et $f = \pm\frac12$, et 1 en $f = \pm\frac14$ ($\pm\frac{f_e}{4}$) : **passe-bande** centré sur $\frac{f_e}{4}$, peu sélectif. La symétrie $h[n] = h[4-n]$ donne une phase linéaire ([RIF symétrique](../cours/05-representation-en-phase.qmd#eq-rif-symetrique)) : retard de groupe de 2 échantillons ($D = M/2$ avec ici $M = 4$ au sens de [RIF symétrique](../cours/05-representation-en-phase.qmd#eq-rif-symetrique)).
+
 :::
 
 ::: {.complement}
 Remarque ajoutée au découpage de l'énoncé (31 octobre 2026) : dans le recueil, les trois conditions sont écrites **avec des barres de module**, $|H(e^{j0})| = 0$, $|H(e^{j0{,}5\pi})| = 1$, $|H(e^{j\pi})| = 0$ (image ci-dessus) ; la transcription en texte du recueil les avait perdues. Le point (b) du [bloc sur les signes](#av-td-gabarit-signes) a été corrigé en conséquence le 21 novembre 2026 : seul le module étant imposé, les deux solutions opposées $\bigl(\frac14, 0, -\frac12, 0, \frac14\bigr)$ et $\bigl(-\frac14, 0, \frac12, 0, -\frac14\bigr)$ conviennent.
+
 :::

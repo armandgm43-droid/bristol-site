@@ -19,10 +19,16 @@ resources:
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+::: {.content-hidden}
 **Fiche rédigée par Claude** pour le TP noté du lundi 16 novembre 2026, 10 h 30-12 h 30. Documents autorisés (message de R. Giraud) : **codes faits en TP, sujet de TP avec ses annexes, mémo Matlab, notes manuscrites**. Elle couvre les **parties 1 à 3** du poly de TP [tp, p. 4-15] ; le réjecteur à pôles (partie 4.1, bonus) est ajouté en fin de page parce qu'il revient dans les partiels 2016 et 2017. Tout le code a été **exécuté sous GNU Octave 8.4** avec les signaux de `signaux.zip` ; les valeurs numériques citées viennent de ces exécutions. Différence Octave/Matlab connue : `spectrogram` n'existe pas dans Octave (utiliser `specgram`), il existe dans Matlab.
 
+:::
+
+::: {.complement}
+Fiche pour le TP noté du lundi 16 novembre 2026, 10 h 30-12 h 30. Documents autorisés : **codes faits en TP, sujet de TP avec ses annexes, mémo Matlab, notes manuscrites**. Elle couvre les **parties 1 à 3** du poly de TP [tp, p. 4-15] ; le réjecteur à pôles (partie 4.1, bonus) est ajouté en fin de page parce qu'il revient dans les partiels 2016 et 2017. Les valeurs numériques citées sont obtenues sous GNU Octave avec les signaux fournis. Différence Octave/Matlab : `spectrogram` n'existe pas dans Octave (utiliser `specgram`), il existe dans Matlab.
+
 **Codes de référence** (un script par TP, découpé en sections `%%` par question, plus des fonctions utilitaires) : [télécharger l'archive](code/tsig2-codes-tp.zip). À dézipper dans le même dossier que les signaux (`note.wav`, `parole.wav`…), puis lancer les scripts section par section (Ctrl + Entrée). Relis-les et adapte-les avant lundi : ce sont eux qui te feront gagner du temps.
+
 :::
 
 ## Les fichiers de l'archive {#sec-fm-fichiers}
@@ -41,6 +47,7 @@ resources:
 | `TP3_filtrage.m` | partie 3 : filtres $T_1$ et $T_2$, parole bruitée, réjecteur $H_1$ |
 | `TP4_bonus.m` | partie 4 : réjecteur à pôles $H_2$ (4.1, fréquent aux partiels), débruitage direct sur la TFD (4.2), ECG `biomed.mat` : parasite à 50 Hz, réjecteur RII et RIF à phase linéaire (4.3) |
 | `Annale_2014_2015_partiel.m`, `Annale_2016_2017_partiel.m`, `Annale_2017_2018_partiel.m` | corrigés des [annales](../index.qmd#sec-annales) au même format : une section par question, énoncé et correction en commentaires (fichiers sonores des sujets non fournis) |
+
 :::
 
 ## Squelette d'un script {#sec-fm-squelette}
@@ -58,6 +65,7 @@ duree = N/fe
 - `load('fichier.mat')` met les variables directement dans le *workspace* ; `S = load('biomed.mat')` les range dans une structure (`S.fe`, `S.signal`, `S.signal_b`).
 - Écouter : `soundsc(x, fe)` ; si ça plante : `audiowrite('sortie.wav', x/max(abs(x)), fe)` (`audiowrite` écrête les valeurs hors de $[-1, 1]$, d'où la normalisation).
 - Produit terme à terme : `.*`, `./`, `.^` ; `x'` transpose **et conjugue**, `x.'` transpose seulement.
+
 :::
 
 ## TFD : les axes de fréquence {#sec-fm-axes}
@@ -78,6 +86,7 @@ $$X[k] = \sum_{n=0}^{N-1} x[n]\, e^{-j2\pi kn/M}, \qquad k = 0, \dots, M-1, \qqu
 
 - `fft` calcule la TFD sur $[0, f_e[$ ; `fftshift` **échange les deux moitiés** du vecteur pour mettre la fréquence nulle au centre, sur $[-f_e/2, f_e/2[$ (la moitié haute $[f_e/2, f_e[$ représente les fréquences négatives, par périodicité). `ifftshift` fait l'inverse.
 - Pour un cosinus d'amplitude $A$ avec un nombre entier de périodes et $M = N$ : deux raies de hauteur $AN/2$ (exécution : 128 pour $N = 256$, $A = 1$).
+
 :::
 
 ## Résolution, *zero padding*, fenêtrage {#sec-fm-fenetrage}
@@ -91,6 +100,7 @@ Un signal de taille finie est le produit $x_w[n] = x[n]\,w[n]$ du signal et d'un
 - **Nombre entier de périodes dans la fenêtre** ($f_0 N/f_e$ entier) et $M = N$ : la TFD tombe sur les zéros du lobe, on voit 2 raies pures. **Nombre non entier** ($8{,}5/256$) : fuite spectrale, tous les $X[k]$ non nuls, maximum réduit (exécution : 83,8 au lieu de 128).
 - **Fenêtre de Hann** (`hanning(N)`, en colonne : transposer) : lobes secondaires à $-31$ dB (décroissance rapide), lobe principal **deux fois plus large**. À utiliser pour voir une **petite** raie à côté d'une grande ; la rectangulaire reste la meilleure pour séparer deux raies **de même amplitude** très proches.
 - Le signal affiché avec `plot` sur $N = 2048$ points ressemble à un « pavé » : trop de périodes (614) pour la largeur de l'écran ; zoomer sur 128 échantillons (10 points par période à $f_e/f_0 = 10$).
+
 :::
 
 ## Notes et mélodies {#sec-fm-notes}
@@ -104,6 +114,7 @@ $$f_0 = 440 \times 2^{(p - 69)/12}.$$
 - **Piège de dimensions** : `audioread` rend une **colonne** (24000 × 1), `create_note` une **ligne** (1 × 24000) ; `x + mi` donne alors une matrice 24000 × 24000 (expansion automatique) ou une erreur. Écrire `x + mi.'` ou tout mettre en ligne avec `x(:).'`.
 - Une octave plus bas : `note_vect - 12` en **laissant les silences** (`note_vect == -1`) inchangés. 50 % plus vite : `d_vect / 1.5` (vitesse × 1,5, donc durées divisées par 1,5 ; exécution : 23,6 s → 15,7 s).
 - Deux notes proches ne se distinguent plus quand $|f_1 - f_2| < f_e/N$ (et il faut $M \geq N$ pour le voir).
+
 :::
 
 ## Spectrogramme {#sec-fm-spectrogramme}
@@ -118,6 +129,7 @@ spectrogram(x, 256, 128, 256, fe, 'yaxis');   % trames de 256 points, recouvreme
 - Parole : quasi stationnaire sur 10 à 40 ms, d'où des trames de cet ordre (à 16 kHz : 160 à 640 points). Voyelles : **formants** F1, F2… = bandes horizontales d'énergie (tous sous 5 kHz pour un locuteur masculin, annexe « Débruiter un signal de parole »). Fricatives comme /z/ : énergie étalée en **hautes fréquences**, sans structure de raies.
 - Une sinusoïde parasite = **trait horizontal** sur toute la durée : c'est ainsi qu'on la repère.
 - Mélodie : succession de traits horizontaux ; lire $f$ puis $p = 69 + 12\log_2(f/440)$.
+
 :::
 
 ## Filtres : de l'équation aux différences à `filter` {#sec-fm-filter}
@@ -150,6 +162,7 @@ RIF : `a = 1`. Les coefficients sont dans l'ordre des **puissances croissantes d
 - $T_2$ (zéro en $+1$, pôle en $1/3$) : $H(1) = 0$, $H(-1) = 1$, **passe-haut** ; en temps, il garde les variations rapides (effet de dérivée).
 - $Y[k] = X[k]\,H[k]$ n'est **pas exact** avec `filter` : `filter` part de conditions initiales nulles (régime transitoire), alors que le produit des TFD correspond à une convolution **circulaire** (signal vu comme périodique). L'écart est petit si le transitoire est court devant $N$ (exécution, $T_1$ et $T_2$ : 0,88 sur des raies de hauteur ~128).
 - RIF : toujours stable, phase linéaire si coefficients symétriques ($h[k] = \pm h[N-k]$). RII : stable si tous les pôles sont **dans** le cercle unité ; $h[n]$ décroît en $|p|^n$.
+
 :::
 
 ## RSB et bruit sinusoïdal {#sec-fm-rsb}
@@ -166,6 +179,7 @@ x = s + G*b;   10*log10(sum(s.^2)/sum((G*b).^2))        % contrôle : 15,00 dB
 ```
 - Vérifier que `s` et `b` ont **la même orientation** (ligne/colonne).
 - Pour un cosinus de $N$ points : $\sum b^2 \approx N/2$, donc $G \approx \sqrt{2 P_s / (N \cdot 10^{\mathrm{RSB}/10})}$.
+
 :::
 
 ## Débruitage {#sec-fm-debruitage}
@@ -185,6 +199,7 @@ Réjecteur du poly [tp, p. 15] : $H_1(z) = 1 - 2r\cos\!\left(2\pi \dfrac{f_0}{f_
 - **Plusieurs fréquences** à couper : un réjecteur par fréquence, en cascade (`conv`).
 - **Débruitage par la TFD** [tp, p. 16] : `X = fft(x)` avec $M = N$ (**condition pour inverser** : $M \geq N$, $M = N$ pour retrouver exactement $N$ points), mettre à zéro l'indice $k_0 = f_0 M/f_e$ **et son symétrique** (`X(k0+1) = 0; X(M-k0+1) = 0;`, éventuellement quelques voisins si $k_0$ n'est pas entier), puis `y = real(ifft(X))`. Oublier le symétrique donne un signal complexe et ne retire que la moitié du bruit.
 - **Mesurer le résultat** : RSB de sortie $10\log_{10}(\sum s^2 / \sum (y - s)^2)$. Attention, ce critère pénalise aussi la **déformation** de la parole par le filtre : comparer aussi à la parole filtrée de la même façon (`filter(b,a,s)`) pour isoler le bruit résiduel.
+
 :::
 
 ## Pièges fréquents {#sec-fm-pieges}
@@ -200,4 +215,5 @@ Réjecteur du poly [tp, p. 15] : $H_1(z) = 1 - 2r\cos\!\left(2\pi \dfrac{f_0}{f_
 8. `soundsc` qui bloque : `audiowrite` puis lecteur.
 9. Résolution ≠ nombre de points de TFD : seule la durée observée compte.
 10. Quand une question demande « Quelle serait la TFCD théorique ? », la réponse est **papier** : Dirac (signal infini) périodisés de période $f_e$, puis les sinus cardinaux pour le signal fenêtré.
+
 :::

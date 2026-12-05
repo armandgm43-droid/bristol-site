@@ -16,12 +16,18 @@ sources:
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+::: {.content-hidden}
 Aucun corrigé officiel ni corrigé d'élève pour ce sujet : **toutes les solutions de cette page sont rédigées par Claude**. Le code Matlab a été testé sous GNU Octave et les calculs vérifiés numériquement. À relire avec un œil critique ; signaler toute erreur.
 
 Le sujet est un PDF composé en LaTeX (sans annotation) ; les images sont extraites telles quelles. Le fichier `mozart.wav` de la partie 2 **ne fait pas partie des sources** : ces questions sont corrigées par la méthode et le code, sans valeur numérique.
 
+:::
+
+::: {.complement}
+Le fichier `mozart.wav` de la partie 2 **n'est pas disponible** : ces questions sont corrigées par la méthode et le code, sans valeur numérique.
+
 Correspondances : la partie 2 reprend le débruitage d'une musique par suppression de sinusoïdes du [partiel 2014-2015](2014-2015-partiel.qmd#sec-ann1415-ex2) ; le filtre (3) est le filtre $H_1$ du [partiel 2017-2018](2017-2018-partiel-groupes-5-7.qmd#sec-ann1718-ex2) et du poly de TP [tp, p. 15] ; la « deuxième méthode » de la question 7 est traitée dans le poly [tp, p. 16].
+
 :::
 
 ## Exercice 1 : transformée de Fourier (barème non indiqué) {#sec-ann1617-ex1}
@@ -39,6 +45,7 @@ $$X(f) = \sum_{n=1}^{M} x[n]\, e^{-j2\pi f (n-1) T_e}, \qquad f \in \mathbb{R},$
 fonction continue de $f$, périodique de période $F_e$. La **TFD** sur $N$ points l'échantillonne aux fréquences $f_k = (k-1)F_e/N$ :
 $$X[k] = X\!\left(\tfrac{(k-1)F_e}{N}\right) = \sum_{n=1}^{M} x[n]\, e^{-j2\pi\frac{(k-1)(n-1)}{N}}, \qquad k = 1, \dots, N.$$
 La TFC est la grandeur théorique (non calculable en machine, $f$ continu) ; la TFD est ce que calcule `fft(x, N)`. Avec $N \geq M$, la TFD contient toute l'information de $x$ (elle est inversible).
+
 :::
 ::::
 
@@ -58,6 +65,7 @@ duree = M/Fe                         % 0.0875 s
 $$\boxed{\text{durée} = \frac{M}{F_e} = \frac{700}{8000} = 87{,}5\ \text{ms}}$$
 
 Les deux fréquences sont inférieures à $F_e/2 = 4$ kHz : pas de repliement.
+
 :::
 ::::
 
@@ -81,6 +89,7 @@ xlabel('Fréquence (Hz)'); ylabel('|X[k]|'); title('Touche 5, TFD sur 4096 point
 - lobes secondaires espacés de $F_e/M \approx 11{,}4$ Hz, le premier à $-13$ dB.
 
 Avec $N = 4096 \gg M$ (*zero padding*), la TFD échantillonne finement ce sinus cardinal (un point tous les $1{,}95$ Hz) : on **voit** les lobes. Avec $N = M = 700$, on n'aurait qu'un point tous les $11{,}4$ Hz, à peu près un par lobe : mêmes raies, mais allure mal échantillonnée. Les deux fréquences restent bien séparées ($566$ Hz $\gg F_e/M$).
+
 :::
 ::::
 
@@ -92,6 +101,7 @@ Avec $N = 4096 \gg M$ (*zero padding*), la TFD échantillonne finement ce sinus 
 **Problème** : à la lettre, les deux chiffres d'une même paire sont collés sans silence. Pour « 77 », on obtient alors un seul son de 7 de durée $2M$, qu'on ne distingue d'un « 7 » simple que par sa durée. Il est possible que l'auteur ait voulu un silence entre chaque chiffre (pratique habituelle de la numérotation DTMF).
 
 **Proposition** : suivre la lettre de l'énoncé (silences entre les paires seulement, choix retenu ci-dessous) et signaler que, avec un silence entre chaque chiffre, la lecture du spectrogramme serait immédiate.
+
 :::
 
 :::: {.complement}
@@ -126,6 +136,7 @@ Les silences (zones vides) séparent les paires ; à l'intérieur d'une paire, l
 La durée d'une trame règle le compromis : assez longue pour séparer 697 et 770 Hz (écart 73 Hz, il faut une trame $\gtrsim 2F_e/73 \approx 220$ échantillons avec une fenêtre de Hann), assez courte devant la durée d'un chiffre (700 échantillons).
 
 ![Signal DTMF : TFD de la touche 5 sur 4096 points (à gauche) ; spectrogramme de la séquence 05 05 77 75 57, fenêtre de Hann de 256 échantillons, fréquences DTMF en pointillés (à droite). Figure calculée.](../figures/ann-2016-dtmf.svg){#fig-ann1617-dtmf}
+
 :::
 ::::
 
@@ -149,9 +160,15 @@ L'ordre des deux filtres ne change pas le résultat (systèmes linéaires invari
 **Parallèle.** Même entrée, sorties additionnées : les fonctions de transfert **s'additionnent** ([association parallèle](../../tsig1-traitement-numerique-signal/cours/02-systemes-discrets-convolution.qmd#eq-association-parallele)). Au même dénominateur :
 $$\boxed{T_{1+2}(z) = \frac{(a_1 d_1 + b_1 c_1) + (a_1 d_2 - a_2 d_1 + b_2 c_1 - b_1 c_2)\, z^{-1} - (a_2 d_2 + b_2 c_2)\, z^{-2}}{a_1 c_1 - (a_1 c_2 + a_2 c_1)\, z^{-1} + a_2 c_2\, z^{-2}}}$$
 
-Les deux associations ont les **mêmes pôles** $a_2/a_1$ et $c_2/c_1$ (sauf simplification) ; seuls les zéros diffèrent. Conditions : $a_1, c_1 \neq 0$ (réalisation causale) ; l'association est stable si $|a_2/a_1| < 1$ et $|c_2/c_1| < 1$. Résultats vérifiés par calcul symbolique.
+Les deux associations ont les **mêmes pôles** $a_2/a_1$ et $c_2/c_1$ (sauf simplification) ; seuls les zéros diffèrent. Conditions : $a_1, c_1 \neq 0$ (réalisation causale) ; l'association est stable si $|a_2/a_1| < 1$ et $|c_2/c_1| < 1$.
+
 :::
 ::::
+
+::: {.content-hidden}
+Résultats vérifiés par calcul symbolique.
+
+:::
 
 ![](sujets/2016-2017-partiel-ex2-p2.png){fig-alt="Partie 2 : charger le signal mozart.wav."}
 
@@ -172,6 +189,7 @@ kb2 = L + 2 - kb                               % indice symétrique (fréquence 
 ```
 
 Le bruit sinusoïdal apparaît comme une raie isolée, beaucoup plus haute et plus fine que le spectre de la musique ; on lit son indice $k_b$ (et le symétrique $L + 2 - k_b$, puisque $X$ est à symétrie hermitienne). S'il y a plusieurs sinusoïdes, on relève tous les pics isolés (`findpeaks`). **Valeurs** : non calculables, `mozart.wav` n'est pas dans les sources.
+
 :::
 ::::
 
@@ -183,6 +201,7 @@ Le bruit sinusoïdal apparaît comme une raie isolée, beaucoup plus haute et pl
 **Problème** : le RSB est le rapport des puissances du signal utile et du bruit ; or seul le signal bruité `mozart.wav` est fourni (ni la musique propre ni le bruit séparément). Le RSB ne peut être qu'**estimé**.
 
 **Proposition** : estimer la puissance du bruit à partir des cases de la TFD occupées par les raies de bruit (Parseval), comme ci-dessous.
+
 :::
 
 :::: {.complement}
@@ -199,6 +218,7 @@ Ps = Ptot - Pe;                               % énergie de la musique
 RSBdB = 10*log10(Ps/Pe)
 ```
 Le nombre de cases retenues (ici 5 de chaque côté) doit couvrir le lobe principal de la raie ; si la fréquence du bruit tombe pile sur la grille, une case suffit. **Valeur** : non calculable sans le fichier.
+
 :::
 ::::
 
@@ -211,6 +231,7 @@ spectrogram(x, 1024, 512, 1024, Fe, 'yaxis');
 Fb = (kb - 1)*Fe/L                             % fréquence du bruit en Hz
 ```
 Le bruit est une **ligne horizontale** qui traverse tout le spectrogramme à hauteur $F_b$ (sinusoïde de fréquence constante, présente en permanence), alors que les notes de musique sont des traits courts qui changent de hauteur. L'indice $k_b$ de la question 1 donne la fréquence à $\pm F_e/(2L)$ près : $F_b = (k_b - 1)F_e/L$ (le $-1$ vient de l'indexation de Matlab à partir de 1).
+
 :::
 ::::
 
@@ -238,6 +259,7 @@ zplane(b, 1);  figure;  freqz(b, 1, 2048, Fe);
 Limite : ce réjecteur RIF est **peu sélectif**. Le gain vaut $1 - 2r\cos\theta_b + r^2$ en $f = 0$ et $1 + 2r\cos\theta_b + r^2$ en $F_e/2$ ; il varie fortement sur toute la bande (exemple $F_b/F_e = 0{,}3$ sur la @fig-ann1617-rejecteur : $+8{,}4$ dB à $f = 0$, $+2{,}8$ dB à $F_e/2$, encoche très évasée autour de $F_b$), donc la musique est aussi déformée.
 
 ![Réjecteur RIF $1 - 2r\cos\theta_b z^{-1} + r^2 z^{-2}$ pour $F_b/F_e = 0{,}3$ (valeur du partiel 2017-2018, prise comme exemple) et $r = 0{,}9$ ; $0{,}95$ ; $1$ : module en dB (à gauche) et phase (à droite). Figure calculée.](../figures/ann-2017-rejecteur.svg){#fig-ann1617-rejecteur}
+
 :::
 ::::
 
@@ -250,6 +272,7 @@ $$H(e^{j\omega}) = e^{-j\omega}\bigl(e^{j\omega} + e^{-j\omega} - 2\cos\theta_b\
 La phase vaut $-\omega$ pour $\omega < \theta_b$ (le facteur réel est positif) et $-\omega + \pi$ au-delà (il change de signe) : droite de pente $-1$ avec un **saut de $\pi$** en $F_b$, là où le module s'annule. Le retard de groupe est constant, égal à **un échantillon** ($1/F_e$) : toutes les fréquences sont retardées de la même durée, la forme du signal n'est pas déformée par la phase. Déphasage négligeable à l'oreille.
 
 **Cas $0{,}9 \leq r < 1$** : coefficients non symétriques, phase **non linéaire** ; elle varie rapidement au voisinage de $F_b$ (d'autant plus que $r$ est proche de 1), sans saut. Les zéros $r e^{\pm j\theta_b}$ sont dans le cercle unité : filtre à [minimum de phase](../../tsig1-traitement-numerique-signal/cours/05-representation-en-phase.qmd#sec-minimum-phase). Loin de $F_b$, la phase reste proche de celle du cas $r = 1$ (@fig-ann1617-rejecteur, à droite).
+
 :::
 ::::
 
@@ -266,6 +289,7 @@ spectrogram(y, 1024, 512, 1024, Fe, 'yaxis');
 soundsc(y, Fe);
 ```
 Sur le nouveau spectrogramme, la ligne horizontale à $F_b$ a disparu (pour $r = 1$, un cosinus de fréquence exactement $F_b$ est annulé dès le troisième échantillon). Mais le timbre de la musique est modifié : les composantes proches de $F_b$ sont fortement atténuées et le reste du spectre est pondéré par $|H|$ (question 4). S'il y a plusieurs fréquences de bruit, on met un réjecteur par fréquence en cascade. Si $F_b$ n'est connue qu'à $\pm F_e/(2L)$ près, l'atténuation reste très forte car l'encoche est large.
+
 :::
 ::::
 
@@ -290,5 +314,6 @@ Y([kb-bande:kb+bande, kb2-bande:kb2+bande]) = 0;
 y3 = real(ifft(Y));
 ```
 Très sélective (quelques cases de largeur $F_e/L$), mais traitement en bloc sur tout le signal ; si le bruit ne tombe pas sur la grille, sa fuite spectrale n'est pas entièrement supprimée (élargir `bande`).
+
 :::
 ::::

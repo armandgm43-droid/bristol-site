@@ -61,6 +61,7 @@ Une modulation angulaire consiste à introduire l'information du signal modulant
 $$
 s(t) = A\cos\bigl(2\pi f_p t + \varphi(t)\bigr).
 $$ {#eq-signal-angulaire}
+
 :::
 
 ::: {#def-phase-frequence-instantanees}
@@ -73,6 +74,7 @@ f_i(t) = \frac{1}{2\pi}\,\frac{\mathrm{d}\theta_i(t)}{\mathrm{d}t} = f_p + \frac
 $$ {#eq-phase-frequence-instantanees}
 
 [mod-ana, p. 34]
+
 :::
 
 Avantages des modulations angulaires [mod-ana, p. 34] :
@@ -83,6 +85,7 @@ Avantages des modulations angulaires [mod-ana, p. 34] :
 
 ::: {.complement}
 L'enveloppe constante explique les deux premiers avantages : l'information n'étant pas dans l'amplitude, un amplificateur non linéaire (saturé, donc efficace) ne la déforme pas, et un bruit additif qui modifie surtout l'amplitude perturbe peu la phase.
+
 :::
 
 ## Modulation de fréquence (FM) {#sec-fm}
@@ -109,6 +112,7 @@ et le signal modulé FM s'écrit
 $$
 s_{FM}(t) = A\cos\Bigl[2\pi f_p t + 2\pi k_f\int_0^t m(u)\,\mathrm{d}u\Bigr].
 $$ {#eq-fm}
+
 :::
 
 $k_f$ est la **sensibilité du modulateur**, en Hz/V [mod-ana, p. 45].
@@ -145,12 +149,14 @@ s_{FM}(t) = A\cos\bigl[2\pi f_p t + \beta\sin(2\pi f_m t)\bigr].
 $$ {#eq-fm-sinus}
 
 $\beta$ est appelé l'**indice de modulation** [mod-ana, p. 37].
+
 :::
 
 ![Modulation de fréquence par un modulant sinusoïdal : le modulant, la fréquence instantanée, qui oscille entre $f_p - \Delta f$ et $f_p + \Delta f$, et le signal FM, d'amplitude constante. D'après le support [mod-ana, p. 36-37], recalculée ($f_p = 12 f_m$, $\beta = 8$).](../figures/03-signal-fm.svg){#fig-signal-fm}
 
 ::: {.notes-externes}
 « $\Delta f$ est l'excursion maximale en fréquence instantanée, c'est-à-dire qu'on l'observe en fonction du temps » ; pour un signal aléatoire, la fréquence $f_m$ de l'indice est remplacée par la bande du modulant [notes-2023-ana, p. 5] (voir @sec-fm-quelconque).
+
 :::
 
 ### Analyse spectrale : fonctions de Bessel {#sec-fm-bessel}
@@ -174,7 +180,8 @@ $$ {#eq-bessel}
 
 **Proposition** : $(-1)^m$, comme dans @eq-bessel.
 
-**Décision** : proposition retenue (décision déléguée par Armand, 2026-10-29).
+**Décision** : proposition retenue[ (décision déléguée par Armand, 2026-10-29)]{.content-hidden}.
+
 :::
 
 Le support donne un **tableau de valeurs de $J_n(\beta)$** pour $\beta$ de 0 à 7 et $n$ de 0 à 16 [mod-ana, p. 39]. Extrait (arrondi à $10^{-2}$) :
@@ -211,12 +218,14 @@ Le support donne un **tableau de valeurs de $J_n(\beta)$** pour $\beta$ de 0 à 
 
 **Proposition** : $J_{-n}(\beta) = (-1)^n J_n(\beta)$.
 
-**Décision** : proposition retenue (décision déléguée par Armand, 2026-10-29).
+**Décision** : proposition retenue[ (décision déléguée par Armand, 2026-10-29)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 - Pour $\beta \ll 1$ : $J_0 \approx 1$, $J_1 \approx \beta/2$ et $J_{n \geq 2} \approx 0$ : le spectre se réduit à la porteuse et à deux raies en $f_p \pm f_m$, comme en AM (mais la raie inférieure est en opposition de phase) : c'est la **FM à bande étroite** (@fig-spectres-fm, $\beta = 0{,}2$).
 - L'amplitude de la porteuse, $A\,J_0(\beta)$, dépend de $\beta$ et s'**annule** pour $\beta = 2{,}405$ (@fig-bessel) : la puissance est alors entièrement dans les raies latérales.
+
 :::
 
 **En pratique**, à mesure que l'on s'éloigne de la porteuse, les raies s'atténuent : un nombre fini $N(\beta)$ de raies, de part et d'autre de $f_p$, suffit à représenter l'essentiel du signal FM, et une **bande passante finie** $B_s$ est possible [mod-ana, p. 42] :
@@ -237,6 +246,7 @@ $$ {#eq-puissance-fm}
 
 ::: {.complement}
 On a utilisé l'identité $\sum_{n=-\infty}^{+\infty}J_n^2(\beta) = 1$. Le résultat se retrouve directement : $s_{FM}$ est une sinusoïde d'amplitude constante $A$, de puissance $A^2/2$ quelle que soit la modulation. La modulation ne fait que **répartir** cette puissance entre la porteuse et les raies latérales.
+
 :::
 
 ::: {#thm-carson}
@@ -258,14 +268,17 @@ $$ {#eq-carson}
 
 - Pour $\beta \ll 1$ : $B_s \approx 2f_m$ ;
 - pour $\beta \gg 1$ : $B_s \approx 2\beta f_m = 2\Delta f$.
+
 :::
 
 ::: {.notes-externes}
 Sur le tableau de Bessel, les notes de 2023 surlignent les valeurs à retenir selon que $\beta < 1$ (porteuse et premières raies) ou $\beta > 1$ (raies jusqu'à $n = \beta + 1$ environ) [notes-2023-ana, p. 6].
+
 :::
 
 ::: {.complement}
 $N(\beta) = \beta + 1$ n'est pas forcément entier : on retient les raies $|n| \leq \beta + 1$. Exemples (@tbl-bessel) : pour $\beta = 1$, $N = 2$ et $J_0^2 + 2(J_1^2 + J_2^2) = 0{,}999$ ; pour $\beta = 3$, $N = 4$ et la somme vaut $0{,}998$. La règle de Carson est donc un peu pessimiste : elle garantit au moins 98 %.
+
 :::
 
 ### Modulant quelconque {#sec-fm-quelconque}
@@ -290,6 +303,7 @@ $$
 \qquad
 B_s = 2(\Delta f + B_m) = 180\ \mathrm{kHz}.
 $$
+
 :::
 
 ### Modulation et démodulation : principe {#sec-fm-mod-demod}
@@ -328,6 +342,7 @@ Le **modulateur d'Armstrong** réalise cette expression avec un intégrateur ($2
 
 ::: {.complement}
 @eq-armstrong n'utilise qu'un mélangeur, comme une modulation d'amplitude, mais avec une porteuse en **quadrature** : c'est ce qui distingue la FM à bande étroite de l'AMDBAP, dont le spectre a la même largeur ($2f_m$). Pour obtenir un indice élevé, on multiplie ensuite la fréquence (une multiplication par $n$ multiplie aussi $\beta$ par $n$), technique classique non détaillée dans le support.
+
 :::
 
 ### Démodulation par discrimination {#sec-discriminateur}
@@ -353,13 +368,15 @@ L'information est maintenant contenue dans l'**enveloppe** du signal : un **filt
 
 **Proposition** : $-A\bigl(2\pi f_p + 2\pi k_f\,m(t)\bigr)\sin[\dots] = -2\pi A\bigl(f_p + k_f\,m(t)\bigr)\sin[\dots]$ (@eq-discriminateur). La conclusion (enveloppe affine en $m(t)$) est inchangée.
 
-**Décision** : proposition retenue (décision déléguée par Armand, 2026-10-29).
+**Décision** : proposition retenue[ (décision déléguée par Armand, 2026-10-29)]{.content-hidden}.
+
 :::
 
 ![Démodulation FM par discrimination : signal FM, sa dérivée (enveloppe $\propto f_p + k_f m(t)$, en pointillés) et sortie du détecteur d'enveloppe. D'après le support [mod-ana, p. 47], recalculée ($f_p = 12 f_m$, $\Delta f = 6 f_m$).](../figures/03-discriminateur.svg){#fig-discriminateur}
 
 ::: {.complement}
 L'enveloppe $2\pi A(f_p + k_f m(t))$ reste positive tant que $\Delta f < f_p$ : la sortie du détecteur vaut $m(t)$ à un gain et à une composante continue ($\propto f_p$) près, que l'on retire par un condensateur de liaison. L'amplitude $A$ intervient dans le gain : en pratique, on fait précéder le dérivateur d'un **limiteur** qui rend l'amplitude constante.
+
 :::
 
 ## Modulation de phase (PM) {#sec-pm}
@@ -374,6 +391,7 @@ $$
 \qquad
 s_{PM}(t) = A\cos\bigl[2\pi f_p t + k_p\,m(t)\bigr].
 $$ {#eq-pm}
+
 :::
 
 **Modulant sinusoïdal**, $m(t) = A_m\cos(2\pi f_m t)$ :
@@ -409,6 +427,7 @@ $$
 ::: {.complement}
 - Si le modulateur de fréquence a une sensibilité $k_f$, sa phase vaut $2\pi k_f\int m'(u)\,\mathrm{d}u = 2\pi k_f\,m(t)$ : on obtient une PM de sensibilité $k_p = 2\pi k_f$ (à la constante d'intégration près).
 - Pour la PM, la fréquence instantanée vaut $f_i = f_p + \frac{k_p}{2\pi}\frac{\mathrm{d}m}{\mathrm{d}t}$ ; avec un modulant sinusoïdal, l'excursion est $\Delta f = \beta_{PM} f_m$ : on retrouve $\beta = \Delta f/f_m$ comme en FM. La différence : en FM, $\beta$ diminue quand $f_m$ augmente (à $\Delta f$ fixé) ; en PM, $\beta_{PM} = k_p A_m$ ne dépend pas de $f_m$.
+
 :::
 
 ## Questions de cours {#sec-questions-angulaires}
@@ -428,6 +447,7 @@ $$
 8. Comment obtient-on un (dé)modulateur PM à partir d'un (dé)modulateur FM ?
 9. Quel circuit simple permet de réaliser cette fonction ?
 10. Pourquoi ne choisit-on pas un indice $\beta < 1$ ou $\beta > 20$ ?
+
 :::
 
 :::: {.notes-externes}
@@ -442,6 +462,7 @@ Réponses des notes de 2023 [notes-2023-ana, p. 7] (les deux erreurs relevées s
 8. On doit réaliser une action dérivée.
 9. Un circuit RC.
 10. Si $\beta > 20$, pour un signal de 100 kHz de bande passante, on obtient après modulation 4000 kHz : la bande passante est trop élevée.
+
 :::
 ::::
 
@@ -452,6 +473,7 @@ Réponses des notes de 2023 [notes-2023-ana, p. 7] (les deux erreurs relevées s
 - 7 : $\beta \ll 1$ : $B_s \approx 2f_m$, porteuse et deux raies (spectre semblable à l'AM) ; $\beta \gg 1$ : $B_s \approx 2\beta f_m = 2\Delta f$ (les notes écrivent « $B_s = 2\beta_{FM}$ », sans le facteur $f_m$).
 - 9 : le dérivateur le plus simple est un filtre **CR passe-haut** utilisé loin sous sa fréquence de coupure ($H(j\omega) \approx jRC\omega$).
 - 10 : avec $\beta < 1$, on perd l'avantage de la FM (immunité au bruit, qui augmente avec $\beta$) ; avec $\beta > 20$, la bande $2(\beta + 1)B_m$ devient excessive : $2 \times 21 \times 100\ \mathrm{kHz} = 4{,}2\ \mathrm{MHz}$ pour l'exemple des notes (qui arrondissent à $2\beta B_m = 4000\ \mathrm{kHz}$).
+
 :::
 
 ## Exercices du TD {#sec-exercices-td-ch03}

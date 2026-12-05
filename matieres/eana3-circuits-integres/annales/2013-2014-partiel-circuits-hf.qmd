@@ -17,7 +17,7 @@ sources:
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+::: {.content-hidden}
 Aucun corrigé officiel de ce partiel. Les énoncés sont des extraits du scan du sujet [sujet-2013-hf] ; des flèches tracées au stylo par un étudiant sur les figures 4 et 5 ont été effacées des images.
 
 **Correspondances avec d'autres sujets.**
@@ -25,7 +25,13 @@ Aucun corrigé officiel de ce partiel. Les énoncés sont des extraits du scan d
 - La **partie I** (charges actives) est l'exercice II du [partiel 2016-2017](2016-2017-partiel-circuits-hf.qmd#sec-ann16hf-ex2), corrigé en détail : ses questions 1, 2, 3 et 3+ sont les questions 1, 2, 7 et 10 de 2016-2017. Seules des solutions courtes sont données ici.
 - Les **parties II et III** (oscillateur en anneau, inverseur à retard paramétrable) sont le TD additionnel « Oscillateur en anneau » du cours [support, p. 26-28], corrigé dans sa [page de TD](../td/td-add-oscillateur-anneau.qmd#sec-td-anneau) avec le corrigé d'un étudiant de 2023 [corr-2023-td05-anneau]. Ce corrigé est repris ci-dessous en *notes externes* sous les questions correspondantes ; les solutions détaillées sont de Claude. Seules les questions 4 et 5 (lecture de la figure 3) et 6.3 (application numérique) n'existent pas dans le TD.
 
+:::
+
+La partie I reprend l'exercice II du [partiel 2016-2017](2016-2017-partiel-circuits-hf.qmd#sec-ann16hf-ex2) (questions 1, 2, 7 et 10), corrigé en détail ; seules des solutions courtes sont données ici. Les parties II et III reprennent le [TD additionnel « Oscillateur en anneau »](../td/td-add-oscillateur-anneau.qmd#sec-td-anneau), sauf les questions 4, 5 et 6.3.
+
+::: {.complement}
 Attention aux notations : dans ce sujet, $N$ désigne le nombre d'inverseurs de l'anneau à la question 6 (le TD écrit $M$), puis le rapport des surfaces d'émetteurs de $Q_{101}$ et $Q_{102}$ à partir de la question 8.
+
 :::
 
 Chapitres du cours : [oscillateur à résistance négative](../cours/04-oscillateurs.qmd#sec-resistance-negative) (partie I), [oscillateurs en anneau](../cours/04-oscillateurs.qmd#sec-anneau) et [TD additionnel](../td/td-add-oscillateur-anneau.qmd#sec-td-anneau) (parties II et III).
@@ -41,6 +47,7 @@ Chapitres du cours : [oscillateur à résistance négative](../cours/04-oscillat
 Transistor monté en diode : $v_{gs} = v_{ds}$, donc
 $$\boxed{r_\text{diode} = \frac{1}{g_m + g_{ds}} = \frac{1}{g_m} \parallel r_{ds} \approx \frac{1}{g_m}}$$
 Détail : [2016-2017, exercice II, question 1](2016-2017-partiel-circuits-hf.qmd#sec-ann16hf-ex2).
+
 :::
 ::::
 
@@ -51,6 +58,7 @@ Détail : [2016-2017, exercice II, question 1](2016-2017-partiel-circuits-hf.qmd
 Chaque drain commande la grille de l'autre transistor : la paire réalise une réaction positive. En injectant $i_x$ dans un drain et en le récupérant à l'autre ($g_{ds}$ négligé) :
 $$\boxed{Z_{diff} = -\frac{2}{g_m}}$$
 Résistance **négative** ([chapitre 4](../cours/04-oscillateurs.qmd#eq-resistance-paire-croisee)). Détail : [2016-2017, exercice II, question 2](2016-2017-partiel-circuits-hf.qmd#sec-ann16hf-ex2).
+
 :::
 ::::
 
@@ -61,6 +69,7 @@ Résistance **négative** ([chapitre 4](../cours/04-oscillateurs.qmd#eq-resistan
 Entre les deux drains, les diodes $M_3$, $M_3'$ sont en série ($\frac{2}{g_{m3}}$) et en parallèle avec la paire croisée ($-\frac{2}{g_{m2}}$) ; les admittances s'ajoutent :
 $$\boxed{Z_{diff} = \frac{2}{g_{m3} - g_{m2}}}$$
 Détail (schéma équivalent et lecture directe) : [2016-2017, exercice II, questions 7 et 8](2016-2017-partiel-circuits-hf.qmd#sec-ann16hf-ex2).
+
 :::
 ::::
 
@@ -71,6 +80,7 @@ Détail (schéma équivalent et lecture directe) : [2016-2017, exercice II, ques
 Le gain différentiel vaut $A_v = -\frac{g_{m1}}{g_{m3} - g_{m2}}$ ($r_{ds}$ négligées) ; il est infini si
 $$\boxed{g_{m2} = g_{m3}} \quad\Longleftrightarrow\quad \left(\frac{W}{L}\right)_2 = \left(\frac{W}{L}\right)_3$$
 ($M_2$ et $M_3$ ont la même $V_{SG}$ au repos). En pratique, les $r_{ds}$ limitent le gain à $g_{m1}(r_{ds1} \parallel r_{ds2} \parallel r_{ds3})$, et on garde $g_{m2}$ un peu inférieur à $g_{m3}$ pour ne pas basculer en bistable. Détail : [2016-2017, exercice II, questions 9 et 10](2016-2017-partiel-circuits-hf.qmd#sec-ann16hf-ex2).
+
 :::
 ::::
 
@@ -85,6 +95,7 @@ Chapitre du cours : [oscillateurs en anneau](../cours/04-oscillateurs.qmd#sec-an
 :::: {.complement}
 ::: {.solution}
 Pas de question à proprement parler : la figure illustre l'expression de $t_p$. En fonction de $x = 1/I_{moyen}$, $t_p = t_{p0} + C\Delta V\, x$ est une **droite** d'ordonnée à l'origine $t_{p0}$ et de pente $C\Delta V$ (charge à déplacer pour faire basculer la sortie). Les mesures suivent cette droite aux courants faibles et moyens ; aux forts courants (à gauche), $t_p$ remonte (voir la question 5).
+
 :::
 ::::
 
@@ -92,14 +103,20 @@ Pas de question à proprement parler : la figure illustre l'expression de $t_p$.
 
 :::: {.complement}
 ::: {.solution}
-**Lecture de la figure 3** (relevé des pixels de la droite tracée sur le sujet, Claude) : la droite passe par $t_p \approx 158$ ps à $1/I = 2{,}5\ \mathrm{mA^{-1}}$ et $t_p \approx 352$ ps à $1/I = 6{,}5\ \mathrm{mA^{-1}}$. Pente :
+**Lecture de la figure 3** : la droite passe par $t_p \approx 158$ ps à $1/I = 2{,}5\ \mathrm{mA^{-1}}$ et $t_p \approx 352$ ps à $1/I = 6{,}5\ \mathrm{mA^{-1}}$. Pente :
 $$C\Delta V \approx \frac{352 - 158}{6{,}5 - 2{,}5} \approx 48{,}5\ \mathrm{ps \cdot mA} = 48{,}5\ \mathrm{fC},$$
 et ordonnée à l'origine (extrapolation à $1/I = 0$) :
 $$\boxed{t_{p0} \approx 158 - 2{,}5 \times 48{,}5 \approx 37\ \mathrm{ps}} \quad (\text{de l'ordre de } 35 \text{ à } 40 \text{ ps}).$$
 
 **Zone de validité** : le modèle linéaire n'est valable que là où les mesures suivent la droite, soit $1/I \gtrsim 1{,}5\ \mathrm{mA^{-1}}$ ($I_{moyen} \lesssim 0{,}7$ mA). Aux forts courants ($1/I < 1\ \mathrm{mA^{-1}}$), $t_p$ passe par un minimum (environ 110 ps) puis remonte fortement : les transistors bipolaires entrent en forte injection (chute de $f_T$, effet Kirk), et le temps intrinsèque n'est plus constant. $t_{p0}$ est donc une valeur extrapolée, jamais atteinte : le temps de propagation minimal réel est d'environ 110 ps, vers $I \approx 1$ mA.
+
 :::
 ::::
+
+::: {.content-hidden}
+Lecture de la figure 3 : relevé des pixels de la droite tracée sur le sujet, par Claude.
+
+:::
 
 ![](sujets/2013-2014-partiel-circuits-hf-ex2-q6.png){fig-alt="Q6 : on reboucle une chaîne d'un nombre N impair d'inverseurs CML tels que ceux étudiés précédemment."}
 
@@ -107,11 +124,13 @@ $$\boxed{t_{p0} \approx 158 - 2{,}5 \times 48{,}5 \approx 37\ \mathrm{ps}} \quad
 
 ::: {.notes-externes}
 Corrigé du TD [corr-2023-td05-anneau, p. 1] : rebouclage avec un nombre impair d'inverseurs, donc « signe négatif au niveau de la boucle, donc oscillation ».
+
 :::
 
 :::: {.complement}
 ::: {.solution}
 Un nombre impair d'inversions donne une boucle globalement **inverseuse** : aucun état logique n'est stable. Si l'entrée du premier inverseur vaut 1, l'information fait le tour de la boucle et revient au même point sous la forme d'un 0 après $N t_p$, ce qui provoque un nouveau basculement, et ainsi de suite indéfiniment : le circuit oscille sans signal d'entrée. Vu comme une boucle de Barkhausen, chaque étage apporte un déphasage de $\pi/N$ en plus de son inversion à la fréquence d'oscillation ([cours](../cours/04-oscillateurs.qmd#sec-anneau)).
+
 :::
 ::::
 
@@ -119,6 +138,7 @@ Un nombre impair d'inversions donne une boucle globalement **inverseuse** : aucu
 
 ::: {.notes-externes}
 Corrigé du TD [corr-2023-td05-anneau, p. 1] : la sortie reste $M t_p$ à chaque niveau, $T = 2Mt_p$, $f_{osc} = \frac{1}{2Mt_p}$ ($M$ : nombre d'inverseurs, noté $N$ dans ce sujet).
+
 :::
 
 :::: {.complement}
@@ -126,6 +146,7 @@ Corrigé du TD [corr-2023-td05-anneau, p. 1] : la sortie reste $M t_p$ à chaque
 Une transition met $N t_p$ pour faire le tour de l'anneau ; il faut deux tours (un front montant puis un front descendant) pour une période :
 $$\boxed{F_{osc} = \frac{1}{2N t_p}}$$
 même résultat que le cours ([fréquence d'un anneau](../cours/04-oscillateurs.qmd#eq-frequence-anneau)).
+
 :::
 ::::
 
@@ -138,6 +159,7 @@ $$t_p \approx 37 + 2 \times 48{,}5 \approx 134\ \mathrm{ps} .$$
 Avec $N = 5$ :
 $$\boxed{F_{osc} = \frac{1}{2 \times 5 \times 134\ \mathrm{ps}} \approx 0{,}75\ \mathrm{GHz}}$$
 (lecture graphique : précision de quelques pour cent).
+
 :::
 ::::
 
@@ -145,6 +167,7 @@ $$\boxed{F_{osc} = \frac{1}{2 \times 5 \times 134\ \mathrm{ps}} \approx 0{,}75\ 
 
 ::: {.notes-externes}
 Corrigé du TD [corr-2023-td05-anneau, p. 1] : « Nous pouvons agir sur le courant moyen » ; « capacité variable ».
+
 :::
 
 :::: {.complement}
@@ -156,6 +179,7 @@ $F_{osc} = \frac{1}{2N\left(t_{p0} + \frac{C\Delta V}{I_{moyen}}\right)}$ : $t_{
 - éventuellement l'**excursion logique** $\Delta V$.
 
 Avec la figure 3, en restant dans la zone linéaire, $F_{osc}$ est presque proportionnelle à $I_{moyen}$ quand $\frac{C\Delta V}{I} \gg t_{p0}$.
+
 :::
 ::::
 
@@ -169,6 +193,7 @@ Chapitre du cours : [TD additionnel, partie II](../td/td-add-oscillateur-anneau.
 
 ::: {.notes-externes}
 Corrigé du TD [corr-2023-td05-anneau, p. 1] : $V_{EB} = U_T\ln\left|\frac{I_C}{I_S}\right|$ ; $V_{ref} = V_{EB101} - V_{EB102} = U_T\ln\left|\frac{N I_{C1}}{I_{C2}}\right|$ ; $M_1$ et $M_2$ forment un miroir, donc $I_{C1} = I_{C2}$ et $V_{ref} = U_T\ln N$.
+
 :::
 
 :::: {.complement}
@@ -178,6 +203,7 @@ $$V_{ref} = V_{EB101} - V_{EB102} = U_T \ln\frac{I_{C101}}{I_S} - U_T\ln\frac{I_
 Les collecteurs débitent dans le miroir $M_1$ (diode), $M_2$ ($W_2 = W_1$, $L_2 = L_1$) : $I_{C101} = I_{C102}$, d'où
 $$\boxed{V_{ref} = U_T \ln N}$$
 Tension **PTAT** (proportionnelle à la température absolue), indépendante de l'alimentation : c'est le principe du [miroir de Widlar](../cours/05-references-de-tension.qmd#sec-ptat). Courants de base négligés.
+
 :::
 ::::
 
@@ -188,6 +214,7 @@ Tension **PTAT** (proportionnelle à la température absolue), indépendante de 
 ::: {.notes-externes}
 Corrigé du TD [corr-2023-td05-anneau, p. 2] : $I_{DS0} = -2k'_p\frac{W_0}{L_0}(V_{ctrl} + V_{Tp})V_{ref}$ avec $V_{DS0} = V_{ref}$ ; « il y a 2 miroirs », $I_{Di} = I_{D1}\frac{W_i L_1}{W_1 L_i}$, $I_{D2} = -I_{D0} = I_{D1}$, d'où
 $I_0 = 2k'_p\frac{W_i W_0}{W_1}\frac{L_1}{L_i L_0}(V_{ctrl} + V_{Tp})V_{ref}$.
+
 :::
 
 :::: {.complement}
@@ -200,6 +227,7 @@ négatif comme attendu pour un PMOS (le courant sort du drain). $V_{ctrl} + V_{T
 $$I_{D1} = |I_{D0}|, \qquad I_0 = I_{Di} = I_{D1}\,\frac{W_i/L_i}{W_1/L_1} .$$
 $$\boxed{I_0 = 2k'_p\,\frac{W_0}{L_0}\,\frac{W_i}{L_i}\,\frac{L_1}{W_1}\,\left(V_{ctrl} + V_{Tp}\right)V_{ref}}$$
 Même résultat que le corrigé. $I_0$ est proportionnel à $V_{ctrl} + V_{Tp}$ : c'est une source de courant commandée en tension.
+
 :::
 ::::
 
@@ -208,6 +236,7 @@ Même résultat que le corrigé. $I_0$ est proportionnel à $V_{ctrl} + V_{Tp}$ 
 :::: {.complement}
 ::: {.solution}
 Énoncé sans question : il présente l'inverseur CML (*current mode logic*) étudié aux questions 11 à 15. La paire $Q_1$, $Q_2$ aiguille tout le courant $I_0$ vers l'une ou l'autre branche selon le signe de $V_e - V_{REFcml}$ ; $M_{100}$, en régime linéaire, se comporte comme une résistance commandée par $V_{ctrl}$.
+
 :::
 ::::
 
@@ -215,6 +244,7 @@ Même résultat que le corrigé. $I_0$ est proportionnel à $V_{ctrl} + V_{Tp}$ 
 
 ::: {.notes-externes}
 Corrigé du TD [corr-2023-td05-anneau, p. 2-3] : $V_S = V_{DD} - |V_{DS100}|$ ; si $I_{CQ2} = I_0$, $I_{CQ1} = 0$ et $V_S = V_{DD}$ (niveau haut) ; si $I_{CQ1} = I_0$, $V_S = V_{DD} - |V_{DS100}|$ (niveau bas) ; $\Delta V = |V_{DS100}| = \frac{L_{100}\, I_0}{2k'_p W_{100}(V_{ctrl} + V_{Tp})}$.
+
 :::
 
 :::: {.complement}
@@ -225,6 +255,7 @@ Corrigé du TD [corr-2023-td05-anneau, p. 2-3] : $V_S = V_{DD} - |V_{DS100}|$ ; 
 L'excursion logique est la chute de tension dans $M_{100}$ parcouru par $I_0$. En régime linéaire ($V_{SG100} = V_{ctrl}$) : $I_0 = 2k'_p\frac{W_{100}}{L_{100}}(V_{ctrl} + V_{Tp})\,|V_{DS100}|$, d'où
 $$\boxed{\Delta V = \frac{L_{100}\, I_0}{2k'_p\, W_{100}\,\left(V_{ctrl} + V_{Tp}\right)}}$$
 $M_{100}$ se comporte comme une résistance $R_{100} = \frac{L_{100}}{2k'_p W_{100}(V_{ctrl} + V_{Tp})}$ ; hypothèse valable tant que $\Delta V \ll V_{ctrl} - |V_{Tp}|$ (régime linéaire profond).
+
 :::
 ::::
 
@@ -232,6 +263,7 @@ $M_{100}$ se comporte comme une résistance $R_{100} = \frac{L_{100}}{2k'_p W_{1
 
 ::: {.notes-externes}
 Corrigé du TD [corr-2023-td05-anneau, p. 3] : $\Delta V = \frac{L_{100}}{W_{100}}\frac{W_0}{L_0}\frac{L_1}{W_1}\frac{W_i}{L_i}U_T\ln N$ (le caractère remarquable n'est pas commenté).
+
 :::
 
 :::: {.complement}
@@ -239,6 +271,7 @@ Corrigé du TD [corr-2023-td05-anneau, p. 3] : $\Delta V = \frac{L_{100}}{W_{100
 En reportant $I_0$ (question 9) et $V_{ref} = U_T\ln N$ (question 8) dans la question 11, le facteur $2k'_p(V_{ctrl} + V_{Tp})$ se simplifie :
 $$\boxed{\Delta V = \frac{L_{100}}{W_{100}}\,\frac{W_0}{L_0}\,\frac{L_1}{W_1}\,\frac{W_i}{L_i}\;U_T \ln N}$$
 **Remarquable** : l'excursion logique ne dépend que de **rapports de dimensions** et de $U_T\ln N$. Elle est indépendante de $V_{ctrl}$, de $k'_p$ et de $V_{Tp}$ : $V_{ctrl}$ règle le courant, donc le retard (question 14), sans changer l'amplitude des signaux, et la valeur est insensible aux dispersions du procédé (les rapports de dimensions sont bien reproduits). Elle reste proportionnelle à la température absolue (par $U_T$).
+
 :::
 ::::
 
@@ -246,16 +279,18 @@ $$\boxed{\Delta V = \frac{L_{100}}{W_{100}}\,\frac{W_0}{L_0}\,\frac{L_1}{W_1}\,\
 
 ::: {.notes-externes}
 Corrigé du TD [corr-2023-td05-anneau, p. 3] : « $\frac{W_1}{W_i}\frac{W_{100}}{W_0} = \frac{U_T\ln(N)}{\Delta V} = 9$ » ; « $W_1 = W_i = W_{100} = 30$ µm, $W_0 = 3{,}3$ µm ».
+
 :::
 
 ::: {.a-verifier .tranche #av-ann1314hf-dimensionnement}
 **Source** [corr-2023-td05-anneau, p. 3] (corrigé du TD identique) : « $\frac{W_1}{W_i}\frac{W_{100}}{W_0} = \frac{U_T\ln(N)}{\Delta V} = 9$ », d'où « $W_1 = W_i = W_{100} = 30$ µm, $W_0 = 3{,}3$ µm ».
 
-**Problème** : $\frac{U_T\ln N}{\Delta V} = \frac{25 \times 1{,}79}{400} \approx 0{,}11$ ; c'est l'inverse qui vaut 8,9. Avec les valeurs du corrigé, la question 12 donne $\Delta V \approx 5$ mV au lieu de 400 mV. Même erreur déjà relevée et tranchée au chapitre 4 (bloc [`av-anneau-dimensionnement`](../td/td-add-oscillateur-anneau.qmd#av-anneau-dimensionnement)).
+**Problème** : $\frac{U_T\ln N}{\Delta V} = \frac{25 \times 1{,}79}{400} \approx 0{,}11$ ; c'est l'inverse qui vaut 8,9. Avec les valeurs du corrigé, la question 12 donne $\Delta V \approx 5$ mV au lieu de 400 mV. Même erreur déjà relevée et tranchée au chapitre 4 (voir la [correction](../td/td-add-oscillateur-anneau.qmd#av-anneau-dimensionnement)).
 
 **Proposition** : $\frac{W_0 W_i}{W_{100} W_1} \approx 8{,}9$ avec toutes les longueurs à 1 µm, par exemple $W_0 = W_i = W_{100} = 30$ µm et $W_1 = 3{,}3$ µm (voir la solution ci-dessous).
 
-**Décision** : même correction que le bloc `av-anneau-dimensionnement` du [TD additionnel « Oscillateur en anneau »](../td/td-add-oscillateur-anneau.qmd#av-anneau-dimensionnement), retenu le 2026-10-14 (même corrigé, même question) ; reprise ici par Claude, 2026-10-27.
+**Décision** : même correction que dans [ce bloc](../td/td-add-oscillateur-anneau.qmd#av-anneau-dimensionnement) du [TD additionnel « Oscillateur en anneau »](../td/td-add-oscillateur-anneau.qmd#av-anneau-dimensionnement)[, retenu le 2026-10-14 (même corrigé, même question) ; reprise ici par Claude, 2026-10-27]{.content-hidden}.
+
 :::
 
 :::: {.complement}
@@ -263,6 +298,7 @@ Corrigé du TD [corr-2023-td05-anneau, p. 3] : « $\frac{W_1}{W_i}\frac{W_{100}}
 On fixe toutes les longueurs au minimum, $L_0 = L_1 = L_i = L_{100} = 1$ µm (vitesse, encombrement). La question 12 impose alors
 $$\frac{W_0\, W_i}{W_{100}\, W_1} = \frac{\Delta V}{U_T\ln N} = \frac{0{,}4}{0{,}025 \times \ln 6} = \frac{0{,}4}{0{,}0448} \approx 8{,}9 .$$
 Un choix possible : $W_0 = W_i = W_{100} = 30$ µm et $W_1 = 3{,}3$ µm (rapport 9,1, $\Delta V \approx 407$ mV). Toute autre combinaison de rapport 8,9 convient ; on évite les largeurs inférieures au trait minimal et on garde $W_{100}/L_{100}$ grand pour un retard faible (question 14).
+
 :::
 ::::
 
@@ -270,6 +306,7 @@ Un choix possible : $W_0 = W_i = W_{100} = 30$ µm et $W_1 = 3{,}3$ µm (rapport
 
 ::: {.notes-externes}
 Corrigé du TD [corr-2023-td05-anneau, p. 3] : $t_p = t_{p0} + \frac{C\Delta V}{I_{moyen}} = t_{p0} + \frac{C L_{100}}{2k'_p(V_{ctrl} + V_{Tp})W_{100}}$.
+
 :::
 
 :::: {.complement}
@@ -277,6 +314,7 @@ Corrigé du TD [corr-2023-td05-anneau, p. 3] : $t_p = t_{p0} + \frac{C\Delta V}{
 Le courant moyen de l'inverseur est $I_0$ (toujours consommé, quel que soit l'état). Avec la question 11, $\frac{\Delta V}{I_0} = R_{100}$, et $I_0$ disparaît :
 $$\boxed{t_p = t_{p0} + \frac{C\,L_{100}}{2k'_p\,W_{100}\,\left(V_{ctrl} + V_{Tp}\right)}}$$
 Le retard est la constante de temps $R_{100}C$ de la charge, ajoutée au temps intrinsèque ; il diminue quand $V_{ctrl}$ augmente.
+
 :::
 ::::
 
@@ -284,6 +322,7 @@ Le retard est la constante de temps $R_{100}C$ de la charge, ajoutée au temps i
 
 ::: {.notes-externes}
 Corrigé du TD [corr-2023-td05-anneau, p. 3] : « $f = \frac{1}{2Nt_p}$ » ; $V_{ctrl} = 2$ V : $f = 1{,}22$ GHz ; $V_{ctrl} = 3$ V : $f = 1{,}47$ GHz.
+
 :::
 
 :::: {.complement}
@@ -296,5 +335,6 @@ Seul $W_{100}/L_{100} = 30$ intervient (question 14). $2k'_pW_{100}/L_{100} = 2 
 Avec cinq inverseurs, $F_{osc} = \frac{1}{2 \times 5 \times t_p}$ :
 $$\boxed{F_{osc} \approx 1{,}22\ \mathrm{GHz}\ (V_{ctrl} = 2\ \mathrm{V}), \qquad F_{osc} \approx 1{,}47\ \mathrm{GHz}\ (V_{ctrl} = 3\ \mathrm{V})}$$
 Mêmes valeurs que le corrigé (qui écrit $N$ pour le nombre d'inverseurs). Vérifications : $I_0 = \Delta V/R_{100} \approx 1{,}2$ mA à 2 V et 2,2 mA à 3 V ; $\Delta V = 0{,}4$ V reste petit devant $V_{ctrl} - |V_{Tp}|$, ce qui justifie le régime linéaire de $M_{100}$. L'oscillateur est commandé en tension (VCO), d'environ 1,2 à 1,5 GHz pour $V_{ctrl}$ de 2 à 3 V, à amplitude constante (question 12).
+
 :::
 ::::

@@ -13,10 +13,16 @@ sources:
 
 {{< include /_macros.qmd >}}
 
+::: {.content-hidden}
+**Énoncé non fourni.** Ce TD porte le numéro 2 dans la numérotation de 2023. Son intitulé (nom du fichier du corrigé) est « Transformée en z d'un signal connu sous forme d'une séquence d'échantillons et transformée inverse ». Les questions ci-dessous sont **reconstituées par Claude** à partir du corrigé manuscrit d'un ancien élève (*Notes externes*, [corrige-2023-td2]) ; les vérifications sont de Claude (*Complément*). Si tu retrouves l'énoncé, il remplacera cette reconstitution.
+
+:::
+
 ::: {.complement}
-**Énoncé non fourni.** Ce TD de la partie « temps discret » porte le numéro 2 dans la numérotation de 2023 (à ne pas confondre avec le [TD 2 actuel, abaque de Nichols](td02-abaque-nichols.qmd)). Son intitulé (nom du fichier du corrigé) est « Transformée en z d'un signal connu sous forme d'une séquence d'échantillons et transformée inverse ». Les questions ci-dessous sont **reconstituées par Claude** à partir du corrigé manuscrit d'un ancien élève (*Notes externes*, [corrige-2023-td2]) ; les vérifications sont de Claude (*Complément*). Si tu retrouves l'énoncé, il remplacera cette reconstitution.
+Ce TD de la partie « temps discret » porte le numéro 2 dans la numérotation de 2023 (à ne pas confondre avec le [TD 2 actuel, abaque de Nichols](td02-abaque-nichols.qmd)).
 
 Cours associé : [transformée en Z](../cours/04-signaux-echantillonnes-transformee-z.qmd#def-transformee-z), [table](../cours/04-signaux-echantillonnes-transformee-z.qmd#tbl-transformees-z) et [transformée inverse](../cours/04-signaux-echantillonnes-transformee-z.qmd#eq-retard-z) (chapitre 4).
+
 :::
 
 ## Exercices {#sec-td2-transformee-z}
@@ -28,6 +34,7 @@ Cours associé : [transformée en Z](../cours/04-signaux-echantillonnes-transfor
 2. Même question pour $s_2$ : $s_2(0) = 3$, $s_2(T) = 2$, $s_2(2T) = 1$, nulle ensuite.
 3. Transformée inverse de $S(z) = \dfrac{z}{(z-a)(z-b)}$.
 4. Transformée inverse de $S(z) = \dfrac{z^2}{(z-1)(z^2 - 0{,}4z + 0{,}1)}$.
+
 :::
 
 ::: {.notes-externes}
@@ -46,13 +53,15 @@ $$
 $$
 s(mT) = 1{,}43\left[1 + 1{,}08\,(0{,}316)^m\sin(0{,}886\,m - 1{,}956)\right]u((m-1)T).
 $$
+
 :::
 
 ::: {.complement}
-**Vérification** (Claude).
+**Vérification**.
 
 - Question 3 : la division de $S(z) = \frac{z}{z^2 - (a+b)z + ab}$ suivant les puissances de $z^{-1}$ donne $s(T) = 1$, $s(2T) = a + b$ ; la formule donne bien $\frac{a - b}{a - b} = 1$ et $\frac{a^2 - b^2}{a - b} = a + b$.
 - Question 4 : résidu en $z = 1$ : $\frac{1}{1 - 0{,}4 + 0{,}1} = \frac{1}{0{,}7} = 1{,}4286$ ; reste $\frac{-0{,}4286\,z + 0{,}1429}{z^2 - 0{,}4z + 0{,}1}$ ; $e^{-aT} = \sqrt{0{,}1} = 0{,}3162$, $\omega_0T = \arccos(0{,}6325) = 0{,}8861$ rad, $A = 0{,}3416$, $\varphi = -1{,}072$ rad : toutes les valeurs du corrigé sont confirmées ($1{,}08 = 0{,}342/0{,}316$ et $1{,}956 = 0{,}886 + 1{,}07$ viennent du décalage d'indice). L'équation récurrente $s(mT) = 1{,}4\,s((m-1)T) - 0{,}5\,s((m-2)T) + 0{,}1\,s((m-3)T) + \delta((m-1)T)$ donne $0$ ; $1$ ; $1{,}4$ ; $1{,}46$ ; $1{,}444$ ; … $\to 1{,}4286$, en accord avec l'expression (écart inférieur à 0,2 % dû aux arrondis, @fig-td2-inverse). La valeur finale $1/0{,}7$ est aussi celle du théorème de la valeur finale, $\lim_{z\to1}(z-1)S(z)$.
+
 :::
 
-![Transformée inverse de $S(z) = \frac{z^2}{(z-1)(z^2 - 0{,}4z + 0{,}1)}$ (TD 2, question 4) : séquence calculée par l'équation récurrente et par l'expression du corrigé de l'ancien élève [corrige-2023-td2, p. 2-3]. Calcul de Claude (complément).](../figures/04-td2-inverse.svg){#fig-td2-inverse}
+![Transformée inverse de $S(z) = \frac{z^2}{(z-1)(z^2 - 0{,}4z + 0{,}1)}$ (TD 2, question 4) : séquence calculée par l'équation récurrente et par l'expression du corrigé de l'ancien élève [corrige-2023-td2, p. 2-3]. Calcul complémentaire.](../figures/04-td2-inverse.svg){#fig-td2-inverse}

@@ -26,6 +26,7 @@ Ce chapitre introduit le bruit en électronique : sa définition, les outils pou
 **Définition IEEE** : le bruit est l'ensemble de toutes les **perturbations indésirables** qui se superposent au signal utile et ont tendance à **masquer son contenu** [bruit, p. 4].
 
 « Le bruit est aléatoire » (*noise is random*) signifie que la **valeur instantanée** du bruit **ne peut pas être prédite**.
+
 :::
 
 Observations sur la représentation temporelle d'un signal bruité [bruit, p. 5] :
@@ -48,6 +49,7 @@ V_{moy} = \frac1T\int_0^T v(t)\,\mathrm{d}t, \qquad V_{eff} = \sqrt{\frac1T\int_
 $$ {#eq-valeur-moyenne-efficace}
 
 [bruit, p. 8]
+
 :::
 
 Le support demande ce que représentent physiquement ces deux grandeurs [bruit, p. 8]. La réponse pour la valeur efficace vient de la puissance [bruit, p. 9] : une tension $v(t)$ aux bornes d'une résistance $R$ y dissipe la puissance moyenne
@@ -67,6 +69,7 @@ $$
 
 ::: {.complement}
 La valeur moyenne représente la **composante continue** du signal : c'est la valeur que mesure un voltmètre en position DC, ou la tension continue qui transporterait la même charge électrique sur une période.
+
 :::
 
 ::: {#exm-valeurs-efficaces}
@@ -87,6 +90,7 @@ Le support pose la question « Lequel dissipe le plus de puissance ? » pour six
 
 ::: {.complement}
 Réponse à la question du support : le créneau $\pm U$ dissipe le plus de puissance ($U^2/R$, contre $U^2/2R$ pour les sinusoïdes et $U^2/3R$ pour les signaux triangulaires), quelle que soit sa valeur moyenne.
+
 :::
 
 ### Valeur quadratique moyenne du bruit {#sec-vqm}
@@ -107,6 +111,7 @@ La valeur moyenne du bruit étant toujours nulle, on quantifie le bruit par sa *
 $$
 VQM = \overline{V_{rms}^2} = \overline{V_{eff}^2} = \lim_{T\to\infty}\frac1T\int_0^T n^2(t)\,\mathrm{d}t.
 $$ {#eq-vqm}
+
 :::
 
 **Ce qu'en disent les probabilités** [bruit, p. 12] : l'évolution du bruit suit une **loi normale** (gaussienne), centrée sur 0, dont l'écart-type est la valeur efficace $U_{eff}$. Le support indique 68 % de chances que $-U_{eff} < V(t) < +U_{eff}$.
@@ -118,14 +123,16 @@ $$ {#eq-vqm}
 
 **Proposition** : « la densité de probabilité est maximale en $V = 0$ (elle y vaut $0{,}4/U_{eff}$) » ; 68 % de chances dans $\pm U_{eff}$, 95 % dans $\pm 2U_{eff}$, **99,7 %** dans $\pm 3U_{eff}$.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 Conséquence pratique : la valeur crête à crête d'un bruit gaussien observé à l'oscilloscope vaut environ $6\,U_{eff}$ (il en sort de $\pm 3U_{eff}$ moins de 0,3 % du temps).
+
 :::
 
-![Densité de probabilité d'un bruit gaussien de valeur efficace $U_{eff}$ : 68,3 % des valeurs dans $\pm U_{eff}$, 95,4 % dans $\pm 2U_{eff}$, 99,7 % dans $\pm 3U_{eff}$ ; la densité est maximale en 0 (environ $0{,}4/U_{eff}$). D'après le support [bruit, p. 12], recalculée avec les valeurs corrigées du bloc `av-probabilites-gaussienne`.](../figures/04-loi-normale.svg){#fig-loi-normale}
+![Densité de probabilité d'un bruit gaussien de valeur efficace $U_{eff}$ : 68,3 % des valeurs dans $\pm U_{eff}$, 95,4 % dans $\pm 2U_{eff}$, 99,7 % dans $\pm 3U_{eff}$ ; la densité est maximale en 0 (environ $0{,}4/U_{eff}$). D'après le support [bruit, p. 12], recalculée avec les valeurs corrigées de la [correction](#av-probabilites-gaussienne).](../figures/04-loi-normale.svg){#fig-loi-normale}
 
 ## Outils dans le domaine fréquentiel {#sec-outils-frequentiels}
 
@@ -146,6 +153,7 @@ VQM = \overline{V_{rms}^2} = \overline{V_{eff}^2} = \int_0^{\infty} \overline{V_
 $$ {#eq-vqm-dsp}
 
 Version anglaise du support [bruit, p. 14] : $P_{av} = \int_0^\infty S_x(f)\,\mathrm{d}f = \lim_{T\to\infty}\frac1T\int_0^T x^2(t)\,\mathrm{d}t$, avec $PSD = \overline{V_{rms}^2}(f) = S_x(f)$.
+
 :::
 
 ### Manipulation des DSP {#sec-manipulation-dsp}
@@ -160,6 +168,7 @@ $$
 $$ {#eq-dsp-transfert}
 
 où $\overline{V_{ni}^2}$ est la DSP à l'entrée du système de fonction de transfert $A(s)$ et $\overline{V_{no}^2}$ la DSP à sa sortie. C'est le cas de la majorité des circuits et systèmes électroniques. Les lois et théorèmes conventionnels (**Ohm, Kirchhoff, superposition**) restent alors valables pour les **racines de DSP**.
+
 :::
 
 ::: {#prp-somme-dsp}
@@ -172,10 +181,12 @@ $$
 $$ {#eq-somme-dsp}
 
 Cette règle est valide pour les **VQM** comme pour les **DSP**.
+
 :::
 
 ::: {.complement}
 On additionne les **puissances** (VQM, DSP) de sources non corrélées, **jamais leurs valeurs efficaces** : deux bruits non corrélés de 3 µV et 4 µV efficaces donnent $\sqrt{9 + 16} = 5$ µV, et non 7 µV. Pour des sources **corrélées** (par exemple deux signaux de même fréquence), un terme croisé s'ajoute : voir l'exercice I du [partiel 2016-2017](../annales/2016-2017-partiel-initiation-bruit.qmd#sec-ann1617-ex1).
+
 :::
 
 ### Bande équivalente de bruit {#sec-bande-equivalente}
@@ -190,6 +201,7 @@ $$
 $$ {#eq-bande-equivalente}
 
 où $G_0$ est le gain maximal du circuit.
+
 :::
 
 ::: {#prp-bnoise-ordre1}
@@ -200,6 +212,7 @@ B_{noise} = \frac{\pi}{2}\,f_{-3dB} ; \qquad \text{si } f_{-3dB} = \frac{1}{2\pi
 $$ {#eq-bnoise-ordre1}
 
 [bruit, p. 18]
+
 :::
 
 Pour un circuit d'ordre supérieur, le support donne [bruit, p. 18] :
@@ -217,7 +230,8 @@ avec $f_0$ la fréquence centrale et $Q$ le coefficient de qualité du filtre.
 
 **Proposition** : « Cas d'un passe-bande du 2e ordre (résonant) : $B_{noise} = \frac{\pi}{2}\,\frac{f_0}{Q} = \frac{\pi}{2}\,BW_{-3dB}$ » ; pour un autre filtre, calculer $B_{noise}$ par @eq-bande-equivalente.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ![Bande équivalente de bruit du filtre RC de l'application du support ($R = 1$ kΩ, $C = 0{,}159$ µF, $f_{-3dB} \approx 1$ kHz) : le rectangle de hauteur $G_0^2 = 1$ et de largeur $B_{noise} = \frac{\pi}{2}f_{-3dB} \approx 1{,}57$ kHz a la même aire que $|G(f)|^2$. D'après le support [bruit, p. 17-18], recalculée.](../figures/04-bande-equivalente.svg){#fig-bande-equivalente}
@@ -230,6 +244,7 @@ $$
 $$
 
 d'où $B_{noise} = \frac{\pi}{2}f_c$, soit 57 % de plus que la bande à −3 dB : la pente douce d'un 1er ordre laisse passer beaucoup de bruit au-delà de $f_c$.
+
 :::
 
 ### Synthèse : puissance et tension {#sec-synthese-outils}
@@ -243,6 +258,7 @@ d'où $B_{noise} = \frac{\pi}{2}f_c$, soit 57 % de plus que la bande à −3 dB 
 | **Par hertz** | **DSP** : $\overline{V_{rms}^2}(f)$ ou $\overline{V_{eff}^2}(f)$, en V²/Hz ou A²/Hz ; ex. $\overline{v_R^2}(f) = 4kTR$ | **Racine de DSP** : $V_{rms}(f)$ ou $V_{eff}(f)$, en V/√Hz ou A/√Hz ; ex. $v_R(f) = \sqrt{4kTR}$ |
 
 On passe de la colonne puissance à la colonne tension par une **racine carrée**, et de la ligne « par hertz » à la ligne « sur une bande » par une **intégrale** sur la bande.
+
 :::
 
 ## Types de bruit {#sec-types-bruit}
@@ -263,6 +279,7 @@ $$
 $$ {#eq-bruit-thermique}
 
 avec $k = 1{,}38 \times 10^{-23}$ J/K (constante de Boltzmann) et $T$ la température en kelvins (0 K = −273 °C).
+
 :::
 
 Ce résultat provient d'observations thermodynamiques, d'où le coefficient $kT$ (Nyquist, 1928). Valeur à retenir [bruit, p. 23] :
@@ -287,6 +304,7 @@ $$
 $$ {#eq-bruit-grenaille}
 
 avec $q = 1{,}6 \times 10^{-19}$ C la charge d'un électron ($2q = 3{,}2 \times 10^{-19}$ C) et $I_c$ le courant continu qui traverse la barrière.
+
 :::
 
 ### Bruit en $1/f$ {#sec-bruit-flicker}
@@ -303,13 +321,15 @@ $$
 $$ {#eq-bruit-flicker}
 
 où $k_v$ est un facteur d'ajustement lié à la technologie et au procédé de fabrication du composant.
+
 :::
 
 ::: {.complement}
 La pente de −10 dB/décade s'entend sur la **DSP** (puissance) : divisée par 10 quand la fréquence est multipliée par 10. Sur la **racine de DSP** (V/√Hz, échelle des fiches techniques), la tension est divisée par $\sqrt{10}$ par décade, ce qui fait aussi −10 dB/décade en dB de tension ($20\log\sqrt{10} = 10$ dB). La **fréquence de coin** est celle où le bruit en $1/f$ égale le bruit blanc ($f_c = k_v/\text{DSP}_{blanc}$) : en dessous, le bruit en $1/f$ domine (@fig-types-bruit).
+
 :::
 
-![DSP d'un bruit blanc (thermique, $4kTR$ pour $R = 10$ kΩ à 300 K), d'un bruit en $1/f$ et de leur somme, en échelles logarithmiques. La fréquence de coin (1 kHz) est choisie pour l'illustration. Allures d'après le support [bruit, p. 23 et 28], recalculées par Claude.](../figures/04-types-bruit.svg){#fig-types-bruit}
+![DSP d'un bruit blanc (thermique, $4kTR$ pour $R = 10$ kΩ à 300 K), d'un bruit en $1/f$ et de leur somme, en échelles logarithmiques. La fréquence de coin (1 kHz) est choisie pour l'illustration. Allures d'après le support [bruit, p. 23 et 28], recalculées.](../figures/04-types-bruit.svg){#fig-types-bruit}
 
 ### Synthèse des types de bruit {#sec-synthese-types}
 
@@ -321,20 +341,28 @@ $$
 VQM = \int_{\Delta f}\overline{V_{eff}^2}(f)\,\mathrm{d}f = DSP \times B_{noise}.
 $$ {#eq-vqm-blanc}
 - **Bruit rose** (DSP en $1/f$) : présent dans les circuits fonctionnant à **basse fréquence** (BF) et dans les circuits fonctionnant **en commutation** (oscillateur, mélangeur, CNA…) ; **non dominant**, sauf pour les circuits BF et les oscillateurs : $VQM = \int_{\Delta f}\overline{V_{eff}^2}(f)\,\mathrm{d}f$ (pas de simplification).
+
 :::
 
 ::: {.complement}
 Pour le bruit rose, l'intégrale se calcule : $\int_{f_1}^{f_2} \frac{k_v}{f}\,\mathrm{d}f = k_v\ln\frac{f_2}{f_1}$. Chaque décade apporte donc **la même** VQM ($k_v\ln 10$), ce qui explique son importance aux très basses fréquences.
+
 :::
 
 ## Exercices du support {#sec-exercices-bruit-outils}
 
-Le support propose deux applications sans corrigé ; les solutions sont rédigées par Claude et vérifiées par le calcul. Les exercices du TD portent sur les composants : ils sont corrigés dans la [page du TD](../td/td01-bruit.qmd). Pour s'entraîner sur ce chapitre, voir aussi les annales corrigées ([partiel 2016-2017](../annales/2016-2017-partiel-initiation-bruit.qmd), [partiel 2015-2016](../annales/2015-2016-partiel-initiation-bruit.qmd)).
+::: {.content-hidden}
+Le support propose deux applications sans corrigé ; les solutions sont rédigées par Claude et vérifiées par le calcul.
+
+:::
+
+Les exercices du TD portent sur les composants : ils sont corrigés dans la [page du TD](../td/td01-bruit.qmd). Pour s'entraîner sur ce chapitre, voir aussi les annales corrigées ([partiel 2016-2017](../annales/2016-2017-partiel-initiation-bruit.qmd), [partiel 2015-2016](../annales/2015-2016-partiel-initiation-bruit.qmd)).
 
 ::: {#exr-vqm-bande-etroite}
 ## VQM dans une bande étroite [bruit, p. 16]
 
 À partir de la courbe de DSP du support (DSP en (µV)²/Hz, décroissante de 1000 à 0,1 Hz vers un palier entre 10 et 100 (µV)²/Hz entre 10 Hz et 1 kHz, puis chute au-delà), calculer la VQM à $f = 100$ Hz pour une bande passante de 0,1 Hz ou de 30 Hz.
+
 :::
 
 :::: {.complement}
@@ -345,6 +373,7 @@ La bande est étroite devant la fréquence centrale : la DSP y est quasi constan
 - $\Delta f = 30$ Hz : $VQM \approx 300$ (µV)², valeur efficace $\approx 17$ µV.
 
 La VQM est proportionnelle à la bande ; la valeur efficace, à sa racine.
+
 :::
 ::::
 
@@ -354,6 +383,7 @@ La VQM est proportionnelle à la bande ; la valeur efficace, à sa racine.
 Une source de bruit blanc a une racine de DSP $V_{ni}(f) = 20\ \mathrm{nV/\sqrt{Hz}}$. Elle est filtrée par un circuit RC passe-bas ($R = 1$ kΩ, $C = 0{,}159$ µF), supposé sans bruit.
 
 a. Calculer la DSP de ce bruit. b. Calculer sa VQM dans la bande DC à 100 kHz. c. Donner l'allure (diagramme de Bode) de la racine de DSP $V_{no}(f)$ en sortie du filtre. d. Calculer la VQM du bruit de sortie sur $[0, \infty[$. e. En déduire la bande équivalente de bruit d'un circuit du 1er ordre.
+
 :::
 
 :::: {.complement}
@@ -367,6 +397,7 @@ c. $f_{-3dB} = \frac{1}{2\pi RC} = \frac{1}{2\pi \times 10^3 \times 0{,}159 \tim
 d. $VQM_{out} = \int_0^\infty \frac{4 \times 10^{-16}}{1 + (f/f_{-3dB})^2}\,\mathrm{d}f = 4 \times 10^{-16} \times \frac{\pi}{2}\,f_{-3dB} = 4 \times 10^{-16} \times 1572 \approx 6{,}3 \times 10^{-13}\ \mathrm{V^2}$, soit $0{,}79$ µV efficaces. (Même résultat avec $\frac{DSP}{4RC}$.)
 
 e. En identifiant $VQM_{out} = DSP \times B_{noise}$ : $B_{noise} = \frac{\pi}{2}f_{-3dB} = \frac{1}{4RC} \approx 1{,}57$ kHz (@eq-bnoise-ordre1, @fig-bande-equivalente). Le filtrage a divisé la VQM par 64 par rapport à la bande de 100 kHz.
+
 :::
 ::::
 

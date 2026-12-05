@@ -25,17 +25,26 @@ resources:
 **Mode d'emploi.** Préparation du TP unitaire « Racine de cosinus surélevé » du site du cours [web-rcos] (6^e^ TP unitaire du site, après les quatre modulations et le filtre rectangulaire ; d'où le numéro `tp06`). La page suit l'ordre de l'énoncé :
 
 - les questions sont **résumées** en texte normal (support officiel, page web) ; l'énoncé complet, les indices et les « exemples de réponse » sont sur le site ;
-- les réponses théoriques, les **codes MATLAB** et les valeurs attendues sont **rédigés par Claude** (blocs *Complément*) ;
+- les réponses théoriques, les **codes MATLAB** et les valeurs attendues sont en blocs *Complément* ;
 - les tableaux **« Trame du CR »** donnent la valeur attendue et laissent une colonne *Obtenu* à remplir en séance (en vue du Live Script d'évaluation).
 
-**Codes** : [`shaping.m`](code/rcos/shaping.m), [`recepteur_optimal.m`](code/rcos/recepteur_optimal.m), [`tp_rcos.m`](code/rcos/tp_rcos.m) (questions 1 à 8, une section `%%` par question) et [`tp_rcos_variantes.m`](code/rcos/tp_rcos_variantes.m) (pour aller plus loin) ; **Live Script** complet (théorie, code, résultats attendus, fonctions locales) : [`TP06_rcos.mlx`](code/rcos/TP06_rcos.mlx), avec sa version script classique [`TP06_rcos_live.m`](code/rcos/TP06_rcos_live.m) (dans MATLAB : clic droit › « Ouvrir en tant que script en direct ») ; [tout télécharger](code/rcos/tsig3-tp06-rcos.zip). Ils ont été **exécutés sous GNU Octave 8.4** ; les valeurs numériques de cette page viennent de ces exécutions. `rcosdesign` (Communications Toolbox de MATLAB) n'existe pas dans Octave : pour les tests, Claude l'a remplacée par une fonction de même formule et de même normalisation, **non fournie** ici pour ne pas masquer celle de MATLAB sur les machines de l'école.
+**Codes** : [`shaping.m`](code/rcos/shaping.m), [`recepteur_optimal.m`](code/rcos/recepteur_optimal.m), [`tp_rcos.m`](code/rcos/tp_rcos.m) (questions 1 à 8, une section `%%` par question) et [`tp_rcos_variantes.m`](code/rcos/tp_rcos_variantes.m) (pour aller plus loin) ; **Live Script** complet (théorie, code, résultats attendus, fonctions locales) : [`TP06_rcos.mlx`](code/rcos/TP06_rcos.mlx), avec sa version script classique [`TP06_rcos_live.m`](code/rcos/TP06_rcos_live.m) (dans MATLAB : clic droit › « Ouvrir en tant que script en direct ») ; [tout télécharger](code/rcos/tsig3-tp06-rcos.zip). Les valeurs numériques de cette page ont été obtenues sous GNU Octave, avec un équivalent de `rcosdesign` de même formule et de même normalisation.
 
 Cours associé : critère de Nyquist et cosinus surélevé ([TS227, chapitre 2](../../ts227-communications-numeriques/cours/02-communication-sans-bruit.qmd#sec-critere-nyquist)), filtre adapté et partage demi-Nyquist ([TS227, chapitre 4](../../ts227-communications-numeriques/cours/04-transmission-presence-bruit.qmd#sec-demi-nyquist)).
+
 :::
 
+::: {.content-hidden}
+Mode d'emploi, version d'origine : réponses théoriques, codes MATLAB et valeurs attendues **rédigés par Claude**. Ils ont été **exécutés sous GNU Octave 8.4** ; les valeurs numériques de cette page viennent de ces exécutions. `rcosdesign` (Communications Toolbox de MATLAB) n'existe pas dans Octave : pour les tests, Claude l'a remplacée par une fonction de même formule et de même normalisation, **non fournie** ici pour ne pas masquer celle de MATLAB sur les machines de l'école.
+
+:::
+
+:::: {.content-hidden}
 ::: {.notes}
 Les fonctions `shaping` et `recepteur_optimal` existent déjà dans tes travaux du TP « Filtre rectangulaire » (dossier `TSIG3_agibertminai`, [travaux-armand]). Claude les a relancées sans modification avec le script `tp_rcos.m` : **elles passent tous les tests de cette page** (mêmes résultats que les versions ci-dessous). Seul le filtre `g` change par rapport au TP rectangulaire.
+
 :::
+::::
 
 **Paramètres** [web-rcos] : $\Ts = 1\ \mathrm{\mu s}$ ; $F_e = 10$ MHz, $T_e = 1/F_e$ ; facteur de sur-échantillonnage $F_{se} = \Ts/T_e = 10$ ; facteur de retombée (*roll-off*) $\alpha = 0{,}5$ ; temps de propagation de groupe $T_g = 4\Ts$. Le filtre en racine de cosinus surélevé (*root raised cosine*, RRC) est tronqué sur $[0, 2T_g]$ (centré sur son maximum) puis échantillonné : $g[n] = g(nT_e)$. Le signal émis est $s_l[n] = \sum_m s_m\, g[n - mF_{se}]$ (symboles suivis de $F_{se} - 1$ zéros, puis convolution par $g$).
 
@@ -47,6 +56,7 @@ Les fonctions `shaping` et `recepteur_optimal` existent déjà dans tes travaux 
 $$\text{span} = \frac{2T_g}{\Ts} = 8, \qquad N_g = \text{span} \times F_{se} + 1 = 81$$ {#eq-tp06-span}
 
 soit 81 échantillons, de $t = 0$ à $t = 8\ \mathrm{\mu s}$ inclus (d'où le « + 1 »).
+
 :::
 
 **T2** Le filtre $g$ seul vérifie-t-il le critère de Nyquist ? Et la cascade $p = g * g_a$ (émission puis filtre adapté) ?
@@ -57,6 +67,7 @@ soit 81 échantillons, de $t = 0$ à $t = 8\ \mathrm{\mu s}$ inclus (d'où le «
 **Cascade : oui.** Le filtre adapté $g_a(t) = g^*(2T_g - t)$ a le même module de spectre, donc
 $$P(f) = G(f)\,G_a(f) = |G(f)|^2\, e^{-j2\pi f\,2T_g},$$
 et $|G(f)|^2$ est un **cosinus surélevé**, filtre de Nyquist (symétrie autour de $1/(2\Ts)$, [exemple du cours](../../ts227-communications-numeriques/cours/02-communication-sans-bruit.qmd#sec-exemple-cosinus-sureleve)). C'est le partage **demi-Nyquist** ([TS227, ch. 4](../../ts227-communications-numeriques/cours/04-transmission-presence-bruit.qmd#sec-demi-nyquist)) : la moitié « racine » à l'émission, l'autre à la réception, ce qui donne à la fois l'absence d'interférence entre symboles et le filtre adapté (SNR maximal).
+
 :::
 
 **T3** Instant du maximum de $p(t)$ ; à partir de quand peut-on décider du premier symbole ?
@@ -67,6 +78,7 @@ $g$ est maximal en $T_g$ (filtre centré dans $[0, 2T_g]$) ; $g_a$, version reto
 $$t_{max} = T_g + T_g = 2T_g = 8\Ts = 8\ \mathrm{\mu s}.$$ {#eq-tp06-retard}
 
 Le premier symbole, émis en $t = 0$, est décidable à **8 µs** ; les suivants tous les $\Ts$. En indices MATLAB (l'indice 1 correspond à $t = 0$) : indice $2T_g/T_e + 1 = 81$, c'est-à-dire `length(g)`, puis tous les `Fse`.
+
 :::
 
 **T4** Allure de $|G(f)|^2$, bande occupée, application numérique.
@@ -81,12 +93,14 @@ $$|G(f)|^2 \propto \begin{cases} 1 & |f| \le f_1 \\ \frac12\left[1 + \cos\left(\
 Plat jusqu'à $f_1 = 0{,}25$ MHz, à −3 dB en $1/(2\Ts) = 0{,}5$ MHz, nul au-delà de $f_2 = 0{,}75$ MHz. Bande occupée $[-0{,}75\ ;\ 0{,}75]$ MHz, de largeur
 
 $$B = 2f_2 = \frac{1+\alpha}{\Ts} = 1{,}5\ \mathrm{MHz}.$$ {#eq-tp06-bande}
+
 :::
 
 **T5** Évolution de la bande quand $\alpha$ varie de 0 à 1.
 
 ::: {.complement}
 $B = (1+\alpha)/\Ts$ croît **linéairement** de **1 MHz** ($\alpha = 0$, spectre rectangulaire : bande minimale de Nyquist $1/\Ts$) à **2 MHz** ($\alpha = 1$). Contrepartie d'un $\alpha$ faible : une transition spectrale plus raide demande une réponse impulsionnelle plus longue (décroissance plus lente). À longueur de filtre fixée, la troncature dégrade alors davantage le spectre et laisse plus d'interférence entre symboles (vérifié en Q9).
+
 :::
 
 ### Trame du CR — partie théorique {#sec-tp06-cr-theorie}
@@ -124,9 +138,15 @@ stem(tp(1:Fse:end)*1e6, real(p(1:Fse:end)), 'filled'); hold off
 ```
 
 **Résultats (Octave)** : `length(g)` = 81, maximum en 4 µs ; **`sum(g.^2)` = 1** : `rcosdesign` normalise le filtre à une **énergie unité**, donc $R_g(0) = 1$ (au TP rectangulaire, `g = ones(1,Fse)` donnait $R_g(0) = F_{se} = 10$). `length(p)` = 161, maximum en 8 µs, valeur centrale 1,000 ; plus grand échantillon hors centre : $7{,}4 \times 10^{-4}$, non nul à cause de la **troncature** du RRC à 8 $\Ts$ (un RRC infini donnerait 0).
+
 :::
 
-![Gauche : réponse impulsionnelle du RRC ($\alpha = 0{,}5$, 8 $\Ts$, énergie unité) ; ses échantillons tous les $\Ts$ (points) ne sont pas nuls autour du maximum : $g$ seul n'est pas un filtre de Nyquist. Droite : cascade $p = g * g_a$, cosinus surélevé maximal en 8 µs ; échantillons tous les $\Ts$ nuls sauf le central (à $7 \times 10^{-4}$ près). Calcul de Claude (Complément), même formule que `rcosdesign`.](../figures/tp06-rcos-g-p.svg){#fig-tp06-g-p}
+![Gauche : réponse impulsionnelle du RRC ($\alpha = 0{,}5$, 8 $\Ts$, énergie unité) ; ses échantillons tous les $\Ts$ (points) ne sont pas nuls autour du maximum : $g$ seul n'est pas un filtre de Nyquist. Droite : cascade $p = g * g_a$, cosinus surélevé maximal en 8 µs ; échantillons tous les $\Ts$ nuls sauf le central (à $7 \times 10^{-4}$ près). Même formule que `rcosdesign`.](../figures/tp06-rcos-g-p.svg){#fig-tp06-g-p}
+
+::: {.content-hidden}
+Figure : calcul de Claude (Complément).
+
+:::
 
 ### Q3 — Réponse en fréquence {#sec-tp06-spectre}
 
@@ -146,9 +166,15 @@ ylim([-80 5])
 ```
 
 **Résultats** : −3,0 dB en 0,5 MHz ; au-delà de 0,79 MHz (±0,75 MHz + 5 %), le spectre reste sous **−36,8 dB**. Ce ne sont pas des zéros exacts : les lobes secondaires viennent de la **troncature** de $g$ (fenêtre rectangulaire de 8 µs).
+
 :::
 
-![$|G(f)|^2$ normalisé du RRC tronqué à 8 $\Ts$, pour trois facteurs de retombée. Pour $\alpha = 0{,}5$ (trait plein), la bande principale s'arrête vers ±0,75 MHz (pointillés bleus) ; les lobes résiduels (−37 dB et moins) viennent de la troncature, et sont plus hauts pour $\alpha = 0{,}1$ (réponse impulsionnelle plus longue, davantage tronquée). Calcul de Claude (Complément).](../figures/tp06-rcos-spectre.svg){#fig-tp06-spectre}
+![$|G(f)|^2$ normalisé du RRC tronqué à 8 $\Ts$, pour trois facteurs de retombée. Pour $\alpha = 0{,}5$ (trait plein), la bande principale s'arrête vers ±0,75 MHz (pointillés bleus) ; les lobes résiduels (−37 dB et moins) viennent de la troncature, et sont plus hauts pour $\alpha = 0{,}1$ (réponse impulsionnelle plus longue, davantage tronquée).](../figures/tp06-rcos-spectre.svg){#fig-tp06-spectre}
+
+::: {.content-hidden}
+Figure : calcul de Claude (Complément).
+
+:::
 
 ### Q4 à Q7 — Mise en forme et récepteur optimal {#sec-tp06-chaine}
 
@@ -187,9 +213,15 @@ end
 **Résultats** : test de `shaping` conforme (15 valeurs) ; `length(sl)` = $10 \times 10 + 81 - 1 = 180$ ; test du récepteur : `4 -4 4` ($R_g(0) = 4$ pour `ones(1,4)`) ; BPSK : premier $r_n$ en **8 µs**, $r_n s_n$ entre 0,9990 et 1,0019, donc $r_n \approx \pm R_g(0) = \pm 1$.
 
 **À remarquer** (@fig-tp06-bpsk) : contrairement au filtre rectangulaire, $s_l(t)$ **n'est pas constant par morceaux** et ne vaut pas $s_m$ en $T_g + m\Ts$ : ses valeurs y vont, dans notre tirage, de 0,27 à 0,44 en module (le pic de $g$ vaut 0,36 et les symboles voisins se mélangent, puisque $g$ seul n'est pas de Nyquist). C'est **après** le filtre adapté que les symboles se séparent : $r_n \approx R_g(0)\,s_n$.
+
 :::
 
-![Dix symboles BPSK. Haut : signal mis en forme $s_l(t)$ (180 échantillons) et symboles $s_m$, mis à l'échelle du pic de $g$, aux instants $T_g + m\Ts$ : $s_l$ ne passe pas exactement par ces points. Bas : sortie du filtre adapté $r_l(t)$ et échantillons $r_n$ prélevés à partir de 8 µs, égaux à $\pm 1$ à $2 \times 10^{-3}$ près. Calcul de Claude (Complément).](../figures/tp06-rcos-bpsk.svg){#fig-tp06-bpsk}
+![Dix symboles BPSK. Haut : signal mis en forme $s_l(t)$ (180 échantillons) et symboles $s_m$, mis à l'échelle du pic de $g$, aux instants $T_g + m\Ts$ : $s_l$ ne passe pas exactement par ces points. Bas : sortie du filtre adapté $r_l(t)$ et échantillons $r_n$ prélevés à partir de 8 µs, égaux à $\pm 1$ à $2 \times 10^{-3}$ près.](../figures/tp06-rcos-bpsk.svg){#fig-tp06-bpsk}
+
+::: {.content-hidden}
+Figure : calcul de Claude (Complément).
+
+:::
 
 ### Q8 — Constellation QPSK {#sec-tp06-qpsk}
 
@@ -208,6 +240,7 @@ scatterplot(r_n)
 ```
 
 **Résultat** : écart maximal $3{,}6 \times 10^{-3}$ (0,4 % de $R_g(0)$) : quatre nuages très serrés autour de $(\pm1 \pm j)/\sqrt2$. Sans bruit, l'écart ne vient que de l'**interférence entre symboles résiduelle** due à la troncature (les $7 \times 10^{-4}$ de Q2, cumulés sur les 16 symboles voisins).
+
 :::
 
 ### Q9 — Pour aller plus loin : influence de $\alpha$ et du span {#sec-tp06-variantes}
@@ -226,6 +259,7 @@ Script `tp_rcos_variantes.m` (5000 symboles QPSK, même tirage pour tous les cas
 - **$\alpha$ ↑** : bande plus large (1,1 → 2 MHz), mais réponse impulsionnelle plus courte : à span égal, beaucoup moins d'interférence résiduelle et des lobes de troncature plus bas (@fig-tp06-spectre).
 - **span ↑** : constellation plus resserrée et lobes plus bas, au prix d'un **retard de décision** plus long ($2T_g = \text{span} \times \Ts$) et d'un filtre plus coûteux.
 - $\alpha = 0{,}1$ avec span 4 est inutilisable (41 % d'écart, nuages qui se mélangent presque) : c'est le compromis bande / longueur de filtre annoncé en T5.
+
 :::
 
 ### Trame du CR — partie pratique {#sec-tp06-cr-pratique}
@@ -251,4 +285,5 @@ Script `tp_rcos_variantes.m` (5000 symboles QPSK, même tirage pour tous les cas
 - Le retard de décision vaut $2T_g$ = 8 µs (indice `length(g)` en MATLAB) ; la bande vaut $(1+\alpha)/\Ts$ = 1,5 MHz, contre une bande infinie (lobes en sinus cardinal) pour le filtre rectangulaire.
 - `rcosdesign` normalise à l'énergie unité : $R_g(0) = 1$ et $r_n \approx s_n$.
 - La troncature du filtre laisse une petite interférence résiduelle et des lobes spectraux, d'autant plus forts que $\alpha$ est petit ou le filtre court.
+
 :::

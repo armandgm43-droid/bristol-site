@@ -16,11 +16,12 @@ sources:
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+::: {.content-hidden}
 **Origine des solutions.** Le corrigé manuscrit « TD3 – Un circuit immunisé » des notes de 2023 (un tiers) [corr-2023-td03-immunise] corrige **ce sujet**, repris en TD en 2023 (même circuit à deux résistances $R_1$, $R_2$, mêmes questions 1 à 10) ; le [TD 2](../td/td02-circuit-pour-l-espace.qmd#sec-td-circuit-espace) l'avait écarté faute d'énoncé. Il est repris en *Notes externes* sous chaque question ; les solutions détaillées en *Complément* sont rédigées par Claude ; les désaccords sont signalés en *À vérifier*. Sujet photographié : images tournées et contrastées, perspective non corrigée. À relire avec un œil critique ; signaler toute erreur.
 
-Le TD « Un circuit pour l'espace » du support 2025 (chapitre 3) étudie une autre version du même thème (référence immunisée aux variations, deux NMOS à seuils différents).
 :::
+
+Ce sujet a été repris en TD en 2023. Le [TD 2 « Un circuit pour l'espace »](../td/td02-circuit-pour-l-espace.qmd#sec-td-circuit-espace) étudie une autre version du même thème (référence immunisée aux variations, deux NMOS à seuils différents).
 
 Chapitres du cours : [contre-réaction de courant-parallèle](../cours/02-amplificateurs-contre-reaction.qmd#sec-cr-courant-parallele), [synthèse](../cours/02-amplificateurs-contre-reaction.qmd#sec-synthese-cr), [« Un circuit pour l'espace »](../td/td02-circuit-pour-l-espace.qmd#sec-td-circuit-espace).
 
@@ -36,6 +37,7 @@ Chapitres du cours : [contre-réaction de courant-parallèle](../cours/02-amplif
 
 ::: {.notes-externes}
 [corr-2023-td03-immunise, p. 1] : schéma équivalent dessiné ; $R_1$ (courant $i_i$) arrive au nœud « $D_1$, $G_2$ » ; $M_1$ : source $g_{m1} v_{gs}$ et $r_{ds1}$ entre $D_1$ et la masse ($S_1$) ; $M_2$ : $g_{m2} v_{gs2}$ et $r_{ds2}$ entre $D_2$ (courant $i_o$ entrant, tension $v_o$) et sa source, reliée à $G_1$ et à $R_2$ vers la masse. Cadre rouge « $A$ » autour de $M_2$, cadre vert « $\beta_F$ » autour de $M_1$ et $R_2$. Annotation : « $r_{ds2} \sim$ MΩ / 100 kΩ ».
+
 :::
 
 :::: {.complement}
@@ -45,6 +47,7 @@ $V_{DD}$ et la masse sont confondues en petits signaux, sauf la perturbation $\D
 - **Hors quadripôles** : $v_i$ en série avec $R_1$, qui injecte $i_i$ dans le nœud $X$.
 - **Quadripôle $A$** ($M_2$) : entrée entre $X$ et la masse ; sortie : le courant $i_o$ du drain de $M_2$ ; $g_{m2} v_{gs2}$ et $r_{ds2}$ entre $D_2$ et $Y$.
 - **Quadripôle $\beta_F$** ($R_2$, $M_1$) : $R_2$ entre $Y$ et la masse, parcourue par $i_o$ (la grille de $M_1$ ne consomme rien) ; elle commande $M_1$ ($v_{GS1} = v_y$), dont le courant $g_{m1} v_{GS1}$ est tiré du nœud $X$ ; $r_{ds1}$ entre $X$ et la masse.
+
 :::
 ::::
 
@@ -52,6 +55,7 @@ $V_{DD}$ et la masse sont confondues en petits signaux, sauf la perturbation $\D
 
 ::: {.notes-externes}
 [corr-2023-td03-immunise, p. 1] : schéma redessiné : $v_i$, $R_1$ ($i_i$) jusqu'au nœud $G_2$ ; courant $i_e$ et tension $v_e$ à l'entrée du cadre $A$, qui contient $r_{ds1}$, $v_{gs2}$ et $M_2$ ($g_{m2} v_{gs2}$, $r_{ds2}$, $i_o$) ; cadre $\beta_F$ : $D_1$, $g_{m1} v_{gs1}$, $R_2$ ; $v_{gs1} = R_2\, i_o$ aux bornes de $R_2$.
+
 :::
 
 :::: {.complement}
@@ -61,6 +65,7 @@ $r_{ds1}$ relie $X$ à la masse : elle est en parallèle sur l'entrée de $A$ (g
 - $A$ : entrée $(v_e = v_x,\ i_e)$, $Z_e = r_{ds1}$ ; sortie Norton $g_{m2} v_{GS2}$ avec $Z_s = r_{ds2}$ ;
 - $\beta_F$ (figure 3 du sujet) : entrée parcourue par $i_o$ à travers $R_2$, sortie : source de courant **idéale** $i_{fb} = g_{m1} v_{GS1}$ tirée du nœud $X$ ;
 - nœud $X$ : $i_i = i_e + i_{fb}$.
+
 :::
 ::::
 
@@ -68,6 +73,7 @@ $r_{ds1}$ relie $X$ à la masse : elle est en parallèle sur l'entrée de $A$ (g
 
 ::: {.notes-externes}
 [corr-2023-td03-immunise, p. 2] : « On identifie un courant parallèle. »
+
 :::
 
 :::: {.complement}
@@ -75,6 +81,7 @@ $r_{ds1}$ relie $X$ à la masse : elle est en parallèle sur l'entrée de $A$ (g
 $R_2$ est en série dans le chemin de $i_o$ : on **prélève un courant**. $M_1$ ramène un courant $i_{fb}$ au nœud d'entrée $X$, qui se retranche de $i_i$ : réinjection **parallèle**.
 $$\boxed{\text{contre-réaction de courant-parallèle}}$$
 La fonction de transfert naturelle est un gain en courant $\frac{i_o}{i_i}$, et l'impédance de sortie est multipliée par $1 + A\beta_F$ ([courant-parallèle](../cours/02-amplificateurs-contre-reaction.qmd#sec-cr-courant-parallele)) : le montage tend vers une **source de courant**.
+
 :::
 ::::
 
@@ -82,12 +89,14 @@ La fonction de transfert naturelle est un gain en courant $\frac{i_o}{i_i}$, et 
 
 ::: {.notes-externes}
 [corr-2023-td03-immunise, p. 2] : $i_o = g_{m2}\, v_{gs2}$.
+
 :::
 
 :::: {.complement}
 ::: {.solution}
 $r_{ds2} \to \infty$ : tout le courant de drain vient de la source commandée,
 $$\boxed{i_o = g_{m2}\, v_{GS2}}$$
+
 :::
 ::::
 
@@ -95,12 +104,14 @@ $$\boxed{i_o = g_{m2}\, v_{GS2}}$$
 
 ::: {.notes-externes}
 [corr-2023-td03-immunise, p. 2] : $v_{gs1} = R_2\, i_o = R_2\, g_{m2}\, v_{gs2}$.
+
 :::
 
 :::: {.complement}
 ::: {.solution}
 La grille de $M_1$ est au nœud $Y$ et ne prend aucun courant : $i_o$ traverse $R_2$ entière, $v_{GS1} = v_y = R_2\, i_o$, d'où
 $$\boxed{v_{GS1} = g_{m2} R_2\, v_{GS2}}$$
+
 :::
 ::::
 
@@ -112,6 +123,7 @@ $$\boxed{v_{GS1} = g_{m2} R_2\, v_{GS2}}$$
 
 ::: {.notes-externes}
 [corr-2023-td03-immunise, p. 2] : $v_e = v_{gs1} + v_{gs2} = v_{gs2} + R_2 i_o = v_{gs2}(1 + R_2 g_{m2})$ ; $i_e = \frac{v_e}{r_{ds1}} \simeq \frac{v_{gs2}(1 + R_2 g_{m2})}{r_{ds1}} \simeq \frac{v_{gs2} R_2 g_{m2}}{r_{ds1}}$.
+
 :::
 
 :::: {.complement}
@@ -121,6 +133,7 @@ $$v_e = v_{GS2}\,(1 + g_{m2} R_2) .$$
 Le courant $i_e$ ne peut passer que dans $r_{ds1}$ (grille de $M_2$ isolante) :
 $$\boxed{i_e = \frac{v_e}{r_{ds1}} = \frac{(1 + g_{m2} R_2)\, v_{GS2}}{r_{ds1}}}$$
 $R_2$, qui appartient à $\beta_F$, apparaît ici : c'est l'**effet de charge** de $\beta_F$ sur $A$ (la source de $M_2$ n'est pas à la masse).
+
 :::
 ::::
 
@@ -128,12 +141,14 @@ $R_2$, qui appartient à $\beta_F$, apparaît ici : c'est l'**effet de charge** 
 
 ::: {.notes-externes}
 [corr-2023-td03-immunise, p. 2] : $A = \frac{i_o}{i_e} = \frac{g_{m2} v_{gs2}}{\frac{v_{gs2} R_2 g_{m2}}{r_{ds1}}} = \frac{r_{ds1}}{R_2}$.
+
 :::
 
 :::: {.complement}
 ::: {.solution}
 $$A = \frac{i_o}{i_e} = \frac{g_{m2}\, r_{ds1}}{1 + g_{m2} R_2} \xrightarrow{g_{m2} R_2 \gg 1} \boxed{A \approx \frac{r_{ds1}}{R_2}}$$
 Un gain en courant, sans dimension (comme le veut la [courant-parallèle](../cours/02-amplificateurs-contre-reaction.qmd#sec-synthese-cr)), grand si $r_{ds1} \gg R_2$ : $M_2$ dégénéré par $R_2$ se comporte en convertisseur tension-courant de transconductance $\approx 1/R_2$, attaqué par la tension $r_{ds1} i_e$.
+
 :::
 ::::
 
@@ -141,6 +156,7 @@ Un gain en courant, sans dimension (comme le veut la [courant-parallèle](../cou
 
 ::: {.notes-externes}
 [corr-2023-td03-immunise, p. 2] : $\beta_F = \frac{i_{fb}}{i_o} = \frac{g_{m1} v_{gs1}}{g_{m2} v_{gs2}} = \frac{g_{m1} R_2 g_{m2} v_{gs2}}{g_{m2} v_{gs2}} = R_2\, g_{m1}$.
+
 :::
 
 :::: {.complement}
@@ -148,6 +164,7 @@ Un gain en courant, sans dimension (comme le veut la [courant-parallèle](../cou
 $i_{fb} = g_{m1} v_{GS1} = g_{m1} R_2\, i_o$ :
 $$\boxed{\beta_F = g_{m1} R_2}$$
 sans dimension ; d'où le gain de boucle $A\beta_F \approx \frac{r_{ds1}}{R_2}\, g_{m1} R_2 = g_{m1} r_{ds1}$, le gain intrinsèque de $M_1$ (quelques dizaines à quelques centaines).
+
 :::
 ::::
 
@@ -159,26 +176,34 @@ sans dimension ; d'où le gain de boucle $A\beta_F \approx \frac{r_{ds1}}{R_2}\,
 
 ::: {.notes-externes}
 [corr-2023-td03-immunise, p. 2] : $A_i = \frac{i_o}{i_i} = \frac{A}{1 + A\beta_F} = \frac{r_{ds1}}{R_2\left(1 + r_{ds1} g_{m1}\right)} = \frac{1}{g_{m1} R_2} \ll 1$ ; $i_o \ll i_i$.
+
 :::
 
 :::: {.complement}
 ::: {.solution}
 [Courant-parallèle](../cours/02-amplificateurs-contre-reaction.qmd#eq-ft-courant-parallele) :
 $$A_i = \frac{A}{1 + A\beta_F} = \frac{r_{ds1}/R_2}{1 + g_{m1} r_{ds1}} \xrightarrow{g_{m1} r_{ds1} \gg 1} \boxed{A_i \approx \frac{1}{\beta_F} = \frac{1}{g_{m1} R_2}}$$
-(Le calcul direct des nœuds $X$ et $Y$ donne exactement $A_i = \frac{1}{g_{m1} R_2 + \frac{1 + g_{m2} R_2}{g_{m2} r_{ds1}}}$, identique à $\frac{A}{1 + A\beta_F}$ avant approximation ; vérifié avec SymPy.)
+(Le calcul direct des nœuds $X$ et $Y$ donne exactement $A_i = \frac{1}{g_{m1} R_2 + \frac{1 + g_{m2} R_2}{g_{m2} r_{ds1}}}$, identique à $\frac{A}{1 + A\beta_F}$ avant approximation.)
 
 **Ordre de grandeur.** $g_{m1} R_2$ est le gain d'un étage dégénéré : avec par exemple $g_{m1} = 1$ mS et $R_2 = 10$ kΩ, $A_i \approx 0{,}1$ ; il suffit de $g_{m1} R_2 \gg 1$ pour que $A_i \ll 1$.
 
 **Impact de l'alimentation.** La perturbation $\Delta v$ produit dans $R_1$ un courant $i_i \approx \frac{\Delta v}{R_1}$ (le nœud $X$ varie peu : impédance d'entrée divisée par $1 + A\beta_F$). Elle n'atteint la sortie qu'atténuée :
 $$i_o \approx \frac{i_i}{g_{m1} R_2} \approx \frac{\Delta v}{g_{m1} R_1 R_2} .$$
 Le courant de sortie est **insensible** (« immunisé ») aux variations de $V_{DD}$, d'autant plus que $g_{m1} R_2$ et $R_1$ sont grands.
+
 :::
 ::::
+
+::: {.content-hidden}
+Question 9 : calcul direct de $A_i$ vérifié avec SymPy.
+
+:::
 
 ![](sujets/2022-2023-partiel-contre-reaction-ex3-q10.png){fig-alt="Q10 : à l'aide de l'expression de la résistance de sortie du cours, exprimer Zo en fonction de gm1, rds1 et rds2 ; commenter son ordre de grandeur et en déduire la fonctionnalité du montage."}
 
 ::: {.notes-externes}
 [corr-2023-td03-immunise, p. 2] : $Z_o = Z_s(1 + A\beta_F) = r_{ds2}\left(1 + \frac{r_{ds1}}{R_2}\, g_{m1} R_2\right)$, $Z_o = g_{m1} r_{ds1} r_{ds2}$, « très très grand », « $\sim 100$ GΩ ».
+
 :::
 
 :::: {.complement}
@@ -187,13 +212,19 @@ Le courant de sortie est **insensible** (« immunisé ») aux variations de $V_{
 $$Z_o = r_{ds2}\,(1 + g_{m1} r_{ds1}) \approx \boxed{g_{m1}\, r_{ds1}\, r_{ds2}}$$
 Avec $g_{m1} r_{ds1} = 100$ et $r_{ds2} = 100$ kΩ (valeurs d'illustration), $Z_o \approx 10$ MΩ ; avec $g_{m1} r_{ds1} = 1000$ et $r_{ds2} = 1$ MΩ, $Z_o \approx 1$ GΩ.
 
-**Calcul exact** (nœuds $X$, $Y$ et drain de $M_2$, source $v_i$ éteinte ; vérifié avec SymPy) :
+**Calcul exact** (nœuds $X$, $Y$ et drain de $M_2$, source $v_i$ éteinte) :
 $$Z_o = r_{ds2} + R_2 + g_{m2} R_2\, r_{ds2}\left[1 + g_{m1}\,(R_1 \parallel r_{ds1})\right] \approx g_{m1} g_{m2} R_2\, (R_1 \parallel r_{ds1})\, r_{ds2} .$$
 Il est plus grand que la réponse attendue d'un facteur $g_{m2} R_2$ (si $R_1 \gg r_{ds1}$) : la dégénérescence de $M_2$ par $R_2$, qui est une charge de $\beta_F$ sur $A$, multiplie déjà $r_{ds2}$ avant la boucle. Voir le bloc ci-dessous.
 
 **Fonctionnalité.** Impédance de sortie très grande et courant de sortie insensible à $V_{DD}$ (question 9) : le montage est une **source de courant** (référence de courant) immunisée contre les variations de l'alimentation et de la tension de sortie, utilisable pour polariser d'autres circuits.
+
 :::
 ::::
+
+::: {.content-hidden}
+Question 10 : calcul exact de $Z_o$ vérifié avec SymPy.
+
+:::
 
 ::: {.a-verifier #av-ann2223cr-impedance-sortie}
 **Source** [sujet-2022-cr, p. 2, q. 10] : « exprimer $Z_o$ en fonction de $g_{m1}$, $r_{ds1}$ et $r_{ds2}$ » ; [corr-2023-td03-immunise, p. 2] : « $Z_o = g_{m1} r_{ds1} r_{ds2}$ — très très grand — $\sim 100$ GΩ ».
@@ -201,4 +232,5 @@ Il est plus grand que la réponse attendue d'un facteur $g_{m2} R_2$ (si $R_1 \g
 **Problème** : (1) la formule attendue prend $Z_s = r_{ds2}$ (figure 2), alors que l'impédance de sortie de $A$ chargé par $R_2$ (la même charge qui intervient dans $A$ aux questions 6 et 7) vaut $r_{ds2} + R_2 + g_{m2} R_2 r_{ds2} \approx g_{m2} R_2 r_{ds2}$ ; le calcul exact du circuit donne $Z_o \approx g_{m1} g_{m2} R_2 (R_1 \parallel r_{ds1}) r_{ds2}$, plus grand d'un facteur $\approx g_{m2} R_2$. (2) La valeur « $\sim 100$ GΩ » n'est appuyée sur aucune valeur numérique ($g_{m1} r_{ds1} r_{ds2}$ donne plutôt 10 MΩ à 1 GΩ avec des valeurs courantes).
 
 **Proposition** : garder $Z_o \approx g_{m1} r_{ds1} r_{ds2}$ comme réponse à la question posée, en signalant qu'elle sous-estime $Z_o$ ; retirer ou justifier l'ordre de grandeur de 100 GΩ. À confirmer avec l'enseignant.
+
 :::

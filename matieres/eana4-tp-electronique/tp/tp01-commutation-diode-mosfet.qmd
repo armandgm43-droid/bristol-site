@@ -22,17 +22,23 @@ sources:
 
 {{< include /_macros.qmd >}}
 
+::: {.content-hidden}
+Mode d'emploi d'origine : « les réponses et les valeurs attendues sont **rédigées par Claude** (blocs *Complément*) ».
+
+:::
+
 ::: {.complement}
 **Mode d'emploi.** La page suit l'ordre de l'énoncé [poly, p. 2-9] :
 
 - les questions et réglages de l'énoncé sont résumés en texte normal (support officiel) ;
-- les réponses et les valeurs attendues sont **rédigées par Claude** (blocs *Complément*) ;
-- les valeurs relevées par Armand en séance et les remarques du correcteur sur son compte rendu sont en *Notes de cours* [cr-armand] (p. 1-2 : préparation ; p. 3-5 : compte rendu) ;
+- les réponses et les valeurs attendues sont en blocs *Complément* ;
+- les valeurs relevées en séance et les remarques du correcteur sur son compte rendu sont en *Notes de cours* [cr-armand] (p. 1-2 : préparation ; p. 3-5 : compte rendu) ;
 - le compte rendu d'un binôme de 2023 [cr-2023-tp1] donne d'autres mesures, en *Notes externes*.
 
-La partie B.2 (charge inductive) ne figure ni dans le compte rendu d'Armand ni dans celui de 2023 : les valeurs attendues y sont seulement estimées.
+La partie B.2 (charge inductive) ne figure ni dans le compte rendu corrigé ni dans celui de 2023 : les valeurs attendues y sont seulement estimées.
 
 Fiche de synthèse des cinq TP : [révision pour l'examen sur paillasse](../fiches/fiche-revision-examen-tp.qmd).
+
 :::
 
 ## Préparation : appareils et diodes {#sec-tp1-preparation}
@@ -51,10 +57,12 @@ Fiche de synthèse des cinq TP : [révision pour l'examen sur paillasse](../fich
 **(e) Sonde de courant.** Pince à effet Hall (ou transformateur pour l'alternatif) qui mesure le champ créé par le conducteur : la mesure se fait **sans couper le circuit et sans y ajouter de résistance**. Précautions : faire le zéro (démagnétiser) avant chaque mesure, respecter le sens de la flèche, choisir le calibre, ne pas dépasser le courant et la bande passante admissibles.
 
 **(f) Diode.** Laisse passer le courant dans un seul sens. Critères de choix : tension inverse maximale $V_{RRM}$, courant direct moyen $I_{F(AV)}$ et de pointe, tension directe $V_F$ (pertes en conduction), **temps de recouvrement $t_{rr}$ et charge recouvrée $Q_r$** (pertes en commutation, fréquence maximale), boîtier et dissipation thermique.
+
 :::
 
 ::: {.notes}
 Remarques du correcteur sur la préparation [cr-armand, p. 1-2] : (d) la sonde **atténue** le signal (« ×10 »), elle ne l'amplifie pas ; (f) c'est une **tension** de seuil, pas un courant de seuil ; (e) la phrase sur le nombre de conducteurs en série dans la pince a été jugée floue (la règle : un seul conducteur dans la pince, sinon on mesure la somme des courants).
+
 :::
 
 ## A. Commutation d'une diode {#sec-tp1-diode}
@@ -72,6 +80,7 @@ $$I_{RM} \approx \sqrt{3\,Q_r\,\frac{\mathrm{d}I_F}{\mathrm{d}t}}, \qquad t_{rr}
 - **augmenter $|V_{ss}|$** augmente $I_{RM}$ (au plus $V_{ss}/R$) : la charge est évacuée plus vite, $t_{rr}$ diminue ; $Q_r$ ne dépend en principe que de $I_F$ ;
 - la puissance perdue au blocage est proportionnelle à $Q_r$, à $|V_{ss}|$ et à **la fréquence** : c'est pour cela qu'on prend des diodes rapides en électronique de puissance ;
 - une estimation simple de $Q_r$ sur l'oscillogramme : aire du triangle sous la partie négative du courant, $Q_r \approx \tfrac12\,|I_{RM}|\,t_{rr}$.
+
 :::
 
 ### a) à d) Diode 1N4007 {#sec-tp1-1n4007}
@@ -79,7 +88,7 @@ $$I_{RM} \approx \sqrt{3\,Q_r\,\frac{\mathrm{d}I_F}{\mathrm{d}t}}, \qquad t_{rr}
 Énoncé [poly, p. 3] : plaquette alimentée en $V_{cc} = +5$ V, $V_{ss} = -5$ V (jamais plus de 15 V entre $V_{cc}$ et $V_{ss}$, courant limité à 1 A) ; diode 1N4007, $R = 5\ \Omega$, cavalier en L pour la sonde de courant. (a) Relever courant et tension aux commutations ; (b) puissance dissipée (fonction math) ; (c) $V_{cc}$ de 5 à 10 V : évolution de $t_{rr}$ et de $Q_r$ (remettre aussitôt 5 V) ; (d) $V_{ss}$ de −5 à −10 V : évolution de $I_{RM}$, $t_{rr}$, $Q_r$.
 
 ::: {.notes}
-**Mesures d'Armand** [cr-armand, p. 3-4] :
+**Mesures en séance** [cr-armand, p. 3-4] :
 
 | Grandeur | Valeur |
 |---|---|
@@ -89,16 +98,19 @@ $$I_{RM} \approx \sqrt{3\,Q_r\,\frac{\mathrm{d}I_F}{\mathrm{d}t}}, \qquad t_{rr}
 | $t_{rr}$ à $V_{cc} = 5$ V | 2,5 µs |
 | $t_{rr}$ à $V_{cc} = 10$ V | 3,5 µs ($Q_r$ augmente ; la carte chauffe) |
 | $t_{rr}$ à $V_{ss} = -10$ V | 2,3 µs ($Q_r$ diminue ; la carte chauffe moins) |
+
 :::
 
 ::: {.complement}
 **Contrôle de cohérence.** $I_F = (5 - 0{,}6)/5 \approx 0{,}9$ A attendu au plus ; 750 mA mesurés (résistances de la carte et de la sonde, chute plus forte dans la diode). La puissance de 0,563 W est cohérente avec $V_F \approx 0{,}75$ V sous 750 mA, c'est la **puissance en conduction**. Le 1N4007 est une diode de redressement 50 Hz (« general purpose ») : sa datasheet ne donne même pas de $t_{rr}$ [poly, p. 10] ; quelques µs sont normaux.
 
 Sur (d) : la datasheet et le modèle de charge stockée prévoient plutôt **$Q_r$ à peu près constant** quand seul $V_{ss}$ change (il ne dépend que de $I_F$) ; $I_{RM}$ augmente et $t_{rr}$ diminue. En revanche, les **pertes** au blocage augmentent, puisqu'elles sont proportionnelles à $|V_{ss}|$ (@eq-tp1-pertes-blocage). La conclusion « la carte chauffe moins » est donc à reprendre ; c'est un bon point à discuter à l'oral.
+
 :::
 
 ::: {.notes-externes}
 2023 : $I_{RM} = -0{,}984$ A et $t_{rr} = 2{,}43$ µs pour le 1N4007 [cr-2023-tp1, p. 5].
+
 :::
 
 ### e) et f) Diode BY229, comparaison {#sec-tp1-by229}
@@ -106,9 +118,10 @@ Sur (d) : la datasheet et le modèle de charge stockée prévoient plutôt **$Q_
 Énoncé [poly, p. 3] : refaire a) et b) avec une BY229 ; comparer les deux diodes ($\mathrm{d}i/\mathrm{d}t$, $I_{RM}$, $t_{rr}$, surtension) entre elles et avec les datasheets ; estimer les pertes au blocage et leur évolution avec la fréquence.
 
 ::: {.notes}
-**Mesures d'Armand** [cr-armand, p. 4] : BY229 : $I_F = 750$ mA, $I_{RM} = -800$ mA, $P = 0{,}56$ W, $t_{rr} = 300$ ns. Conclusion : diode *soft recovery*, $t_{rr}$ dix fois plus petit que celui du 1N4007 ; pertes proportionnelles à la fréquence.
+**Mesures en séance** [cr-armand, p. 4] : BY229 : $I_F = 750$ mA, $I_{RM} = -800$ mA, $P = 0{,}56$ W, $t_{rr} = 300$ ns. Conclusion : diode *soft recovery*, $t_{rr}$ dix fois plus petit que celui du 1N4007 ; pertes proportionnelles à la fréquence.
 
 Remarque du correcteur : **écrire l'expression littérale avant l'application numérique**.
+
 :::
 
 ::: {.complement}
@@ -120,6 +133,7 @@ $$P_{blocage} \approx \tfrac12\,|I_{RM}|\,t_{rr}\,|V_{ss}|\,f .$$
 - BY229 : $Q_r \approx \tfrac12 \times 0{,}80 \times 0{,}30\ \mathrm{\mu s} \approx 0{,}12\ \mathrm{\mu C}$, soit $P \approx 0{,}6\ \mathrm{\mu J} \times f$, **environ 9 fois moins**.
 
 À $f = 1{,}23$ kHz (fréquence utilisée dans le compte rendu) : 6,7 mW contre 0,74 mW ; à 100 kHz (alimentation à découpage) : 0,54 W contre 0,06 W. La datasheet de la BY229 annonce $t_{rr} \le 135$ ns [poly, p. 11] : la valeur mesurée est plus grande, mais dans d'autres conditions de $I_F$ et de $\mathrm{d}I_F/\mathrm{d}t$.
+
 :::
 
 ::: {.a-verifier #av-tp1-pertes-blocage}
@@ -128,10 +142,12 @@ $$P_{blocage} \approx \tfrac12\,|I_{RM}|\,t_{rr}\,|V_{ss}|\,f .$$
 **Problème** : le 1N4007, dont $t_{rr}$ est dix fois plus long, devrait perdre **beaucoup plus** que la BY229 ; une puissance perdue s'exprime aussi en valeur positive.
 
 **Proposition** : reprendre avec $P \approx \tfrac12\,|I_{RM}|\,t_{rr}\,|V_{ss}|\,f$ : 6,7 mW (1N4007) et 0,74 mW (BY229) à 1,23 kHz.
+
 :::
 
 ::: {.notes-externes}
 2023 : BY229 : $I_{RM} = -0{,}735$ A, $t_{rr} = 110$ ns [cr-2023-tp1, p. 5].
+
 :::
 
 ### g) Diode Schottky 1N5819 {#sec-tp1-schottky}
@@ -139,15 +155,18 @@ $$P_{blocage} \approx \tfrac12\,|I_{RM}|\,t_{rr}\,|V_{ss}|\,f .$$
 Énoncé [poly, p. 3] : mesurer les temps de mise ON et de mise OFF ; avantages et inconvénients de la diode Schottky.
 
 ::: {.notes}
-**Mesures d'Armand** [cr-armand, p. 4] : $t_{off} = 100$ ns, $t_{on} = 50$ ns ; recouvrement quasi nul, donc $Q_r$ et pertes quasi nulles. Remarque du correcteur : quasi nulles **par commutation** ; il reste des pertes **en conduction**.
+**Mesures en séance** [cr-armand, p. 4] : $t_{off} = 100$ ns, $t_{on} = 50$ ns ; recouvrement quasi nul, donc $Q_r$ et pertes quasi nulles. Remarque du correcteur : quasi nulles **par commutation** ; il reste des pertes **en conduction**.
+
 :::
 
 ::: {.complement}
 **Schottky** (jonction métal-semiconducteur, porteurs majoritaires) : **pas de charge stockée**, donc pas de vrai recouvrement ; ce qu'on voit au blocage est la charge de sa capacité de jonction (110 pF typiques [poly, p. 13]), avec des oscillations dues à $L_p$. $V_F$ faible (0,6 V à 1 A pour la 1N5819), donc moins de pertes en conduction qu'une diode PN. Inconvénients : **tension inverse limitée** (40 V pour la 1N5819), courant de fuite inverse plus grand, qui augmente fortement avec la température.
+
 :::
 
 ::: {.notes-externes}
 2023 : $t_{rr} = 51$ ns et $I_{RM} = -355$ mA (en fait la charge de la capacité de jonction, avec des oscillations) [cr-2023-tp1, p. 6].
+
 :::
 
 ## B. Commutation d'un MOSFET {#sec-tp1-mosfet}
@@ -168,10 +187,12 @@ Le blocage parcourt les mêmes phases à l'envers.
 **Rôle du driver.** Le CD4049 a une résistance de sortie de l'ordre du kΩ : la constante de temps $R_{sortie}\,C_{iss}$ et la durée du plateau ($Q_{gd}/I_G$) sont longues, d'où des centaines de ns. Le TC4420 fournit plusieurs ampères crête (résistance de sortie de quelques ohms) : il charge et décharge la grille très vite, et les commutations passent à quelques dizaines de ns. Avantage : **moins de pertes par commutation** (elles sont proportionnelles à la durée des fronts et à la fréquence). Inconvénient visible : fronts plus raides, donc plus de suroscillations dues aux inductances de câblage.
 
 **Ordres de grandeur.** Bloqué : $V_{GS} \approx 0$, $V_{DS} \approx V_{DD} = 10$ V. Passant : $V_{GS} \approx 10$ V, $V_{DS} = R_{DS(on)} I_D \approx 0{,}16 \times 0{,}1 \approx 16$ mV.
+
 :::
 
 ::: {.notes}
-**Relevés d'Armand** [cr-armand, p. 5] : plateau sur $V_{GS}$ pendant la transition ; explication par l'effet Miller ($C_{in} = C_{gs} + (1 - A)\,C_{gd}$) ; le driver, de faible résistance de sortie, diminue la constante de temps $R\,C_{gs}$, rend les fronts plus raides et fournit un courant important à la grille.
+**Relevés en séance** [cr-armand, p. 5] : plateau sur $V_{GS}$ pendant la transition ; explication par l'effet Miller ($C_{in} = C_{gs} + (1 - A)\,C_{gd}$) ; le driver, de faible résistance de sortie, diminue la constante de temps $R\,C_{gs}$, rend les fronts plus raides et fournit un courant important à la grille.
+
 :::
 
 ::: {.a-verifier #av-tp1-palier-miller}
@@ -180,10 +201,12 @@ Le blocage parcourt les mêmes phases à l'envers.
 **Problème** : le plateau de Miller se situe un peu au-dessus de $V_{GS(th)}$, soit 2 à 4 V pour l'IRF530 [poly, p. 15] ; 380 mV est trop faible.
 
 **Proposition** : lecture probable « 3,80 V » ; à vérifier sur l'oscillogramme de la séance.
+
 :::
 
 ::: {.notes-externes}
 2023 : temps de commutation 460 ns sans driver, 36 ns avec driver ; oscillations amorties sur $V_{GS}$ avec le driver [cr-2023-tp1, p. 7-8].
+
 :::
 
 ### 2. Charge inductive : sans et avec diode de roue libre {#sec-tp1-inductive}
@@ -206,6 +229,7 @@ Ordre de grandeur : avec $C_{oss}$ de 250 à 500 pF selon $V_{DS}$ [poly, p. 15-
 **(e)** $V_{DS}$ est limitée par la **tension d'avalanche** du MOSFET ($V_{DS} = 100$ V pour l'IRF530 [poly, p. 14]) ; le transistor encaisse alors l'énergie $\tfrac12 L I^2$ en avalanche. **(f)** Pertes au blocage élevées : tension et courant élevés en même temps, plus l'énergie de l'inductance.
 
 **Avec diode de roue libre** (en parallèle sur la charge $L$–$R$, cathode côté $V_{DD}$) : au blocage, le courant de l'inductance continue de circuler dans la diode (il « roule librement » dans la boucle $L$, $R$, diode) ; $V_{DS}$ est limitée à $V_{DD} + V_F$, sans oscillation forte. Avec la **Schottky 1N5819** : pas de recouvrement, commutations propres. Avec la **1N4007** : à la remise en conduction du MOSFET, la diode encore chargée conduit en inverse pendant $t_{rr}$ (plusieurs µs) : **pic de courant dans le MOSFET**, pertes et oscillations. Conclusion : diode de roue libre **rapide** (Schottky ou *fast recovery*) obligatoire.
+
 :::
 
 ## À retenir {#sec-retenir-tp1}

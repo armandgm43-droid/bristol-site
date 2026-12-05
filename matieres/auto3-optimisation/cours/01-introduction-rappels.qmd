@@ -29,7 +29,8 @@ sources:
 L'optimisation consiste à trouver, parmi des choix possibles, celui qui rend une grandeur « la meilleure possible ». Ce chapitre présente le problème et quelques exemples d'ingénierie, puis rassemble les outils mathématiques utilisés dans tout le cours : fonctions de plusieurs variables, gradient et hessienne, vocabulaire de l'optimisation et convexité.
 
 ::: {.complement}
-**Sources de ce chapitre.** Le support 2026-2027 [slides] est en anglais ; le cours est rédigé en français, avec les termes anglais du support en italique à leur première apparition. La version française antérieure du support [cours-1-2] complète quelques passages (vocabulaire, exercices). Le même fichier contient des pages manuscrites d'un ancien élève (promotion 2023), reprises en blocs *Notes externes* [notes-2023-c12] : ce ne sont pas les notes d'Armand.
+**Sources de ce chapitre.** Le support 2026-2027 [slides] est en anglais ; le cours est rédigé en français, avec les termes anglais du support en italique à leur première apparition. La version française antérieure du support [cours-1-2] complète quelques passages (vocabulaire, exercices). Le même fichier contient des pages manuscrites d'un ancien élève (promotion 2023), reprises en blocs *Notes externes* [notes-2023-c12] : ce ne sont pas les notes de cours.
+
 :::
 
 ## Qu'est-ce que l'optimisation ? {#sec-definition-optimisation}
@@ -40,6 +41,7 @@ L'optimisation consiste à trouver, parmi des choix possibles, celui qui rend un
 *Optimization* : « conception et fonctionnement d'un système ou d'un procédé pour le rendre aussi bon que possible, en un sens défini » (définition du Wiktionary citée par le support [slides, p. 3]).
 
 En mathématiques : technique qui consiste à trouver la valeur **maximale ou minimale d'une fonction de plusieurs variables**, soumise à un ensemble de **contraintes**.
+
 :::
 
 La formalisation du problème fait apparaître deux ingrédients [slides, p. 3] :
@@ -65,6 +67,7 @@ $$
 (a, b) \mapsto \sum_{i=2017}^{2022} (R_i - aY_i - b)^2 .
 $$
 Ce problème est résolu au [chapitre 2](02-conditions-optimalite-moindres-carres.qmd#sec-moindres-carres-lineaires).
+
 :::
 
 ::: {#exm-pave-volume-max}
@@ -75,6 +78,7 @@ $$
 \sup V(a, b, c) = abc, \qquad ab + ac + bc = 3, \qquad a \geq 0,\ b \geq 0,\ c \geq 0 .
 $$ {#eq-pave-volume-max}
 C'est un problème d'optimisation **sous contraintes** dans $\mathbb{R}^3$ (solution au [chapitre 4](04-optimisation-sous-contraintes.qmd#sec-exemple-pave)).
+
 :::
 
 ::: {#exm-neurone}
@@ -97,6 +101,7 @@ jusqu'à la couche de sortie $\hat y(i) = f_{N+1}\big(W_{i1}^{N+1} z_1^N + \dots
 $$
 J(W, b) = \frac{1}{2} \sum_{m=1}^{M} \lVert y^m - \hat y^m \rVert^2 .
 $$
+
 :::
 
 ::: {#exm-identification}
@@ -113,6 +118,7 @@ $$
 J(K, \tau) = \sum_{k=1}^{T} \big(y(t_k) - \hat y(t_k, K, \tau)\big)^2 .
 $$
 Le modèle n'est pas linéaire en $\tau$ : c'est un problème de **moindres carrés non linéaires** ([chapitre 3](03-methodes-iteratives.qmd#sec-gauss-newton)).
+
 :::
 
 ::: {#exm-rentree-atmospherique}
@@ -126,6 +132,7 @@ Objectif : amener le véhicule d'une position initiale à une position finale en
 - contraintes d'**inégalité** sur le flux thermique et la pression dynamique, $c(x) \leq 0$ ; contraintes d'**égalité** $x(0) = x_0$ et $x(T) = x_f$, où $T$ est la durée de la rentrée.
 
 L'optimisation sert à trouver les commandes $u(t)$ qui minimisent l'intégrale du flux thermique.
+
 :::
 
 ## Fonctions de plusieurs variables {#sec-fonctions}
@@ -145,18 +152,21 @@ $$
 y \in \operatorname{dom} f,\ \lVert y - x \rVert_2 \leq \delta \implies \lVert f(y) - f(x) \rVert_2 \leq \varepsilon .
 $$
 De façon équivalente, pour toute suite $x_1, x_2, \dots$ de $\operatorname{dom} f$ qui converge vers $x \in \operatorname{dom} f$ : $\lim_{i\to\infty} f(x_i) = f\big(\lim_{i\to\infty} x_i\big)$. Une fonction est continue si elle est continue en tout point de son domaine.
+
 :::
 
 ::: {#def-lipschitz}
 ## Fonction lipschitzienne
 
 $f : \mathbb{R}^n \to \mathbb{R}$ est **lipschitzienne** (*Lipschitz continuous*) en $x \in \operatorname{dom} f$ s'il existe $C \in \mathbb{R}$ tel que $\lVert f(y) - f(x) \rVert \leq C \lVert y - x \rVert$ pour tout $y \in \operatorname{dom} f$ suffisamment proche de $x$. Elle est appelée **fonction lipschitzienne** s'il existe une constante $C$ telle que cette inégalité vaut pour tous $x, y \in \operatorname{dom} f$ [slides, p. 23].
+
 :::
 
 ::: {#def-courbe-niveau}
 ## Courbe de niveau
 
 Pour une fonction $f(x)$, la **courbe de niveau** (*level curve*) de valeur $c$ est la courbe $C \subset \operatorname{dom} f$ sur laquelle $f(x)\big|_{x \in C} = c$ [slides, p. 24].
+
 :::
 
 ::: {#def-produit-scalaire-norme}
@@ -167,6 +177,7 @@ Pour $x, y \in \mathbb{R}^n$ [slides, p. 25] :
 - produit scalaire (*inner product*) : $\langle x, y \rangle = x^T y = \sum_{i=1}^n x_i y_i$ ;
 - norme euclidienne, ou norme $\ell_2$ : $\lVert x \rVert_2 = (x^T x)^{1/2} = (x_1^2 + \dots + x_n^2)^{1/2}$ ; sans indice, $\lVert \cdot \rVert$ désigne la norme $\ell_2$ ;
 - inégalité de Cauchy-Schwarz : $x^T y \leq \lVert x \rVert_2 \lVert y \rVert_2$.
+
 :::
 
 Le support note aussi le produit scalaire $\langle x | y \rangle$ (p. 49 et suivantes) ; les deux notations désignent la même chose.
@@ -181,6 +192,7 @@ $$
 \Delta f(x, \Delta x) = \mathrm{d}f(x, \Delta x) + g(x, \Delta x)\,\lVert \Delta x \rVert,
 $$
 où $\mathrm{d}f$ est **linéaire** en $\Delta x$, et si $\lim_{\lVert \Delta x \rVert \to 0} g(x, \Delta x) = 0$, alors $f$ est **différentiable** en $x$ et $\mathrm{d}f$ est la **différentielle** de $f$ au point $x$.
+
 :::
 
 Pour une fonction d'une variable $t$, la différentielle s'écrit $\mathrm{d}f(t, \Delta t) = f'(t)\,\Delta t$, où $f'(t)$ est la dérivée de $f$ en $t$ [slides, p. 27].
@@ -198,6 +210,7 @@ $$
 |g| \leq \frac{|\Delta x_1|^2 + 2|\Delta x_1||\Delta x_2|}{\lVert \Delta x \rVert} \leq \frac{3\lVert \Delta x \rVert^2}{\lVert \Delta x \rVert} = 3\lVert \Delta x \rVert \xrightarrow[\lVert \Delta x \rVert \to 0]{} 0 ,
 $$
 donc $f$ est différentiable.
+
 :::
 
 ### Dérivée, gradient et hessienne
@@ -210,6 +223,7 @@ $$
 \lim_{\lVert \Delta x \rVert \to 0} \frac{\lVert f(x + \Delta x) - f(x) - Df(x)\Delta x \rVert}{\lVert \Delta x \rVert} = 0 .
 $$
 $Df(x)$ est la **dérivée**, ou **jacobienne**, de $f$ en $x$ ; ses coefficients sont $Df(x)_{ij} = \dfrac{\partial f_i(x)}{\partial x_j}$, $i = 1, \dots, m$, $j = 1, \dots, n$ [slides, p. 30].
+
 :::
 
 Remarques du support [slides, p. 30] :
@@ -226,12 +240,14 @@ $$
 \nabla f(x) = Df(x)^T, \qquad \nabla f(x)_i = \frac{\partial f(x)}{\partial x_i},\quad i = 1, \dots, n .
 $$ {#eq-gradient}
 L'approximation au premier ordre de $f$ en $x \in \operatorname{int} \operatorname{dom} f$ est $\hat f(z) = f(x) + \nabla f(x)^T (z - x)$.
+
 :::
 
 ::: {#def-classe-ck}
 ## Fonction de classe $C^k$
 
 Une fonction est de classe $C^k$ si ses dérivées partielles jusqu'à l'ordre $k$ existent et sont continues [slides, p. 31].
+
 :::
 
 Mise en garde du support [slides, p. 31] : l'existence des dérivées partielles seule ne garantit **ni la différentiabilité, ni la continuité**. En revanche, une fonction différentiable en un point y est continue et y admet des dérivées dans toutes les directions.
@@ -244,18 +260,21 @@ $$
 D_v f(x) = \lim_{\epsilon \to 0} \frac{f(x + \epsilon v) - f(x)}{\epsilon} .
 $$
 Si $f$ est différentiable : $D_v f(x) = \nabla f(x)^T v$.
+
 :::
 
 ::: {#thm-gradient-courbes-niveau}
 ## Gradient et courbes de niveau
 
 S'il existe, le gradient de $f$ en $x$ est **perpendiculaire aux courbes de niveau** en $x$ : $\nabla f(x)^T v = 0$ pour tout vecteur $v$ tangent à la courbe de niveau en $x$ [slides, p. 34].
+
 :::
 
 ![Courbes de niveau (cercles) et gradients de $f(x) = x_1^2 + x_2^2$ : les gradients sont orthogonaux aux courbes de niveau et dirigés vers les valeurs croissantes. D'après le support [slides, p. 34], recalculée (vue de dessus seulement).](../figures/01-courbes-niveau-gradient.svg){#fig-courbes-niveau-gradient}
 
 ::: {.complement}
 Justification rapide : le long d'une courbe de niveau paramétrée par $\gamma(s)$, $f(\gamma(s)) = c$ ; en dérivant, $\nabla f(\gamma(s))^T \gamma'(s) = 0$, et $\gamma'(s)$ est tangent à la courbe. De plus, d'après la dérivée directionnelle, $D_v f = \nabla f^T v$ est maximale pour $v$ colinéaire à $\nabla f$ : le gradient indique la direction de plus forte croissance.
+
 :::
 
 ::: {#def-hessienne}
@@ -270,10 +289,12 @@ $$
 \hat f(z) = f(x) + \nabla f(x)^T(z - x) + \frac{1}{2}(z - x)^T \nabla^2 f(x)(z - x),
 $$ {#eq-taylor-ordre-2}
 qui vérifie $\displaystyle\lim_{z \to x,\ z \neq x} \frac{f(z) - \hat f(z)}{\lVert z - x \rVert_2^2} = 0$. La hessienne est la dérivée de l'application gradient : $D\nabla f(x) = \nabla^2 f(x)$.
+
 :::
 
 ::: {.complement}
 Si $f$ est de classe $C^2$, le théorème de Schwarz donne $\frac{\partial^2 f}{\partial x_i \partial x_j} = \frac{\partial^2 f}{\partial x_j \partial x_i}$ : la hessienne est une matrice **symétrique** réelle. La version antérieure du support le signale aussi [cours-1-2, p. 8].
+
 :::
 
 ### Existence d'un minimum global
@@ -282,18 +303,21 @@ Si $f$ est de classe $C^2$, le théorème de Schwarz donne $\frac{\partial^2 f}{
 ## Fonction continue sur un fermé borné
 
 Une fonction continue sur un domaine fermé et borné admet un minimum et un maximum globaux [slides, p. 37].
+
 :::
 
 ::: {#def-coercive}
 ## Fonction coercive
 
 $f$ est **coercive** si $\displaystyle\lim_{\lVert x \rVert \to \infty} f(x) = \infty$ [slides, p. 37].
+
 :::
 
 ::: {#thm-continue-coercive}
 ## Fonction continue et coercive
 
 Si $f : \mathbb{R}^n \to \mathbb{R}$ est continue et coercive, alors $f$ admet un minimum global [slides, p. 37].
+
 :::
 
 ## Vocabulaire de l'optimisation {#sec-vocabulaire}
@@ -323,6 +347,7 @@ La version antérieure du support pose le problème sous la forme $\inf_{x \in K
 - $x \in \mathcal{D}$ est **admissible** (*feasible*) s'il satisfait toutes les contraintes ;
 - le problème est **réalisable** s'il existe au moins un point admissible, **irréalisable** (*infeasible*) sinon ;
 - l'ensemble des points admissibles est l'**ensemble admissible** (*feasible set*, *constraint set*).
+
 :::
 
 ::: {.a-verifier .tranche #av-domaine-indice}
@@ -332,7 +357,8 @@ La version antérieure du support pose le problème sous la forme $\inf_{x \in K
 
 **Proposition** : $\mathcal{D} = \operatorname{dom} J \cap \bigcap_{i=1}^{p} \operatorname{dom} g_i \cap \bigcap_{j=1}^{m} \operatorname{dom} h_j$.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ::: {#def-valeur-optimale}
@@ -347,6 +373,7 @@ $$
 - $x^*$ est un **point optimal** (il résout le problème) s'il est admissible et si $J(x^*) = p^*$ ;
 - l'ensemble des points optimaux est l'**ensemble optimal** $X_\mathrm{opt}$ ;
 - s'il existe un point optimal, la valeur optimale est **atteinte** et le problème est **résoluble** ; si $X_\mathrm{opt}$ est vide, la valeur optimale n'est pas atteinte, ce qui arrive toujours quand le problème est non borné inférieurement.
+
 :::
 
 ![Existence et unicité de l'optimum. À gauche, valeur optimale non atteinte : $J$ tend vers $p^*$ sans l'atteindre, $X_\mathrm{opt}$ est vide. À droite, deux points optimaux $x_1^*$ et $x_2^*$ pour la même valeur $p^*$. D'après le support [slides, p. 41], recalculée avec des fonctions choisies pour l'illustration ($1/x + 1$ et $(x^2 - 1)^2$).](../figures/01-existence-optimum.svg){#fig-existence-optimum}
@@ -359,6 +386,7 @@ $$
 J(x) = \inf\{J(z) \mid h_j(z) \leq 0,\ g_i(z) = 0,\ \lVert z - x \rVert_2 \leq R\},
 $$
 c'est-à-dire si $x$ minimise $J$ parmi les points admissibles voisins. On dit **globalement optimal** pour « optimal » quand il faut distinguer les deux notions.
+
 :::
 
 ::: {#def-contrainte-active}
@@ -369,6 +397,7 @@ Pour $x$ admissible [slides, p. 43] :
 - si $h_j(x) = 0$, la contrainte $h_j(x) \leq 0$ est **active** en $x$ ; si $h_j(x) < 0$, elle est **inactive** ;
 - les contraintes d'égalité sont actives en tout point admissible ;
 - une contrainte est **redondante** si la supprimer ne change pas l'ensemble admissible.
+
 :::
 
 Le **problème de faisabilité** (*feasibility problem*) consiste à trouver $x$ tel que $g_i(x) = 0$ et $h_j(x) \leq 0$ : il s'agit de déterminer si les contraintes sont compatibles et, si oui, de trouver un point qui les satisfait [slides, p. 43].
@@ -381,10 +410,12 @@ Avec $x \in \mathbb{R}$ et $\operatorname{dom} J = \mathbb{R}_+^*$ [slides, p. 4
 - $J(x) = 1/x$ : $p^* = 0$, valeur optimale non atteinte ;
 - $J(x) = -\log x$ : $p^* = -\infty$, problème non borné inférieurement ;
 - $J(x) = x\log x$ : $p^* = -1/e$, atteinte au point optimal unique $x^* = 1/e$.
+
 :::
 
 ::: {.complement}
 Pour le troisième cas : $J'(x) = \log x + 1 = 0 \iff x = 1/e$, et $J''(x) = 1/x > 0$ ; $J(1/e) = \frac{1}{e}\log\frac{1}{e} = -\frac{1}{e}$.
+
 :::
 
 La version antérieure du support résume la démarche [cours-1-2, p. 5] : si le problème a une solution, on cherche à la **caractériser** (unicité, conditions nécessaires d'optimalité aux premier et second ordres) ; s'il n'en a pas, on cherche une **suite minimisante**, c'est-à-dire une suite d'éléments de $K$ telle que $f(x_k)$ converge vers $\inf\{f(x), x \in K\}$ ; enfin, quand on ne sait pas déterminer les solutions explicitement, on choisit une **méthode numérique** adaptée.
@@ -408,6 +439,7 @@ L'**enveloppe convexe** de $C$ est l'ensemble des combinaisons convexes de point
 $$
 \operatorname{conv} C = \{\theta_1 x_1 + \dots + \theta_k x_k \mid x_i \in C,\ \theta_i \geq 0,\ \theta_1 + \dots + \theta_k = 1\}.
 $$
+
 :::
 
 ![Ensemble convexe (disque) et ensemble non convexe : le segment entre $x_1$ et $x_2$ sort de l'ensemble. D'après les notes externes [notes-2023-c12, p. 9], redessinée (forme non convexe simplifiée).](../figures/01-ensemble-convexe.svg){#fig-ensemble-convexe}
@@ -424,6 +456,7 @@ $$ {#eq-convexite}
 
 - $f$ est **strictement convexe** si l'inégalité est stricte dès que $x \neq y$ et $0 < \theta < 1$ ;
 - $f$ est **concave** si $-f$ est convexe, **strictement concave** si $-f$ est strictement convexe.
+
 :::
 
 ::: {.a-verifier .tranche #av-convexite-stricte-renvoi}
@@ -433,11 +466,13 @@ $$ {#eq-convexite}
 
 **Proposition** : « … if strict inequality holds in eq. (12) » (ici @eq-convexite).
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 L'**épigraphe** de $f$ est l'ensemble des points situés au-dessus de son graphe : $\operatorname{epi} f = \{(x, t) \mid x \in \operatorname{dom} f,\ f(x) \leq t\}$. Géométriquement, @eq-convexite dit que la corde entre $(x, f(x))$ et $(y, f(y))$ reste au-dessus du graphe.
+
 :::
 
 ::: {#thm-convexite-ordre-1}
@@ -450,6 +485,7 @@ Soit $f : \mathbb{R}^n \to \mathbb{R}$ différentiable sur un domaine ouvert, av
 3. $\langle \nabla f(y) - \nabla f(x) | y - x \rangle \geq 0$ pour tous $x, y \in \operatorname{dom} f$.
 
 Interprétation : (2) l'approximation de Taylor au premier ordre est un **minorant global** de la fonction ; (3) la dérivée est monotone croissante.
+
 :::
 
 ![Condition 2 du théorème : la tangente en $(x, f(x))$ reste sous le graphe d'une fonction convexe. D'après le support [slides, p. 49], recalculée pour $f(y) = (y - 1)^2 + 0{,}5$ et $x = 1{,}8$.](../figures/01-convexite-premier-ordre.svg){#fig-convexite-premier-ordre}
@@ -463,12 +499,14 @@ Pour $f$ deux fois différentiable [slides, p. 50] :
 - $f$ est concave si et seulement si $\operatorname{dom} f$ est convexe et $\nabla^2 f(x) \preceq 0$ pour tout $x \in \operatorname{dom} f$ ;
 - si $\nabla^2 f(x) \succ 0$ (définie positive) pour tout $x$ d'un domaine convexe, $f$ est **strictement convexe** ;
 - si $\nabla^2 f(x) \prec 0$ pour tout $x$ d'un domaine convexe, $f$ est **strictement concave**.
+
 :::
 
 Mise en garde [slides, p. 50] : l'hypothèse « $\operatorname{dom} f$ convexe » ne peut pas être supprimée des conditions du premier ou du second ordre. Contre-exemple : $f(x) = 1/x^2$ sur $\operatorname{dom} f = \mathbb{R}^*$ vérifie $\nabla^2 f(x) > 0$ partout, mais n'est pas convexe.
 
 ::: {.complement}
 La réciproque du troisième point est fausse : $f(x) = x^4$ est strictement convexe alors que $f''(0) = 0$. Pour $1/x^2$ : avec $x = -1$, $y = 1$, $\theta = 1/2$, le point milieu $0$ n'est pas dans le domaine, qui n'est pas convexe.
+
 :::
 
 ### Forte convexité
@@ -485,6 +523,7 @@ $$
 \langle \nabla f(y) - \nabla f(x) | y - x \rangle \geq \alpha \lVert x - y \rVert^2, \qquad \forall x, y \in \operatorname{dom} f,
 $$ {#eq-forte-convexite-gradient}
 ou, de façon équivalente, $f(y) \geq f(x) + \langle \nabla f(x) | y - x \rangle + \frac{\alpha}{2}\lVert x - y \rVert^2$. Une fonction deux fois différentiable est $\alpha$-fortement convexe si $\operatorname{dom} f$ est convexe et $\nabla^2 f(x) \succeq \alpha I$ pour tout $x \in \operatorname{dom} f$.
+
 :::
 
 ::: {.a-verifier .tranche #av-forte-convexite-hessienne}
@@ -494,7 +533,8 @@ ou, de façon équivalente, $f(y) \geq f(x) + \langle \nabla f(x) | y - x \rangl
 
 **Proposition** : $\nabla^2 f(x) \succeq \alpha I$ pour tout $x \in \operatorname{dom} f$.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ### Matrices définies positives
@@ -506,12 +546,14 @@ ou, de façon équivalente, $f(y) \geq f(x) + \langle \nabla f(x) | y - x \rangl
 - pour $M \in \mathbb{R}^{m \times n}$, un mineur $k \times k$ est le déterminant de la sous-matrice obtenue en ne gardant que les lignes indexées par $I = \{i_1 < \dots < i_k\}$ et les colonnes indexées par $J = \{j_1 < \dots < j_k\}$ ;
 - pour $M$ carrée, $M_{I,I}$ (mêmes indices de lignes et de colonnes) est un **mineur principal** ;
 - avec $I = \{1, 2, \dots, k\}$, $M^{(k)} = M_{I,I}$ est le **mineur principal dominant** (*leading principal minor*) d'ordre $k$, noté aussi $\Delta_k$.
+
 :::
 
 ::: {#def-definie-positive}
 ## Matrice définie positive
 
 Une matrice symétrique $M \in \mathbb{S}^n$ est **définie positive**, notée $M \succ 0$, si $x^T M x > 0$ pour tout $x \in \mathbb{R}^n$, $x \neq 0$ [slides, p. 53]. On définit de même les matrices semi-définies positives ($\succeq$, avec $\geq$), semi-définies négatives ($\preceq$, avec $\leq$) et définies négatives ($\prec$, avec $<$).
+
 :::
 
 Pour vérifier que $M \in \mathbb{S}^n$ est **définie positive**, il suffit d'une des conditions suivantes [slides, p. 53] :
@@ -532,6 +574,7 @@ Soit $M \in \mathbb{S}^n$ et $\Delta_k$ ses mineurs principaux dominants [slides
 - $M \prec 0 \iff (-1)^1\Delta_1 > 0,\ (-1)^2\Delta_2 > 0,\ \dots,\ (-1)^n\Delta_n > 0$ (signes alternés, en commençant par $\Delta_1 < 0$) ;
 - $M$ est **indéfinie** si le premier $\Delta_k$ qui rompt les deux schémas a le mauvais signe ;
 - le critère **ne conclut pas** ($M$ peut être semi-définie positive ou négative, ou indéfinie) si le premier $\Delta_k$ qui rompt les deux schémas est nul.
+
 :::
 
 Le support rappelle aussi que $\det(M - xI) = (\lambda_1 - x)\cdots(\lambda_n - x)$ ; en $x = 0$, $\det M = \lambda_1 \cdots \lambda_n$. Si $M \succ 0$, toutes les valeurs propres sont positives, donc $\det M > 0$ [slides, p. 54].
@@ -540,16 +583,21 @@ Pour vérifier que $M \in \mathbb{S}^n$ est **semi-définie positive** [slides, 
 
 ::: {.complement}
 **Piège.** Pour la semi-définie positivité, les seuls mineurs principaux dominants ne suffisent pas : $M = \begin{pmatrix} 0 & 0 \\ 0 & -1 \end{pmatrix}$ a $\Delta_1 = 0$ et $\Delta_2 = 0$, mais le mineur principal $M_{\{2\},\{2\}} = -1 < 0$ : $M$ n'est pas semi-définie positive. En dimension 2, $M \succ 0 \iff m_{11} > 0$ et $\det M > 0$.
+
 :::
 
 ## Exercices du cours {#sec-exercices-ch01}
 
+::: {.content-hidden}
 Le support propose des exercices sans corrigé. Les solutions sont tirées des notes externes quand elles existent et rédigées par Claude sinon (blocs *Complément*), vérifiées par calcul symbolique (sympy).
+
+:::
 
 ::: {#exr-gradient-hessienne}
 ## Gradient et hessienne
 
 Calculer la dérivée et le gradient (exercice 1 [slides, p. 32]), puis la matrice hessienne (exercice 2 [slides, p. 36]), de $f : \mathbb{R}^3 \to \mathbb{R}$, $f(x, y, z) = 5xz\log(1 + 7y)$.
+
 :::
 
 ::: {.notes-externes}
@@ -560,41 +608,49 @@ $$
 \qquad
 \nabla^2 f = \begin{pmatrix} 0 & \dfrac{35z}{1 + 7y} & 5\ln(1 + 7y) \\[2mm] \dfrac{35z}{1 + 7y} & \dfrac{-35xz \times 7}{(1 + 7y)^2} & \dfrac{35x}{1 + 7y} \\[2mm] 5\ln(1 + 7y) & \dfrac{35x}{1 + 7y} & 0 \end{pmatrix}.
 $$
+
 :::
 
 ::: {.complement}
-Vérification (sympy) : résultats exacts. La dérivée est le vecteur ligne $Df = \nabla f^T$, défini pour $y > -1/7$ ; le terme central vaut $-245xz/(1 + 7y)^2$. La hessienne est bien symétrique.
+Vérification : résultats exacts. La dérivée est le vecteur ligne $Df = \nabla f^T$, défini pour $y > -1/7$ ; le terme central vaut $-245xz/(1 + 7y)^2$. La hessienne est bien symétrique.
+
 :::
 
 ::: {#exr-convexite-ensembles}
 ## Union et intersection d'ensembles convexes
 
 L'union, resp. l'intersection, de deux ensembles convexes est-elle convexe ? (exercice 3 [slides, p. 47])
+
 :::
 
 ::: {.complement}
 - **Intersection : oui.** Si $x_1, x_2 \in C_1 \cap C_2$, le segment $[x_1, x_2]$ est dans $C_1$ (convexe) et dans $C_2$ (convexe), donc dans $C_1 \cap C_2$. Le résultat s'étend à une intersection quelconque.
 - **Union : non en général.** Contre-exemple dans $\mathbb{R}$ : $[0, 1] \cup [2, 3]$ contient $1$ et $2$ mais pas $1{,}5$.
+
 :::
 
 ::: {#exr-fonction-quadratique}
 ## Fonctions quadratiques
 
 Soit $f(x) = \frac{1}{2}x^T P x + q^T x + r$, $\operatorname{dom} f = \mathbb{R}^n$, avec $P \in \mathbb{S}^n$, $q \in \mathbb{R}^n$, $r \in \mathbb{R}$. Calculer le gradient et la hessienne ; donner la condition pour que $f$ soit convexe, resp. strictement convexe (exercice 4 [slides, p. 56]).
+
 :::
 
 ::: {.notes-externes}
 Solution de l'ancien élève, avec la notation de la version antérieure $f(x) = \frac{1}{2}x^T A x - b^T x + c$ [notes-2023-c12, p. 11] : $\dfrac{\mathrm{d}(b^Tx)}{\mathrm{d}x} = b$ ; $\dfrac{\mathrm{d}x^T}{\mathrm{d}x} = I$ ; $\dfrac{1}{2}\dfrac{\mathrm{d}(x^TAx)}{\mathrm{d}x} = \dfrac{1}{2}(A + A^T)x = Ax$ car $A$ est symétrique. D'où $\nabla f = Ax - b$ et $\nabla^2 f = A$ ; « si $A \succeq 0$, alors $f$ est convexe ».
+
 :::
 
 ::: {.complement}
 Avec les notations du support : $\nabla f(x) = Px + q$ et $\nabla^2 f(x) = P$ (constante). D'après @cor-convexite-ordre-2 (domaine $\mathbb{R}^n$ convexe) : $f$ est **convexe si et seulement si $P \succeq 0$** ; elle est **strictement convexe si $P \succ 0$**. Pour une quadratique, la réciproque est vraie : si $P$ a une valeur propre nulle de vecteur propre $v$, $f$ est affine le long de la droite $x + tv$, donc pas strictement convexe. Ainsi $f$ strictement convexe $\iff P \succ 0$, comme l'énonce la version antérieure (« strictement convexe si et seulement si $A$ est strictement définie positive » [cours-1-2, p. 10]).
+
 :::
 
 ::: {#exr-etude-convexite}
 ## Étude de convexité
 
 Étudier la convexité ou la concavité de $f(x, y) = x^4 - 5xy + y^2$, $g(x, y, z) = -x^4 - 2y^6 - \frac{1}{2}z^2$ et $h(x, y) = \log(1 + x^2y^2)$ (exercice 5 [slides, p. 56]).
+
 :::
 
 ::: {.notes-externes}
@@ -602,14 +658,16 @@ Solution partielle de l'ancien élève [notes-2023-c12, p. 12-14].
 
 - $f$ : $\nabla^2 f(x, y) = \begin{pmatrix} 12x^2 & -5 \\ -5 & 2 \end{pmatrix}$. Une matrice est semi-définie positive si tous ses mineurs principaux sont $\geq 0$ ; premier mineur : $12x^2 \geq 0$ ; second : $24x^2 - 25 \geq 0 \iff x \leq -\sqrt{25/24}$ ou $x \geq \sqrt{25/24}$. « Dans l'intervalle $I = \left]-\infty, -\sqrt{25/24}\right[ \cup \left]\sqrt{25/24}, +\infty\right[$ la fonction est convexe. » Sur $\left]-\sqrt{25/24}, \sqrt{25/24}\right[$, elle n'est pas concave, car il faudrait $a_{11} \leq 0$ (étude de $-A$), alors que $12x^2 \geq 0$.
 - $h$ : premier mineur principal $\dfrac{2y^2(1 - xy)(1 + xy)}{(1 + x^2y^2)^2} \geq 0$, donc $-1 \leq xy \leq 1$ ; l'étude du second mineur n'est pas faite.
+
 :::
 
 ::: {.complement}
-Corrections et compléments (vérifiés avec sympy). Les notes écrivent $\nabla f = (3x^3 - 5y,\ -5x + 2y)^T$ : la première composante est $4x^3 - 5y$ (la hessienne $12x^2$ des notes est, elle, juste).
+Corrections et compléments. Les notes écrivent $\nabla f = (3x^3 - 5y,\ -5x + 2y)^T$ : la première composante est $4x^3 - 5y$ (la hessienne $12x^2$ des notes est, elle, juste).
 
 - **$f$** : $\det \nabla^2 f = 24x^2 - 25 < 0$ pour $|x| < \sqrt{25/24} \approx 1{,}02$ : la hessienne y est indéfinie, donc **$f$ n'est ni convexe ni concave sur $\mathbb{R}^2$**. Elle est convexe sur chacun des demi-plans convexes $x \geq \sqrt{25/24}$ et $x \leq -\sqrt{25/24}$ pris séparément (l'union de ces demi-plans n'est pas convexe, ce que la formulation des notes ne précise pas).
 - **$g$** : $\nabla^2 g = \operatorname{diag}(-12x^2, -60y^4, -1) \preceq 0$ partout et $\operatorname{dom} g = \mathbb{R}^3$ convexe : **$g$ est concave**. Elle est même strictement concave, comme somme des fonctions strictement concaves $-x^4$, $-2y^6$ et $-\frac{1}{2}z^2$ de variables séparées (le critère « hessienne $\prec 0$ » ne suffit pas à le voir, puisque la hessienne est singulière pour $x = 0$ ou $y = 0$).
 - **$h$** : $\nabla^2 h = \dfrac{2}{(1 + x^2y^2)^2}\begin{pmatrix} y^2(1 - x^2y^2) & 2xy \\ 2xy & x^2(1 - x^2y^2) \end{pmatrix}$, de déterminant $\dfrac{4x^2y^2(x^2y^2 - 3)}{(1 + x^2y^2)^3}$. Pour $0 < |xy| < \sqrt{3}$, le déterminant est négatif : la hessienne est indéfinie. **$h$ n'est donc ni convexe ni concave** sur $\mathbb{R}^2$ (par exemple en $(1, 1)$, $\nabla^2 h = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$).
+
 :::
 
 ## À retenir {#sec-retenir-introduction}

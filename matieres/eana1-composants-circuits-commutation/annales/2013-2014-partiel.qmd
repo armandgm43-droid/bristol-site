@@ -12,10 +12,11 @@ sources:
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+**Correspondances.** L'exercice I est repris presque à l'identique dans le [partiel 2017-2018](2017-2018-partiel.qmd#sec-ann1718-ex3) (avec $R_D = 10\ \Omega$ au lieu de $50\ \Omega$). L'exercice II est repris dans les partiels [2014-2015](2014-2015-partiel.qmd#sec-ann1415-ex1) et [2015-2016](2015-2016-partiel.qmd#sec-ann1516-ex1) avec $\beta = 100$ au lieu de 50 (les résultats sont les mêmes, le transistor restant saturé). Le monostable de l'exercice III est à rapprocher du monostable à portes NOR du [partiel 2017-2018](2017-2018-partiel.qmd#sec-ann1718-ex4).
+
+::: {.content-hidden}
 Aucun corrigé disponible : **les solutions de cette page sont rédigées par Claude** et vérifiées par le calcul (SymPy, simulation numérique pas à pas pour le transistor). À relire avec un œil critique ; signaler toute erreur. Les énoncés sont des extraits du scan du sujet [sujet-2013-2014] ; aucune annotation d'étudiant n'y figure.
 
-**Correspondances.** L'exercice I est repris presque à l'identique dans le [partiel 2017-2018](2017-2018-partiel.qmd#sec-ann1718-ex3) (avec $R_D = 10\ \Omega$ au lieu de $50\ \Omega$). L'exercice II est repris dans les partiels [2014-2015](2014-2015-partiel.qmd#sec-ann1415-ex1) et [2015-2016](2015-2016-partiel.qmd#sec-ann1516-ex1) avec $\beta = 100$ au lieu de 50 (les résultats sont les mêmes, le transistor restant saturé). Le monostable de l'exercice III est à rapprocher du monostable à portes NOR du [partiel 2017-2018](2017-2018-partiel.qmd#sec-ann1718-ex4).
 :::
 
 ## Exercice I : diodes en commutation {#sec-ann1314-ex1}
@@ -31,9 +32,10 @@ Aucun corrigé disponible : **les solutions de cette page sont rédigées par Cl
 Modèle linéarisé à seuil : la diode est **bloquée** ($I_D = 0$) tant que $V < V_D$, **passante** au-delà, où elle équivaut à une f.é.m. $V_D$ en série avec une résistance $R_D$ :
 $$V = V_D + R_D\, I_D \quad (I_D > 0), \qquad V_D = 0{,}6\ \text{V},\ R_D = 50\ \Omega .$$
 
-![Caractéristique linéarisée $I_D(V)$ de la diode : courant nul sous $V_D = 0{,}6$ V, droite de pente $1/R_D = 20$ mS au-delà. Reconstruite (Claude).](../figures/ann1314-diode-lineaire.svg){#fig-ann1314-diode}
+![Caractéristique linéarisée $I_D(V)$ de la diode : courant nul sous $V_D = 0{,}6$ V, droite de pente $1/R_D = 20$ mS au-delà. Reconstruite.](../figures/ann1314-diode-lineaire.svg){#fig-ann1314-diode}
 
 Pour tester l'état d'une diode, on fait une hypothèse (passante ou bloquée), on calcule le circuit, puis on vérifie la cohérence : $I_D > 0$ si elle est supposée passante, $V < V_D$ si elle est supposée bloquée.
+
 :::
 ::::
 
@@ -56,6 +58,7 @@ $$V_e(0^-) = R\, I_0 = 1\ \text{k}\Omega \times 1\ \text{mA} = 1\ \text{V}, \qqu
 $$\boxed{V_e(0^-) = 1\ \text{V}}$$
 
 Aucun courant dans $R_g$ : $V_g = e_g = 0$, d'où $u_C(0^-) = V_e - V_g = 1$ V. La sortie $V_s$ n'est reliée à rien de conducteur (diodes $D_3$ à $D_5$ bloquées) : son potentiel n'est pas défini par le circuit au repos.
+
 :::
 ::::
 
@@ -80,6 +83,7 @@ Vérifications : $i_{D1} = \frac{5{,}659 - 5{,}6}{50} = 1{,}17$ mA $> 0$ ($D_1$ 
 $$\boxed{V_s(0^+) = V_D + R_D I_0 = 0{,}6 + 0{,}05 = 0{,}65\ \text{V}}$$
 
 **Interprétation.** $D_1$ limite $V_e$ à environ $E + V_D$ (diode d'écrêtage vers l'alimentation). Le front positif de $e_g$ « aiguille » le courant $I_0$ : au repos il part dans $D_2$ (sortie non alimentée), après le front il part vers la sortie.
+
 :::
 ::::
 
@@ -98,6 +102,7 @@ $$\boxed{V_s(0^+) = V_D + R_D I_0 = 0{,}6 + 0{,}05 = 0{,}65\ \text{V}}$$
 Notations : $u = V_{B1} - V_e$ est la tension aux bornes de $C_2$, $i$ le courant dans $R_g$ (compté du générateur vers $C_2$). Quand la jonction conduit, le nœud de base vu par $C_2$ a pour modèle de Thévenin
 $$V_{th} = \frac{V_{cc}\, r_{be} + V_{BE}\, R_2}{R_2 + r_{be}} = 0{,}623\ \text{V}, \qquad R_{th} = R_2 \parallel r_{be} = 99{,}75\ \Omega .$$
 Le signal $E_g$ a une fréquence de 50 kHz et un rapport cyclique de 0,5 : $T = 20$ µs, $T_1 = 10$ µs.
+
 :::
 ::::
 
@@ -112,6 +117,7 @@ $$I_B = \frac{V_{cc} - V_{BE}}{R_2 + r_{be}} = \frac{9{,}4}{40\,100} = 0{,}234\ 
 $\beta I_B = 11{,}7$ mA $> I_{Csat} = 9{,}65$ mA : **transistor saturé**.
 $$\boxed{V_e(0^-) = 0, \quad V_{B1}(0^-) = 0{,}623\ \text{V}, \quad V_{C1}(0^-) = 0{,}35\ \text{V}}$$
 Le condensateur est chargé sous $u(0^-) = V_{B1} - V_e = 0{,}623$ V. Avec $\beta = 50$, la saturation est peu marquée ($\beta I_B / I_{Csat} = 1{,}2$).
+
 :::
 ::::
 
@@ -147,6 +153,7 @@ $$\boxed{V_{B1}(T^-) = -0{,}26\ \text{V}, \quad V_e(T^-) = 2{,}56\ \text{V}, \qu
 $$i = \frac{E + u - V_{th}}{R_g + R_{th}} = \frac{10 - 2{,}82 - 0{,}62}{10\,099{,}75} = 0{,}649\ \text{mA},$$
 $$\boxed{V_{B1}(T^+) = 0{,}69\ \text{V}, \quad V_e(T^+) = 3{,}51\ \text{V}, \quad V_{C1}(T^+) = 0{,}35\ \text{V}}$$
 ($I_B = 0{,}88$ mA : saturé). Toutes ces valeurs coïncident avec une simulation pas à pas du modèle (figure ci-dessous).
+
 :::
 ::::
 
@@ -154,12 +161,13 @@ $$\boxed{V_{B1}(T^+) = 0{,}69\ \text{V}, \quad V_e(T^+) = 3{,}51\ \text{V}, \qua
 
 :::: {.complement}
 ::: {.solution}
-![Simulation des six premières périodes ($\beta = 50$ ; même résultat pour $\beta = 100$) : $E_g$, $V_e$, $V_{B1}$ et $V_{C1}$. Reconstruite (Claude) à partir du modèle de l'énoncé.](../figures/ann1314-transistor-chronogrammes.svg){#fig-ann1314-transistor}
+![Simulation des six premières périodes ($\beta = 50$ ; même résultat pour $\beta = 100$) : $E_g$, $V_e$, $V_{B1}$ et $V_{C1}$. Reconstruite à partir du modèle de l'énoncé.](../figures/ann1314-transistor-chronogrammes.svg){#fig-ann1314-transistor}
 
 - **Alternances positives écrêtées** : quand $E_g = E$, la jonction base-émetteur conduit et fixe $V_{B1} \approx 0{,}6$ à 0,7 V. Elle joue le rôle d'une diode de « clamp » : le condensateur $C_2$ se charge à travers elle.
 - **Alternances négatives** : à chaque front descendant, $C_2$ reporte sur la base une impulsion négative (quelques volts), puis $V_{B1}$ remonte exponentiellement avec $\tau_2 = 50$ µs, constante de temps longue devant $T - T_1 = 10$ µs : la remontée n'est jamais achevée et $V_{B1}$ reste sous 0,6 V pendant toute l'alternance.
 - **Régime transitoire puis régime établi** : la valeur moyenne de $u$ dérive pendant quelques périodes ; en régime établi (calcul de la solution périodique), $V_{B1}$ vaut environ 0,64 à 0,67 V à l'état haut et passe de $-4{,}0$ V à $-1{,}5$ V à l'état bas. Le signal $V_{B1}$ n'est donc **pas** une copie de $E_g$ : c'est un signal écrêté en haut et « dérivé » en bas.
 - **Conséquence pour la commutation** : $V_{C1}$ est un créneau inversé entre 0,35 V et 10 V. Le pic de courant de base à la mise en conduction et la tension de base négative au blocage accélèrent les deux commutations ; c'est le rôle classique d'un condensateur d'accélération. La tension inverse de base (4 V) reste inférieure à la tension de claquage usuelle d'une jonction base-émetteur (environ 5 à 6 V, ordre de grandeur général).
+
 :::
 ::::
 
@@ -172,6 +180,7 @@ $$\boxed{V_{B1}(T^+) = 0{,}69\ \text{V}, \quad V_e(T^+) = 3{,}51\ \text{V}, \qua
 **Seuils.** Les trois résistances égales divisent $V_{cc}$ en trois : $\frac{2V_{cc}}{3} = 10$ V sur l'entrée moins du comparateur $R$, $\frac{V_{cc}}{3} = 5$ V sur l'entrée plus du comparateur $S$. Avec la règle de l'énoncé :
 $$R = 1 \iff V_6 > 10\ \text{V}, \qquad S = 1 \iff V_2 < 5\ \text{V}.$$
 **Transistor de décharge** : commandé par $\overline{Q}$ ; $Q = 1$ le bloque (patte 7 en l'air), $Q = 0$ le sature (patte 7 à la masse).
+
 :::
 ::::
 
@@ -189,9 +198,10 @@ Avec $V_2 = V_6 = e$ :
 
 L'état interdit $S = R = 1$ ne peut pas se produire ($e$ ne peut pas être à la fois sous 5 V et au-dessus de 10 V). Sur la rampe montante, $Q$ reste à 1 jusqu'à $e = 10$ V ; sur la rampe descendante, il reste à 0 jusqu'à $e = 5$ V.
 
-![Chronogrammes de $e(t)$, $S$, $R$ et $Q$ (période du triangle arbitraire) et état du transistor de décharge. Reconstruite (Claude).](../figures/ann1314-555-comparateurs.svg){#fig-ann1314-555-comparateurs}
+![Chronogrammes de $e(t)$, $S$, $R$ et $Q$ (période du triangle arbitraire) et état du transistor de décharge. Reconstruite.](../figures/ann1314-555-comparateurs.svg){#fig-ann1314-555-comparateurs}
 
 Le montage est un **comparateur à hystérésis inverseur** (trigger de Schmitt) : seuils haut 10 V et bas 5 V, hystérésis de 5 V.
+
 :::
 ::::
 
@@ -207,7 +217,7 @@ $$\boxed{s = 0\ \text{V}, \qquad V_C \approx 0\ \text{V}}$$
 $$V_C(t) = V_{cc}\left(1 - e^{-t/RC}\right).$$
 À $t = t_e \ll RC$, $e$ remonte à 12 V : $S = 0$, la bascule mémorise $Q = 1$. Quand $V_C$ atteint $\frac{2V_{cc}}{3} = 10$ V, $R = 1$ : $Q = 0$, $s$ retombe à 0 et le transistor décharge $C$ très rapidement. La condition $t_e \ll RC$ garantit que $S$ est revenu à 0 avant que $R$ passe à 1 (sinon on tomberait dans l'état interdit).
 
-![Monostable à LM555 : $e(t)$, $V_C(t)$ et $s(t)$ (temps en unités de $RC$, décharge supposée instantanée). Reconstruite (Claude).](../figures/ann1314-555-monostable.svg){#fig-ann1314-555-monostable}
+![Monostable à LM555 : $e(t)$, $V_C(t)$ et $s(t)$ (temps en unités de $RC$, décharge supposée instantanée). Reconstruite.](../figures/ann1314-555-monostable.svg){#fig-ann1314-555-monostable}
 
 **b) Durée de l'impulsion.** $V_C(\Delta t) = \frac{2V_{cc}}{3}$ donne $e^{-\Delta t/RC} = \frac13$ :
 $$\boxed{\Delta t = RC \ln 3 \approx 1{,}1\, RC}$$
@@ -216,6 +226,7 @@ indépendante de $V_{cc}$ (les seuils lui sont proportionnels).
 **c) Choix de $R$ et $C$.** Il faut $RC = \frac{1}{\ln 3} = 0{,}91$ s. Deux couples des séries donnent $RC = 1$ s, soit $\Delta t = 1{,}10$ s, la valeur la plus proche :
 $$\boxed{R = 100\ \text{k}\Omega,\ C = 10\ \text{µF}} \qquad\text{ou}\qquad R = 10\ \text{k}\Omega,\ C = 100\ \text{µF}.$$
 On préfère le premier couple : condensateur plus petit (encombrement, courant de décharge plus faible dans le transistor de la patte 7) ; le courant de fuite d'un condensateur de 10 µF reste en général faible devant le courant de charge $V_{cc}/R \approx 150$ µA (critère général, l'énoncé ne donne pas de fuite). Les autres combinaisons donnent au mieux 0,11 s ou 11 s.
+
 :::
 ::::
 
@@ -225,4 +236,5 @@ On préfère le premier couple : condensateur plus petit (encombrement, courant 
 **Problème** : la série des condensateurs saute de 0,1 F à 1 µF ; « 0,1F » est sans doute une coquille pour 0,1 µF (série décade 0,1 µF, 1 µF, 10 µF, 100 µF). Cela ne change pas la réponse : avec 0,1 F il faudrait $R \approx 9\ \Omega$, absent de la série (le plus proche, 100 Ω, donne 11 s).
 
 **Proposition** : lire « 0,1 µF » ; réponse inchangée ($R = 100$ kΩ, $C = 10$ µF).
+
 :::

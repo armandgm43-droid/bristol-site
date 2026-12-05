@@ -16,13 +16,16 @@ sources:
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+::: {.content-hidden}
 Aucun corrigé n'est disponible : **toutes les solutions de cette page sont rédigées par Claude**. À relire avec un œil critique ; signaler toute erreur.
 
 **Énoncé.** Images découpées dans les deux photos du sujet [sujet-2017] (sans annotation), fond éclairci ; leur netteté est celle des photos.
 
 **Correspondances.** Le modèle d'Elmore est celui du support [techno, p. 8], déjà utilisé dans les partiels [2016-2017](2016-2017-partiel.qmd#sec-ann1617-ex2) et [2019-2020](2019-2020-partiel.qmd#sec-ann1920-ex1). La bascule D-Scan revient dans l'examen [2025-2026](2025-2026-partiel.qmd#sec-ann2526-ex1) (bascule scan d'un compteur 4 bits).
+
 :::
+
+Le [modèle d'Elmore](../cours/01-technologies-familles-logiques.qmd#def-elmore) sert aussi dans les partiels [2016-2017](2016-2017-partiel.qmd#sec-ann1617-ex2) et [2019-2020](2019-2020-partiel.qmd#sec-ann1920-ex1). La bascule D-Scan revient dans l'examen [2025-2026](2025-2026-partiel.qmd#sec-ann2526-ex1) (bascule scan d'un compteur 4 bits).
 
 ![](sujets/2017-2018-partiel-intro.png){fig-alt="Titre : Technologie des circuits intégrés numériques. Conseil : prenez le temps de lire toutes les informations contenues dans le texte et les questions avant de commencer la rédaction ; le soin apporté à la présentation sera pris en compte dans la notation."}
 
@@ -58,6 +61,7 @@ $$\boxed{S = A \oplus B \oplus C}$$
 C'est un **OU exclusif à 3 entrées** (fonction de parité, ou somme d'un additionneur complet) : $S = 1$ quand un nombre impair d'entrées vaut 1. Il ne coûte ici que 6 NMOS et un inverseur, contre plus d'une vingtaine de transistors en CMOS complémentaire.
 
 Les NMOS transmettent mal le niveau haut ($V_{DD} - V_T$ au mieux) : l'inverseur de sortie **restaure** les niveaux logiques et isole les transistors de passage de la charge $C_L$.
+
 :::
 ::::
 
@@ -76,6 +80,7 @@ Schéma équivalent (taille $k = k_{com}$ pour N1 à N6) :
 - **étage de sortie** : $Z$ commande l'inverseur ; P7 vaut $\frac{2R}{3}$, N7 vaut $\frac{R}{3}$ ; nœud $S$ chargé par $C_L$ et les diffusions de N7 et P7 ($3C + 3C$), soit $C_L + 6C$.
 
 On suppose les entrées $A$, $\bar A$… pilotées par des sources idéales (résistance nulle) : les diffusions côté entrée de N1 et N4 ne comptent pas.
+
 :::
 ::::
 
@@ -92,6 +97,7 @@ $$t_S = \frac{2R}{3}\,(C_L + 6C) = 4RC + \frac{2}{3}\,R\,C_L .$$
 **Total** :
 $$\boxed{t_p = 11\,RC + \frac{12\,RC}{k_{com}} + \frac{2}{3}\,R\,C_L}$$
 Les diffusions de N1, N2, N5 et N6 croissent comme $k$ et leur résistance décroît comme $1/k$ : leur contribution ($7RC$) ne dépend pas de $k_{com}$. Seule la charge **fixe** (les grilles de l'inverseur, $6C$) donne le terme en $1/k_{com}$.
+
 :::
 ::::
 
@@ -108,6 +114,7 @@ D'après l'expression précédente, $t_p$ **décroît** quand $k_{com}$ augmente
 Le gain s'épuise vite : au-delà de $k_{com} \approx 3$, on ne gagne plus que quelques $RC$ alors que la surface et, surtout, la **charge imposée aux portes qui pilotent les entrées** croissent comme $k_{com}$ (chaque entrée $B$, $\bar B$, $C$, $\bar C$ voit $2k_{com}C$ ou $k_{com}C$ de grilles, et chaque entrée $A$, $\bar A$ doit charger les diffusions et les nœuds $X$, $Y$ à travers les transistors de passage). Si l'on comptait la résistance de ces portes d'entrée, $t_p$ aurait un minimum.
 
 Proposition : **$k_{com} = 3$**, la taille de l'inverseur ($k_7 = 3$) : le terme variable vaut alors $4\,RC$, du même ordre que le retard propre de l'inverseur ($4\,RC$), et les transistors de passage ne chargent pas plus leurs entrées qu'un inverseur de taille 3. Toute valeur entre 2 et 4 se justifie par le même compromis.
+
 :::
 ::::
 
@@ -123,6 +130,7 @@ Proposition : **$k_{com} = 3$**, la taille de l'inverseur ($k_7 = 3$) : le terme
 **Problème** : selon le schéma, la bascule recopie $D$ quand $TC = 1$ et $SD$ quand $TC = 0$. Si $TC$ (*test control*) est actif à 1 et $SD$ l'entrée de *scan*, comme le suggèrent les noms, les deux entrées sont inversées sur la figure. Le sujet ne définit pas $TC$ ni $SD$. La figure 2 de l'examen [2025-2026](2025-2026-partiel.qmd#sec-ann2526-ex1) a la même disposition.
 
 **Proposition** : suivre le schéma tel qu'il est dessiné ($TC = 1$ : fonctionnement normal, $D$ ; $TC = 0$ : mode test, $SD$) ; le raisonnement est identique avec la polarité inverse.
+
 :::
 
 :::: {.complement}
@@ -134,6 +142,7 @@ $$D_{bascule} = TC \cdot D + \overline{TC} \cdot SD .$$
 - $TC = 0$ : **mode test** (*scan*), elle mémorise $SD$ (*scan data*).
 
 En mode test, on relie la sortie $Q$ de chaque bascule à l'entrée $SD$ de la suivante : toutes les bascules du circuit forment un **registre à décalage** (*chaîne de scan*), dont l'entrée $SD$ de la première et la sortie $Q$ de la dernière sont des broches du circuit.
+
 :::
 ::::
 
@@ -150,6 +159,7 @@ Dans un circuit séquentiel, les bascules sont internes : pour mettre un nœud d
 Le test d'un circuit séquentiel se ramène ainsi au test de sa **logique combinatoire**, dont les vecteurs se calculent automatiquement (ATPG) avec un modèle de fautes de collage.
 
 **Exemple** : un **compteur** binaire de $n$ bits. Pour vérifier le passage de $2^{n} - 1$ à 0 (retenue sur tous les bits) ou un collage à 0 du bit de poids fort, il faut $2^{n-1}$ à $2^{n}$ fronts d'horloge en fonctionnement normal ; avec la chaîne de scan, on charge directement l'état $11\ldots1$ en $n$ fronts et un front normal suffit. C'est l'objet de la partie I de l'examen [2025-2026](2025-2026-partiel.qmd#sec-ann2526-ex1). Autre exemple : une machine à états dont certains états ne sont atteints qu'après une longue séquence d'entrées.
+
 :::
 ::::
 
@@ -164,6 +174,7 @@ Le multiplexeur ajouté devant chaque bascule coûte :
 - des **broches** supplémentaires (entrée et sortie de scan, $TC$) et un peu de consommation.
 
 En *full custom*, où chaque transistor et chaque picoseconde sont optimisés à la main, ce surcoût est payé sur **toutes** les bascules du circuit.
+
 :::
 ::::
 
@@ -178,5 +189,6 @@ Non, il est beaucoup plus faible.
 - La puce FPGA elle-même est testée par son fabricant, et le contenu des bascules peut être relu par l'interface de configuration (relecture, JTAG) : le scan sert moins.
 
 Il reste un coût en LUT, en routage et, si le multiplexeur occupe un niveau de LUT de plus, en fréquence maximale.
+
 :::
 ::::

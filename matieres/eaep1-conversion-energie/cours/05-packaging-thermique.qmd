@@ -96,6 +96,7 @@ $$ {#eq-pertes-commutation-conduction}
 
 ::: {.complement}
 Les pertes par commutation sont **proportionnelles à la fréquence** : c'est la limite principale à la montée en fréquence (alors que les éléments passifs diminuent avec $f$, [chapitre 6](06-composants-passifs-puissance.qmd#sec-stockage-decoupage)). Pour un MOSFET, $v_{KON} = R_{DS(on)} I_0$, donc $P_\text{cond} = \alpha R_{DS(on)} I_0^2$ ; pour une diode, voir le modèle $V_0 + r_d i$ du [chapitre 3](03-composants-semiconducteur-puissance.qmd#def-modele-diode-direct).
+
 :::
 
 ## Transport de la chaleur {#sec-transport-chaleur}
@@ -111,7 +112,8 @@ Les pertes par commutation sont **proportionnelles à la fréquence** : c'est la
 
 **Proposition** : « À 400 K, $P/S \approx 0{,}15$ W·cm⁻² » (pour $\varepsilon = 1$).
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 **Conduction.** Transfert de chaleur dans la matière ; puissance conduite à travers une épaisseur $e$ de section $S$ :
@@ -126,6 +128,7 @@ avec la conductivité thermique $\lambda$ = 20 à 400 W·m⁻¹·K⁻¹. Pour un
 
 ::: {.complement}
 Vérification : $\frac{\lambda S}{e}\Delta T = \frac{400 \times 10^{-4}}{10^{-4}} \times 1 = 400$ W (cuivre, $\lambda \approx 400$ W·m⁻¹·K⁻¹). Le signe « − » traduit que la chaleur va du chaud vers le froid ($\Delta T$ compté dans le sens du flux).
+
 :::
 
 ## Modélisation thermique {#sec-modelisation-thermique}
@@ -165,7 +168,8 @@ La puissance $P$ est une **source de courant** débitant dans $R_{th}$ // $C_{th
 
 **Proposition** : $C = \frac{\mathrm{d}Q}{\mathrm{d}U}$.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ::: {.a-verifier .tranche #av-analogie-capacite-plane}
@@ -175,7 +179,8 @@ La puissance $P$ est une **source de courant** débitant dans $R_{th}$ // $C_{th
 
 **Proposition** : $C = \varepsilon\,\frac{S}{e}$.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ### Modèle simplifié de fiche technique {#sec-modele-datasheet}
@@ -198,6 +203,7 @@ En régime variable, chaque couche (puce, brasure, cadre…) a sa résistance $R
 
 ::: {.complement}
 Ces deux représentations portent des noms usuels : réseau de **Cauer** (capacités à la masse : modèle physique, couche par couche) et réseau de **Foster** (cellules $R$ // $C$ en série : modèle mathématique ajusté sur la courbe d'impédance thermique $Z_{th}(t)$ de la fiche technique). Pour une impulsion de puissance courte, les capacités absorbent l'énergie et l'échauffement $P\,Z_{th}(t_p)$ est inférieur à $P\,R_{th}$ ; l'utilisation de $Z_{th}$ est traitée dans le [partiel 2016-2017, exercice 2](../annales/2016-2017-partiel.qmd#sec-ann1617-ex2).
+
 :::
 
 ## Exercices du TD {#sec-exercices-td-ch05}
@@ -206,11 +212,17 @@ Ces deux représentations portent des noms usuels : réseau de **Cauer** (capaci
 ## Calcul de pertes et dimensionnement de radiateur (TD, exercice 5)
 
 [td, p. 29-31] Suite de l'exercice de commutation du [chapitre 3](03-composants-semiconducteur-puissance.qmd#exr-commutation-diode-transistor). (1) Pertes moyennes par commutation, par conduction et totales du transistor et de la diode pour $f$ = 10, 50, 200 et 500 kHz ; (2) rendement ; (3) commentaires sur l'assemblage hybride (substrat Cu-céramique-Cu, semelle Cu) ; (4) diode à 100 kHz, $P = 5{,}06$ W, $T_J = 100$ °C, $T_A = 50$ °C, $R_{thJC} = 2{,}6$ K/W : température de boîtier et résistance thermique du refroidissement ; (5) impulsion unique de 100 ms : élévation de $T_J$ ; (6) transistor : courbe $P = f(T_J)$ à partir de $R_{DS(on)}(T_J)$ ; (7) $T_J$ pour $R_{th'CA}$ = 2,4, 8 et 30 K/W ($T_A = 50$ °C, $R_{thJC} = 2{,}2$ K/W) ; (8) longueur minimale de radiateur (profilés CO190P, CO854P) pour $T_J \leq 60$ °C, avec une rondelle isolante de 0,7 K/W.
+
+:::
+
+::: {.content-hidden}
+Solution rédigée par Claude (pas de corrigé).
+
 :::
 
 :::: {.complement}
 ::: {.solution}
-Solution rédigée par Claude (pas de corrigé ; les questions 1, 2 et 6 à 8 demandent les résultats numériques de l'exercice précédent, non fournis : seule la méthode est donnée).
+Les questions 1, 2 et 6 à 8 demandent les résultats numériques de l'exercice précédent, non fournis : seule la méthode est donnée.
 
 1. Pour chaque composant, @eq-pertes-commutation-conduction : $P_\text{com} = f(E_{on} + E_{off})$ croît linéairement avec $f$, $P_\text{cond}$ (transistor : $\alpha R_{DS(on)}(T_J) I_S^2$ ; diode : $(1-\alpha)(V_0 I_S + r_d I_S^2)$) n'en dépend pas.
 2. $\eta = \frac{P_s}{P_s + P_T + P_D}$ avec $P_s = \alpha V_E I_S$ (charge du hacheur série) : le rendement baisse quand $f$ augmente.
@@ -220,6 +232,7 @@ Solution rédigée par Claude (pas de corrigé ; les questions 1, 2 et 6 à 8 de
 6. $P(T_J) = P_\text{com} + \alpha I_S^2\,R_{DS(on)}(25\ °\text{C})\,k(T_J)$, avec $k$ le facteur de normalisation de l'annexe 4 : courbe croissante.
 7. Point de fonctionnement : intersection de $P(T_J)$ et de la droite thermique $P = \frac{T_J - T_A}{R_{thJC} + R_{th'CA}}$ ; pour $R_{th'CA}$ grande, la droite est peu pentue et l'intersection peut ne pas exister (emballement thermique : $R_{DS(on)}$ et donc $P$ croissent avec $T_J$).
 8. Résistance du radiateur nécessaire : $R_{th,rad} \leq \frac{T_J - T_A}{P} - R_{thJC} - 0{,}7$ K/W, puis longueur lue sur les courbes $R_{th}$(longueur) des profilés (annexe 5).
+
 :::
 ::::
 

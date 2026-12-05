@@ -23,14 +23,14 @@ sources:
 
 <!-- Étapes 2 à 8 faites le 2026-11-21 (mandat d'Armand, validation déléguée). Rapport : ../analyses/06-modulation-demodulation-numeriques.md.
      Figures : ../figures/06-*.py (matplotlib). Le chapitre 7 du poly (Conclusion, p. 178-180) est intégré en fin de chapitre (@sec-conclusion-cours).
-     Les notes d'Armand (notes/date-inconnue.pdf) ne couvrent pas ce chapitre. -->
+     Les notes de cours (notes/date-inconnue.pdf) ne couvrent pas ce chapitre. -->
 
 ## Introduction {#sec-intro-modulation}
 
 D'après [poly, p. 160] :
 
 - la transmission sur fréquence porteuse amène des degrés de liberté supplémentaires ;
-- ces degrés de liberté proviennent de l'utilisation de la fonction sinusoïdale $e^{j2\pi f_c t}$ (écriture corrigée, bloc `av-exponentielle-porteuse-temps`) ;
+- ces degrés de liberté proviennent de l'utilisation de la fonction sinusoïdale $e^{j2\pi f_c t}$ (écriture corrigée, voir la [correction](#av-exponentielle-porteuse-temps)) ;
 - les symboles émis se différencient, non plus seulement grâce à leur niveau d'amplitude, mais également grâce à leur niveau de phase.
 
 Les symboles deviennent complexes : de $S_k = A_k$ en bande de base, on passe à $S_k = A_k e^{j\phi_k}$ en bande transposée.
@@ -42,13 +42,15 @@ Les symboles deviennent complexes : de $S_k = A_k$ en bande de base, on passe à
 
 **Proposition** : $e^{j2\pi f_c t}$.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-21)]{.content-hidden}.
+
 :::
 
 ::: {#def-modulation-numerique}
 ## Modulation et démodulation numériques
 
 L'opération consistant à associer à une étiquette binaire un symbole $S_k = A_k e^{j\phi_k}$ s'appelle **modulation numérique**. L'opération inverse s'appelle **démodulation numérique** [poly, p. 160].
+
 :::
 
 L'enveloppe complexe du signal émis s'écrit alors [poly, p. 161] (chaîne de la [figure du chapitre 5](05-transmission-frequence-porteuse.qmd#fig-chaine-porteuse))
@@ -59,6 +61,7 @@ $$ {#eq-enveloppe-symboles-complexes}
 
 ::: {.complement}
 $K$ désigne l'ensemble des indices des symboles émis ($K = \mathbb{Z}$ pour une suite infinie, comme dans les autres formules du support). @eq-enveloppe-symboles-complexes est le signal $s_l(t) = \sum_n a_n h(t - n\Ts)$ du chapitre 2 avec des symboles complexes : la modulation numérique du support est l'association bits → symboles du chapitre 2 ([association bits → symboles](02-communication-sans-bruit.qmd#sec-association-bits-symboles)), qui annonçait déjà des symboles complexes en bande transposée ; le signal réellement émis est $s(t) = \mathrm{Re}(s_l(t)\, e^{j2\pi f_c t})$ ([chapitre 5](05-transmission-frequence-porteuse.qmd#eq-signal-passe-bande)).
+
 :::
 
 ### Canal de Nyquist et récepteur optimal {#sec-recepteur-complexe}
@@ -85,14 +88,17 @@ où $z'_n$ représente l'enveloppe complexe du bruit $z(t)$ filtré.
 - Renvois : critère de Nyquist ([chapitre 2](02-communication-sans-bruit.qmd#thm-nyquist-frequentiel)), filtre adapté ([théorème](04-transmission-presence-bruit.qmd#thm-filtre-adapte)), filtres demi-Nyquist ([définition](04-transmission-presence-bruit.qmd#def-filtre-demi-nyquist)). @eq-modele-complexe est le modèle $R_n = g_0 A_n + Z'_n$ du chapitre 4 ([modèle en présence de bruit](04-transmission-presence-bruit.qmd#eq-modele-bruit)) avec des symboles et un bruit complexes.
 - « Bande passante infinie » remplace ici le canal passe-bande de bande $B_c \geq B$ du chapitre 5 ([hypothèses](05-transmission-frequence-porteuse.qmd#sec-hypotheses-porteuse)) : dans les deux cas, le canal laisse passer le signal sans le déformer.
 - Avec le démodulateur I/Q cohérent, $y_l(t) = s_l(t)$ en l'absence de bruit (chapitre 5) : la chaîne se ramène à une chaîne en bande de base complexe, à laquelle s'appliquent les résultats des chapitres 2 et 4.
+
 :::
 
 ::: {.notes-externes}
 Décision au récepteur, vue en 2023 sur l'exemple d'une QPSK ($S_m \in \{e^{j\pi/4}, \dots, e^{j7\pi/4}\}$), démodulateur avec oscillateur $\cos$ (d'où le facteur $\frac{1}{2}$) et filtre global de Nyquist d'autocorrélation $R_g$ [notes-2023, p. 16] : les échantillons sans bruit $r_e[m] = \frac{1}{2} R_g(0)\, S_m$ forment, dans le plan $(\mathrm{Re}(r_e[m]), \mathrm{Im}(r_e[m]))$, les quatre points $\left(\pm\frac{1}{2}R_g(0)\frac{\sqrt{2}}{2}, \pm\frac{1}{2}R_g(0)\frac{\sqrt{2}}{2}\right)$. « Dans ces conditions, on est en mesure d'estimer sans erreur le flux binaire transmis, car on connaît la règle d'association $n_b$ bits → symbole de l'émetteur. » À partir de $r_e[m]$, le démodulateur numérique estime le symbole le plus probable en prenant une décision dite « **du plus proche voisin** » : en présence de bruit, $r_e[m]$ n'est pas strictement égal à la valeur attendue, mais dispersé autour de celle-ci.
+
 :::
 
 ::: {.complement}
 Pour des symboles équiprobables et un bruit gaussien circulaire (même variance sur les voies I et Q, indépendantes), la décision au plus proche voisin minimise la probabilité d'erreur symbole : c'est la généralisation au plan complexe du seuil « au milieu » du chapitre 4 ([seuil optimal](04-transmission-presence-bruit.qmd#sec-seuil-optimal)). Les régions de décision sont délimitées par les médiatrices entre symboles voisins (pour la QPSK : les quadrants).
+
 :::
 
 ## Les différentes modulations numériques {#sec-familles-modulations}
@@ -126,6 +132,7 @@ $$ {#eq-signal-module}
 - @eq-signal-module découle de $s(t) = \mathrm{Re}(s_l(t)\, e^{j2\pi f_c t})$ et de @eq-enveloppe-symboles-complexes pour un filtre $h(t)$ **réel** (calcul du chapitre 5, [notes externes et complément](05-transmission-frequence-porteuse.qmd#sec-definition-enveloppe-complexe)).
 - L'indépendance de $A_n$ et $\phi_n$ n'est pas générale (d'où le « généralement » du support) : dans une 16-QAM, par exemple, les points de module minimal ont des phases $\pm\frac{\pi}{4}, \pm\frac{3\pi}{4}$ seulement, alors que d'autres phases apparaissent pour les autres modules.
 - L'étiquetage de Gray (deux symboles voisins diffèrent d'un seul bit) donne $P_b \simeq P_s / \log_2 M$ à fort RSB ([chapitre 4](04-transmission-presence-bruit.qmd#sec-pb-mpam)).
+
 :::
 
 ![Constellations et étiquetages des modulations du cours : 4-ASK, BPSK, QPSK ($\phi_{ini} = \pi/4$), 8-PSK, 8-APK, 4-QAM, 16-QAM, et fréquences de la 4-FSK. D'après le support [poly, p. 166 à 170], redessinée ; 8-APK : rayons non donnés par le support, choisis égaux à 1 et 2.](../figures/06-constellations.svg){#fig-constellations}
@@ -136,6 +143,7 @@ La constellation de la M-ASK est portée par l'axe réel (voie I) : pour $M = 4$
 
 ::: {.complement}
 La M-ASK sur porteuse est la M-PAM du chapitre 2 placée sur la voie I ($q(t) = 0$) : $S_n = A_n e^{j\phi_n}$ avec $A_n = |S_n|$ et $\phi_n \in \{0, \pi\}$ selon le signe. L'étiquetage de la figure est celui de la 4-PAM du chapitre 2 ([exemple de Gray](02-communication-sans-bruit.qmd#exm-4pam-gray)).
+
 :::
 
 ### Modulation M-PSK {#sec-mpsk}
@@ -152,6 +160,7 @@ où $\phi_{ini}$ est une phase initiale. La @fig-constellations montre la BPSK, 
 
 ::: {.complement}
 Les $M$ symboles sont régulièrement répartis sur le cercle unité. L'étiquetage de Gray de la 8-PSK se lit en tournant : $111, 110, 010, 011, 001, 000, 100, 101$ (d'un point au suivant, un seul bit change, y compris entre $101$ et $111$). Tous les symboles ont la même énergie : l'enveloppe du signal émis est constante pour une mise en forme rectangulaire, ce qui facilite l'amplification. La distance entre symboles voisins, $2\sin(\pi/M)$, diminue quand $M$ augmente.
+
 :::
 
 ### Modulation M-APK {#sec-mapk}
@@ -182,6 +191,7 @@ Le support donne la 4-QAM ($1 + j \to 00$, $-1 + j \to 01$, $-1 - j \to 11$, $1 
 ::: {.complement}
 - **Lecture de l'étiquetage 16-QAM** : les deux premiers bits ne dépendent que de la partie réelle ($-3, -1, 1, 3 \to 00, 01, 11, 10$), les deux derniers que de la partie imaginaire ($3, 1, -1, -3 \to 00, 01, 11, 10$). Une M-QAM carrée est ainsi formée de **deux $\sqrt{M}$-ASK indépendantes**, l'une sur la voie I, l'autre sur la voie Q, chacune avec un étiquetage de Gray.
 - La 4-QAM et la QPSK avec $\phi_{ini} = \frac{\pi}{4}$ ont la **même constellation** (à un facteur $\sqrt{2}$ près sur l'amplitude) ; le support leur donne deux étiquetages de Gray différents (p. 167 et p. 169), ce qui ne change pas les performances.
+
 :::
 
 ### Modulation M-FSK {#sec-mfsk}
@@ -203,13 +213,14 @@ Pour la 4-FSK, les fréquences $-\frac{3\Delta f}{2}, -\frac{\Delta f}{2}, \frac
 
 ::: {.complement}
 Ici la phase $\phi_n$ dépend du temps : l'information n'est plus portée par un point fixe du plan complexe mais par la fréquence instantanée $f_c + f_n$. Les $M$ fréquences sont régulièrement espacées de $\Delta f$ et symétriques autour de $f_c$. Contrairement aux autres modulations, la bande occupée croît avec $M$ (environ $M\Delta f$). Le support ne précise pas la valeur de $\Delta f$ ; les performances de la @sec-performances-modulations supposent usuellement des fréquences **orthogonales** sur la durée $\Ts$ (en démodulation cohérente, $\Delta f$ multiple de $\frac{1}{2\Ts}$).
+
 :::
 
 ## Performances des modulations numériques {#sec-performances-modulations}
 
 ### Probabilité d'erreur binaire en fonction de $E_b/N_0$ {#sec-pb-modulations}
 
-Les détails des différents calculs de $P_b$ sont disponibles dans le chapitre 4 du livre *Digital communications* de John G. Proakis [poly, p. 172]. Le support donne les trois expressions suivantes ; les deux dernières sont des approximations ou sont corrigées (blocs `av-pb-mpsk-approximation` et `av-pb-mfsk`).
+Les détails des différents calculs de $P_b$ sont disponibles dans le chapitre 4 du livre *Digital communications* de John G. Proakis [poly, p. 172]. Le support donne les trois expressions suivantes ; les deux dernières sont des approximations ou sont corrigées (voir les corrections [1](#av-pb-mpsk-approximation) et [2](#av-pb-mfsk)).
 
 - **M-ASK** :
 $$
@@ -231,6 +242,7 @@ $$ {#eq-pb-mfsk}
 
 ::: {.complement}
 @eq-pb-mask est exactement le résultat du chapitre 4 pour la $M$-PAM ([$P_{b,\min}$ de la $M$-PAM](04-transmission-presence-bruit.qmd#eq-pb-min-mpam)), ce qui confirme l'équivalence M-ASK ⇔ M-PAM ; elle suppose le filtre adapté, des symboles équiprobables et l'étiquetage de Gray (approximation $P_b \simeq P_s/\log_2 M$).
+
 :::
 
 ::: {.a-verifier .tranche #av-pb-mpsk-approximation}
@@ -240,7 +252,8 @@ $$ {#eq-pb-mfsk}
 
 **Proposition** : $P_s \simeq 2Q\left(\sqrt{2\log_2(M)\sin^2(\pi/M)\, E_b/N_0}\right)$ pour $M \geq 4$, et $P_b \simeq P_s/\log_2 M$ avec un étiquetage de Gray ; $P_b = Q(\sqrt{2E_b/N_0})$ pour la BPSK et la QPSK (@eq-pb-mpsk).
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-21)]{.content-hidden}.
+
 :::
 
 ::: {.a-verifier .tranche #av-pb-mfsk}
@@ -250,7 +263,8 @@ $$ {#eq-pb-mfsk}
 
 **Proposition** : $P_b = Q\left(\sqrt{E_b/N_0}\right)$ pour la 2-FSK cohérente à fréquences orthogonales (@eq-pb-mfsk), et $P_b \leq \frac{M}{2}\, Q\left(\sqrt{\log_2(M)\, E_b/N_0}\right)$ pour la M-FSK ; l'expression du support, $2Q(\sqrt{E_b/N_0})$, n'est qu'une borne supérieure (lâche) pour $M = 2$.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-21)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
@@ -261,6 +275,7 @@ P_b \simeq \frac{4}{\log_2 M}\left(1 - \frac{1}{\sqrt{M}}\right) Q\!\left(\sqrt{
 $$
 
 Elle découle de la décomposition en deux $\sqrt{M}$-ASK indépendantes (@sec-mqam). Cas particuliers : 4-QAM, $P_b = Q(\sqrt{2E_b/N_0})$ (comme la QPSK, même constellation) ; 16-QAM, $P_b \simeq \frac{3}{4} Q\left(\sqrt{\frac{4}{5} \frac{E_b}{N_0}}\right)$, la même expression que la 4-ASK.
+
 :::
 
 ![Probabilité d'erreur binaire des M-PSK en fonction de $E_b/N_0$ (dB). D'après le support [poly, p. 174], redessinée : courbes recalculées ($P_b = Q(\sqrt{2E_b/N_0})$ pour la BPSK et la QPSK, confondues ; approximation @eq-pb-mpsk avec Gray pour $M \geq 8$).](../figures/06-pb-mpsk.svg){#fig-pb-mpsk}
@@ -275,6 +290,7 @@ Elle découle de la décomposition en deux $\sqrt{M}$-ASK indépendantes (@sec-m
 - à $M$ fixé, l'ASK est la moins bonne : pour $M = 4$, il faut environ 4 dB de plus que la 4-PSK pour $P_b = 10^{-8}$ (environ 15,9 dB contre 12 dB) ;
 - la BPSK et la QPSK ont la même $P_b$ en fonction de $E_b/N_0$, alors que la QPSK transmet deux fois plus de bits par symbole : c'est la QPSK qui est utilisée en pratique ;
 - au-delà de $M = 4$, la PSK se dégrade vite (environ 3,5 dB de plus pour la 8-PSK que pour la QPSK, puis environ 4 à 5 dB par doublement de $M$) ; les QAM se dégradent moins (la 16-QAM est à la hauteur de la 4-ASK, et nettement meilleure que la 16-PSK) : c'est le « meilleur compromis » des APK annoncé p. 168.
+
 :::
 
 ### Efficacité spectrale {#sec-efficacite-spectrale-modulations}
@@ -287,6 +303,7 @@ L'efficacité spectrale $\eta = \frac{D_b}{B}$ a été définie au chapitre 2 ([
 - **Points des modulations** : $\eta = \log_2 M$ (1 pour la BPSK, 2 pour la 4-QAM, 3 pour la 8-PSK, 4 pour la 16-QAM, 6 pour la 64-QAM). C'est la borne en bande transposée du chapitre 2 ($\eta \leq \log_2 M$, bande minimale $B = 1/\Ts$ autour de la porteuse) : les points supposent un filtre de Nyquist de bande minimale. Les $E_b/N_0$ recalculés pour $P_b = 10^{-3}$ (6,8 ; 6,8 ; 10,0 ; 10,5 ; 14,8 dB) coïncident avec la figure du support.
 - **Capacité de Shannon** (canal à bruit blanc gaussien, non démontrée dans le cours) : une transmission sans erreur à l'efficacité $\eta$ est possible si et seulement si $\frac{E_b}{N_0} \geq \frac{2^\eta - 1}{\eta}$ ; quand $\eta \to 0$, la borne tend vers $\ln 2$, soit $-1{,}6$ dB. La région atteignable est située sous la courbe (à droite).
 - **Lecture** : augmenter $M$ augmente l'efficacité spectrale mais demande plus d'énergie par bit ; la QAM s'approche mieux de la capacité que la PSK à efficacité voisine (16-QAM, $\eta = 4$ à 10,5 dB, contre 8-PSK, $\eta = 3$ à 10 dB). L'écart restant à la capacité est ce que le codage de canal (hors programme) permet de réduire.
+
 :::
 
 ## Conclusion du cours {#sec-conclusion-cours}
@@ -305,13 +322,19 @@ Lors de la conception d'un système de communications numériques, trouver le **
 
 ::: {.complement}
 Ces objectifs sont contradictoires, et les chapitres précédents en donnent les arbitrages : à $E_b/N_0$ fixé, augmenter $M$ améliore $\eta$ mais dégrade $P_b$ (@sec-performances-modulations) ; réduire la bande impose des filtres de Nyquist à faible facteur de retombée, plus longs donc plus complexes (chapitre 2) ; le filtre adapté maximise le RSB pour une puissance donnée (chapitre 4). « Puissance émise $E_b$ » : $E_b = P\,\Tb$ est l'énergie par bit ; à débit fixé, la minimiser revient à minimiser la puissance $P$.
+
 :::
 
 ## Exercices, annales et TP {#sec-annales-modulations}
 
 - [Partiel 2019-2020, exercice 2](../annales/2019-2020-partiel.qmd#sec-ann1920-ex2) : décodage d'un SMS transmis en 16-QAM ;
 - [partiel 2018-2019, exercice](../annales/2018-2019-partiel.qmd#sec-ann1819-ex) : réception d'une QPSK bruitée ;
-- TP 1 (modulateur et démodulateur M-PSK en Matlab, étiquetages naturel et de Gray) : énoncé disponible dans les sources, pas encore traité dans Bristol.
+- TP 1 (modulateur et démodulateur M-PSK en Matlab, étiquetages naturel et de Gray) : pas encore de page sur le site.
+
+::: {.content-hidden}
+TP 1 : énoncé disponible dans les sources, pas encore traité dans Bristol.
+
+:::
 
 ## À retenir {#sec-retenir-modulations}
 

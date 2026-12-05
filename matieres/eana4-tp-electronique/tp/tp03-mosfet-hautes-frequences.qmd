@@ -22,10 +22,16 @@ sources:
 
 {{< include /_macros.qmd >}}
 
+::: {.content-hidden}
+Mode d'emploi d'origine : « réponses et valeurs théoriques de Claude (*Complément*, recalculées) ». Le compte rendu de 2023 [cr-2023-tp3] n'est pas repris ici.
+
+:::
+
 ::: {.complement}
-**Mode d'emploi.** Énoncé résumé (texte normal), réponses et valeurs théoriques de Claude (*Complément*, recalculées), mesures d'Armand et remarques du correcteur (*Notes de cours*, [cr-armand] : p. 2-4 étude théorique, p. 1 et 5-8 mesures). Le compte rendu de 2023 [cr-2023-tp3] n'est pas repris ici.
+**Mode d'emploi.** Énoncé résumé (texte normal), réponses et valeurs théoriques (*Complément*), mesures en séance et remarques du correcteur (*Notes de cours*, [cr-armand] : p. 2-4 étude théorique, p. 1 et 5-8 mesures).
 
 C'est le TP où l'**effet Miller** se mesure directement : à relier au [plateau de Miller du TP 1](tp01-commutation-diode-mosfet.qmd#sec-tp1-driver).
+
 :::
 
 **Montage** [poly, p. 32] : MOSFET de puissance IRLIB4343 (M1) en source commune ; $R_D = 470\ \Omega$, $R_S = 100\ \Omega$ découplée par $C_S = 1000\ \mathrm{\mu F}$, $R_G = 1\ \mathrm{k\Omega}$ en série avec la grille ; polarisation de grille par le GBF1 en mode DC ($V_{e0}$) plus le signal. Deuxième partie : un second IRLIB4343 (M2, grille commune, polarisé par $V_{CC2}$) inséré entre les points A et B (cascode). Modèle en régime saturé : $g_m v_{gs}$, $r_{ds}$ (négligée) et les capacités $C_{gs}$, $C_{gd}$, $C_{ds}$, avec $C_{iss} = C_{gs} + C_{gd}$, $C_{rss} = C_{gd}$, $C_{oss} = C_{gd} + C_{ds}$ [poly, p. 31].
@@ -35,7 +41,8 @@ C'est le TP où l'**effet Miller** se mesure directement : à relier au [plateau
 ### Capacités à $V_{DS} = 5$ V {#sec-tp3-capacites}
 
 ::: {.notes}
-Lecture d'Armand sur la figure 5 de la datasheet [cr-armand, p. 2] : $C_{iss} = 900$ pF, $C_{oss} = 400$ pF, $C_{rss} = 150$ pF, d'où $C_{gd} = 150$ pF, $C_{gs} = 750$ pF, $C_{ds} = 250$ pF.
+Lecture sur la figure 5 de la datasheet [cr-armand, p. 2] : $C_{iss} = 900$ pF, $C_{oss} = 400$ pF, $C_{rss} = 150$ pF, d'où $C_{gd} = 150$ pF, $C_{gs} = 750$ pF, $C_{ds} = 250$ pF.
+
 :::
 
 ### Basses fréquences : passe-haut dû à $C_S$ {#sec-tp3-bf}
@@ -50,10 +57,12 @@ $$A_V = \frac{-g_m R_D}{1 + g_m Z_S} = -\frac{g_m R_D}{1 + g_m R_S}\cdot\frac{1 
 - Très basse fréquence : $A_V \to -g_m R_D/(1 + g_m R_S) = -4{,}3$ (contre-réaction par $R_S$) ;
 - dans la bande : $A_{VM} = -g_m R_D = -47$ (33,4 dB) ;
 - $F_1 = 1{,}6$ Hz (zéro), $F_{CB} = F_2 = \dfrac{1 + g_m R_S}{2\pi R_S C_S} = 17{,}5$ Hz (pôle, coupure à −3 dB).
+
 :::
 
 ::: {.notes}
 Remarque du correcteur sur l'expression de $A_V$ en BF [cr-armand, p. 2] : **à développer et à mettre sous forme canonique**.
+
 :::
 
 ::: {.a-verifier #av-tp3-fcb}
@@ -62,6 +71,7 @@ Remarque du correcteur sur l'expression de $A_V$ en BF [cr-armand, p. 2] : **à 
 **Problème** : l'application numérique donne $11/(0{,}628) = 17{,}5$ Hz.
 
 **Proposition** : $F_{CB} = 17{,}5$ Hz (la mesure, 14 Hz, reste du même ordre ; $g_m$ mesuré à 104 mS donne 18 Hz).
+
 :::
 
 ### Hautes fréquences : effet Miller {#sec-tp3-hf}
@@ -76,6 +86,7 @@ $$C_{eq,e} = C_{gs} + C_{gd}(1 + g_m R_D), \qquad C_{eq,s} = C_{ds} + C_{gd}\Big
 $$A_V = \frac{A_{VM}}{\big(1 + jR_G C_{eq,e}\,\omega\big)\big(1 + jR_D C_{eq,s}\,\omega\big)} .$$ {#eq-tp3-hf}
 
 AN : $C_{eq,e} = 750 + 150 \times 48 = 7{,}95$ nF → $F_{CH1} = 1/(2\pi R_G C_{eq,e}) = 20$ kHz ; $C_{eq,s} = 403$ pF → $F_{CH2} = 1/(2\pi R_D C_{eq,s}) = 840$ kHz. $F_{CH1} \ll F_{CH2}$ : **$F_{CH} \approx F_{CH1} = 20$ kHz**, fixé par la capacité de Miller vue de la grille. Bande théorique : 17,5 Hz – 20 kHz, plateau à 33,4 dB, pentes de ±20 dB/décade (@fig-tp3-bode).
+
 :::
 
 ### Cascode {#sec-tp3-cascode-theorie}
@@ -88,13 +99,15 @@ M1 est chargé par l'impédance d'entrée de M2 en grille commune, $1/g_m$ : $A_
 $$F_{CH} = \frac{1}{2\pi R_G (C_{gs} + 2C_{gd})} \approx 152\ \mathrm{kHz},$$
 
 **7,6 fois plus** qu'en source commune, à gain égal.
+
 :::
 
 ::: {.notes}
-Étude théorique d'Armand [cr-armand, p. 2-4] : mêmes résultats ($A_{VM} = -47$, $C_{eq,e} = 7{,}95$ nF, $F_{CH1} = 20$ kHz, $F_{CH2} = 840$ kHz ; cascode : $A_{VM1} = -1$, $A_{VM2} = 47$, $C_{eq} = 1{,}05$ nF, $F_{CH} = 151{,}6$ kHz).
+Étude théorique du compte rendu [cr-armand, p. 2-4] : mêmes résultats ($A_{VM} = -47$, $C_{eq,e} = 7{,}95$ nF, $F_{CH1} = 20$ kHz, $F_{CH2} = 840$ kHz ; cascode : $A_{VM1} = -1$, $A_{VM2} = 47$, $C_{eq} = 1{,}05$ nF, $F_{CH} = 151{,}6$ kHz).
+
 :::
 
-![Diagramme de Bode théorique (préparation : $g_m = 100$ mS, capacités de la datasheet) de l'amplificateur source commune et du cascode, avec les fréquences à −3 dB et les gains mesurés par Armand. Calculé par Claude (Complément) ; mesures d'après [cr-armand, p. 5-8].](../figures/tp03-bode-source-commune.svg){#fig-tp3-bode}
+![Diagramme de Bode théorique (préparation : $g_m = 100$ mS, capacités de la datasheet) de l'amplificateur source commune et du cascode, avec les fréquences à −3 dB et les gains mesurés en séance. Calcul complémentaire ; mesures d'après [cr-armand, p. 5-8].](../figures/tp03-bode-source-commune.svg){#fig-tp3-bode}
 
 ## II. Mesures sur la source commune {#sec-tp3-mesures}
 
@@ -103,7 +116,8 @@ $$F_{CH} = \frac{1}{2\pi R_G (C_{gs} + 2C_{gd})} \approx 152\ \mathrm{kHz},$$
 Énoncé [poly, p. 35] : $I_{D0} = 10$ mA, $V_{DS0} = 5$ V ; régler $V_{cc}$ puis $V_{e0}$ ; augmenter brièvement $V_{cc}$ de 5 V et estimer $r_{ds} = \Delta V_{DS}/\Delta I_D$.
 
 ::: {.notes}
-**Mesures d'Armand** [cr-armand, p. 1] : $V_{cc} = R_D I_{D0} + V_{DS0} + R_S I_{D0} = 10{,}7$ V ; $V_{e0} = 2{,}974$ V. Avec $V_{cc}$ + 5 V : $V_{DS} = 9{,}95$ V, courant presque inchangé, d'où $r_{ds} \approx 232\ \mathrm{k\Omega} \gg R_D$ : négligeable.
+**Mesures en séance** [cr-armand, p. 1] : $V_{cc} = R_D I_{D0} + V_{DS0} + R_S I_{D0} = 10{,}7$ V ; $V_{e0} = 2{,}974$ V. Avec $V_{cc}$ + 5 V : $V_{DS} = 9{,}95$ V, courant presque inchangé, d'où $r_{ds} \approx 232\ \mathrm{k\Omega} \gg R_D$ : négligeable.
+
 :::
 
 ### 2) Amplification et bande passante {#sec-tp3-gain}
@@ -111,9 +125,10 @@ $$F_{CH} = \frac{1}{2\pi R_G (C_{gs} + 2C_{gd})} \approx 152\ \mathrm{kHz},$$
 Énoncé [poly, p. 35] : sonde ×10 calibrée pour toute tension autre que celle du GBF ; mesurer $A_V$ quand $\varphi(v_S/v_E) = -180°$, en déduire $g_m$ ; mesurer la bande à −3 dB, montrer qu'elle est limitée par deux filtres du 1^er^ ordre ; comparer à la théorie.
 
 ::: {.notes}
-**Mesures d'Armand** [cr-armand, p. 1 et 5] : $v_E = 75$ mV, $v_S = 3{,}68$ V en opposition de phase : $A_V = -49$ ; $g_m = |A_V|/R_D = 104$ mS. Bande : $v_S/\sqrt2 = 2{,}60$ V atteint à $F_{CH} = 11{,}2$ kHz et $F_{CB} = 14$ Hz.
+**Mesures en séance** [cr-armand, p. 1 et 5] : $v_E = 75$ mV, $v_S = 3{,}68$ V en opposition de phase : $A_V = -49$ ; $g_m = |A_V|/R_D = 104$ mS. Bande : $v_S/\sqrt2 = 2{,}60$ V atteint à $F_{CH} = 11{,}2$ kHz et $F_{CB} = 14$ Hz.
 
 Remarques du correcteur : **justifier le choix de l'amplitude** du GBF (65 mV crête à crête) ; pour l'écart avec la théorie (20 kHz prévus), **expliquer les causes possibles** ($C_{gd}$, gain $A$ différents…).
+
 :::
 
 ::: {.complement}
@@ -126,6 +141,7 @@ Remarques du correcteur : **justifier le choix de l'amplitude** du GBF (65 mV cr
 - résistance de source réelle : $R_G$ + 50 Ω du GBF ; capacités de la sonde et du câblage en parallèle sur la grille.
 
 Avec les capacités mesurées, $F_{CH} = 1/(2\pi \times 1\ \mathrm{k\Omega} \times 14{,}1\ \mathrm{nF}) = 11{,}3$ kHz : accord parfait.
+
 :::
 
 ### 3) Impédance d'entrée : mesure de $C_{gs}$ et $C_{gd}$ {#sec-tp3-cgs-cgd}
@@ -139,10 +155,12 @@ Avec les capacités mesurées, $F_{CH} = 1/(2\pi \times 1\ \mathrm{k\Omega} \tim
 - drain court-circuité en dynamique (1 µF entre D et S, $v_S = 0$, plus d'effet Miller) : $C = C_{gs} + C_{gd} = C_{iss}$.
 
 D'où $C_{gd} = \dfrac{C_{eq} - C_{iss}}{|A_V|}$ et $C_{gs} = C_{iss} - C_{gd}$.
+
 :::
 
 ::: {.notes}
-**Mesures d'Armand** [cr-armand, p. 6-7] : coupure de l'entrée à 11,3 kHz (= $F_{CH}$ : c'est bien l'effet Miller qui limite la bande) → $C_{eq} = 14{,}1$ nF. Drain court-circuité : 191 kHz → $C_{iss} = 830$ pF (900 pF lus sur la datasheet). Résolution avec $|A_V| = 49$ : $C_{gd} = 271{,}5$ pF, $C_{gs} = 558{,}5$ pF.
+**Mesures en séance** [cr-armand, p. 6-7] : coupure de l'entrée à 11,3 kHz (= $F_{CH}$ : c'est bien l'effet Miller qui limite la bande) → $C_{eq} = 14{,}1$ nF. Drain court-circuité : 191 kHz → $C_{iss} = 830$ pF (900 pF lus sur la datasheet). Résolution avec $|A_V| = 49$ : $C_{gd} = 271{,}5$ pF, $C_{gs} = 558{,}5$ pF.
+
 :::
 
 ### 4) Impédance de sortie : mesure de $C_{oss}$ (subsidiaire) {#sec-tp3-coss}
@@ -155,10 +173,12 @@ Vu du drain, en dynamique : $Y_s = \dfrac{1}{R_D} + \dfrac{1}{r_{ds}} + jC_{oss}
 $$C_{oss} = \frac{1}{\omega}\sqrt{|Y_s|^2 - \frac{1}{R_D^2}} \quad (r_{ds} \text{ négligée}).$$
 
 À 1 MHz, $1/R_D = 2{,}1$ mS est **du même ordre** que $C_{oss}\omega$ (2,5 mS pour 400 pF) : on ne peut pas négliger $R_D$. $C_{ds} = C_{oss} - C_{gd}$.
+
 :::
 
 ::: {.notes}
-**Mesures d'Armand** [cr-armand, p. 8] : $v_S = 400$ mV pour $e_g = 1$ V ; modèle d'un diviseur $R$–$C_{oss}$ : $C_{oss} = 397$ pF, d'où $C_{ds} = 397 - 271{,}5 = 125{,}5$ pF.
+**Mesures en séance** [cr-armand, p. 8] : $v_S = 400$ mV pour $e_g = 1$ V ; modèle d'un diviseur $R$–$C_{oss}$ : $C_{oss} = 397$ pF, d'où $C_{ds} = 397 - 271{,}5 = 125{,}5$ pF.
+
 :::
 
 ::: {.a-verifier #av-tp3-coss}
@@ -167,6 +187,7 @@ $$C_{oss} = \frac{1}{\omega}\sqrt{|Y_s|^2 - \frac{1}{R_D^2}} \quad (r_{ds} \text
 **Problème** : ce modèle néglige $R_D$ en parallèle sur le drain ; à 1 MHz, $1/R_D$ est du même ordre que $C_{oss}\omega$, et le résultat dépend aussi du facteur de sonde retenu pour $v_S$ (400 mV lus).
 
 **Proposition** : refaire le calcul avec $C_{oss} = \frac{1}{\omega}\sqrt{|Y_s|^2 - 1/R_D^2}$ et la tension réelle au drain (sonde ×10 prise en compte).
+
 :::
 
 ## III. Cascode {#sec-tp3-cascode}
@@ -174,11 +195,13 @@ $$C_{oss} = \frac{1}{\omega}\sqrt{|Y_s|^2 - \frac{1}{R_D^2}} \quad (r_{ds} \text
 Énoncé [poly, p. 36] : M2 entre A et B, même point de repos pour les deux transistors ($I_D = 10$ mA, $V_{DS} = 5$ V) : $V_{cc} = 15{,}7$ V, $V_{CC2}$ réglée pour $V_{DS1} = V_{DS2} = 5$ V ; sortie sur le drain de M2. Mesurer $A_V$ et la bande passante, comparer à la théorie.
 
 ::: {.notes}
-**Mesures d'Armand** [cr-armand, p. 7-8] : $V_{CC2} = 7{,}8$ V ; $v_S = 3{,}8$ V, $v_E = 71$ mV : $A_V = -53{,}5$ (même gain qu'en source commune) ; bande passante $[14\ \mathrm{Hz}\,;\ 165\ \mathrm{kHz}]$, beaucoup plus large. Remarque du correcteur : **faire un schéma du montage**.
+**Mesures en séance** [cr-armand, p. 7-8] : $V_{CC2} = 7{,}8$ V ; $v_S = 3{,}8$ V, $v_E = 71$ mV : $A_V = -53{,}5$ (même gain qu'en source commune) ; bande passante $[14\ \mathrm{Hz}\,;\ 165\ \mathrm{kHz}]$, beaucoup plus large. Remarque du correcteur : **faire un schéma du montage**.
+
 :::
 
 ::: {.complement}
 Accord avec la théorie : 165 kHz mesurés contre 152 kHz prévus (avec les capacités mesurées, $C_{gs} + 2C_{gd} = 1{,}1$ nF donne 145 kHz). Le cascode multiplie la bande par ≈ 15 à gain égal ($11{,}2 \to 165$ kHz) : M1, chargé par $1/g_m$, n'amplifie plus en tension et $C_{gd}$ n'est plus multipliée que par 2.
+
 :::
 
 ## À retenir {#sec-retenir-tp3}

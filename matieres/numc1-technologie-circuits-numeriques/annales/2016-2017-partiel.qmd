@@ -16,13 +16,16 @@ sources:
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+::: {.content-hidden}
 Aucun corrigé n'est disponible : **toutes les solutions de cette page sont rédigées par Claude**. À relire avec un œil critique ; signaler toute erreur.
 
 **Énoncé.** Images découpées dans la photocopie du sujet [sujet-2016]. Des annotations manuscrites d'un étudiant ont été effacées de la figure 2 : les lettres « P » et « N » écrites dans la marge du schéma et quatre traits de stylo qui barraient les PMOS A, B, D et le NMOS C. Les pointes de flèche de ces transistors peuvent en garder une légère trace.
 
 **Correspondances.** La partie 1 reprend la question 3 du TD « Les mémoires numériques non volatiles » (`td/tcin-td01-propagation-cmos-eeprom.pdf`, matrice NAND de 4 mots de 3 bits) avec 8 mots de 4 bits. La partie 2 utilise le modèle d'Elmore du support [techno, p. 8] ; la même démarche sert dans les partiels [2017-2018](2017-2018-partiel.qmd) et [2019-2020](2019-2020-partiel.qmd).
+
 :::
+
+La partie 1 reprend la question 3 du TD « Les mémoires numériques non volatiles » ([chapitre 2](../cours/02-memoires.qmd#exr-td-eeprom-matrice), matrice NAND de 4 mots de 3 bits) avec 8 mots de 4 bits. La partie 2 utilise le [modèle d'Elmore](../cours/01-technologies-familles-logiques.qmd#def-elmore), comme les partiels [2017-2018](2017-2018-partiel.qmd) et [2019-2020](2019-2020-partiel.qmd).
 
 ![](sujets/2016-2017-partiel-intro.png){fig-alt="Titre : Technologie des circuits intégrés numériques. Conseil : prenez le temps de lire toutes les informations contenues dans le texte et les questions."}
 
@@ -69,6 +72,7 @@ Aucun corrigé n'est disponible : **toutes les solutions de cette page sont réd
 **Vérification** sur l'adresse 3 ($A_2A_1A_0 = 011$) : seule la ligne $\overline{W_3}$ est à 0. Colonne $B_3$ : cellule 3 programmée, la chaîne conduit, $B_3 = 0$ ; colonnes $B_2$ et $B_1$ : cellule 3 bloquée, $B_2 = B_1 = 1$ ; colonne $B_0$ : fil, $B_0 = 0$. On lit $0110$, conforme à la table.
 
 Remarques : la charge de rappel est en pratique un PMOS (ou un circuit de précharge suivi d'un amplificateur de lecture) ; les mémoires flash réelles ajoutent un transistor de sélection en haut et en bas de chaque chaîne. Avec la convention inverse (cellule programmée bloquée), il faudrait dessiner les transistors là où le bit vaut 0.
+
 :::
 ::::
 
@@ -80,6 +84,11 @@ Remarques : la charge de rappel est en pratique un PMOS (ou un circuit de préch
 
 ![](sujets/2016-2017-partiel-ex2-q1.png){fig-alt="Question 1 : quelle est la fonction logique réalisée par cette porte ?"}
 
+::: {.content-hidden}
+Table vérifiée par simulation au niveau interrupteur sur les 16 combinaisons.
+
+:::
+
 :::: {.complement}
 ::: {.solution}
 **Réseau NMOS** (il tire $S$ à 0) : deux branches en parallèle, $B$ puis $A$ et $C$ puis $A$, en série avec $D$ :
@@ -88,7 +97,8 @@ $$f_N = (A B + A C)\, D = A\,D\,(B + C).$$
 $$f_P = \bar A + \bar B\,\bar C + \bar D = \overline{A\,D\,(B + C)} = \overline{f_N}.$$
 Les deux réseaux sont bien duaux (jamais passants ensemble, jamais bloqués ensemble). D'où
 $$\boxed{S = \overline{A\,D\,(B + C)} = \overline{A B D + A C D}}$$
-$S = 0$ pour les trois combinaisons $ABCD = 1101$, $1011$, $1111$ ; $S = 1$ pour les 13 autres (table vérifiée par simulation au niveau interrupteur sur les 16 combinaisons).
+$S = 0$ pour les trois combinaisons $ABCD = 1101$, $1011$, $1111$ ; $S = 1$ pour les 13 autres.
+
 :::
 ::::
 
@@ -104,6 +114,7 @@ $S = 0$ pour les trois combinaisons $ABCD = 1101$, $1011$, $1111$ ; $S = 1$ pour
 - Réseau PMOS : la branche $B$-$C$ (deux PMOS en série de taille 4) vaut $2 \times \frac{2R}{4} = R$, cohérent ; mais $A$ et $D$, **seuls** dans leur branche, sont aussi de taille 4, soit $\frac{R}{2}$. Une taille 2 suffit ($\frac{2R}{2} = R$).
 
 Les PMOS $A$ et $D$ sont donc **surdimensionnés** : ils doublent leur capacité de grille (charge pour les portes qui pilotent $A$ et $D$) et leur capacité de diffusion sur la sortie $S$, pour n'accélérer que les montées où ils conduisent seuls.
+
 :::
 ::::
 
@@ -125,6 +136,7 @@ Les PMOS $A$ et $D$ sont donc **surdimensionnés** : ils doublent leur capacité
 | Nœuds internes NMOS | $n_1 = n_2 = 6C$, $n_3 = 9C$ | $m_1 = 9C$, $m_2 = 6C$ |
 
 Justification : même résistance au pire dans les deux sens, un transistor de moins, moins de capacité sur la sortie et sur les nœuds internes, et des entrées $A$ et $D$ deux fois moins chargées pour les portes qui les commandent. L'ordre $B \parallel C$ côté sortie et $D$ côté masse reprend celui de la version 1, pour que la comparaison de la question 5 ne porte que sur les deux modifications.
+
 :::
 ::::
 
@@ -172,6 +184,7 @@ $$t_{pHL,3} = 28RC + 8RC + 6C \cdot \frac{2R}{3} + 6C \cdot \frac{R}{3} + 9C \cd
 C'est le cas le plus lent : la commutation précédente a laissé chargés tous les nœuds internes du réseau NMOS. Les trois valeurs ont été recalculées par un programme (réseau d'interrupteurs, résistances de transfert du réseau RC).
 
 Si l'on applique Elmore « au pire », en supposant tous les nœuds du chemin chargés, on trouve $45\,RC$, $20\,RC$ et $45\,RC$.
+
 :::
 ::::
 
@@ -204,5 +217,6 @@ $$t_{pHL,3} = 24RC + 8RC + 9C \cdot \frac{2R}{3} + 6C \cdot \frac{R}{3} = \boxed
 - La version 2 a en plus un transistor de moins, des entrées $A$ et $D$ deux fois moins chargées (ce qui accélère aussi les portes qui les pilotent) et moins de capacité commutée, donc une consommation dynamique $\alpha C V_{DD}^2 F$ plus faible.
 
 Le temps de propagation d'une porte complexe dépend de la commutation et de l'**histoire** des nœuds internes ; un bon dimensionnement vise une résistance égale au pire cas sur tous les chemins, avec le moins de capacité possible, plutôt que des transistors surdimensionnés au hasard.
+
 :::
 ::::

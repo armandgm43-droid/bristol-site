@@ -7,8 +7,14 @@ date-modified: 2026-11-21
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+::: {.content-hidden}
 **Fiche de synthèse rédigée par Claude** pour le partiel d'AUTO1 (partie temps continu, § 1 à 6 de la note de cours). Aucun chapitre AUTO1 n'est encore rédigé dans Bristol : le texte sans marquage **résume directement le support officiel** `cours-v03` (note de cours de P. Melchior, version 03) et les TD, avec la page du PDF entre crochets. Les blocs *Complément* contiennent ce qui **n'est pas dans le support** (rappels classiques, astuces, vérifications). Toutes les valeurs numériques des exemples ont été **recalculées**.
+
+:::
+
+::: {.complement}
+Fiche de synthèse pour le partiel d'AUTO1 (partie temps continu, § 1 à 6 de la note de cours).
+
 :::
 
 Notations du cours : procédé $G(p)$, régulateur $C(p)$, boucle ouverte $\beta(p) = C(p)\,G(p)$, boucle fermée $H(p) = \dfrac{\beta(p)}{1 + \beta(p)}$, consigne $e$, erreur $\varepsilon = e - s$, commande $u$, perturbations de commande $p_u$ (entrée du procédé) et de sortie $p_s$ [cours-v03, p. 14].
@@ -47,6 +53,7 @@ $$S(p) = \frac{\beta(p)}{1+\beta(p)}\,E(p) + \frac{G(p)}{1+\beta(p)}\,P_u(p) + \
 
 ::: {.complement}
 **Moyen mnémotechnique** : toutes ont le **même dénominateur** $1 + \beta$. Le numérateur est le produit des blocs rencontrés **sur le chemin direct** de l'entrée considérée jusqu'à la sortie considérée (signe − si on passe par le comparateur côté retour). Exemple : de $p_u$ à $s$, on ne traverse que $G$ ; de $e$ à $u$, que $C$.
+
 :::
 
 ## Précision (spécification 2) {#sec-fiche-auto1-precision}
@@ -74,7 +81,8 @@ Théorème de la valeur finale : $\varepsilon_\infty = \lim\limits_{p\to 0} p\,\
 
 **Proposition** : $\varepsilon_s = \dfrac{e_0}{1 + C_0 G_0}$ (en relatif : $\dfrac{1}{1 + C_0G_0}$).
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19), comme dans le [chapitre 3](../cours/03-synthese-pidf-temps-continu.qmd#sec-action-p) (bloc `av-erreur-statique-p`).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}, comme dans le [chapitre 3](../cours/03-synthese-pidf-temps-continu.qmd#sec-action-p) (voir la [correction](../cours/03-synthese-pidf-temps-continu.qmd#av-erreur-statique-p)).
+
 :::
 
 ## Rejet des perturbations (spécification 1) {#sec-fiche-auto1-rejet}
@@ -85,6 +93,7 @@ Théorème de la valeur finale : $\varepsilon_\infty = \lim\limits_{p\to 0} p\,\
 
 ::: {.complement}
 **Piège classique** : un procédé intégrateur (moteur en position, $G(p) = \frac{K}{p(\dots)}$) donne une précision statique parfaite et rejette $p_s$ **sans correcteur intégral**, mais **pas** $p_u$ : en régime permanent, $s_\infty = p_{u0}/C_0$. Dès que le cahier des charges demande le rejet de $p_u$, il faut un **PI** au minimum (c'est le cas du TD 3).
+
 :::
 
 ## Stabilité et degré de stabilité (spécification 3) {#sec-fiche-auto1-stabilite}
@@ -106,6 +115,7 @@ Plus les marges sont grandes, plus le degré de stabilité est grand : amortisse
 
 ::: {.complement}
 Ce tableau vient de l'approximation du second ordre : $M_\varphi \approx 100\,z$ (en degrés) et $D_1 = \exp\!\left(-\pi z/\sqrt{1-z^2}\right)$. Pour $z = 0{,}6$ : $D_1 \approx 9{,}5\ \%$ ; pour $z = 0{,}45$ : $D_1 \approx 20\ \%$. C'est pourquoi le TD 3, qui demande « $D_1$ de l'ordre de 20 % », retient $M_\varphi = 45°$.
+
 :::
 
 ## Rapidité (spécification 4) {#sec-fiche-auto1-rapidite}
@@ -135,6 +145,7 @@ $$u(0^+) = e_0 \lim_{p\to\infty} C(p)$$ {#eq-fiche-auto1-pic-commande}
 
 ::: {.complement}
 Avec le filtre $F$, $\lim_{p\to\infty} C(p) = 0$ au sens strict. Le cours garde quand même $u(0^+) \approx C_0\,a^n\,e_0$ pour un PIDF [cours-v03, p. 66] : comme $\omega_f \gg \omega_h$, la commande atteint ce palier $C_0 a^n e_0$ avant que le filtre ne coupe. Dans une copie, écrire « gain HF du régulateur hors filtrage ».
+
 :::
 
 ## Structure du PIDF {#sec-fiche-auto1-pidf}
@@ -163,6 +174,7 @@ $$C(p) = \underbrace{C_0}_{P} \cdot \underbrace{\frac{1+\frac{p}{\omega_i}}{\fra
 - $\omega_i = \omega_u/5$ : **−11,3°**, module $1{,}02$ ;
 - $\omega_i = \omega_u/2$ : **−26,6°**, module $1{,}12$ ;
 - $\omega_f = 10\,\omega_u$ : le filtre coûte **−5,7°**, module $\approx 0{,}995$.
+
 :::
 
 ## Méthodes de synthèse {#sec-fiche-auto1-methodes}
@@ -195,6 +207,7 @@ Si la marge de phase obtenue est trop faible (ou la boucle instable), un PI ne s
 
 ::: {.complement}
 Test rapide avant de choisir la structure : calculer $\operatorname{Arg} C(j\omega_u) = -180° + M_\varphi - \operatorname{Arg} G(j\omega_u)$. Un PI ne peut apporter qu'un argument **entre −90° et 0°** : si le résultat est positif, il faut une avance de phase (PD, PID ou PIDF).
+
 :::
 
 ### PD (avance de phase) {#sec-fiche-auto1-pd}
@@ -244,7 +257,8 @@ $$C(p) = 2{,}33\,\frac{1 + \frac{p}{0{,}52}}{\frac{p}{0{,}52}}$$
 
 **Proposition** : retenir la **méthode** des q. 8-9 (avec les valeurs données, $\varphi_m = 25°$, $a = 2{,}46$, $\omega_b = 44{,}6$ rad/s, $\omega_h = 109{,}8$ rad/s, $C_0 = 0{,}20$ sont justes), mais ne pas réutiliser les données numériques à 70 rad/s. À confirmer en TD.
 
-**Décision** : validation déléguée par Armand (2026-11-19) : les valeurs à 70 rad/s sont traitées comme des données d'énoncé pour appliquer la méthode ; les résultats des q. 8-9 ne décrivent pas $G(p)$ (vraies valeurs : $+16{,}8$ dB et $-181{,}6°$). Voir le [TD 1-1](../td/td01-1-synthese-pi.qmd#av-valeurs-td1-70rads) (bloc `av-valeurs-td1-70rads`).
+**Décision** : [validation déléguée par Armand (2026-11-19) : ]{.content-hidden}les valeurs à 70 rad/s sont traitées comme des données d'énoncé pour appliquer la méthode ; les résultats des q. 8-9 ne décrivent pas $G(p)$ (vraies valeurs : $+16{,}8$ dB et $-181{,}6°$). Voir le [TD 1-1](../td/td01-1-synthese-pi.qmd#av-valeurs-td1-70rads) (voir la [correction](../td/td01-1-synthese-pi.qmd#av-valeurs-td1-70rads)).
+
 :::
 
 ::: {.a-verifier .tranche #av-fiche-auto1-arrondis-pidf}
@@ -254,7 +268,8 @@ $$C(p) = 2{,}33\,\frac{1 + \frac{p}{0{,}52}}{\frac{p}{0{,}52}}$$
 
 **Proposition** : $\omega_h \approx 58{,}1$ rad/s ; $\varphi'_m = 57{,}0°$.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19), comme dans le [chapitre 3](../cours/03-synthese-pidf-temps-continu.qmd#sec-exemple-pidf) (blocs `av-omega-h-exemple` et `av-avance-4e-solution`).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}, comme dans le [chapitre 3](../cours/03-synthese-pidf-temps-continu.qmd#sec-exemple-pidf) (voir les corrections [1](../cours/03-synthese-pidf-temps-continu.qmd#av-omega-h-exemple) et [2](../cours/03-synthese-pidf-temps-continu.qmd#av-avance-4e-solution)).
+
 :::
 
 ## À retenir {#sec-retenir-fiche-auto1}

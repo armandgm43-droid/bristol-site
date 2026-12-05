@@ -46,6 +46,7 @@ où $c \approx 3 \cdot 10^8\ \mathrm{m\,s^{-1}}$ est la vitesse de la lumière, 
 
 ::: {.notes-externes}
 Au maximum du courant débité par le générateur correspond le maximum de puissance transmise à l'antenne [notes-2023-ana, p. 1].
+
 :::
 
 La taille d'une antenne est donc **inversement proportionnelle à la fréquence** du signal appliqué [mod-ana, p. 6] :
@@ -57,6 +58,7 @@ Pour **réduire l'encombrement** ($L_0$) et améliorer les performances d'une an
 
 ::: {.complement}
 Vérification : $\lambda = c/f = 3 \cdot 10^8 / 10^4 = 30\ \mathrm{km}$, d'où $L_0 = 15\ \mathrm{km}$ ; à 1 GHz, $\lambda = 30\ \mathrm{cm}$ et $L_0 = 15\ \mathrm{cm}$.
+
 :::
 
 ### Moduler et démoduler {#sec-moduler-demoduler}
@@ -65,6 +67,7 @@ Vérification : $\lambda = c/f = 3 \cdot 10^8 / 10^4 = 30\ \mathrm{km}$, d'où $
 ## Modulation, démodulation
 
 **Moduler** (resp. **démoduler**) un signal est l'opération qui consiste à introduire (resp. extraire) l'information utile dans (resp. d'un) signal haute fréquence (HF) [mod-ana, p. 7].
+
 :::
 
 ![Chaîne de transmission : le signal d'information en bande de base (BB) est transposé en haute fréquence (HF ou RF) par le modulateur, se propage dans l'air, puis est ramené en bande de base par le démodulateur. D'après le support [mod-ana, p. 7], redessinée.](../figures/01-chaine-modulation.svg){#fig-chaine-modulation}
@@ -86,6 +89,7 @@ L'information peut être placée :
 
 ::: {.notes-externes}
 Les modulations angulaires sont « plus robustes » [notes-2023-ana, p. 1] (voir les avantages des modulations angulaires au [chapitre 3](03-modulations-angulaires.qmd#sec-principe-angulaires)).
+
 :::
 
 Une modulation comporte deux étapes :
@@ -118,6 +122,7 @@ x(t) = \int_{-\infty}^{+\infty} X(f)\,e^{+j2\pi f t}\,\mathrm{d}f.
 $$ {#eq-tf}
 
 [mod-ana, p. 11, 14]
+
 :::
 
 À retenir [mod-ana, p. 11] :
@@ -140,13 +145,15 @@ $$ {#eq-tf-cos-sin}
 
 **Proposition** : écrire tout en fréquence, $X(f) = \int x(t)\,e^{-j2\pi f t}\,\mathrm{d}t$ (forme de la p. 14) et $\TF[A\cos(2\pi f_p t)] = \frac{A}{2}[\delta(f - f_p) + \delta(f + f_p)]$, comme dans @eq-tf et @eq-tf-cos-sin ; noter « TF ».
 
-**Décision** : proposition retenue (décision déléguée par Armand, 2026-10-29).
+**Décision** : proposition retenue[ (décision déléguée par Armand, 2026-10-29)]{.content-hidden}.
+
 :::
 
 Représentation [mod-ana, p. 12] : sur un **spectre d'amplitude unilatéral** (fréquences positives), $A\cos(2\pi f_p t)$ et $A\sin(2\pi f_p t)$ donnent la même raie d'amplitude $A$ à $f_p$ ; leurs **spectres de phase** diffèrent : $0$ pour le cosinus, $-\pi/2$ pour le sinus. On représente « parfois » le spectre bilatéral complexe @eq-tf-cos-sin : deux raies de poids $A/2$ en $\pm f_p$, réelles pour le cosinus, imaginaires et de signes opposés pour le sinus.
 
 ::: {.complement}
 La phase $-\pi/2$ du sinus vient de $A\sin(2\pi f_p t) = A\cos(2\pi f_p t - \pi/2)$.
+
 :::
 
 ### Série de Fourier {#sec-serie-fourier}
@@ -169,6 +176,7 @@ b_n = \frac{2}{T}\int_0^T x(t)\sin(2\pi n f t)\,\mathrm{d}t,
 \qquad
 a_0 = \frac{2}{T}\int_0^T x(t)\,\mathrm{d}t.
 $$
+
 :::
 
 On regroupe les termes de même fréquence ; c'est le passage de la série à la transformée de Fourier :
@@ -190,11 +198,13 @@ $A_x(n)$ est le **spectre d'amplitude** et $\varphi_x(n)$ le **spectre de phase*
 
 **Proposition** : $\cos(2\pi n f t)$ et $\sin(2\pi n f t)$ dans $a_n$ et $b_n$ ; $\varphi_x(f) = \arg X(f)$.
 
-**Décision** : proposition retenue (décision déléguée par Armand, 2026-10-29).
+**Décision** : proposition retenue[ (décision déléguée par Armand, 2026-10-29)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 Le signe $-$ de $\varphi_x(n)$ : $A_x\cos(\theta + \varphi_x) = A_x\cos\varphi_x\cos\theta - A_x\sin\varphi_x\sin\theta$, donc $a_n = A_x\cos\varphi_x$ et $b_n = -A_x\sin\varphi_x$, d'où $\tan\varphi_x = -b_n/a_n$ (au quadrant près : l'$\arctan$ ne suffit que si $a_n > 0$). Les notes de 2023 écrivent $\varphi_x(n) = \arctan(b_n/a_n)$, sans le signe [notes-2023-ana, p. 2] : c'est le support qui est juste.
+
 :::
 
 ### Signaux non périodiques {#sec-signaux-non-periodiques}
@@ -213,6 +223,7 @@ avec $X(f)$ donné par @eq-tf.
 
 ::: {.complement}
 Le facteur 2 vient du regroupement des fréquences $f$ et $-f$ : pour un signal réel, $X(-f) = X^*(f)$, et $X(f)e^{j2\pi ft} + X(-f)e^{-j2\pi ft} = 2|X(f)|\cos(2\pi f t + \arg X(f))$.
+
 :::
 
 ### Puissance d'un signal {#sec-puissance-signal}
@@ -235,11 +246,13 @@ La puissance d'un signal est égale à la somme des puissances des composantes d
   $$ {#eq-parseval-energie}
 
 Le premier membre est le calcul **temporel**, le second le calcul **spectral**.
+
 :::
 
 ::: {.complement}
 - Chaque raie $A\cos(2\pi n f t + \varphi)$ a pour puissance moyenne $A^2/2$ ; la composante continue $a_0/2$ a pour puissance $a_0^2/4$.
 - Avec $A_x(f) = 2|X(f)|$, @eq-parseval-energie s'écrit $E = 2\int_0^{+\infty}|X(f)|^2\,\mathrm{d}f = \int_{-\infty}^{+\infty}|X(f)|^2\,\mathrm{d}f$ : c'est la forme habituelle du théorème de Parseval.
+
 :::
 
 ## Modulation et décalage en fréquence {#sec-decalage-frequence}
@@ -258,6 +271,7 @@ s(t) = m(t)\,p(t).
 $$ {#eq-melangeur}
 
 Le signal modulé est le produit du signal modulant par la porteuse.
+
 :::
 
 ### Modulant sinusoïdal {#sec-melangeur-sinus}
@@ -272,6 +286,7 @@ Le spectre de $s(t)$ comporte deux raies d'amplitude $A/2$, aux fréquences $f_p
 
 ::: {.complement}
 Formule utilisée : $\cos a \cos b = \frac12[\cos(a + b) + \cos(a - b)]$.
+
 :::
 
 ### Modulant quelconque {#sec-melangeur-quelconque}
@@ -296,6 +311,7 @@ Le spectre du modulant est **recopié autour de $\pm f_p$**, avec un facteur $A_
 
 ::: {.complement}
 @eq-theoreme-modulation est le **théorème de modulation** de la transformée de Fourier : multiplier par $e^{j2\pi f_p t}$ décale le spectre de $+f_p$. Sur les fréquences positives, le spectre de $s$ occupe la bande $[f_p - B_m,\ f_p + B_m]$ si $m(t)$ occupe $[0, B_m]$ : sa largeur est doublée ($2B_m$).
+
 :::
 
 ## À retenir {#sec-retenir-introduction}

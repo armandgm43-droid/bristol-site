@@ -1,6 +1,6 @@
 ---
 title: "Sujet blanc — TP noté de traitement du signal"
-subtitle: "TSIG2 · 2 h sur machine · codes de TP, sujet, annexes, mémo et notes manuscrites autorisés · sujet et corrigé rédigés par Claude"
+subtitle: "TSIG2 · 2 h sur machine · codes de TP, sujet, annexes, mémo et notes manuscrites autorisés · sujet d'entraînement corrigé"
 matiere: tsig2
 date-modified: 2026-11-12
 sources:
@@ -15,10 +15,16 @@ resources:
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+::: {.content-hidden}
 **Sujet inédit rédigé par Claude**, dans le format des partiels de TP sur machine de l'ancien TS202 ([2017-2018](../annales/2017-2018-partiel-groupes-5-7.qmd), [2016-2017](../annales/2016-2017-partiel.qmd), [2014-2015](../annales/2014-2015-partiel.qmd)) : trois exercices sur les parties 1 à 3 du poly [tp, p. 8-15], plus une question sur le réjecteur à pôles (bonus 4.1, présent dans deux partiels). **Ce n'est pas un sujet officiel.** Toutes les valeurs du corrigé viennent d'une exécution sous GNU Octave 8.4 du script `sujet_blanc_corrige.m` de l'[archive des codes](code/tsig2-codes-tp.zip).
 
+:::
+
+::: {.complement}
+**Sujet inédit**, dans le format des partiels de TP sur machine de l'ancien TS202 ([2017-2018](../annales/2017-2018-partiel-groupes-5-7.qmd), [2016-2017](../annales/2016-2017-partiel.qmd), [2014-2015](../annales/2014-2015-partiel.qmd)) : trois exercices sur les parties 1 à 3 du poly [tp, p. 8-15], plus une question sur le réjecteur à pôles (bonus 4.1, présent dans deux partiels). **Ce n'est pas un sujet officiel.** Les valeurs du corrigé sont celles du script `sujet_blanc_corrige.m` de l'[archive des codes](code/tsig2-codes-tp.zip).
+
 **Mode d'emploi** : compose en 2 h dans les conditions de l'épreuve (codes de TP, sujet de TP et annexes, mémo Matlab, notes manuscrites), sans déplier les corrigés. Pour l'exercice 3, lance d'abord `genere_sujet_blanc` (dans l'archive, à côté de `parole.wav`) **sans lire son code** : il crée `parole_bruitee.mat`.
+
 :::
 
 ## Exercice 1 : résolution et fenêtrage (6 points) {#sec-sb-ex1}
@@ -30,6 +36,7 @@ On travaille à $f_e = 1000$ Hz sur le signal $x[n] = \cos(2\pi f_1 n/f_e) + \co
 2. Générer $x$ sur $N = 100$ échantillons et tracer le module de sa TFD centrée, axe en Hz, sur $M = 8192$ points. Distingue-t-on les deux sinusoïdes ? Recommencer avec $N = 500$. Expliquer à l'aide de la TFD de la fenêtre rectangulaire.
 3. Avec $N = 100$, le passage à $M = 65536$ points permet-il de séparer les deux raies ? Pourquoi ?
 4. On prend maintenant $N = 500$ et $x[n] = \cos(2\pi \cdot 100\, n/f_e) + 0{,}01\cos(2\pi \cdot 130\, n/f_e)$. Tracer le spectre en dB avec la fenêtre rectangulaire, puis avec une fenêtre de Hann. Dans quel cas voit-on la seconde composante ? Expliquer.
+
 :::
 
 :::: {.complement}
@@ -60,6 +67,7 @@ Xh = abs(fft(x.*hanning(N).', M));    Xh = 20*log10(Xh/max(Xh));
 plot(f, Xr, f, Xh); xlim([50 200]); ylim([-100 0]); legend('rect.', 'Hann');
 ```
 La composante à 130 Hz est à $-40$ dB. Avec la fenêtre rectangulaire, les lobes secondaires de la raie à 100 Hz décroissent lentement (premier à $-13$ dB) : autour de 130 Hz ils valent encore $-31$ à $-34$ dB (exécution) et **noient** la petite raie ($-40$ dB). Avec la fenêtre de Hann, les lobes secondaires sont beaucoup plus bas (exécution : $-82$ et $-78$ dB à 125 et 137 Hz) : la raie à 130 Hz ressort nettement à $-40$ dB. Contrepartie : lobe principal deux fois plus large (moins bonne séparation de deux raies de même amplitude).
+
 :::
 ::::
 
@@ -74,6 +82,7 @@ $$y[n] = 1{,}2728\, y[n-1] - 0{,}81\, y[n-2] + x[n] + x[n-1].$$
 3. Sans tracer, prévoir l'allure de $|H(f)|$ : valeur en $f = f_e/2$, fréquence où le gain est maximal. Vérifier avec `freqz` (axe en Hz) ; donner le gain maximal et la bande à $-3$ dB.
 4. Calculer à la main $h[0]$, $h[1]$, $h[2]$, puis vérifier avec `impz`. Comment décroît $h[n]$ ?
 5. Filtrer $x[n] = \cos(2\pi\cdot 200\,n/f_e) + \cos(2\pi\cdot 1000\,n/f_e) + \cos(2\pi\cdot 3000\,n/f_e)$, $N = 800$. Quelle composante est favorisée ? Donner $|H|$ aux trois fréquences et vérifier $Y[k] \approx X[k]\,H[k]$. Pourquoi l'égalité n'est-elle pas exacte ?
+
 :::
 
 :::: {.complement}
@@ -98,6 +107,7 @@ y = filter(b, a, x);  Hk = freqz(b, a, N, 'whole').';
 stem(0:N-1, abs(fft(y))); hold on; plot(0:N-1, abs(fft(x).*Hk), 'r.');
 ```
 Écart relatif maximal de 1 % (exécution). Il vient du **régime transitoire** : `filter` part de conditions initiales nulles, alors que $X[k]H[k]$ correspond à une convolution circulaire (signal supposé périodique de période $N$). L'écart diminue quand le transitoire (≈ quelques dizaines d'échantillons ici, $0{,}9^n$) est court devant $N$.
+
 :::
 ::::
 
@@ -111,6 +121,7 @@ Lancer `genere_sujet_blanc` puis `load parole_bruitee.mat` (variables `x` et `fe
 3. Construire un réjecteur RIF $1 - 2\cos\theta\, z^{-1} + z^{-2}$ par fréquence parasite et les mettre en cascade. Filtrer, écouter, calculer le RSB de sortie $10\log_{10}\bigl(\sum s^2/\sum(y - s)^2\bigr)$. Commenter la valeur obtenue.
 4. Améliorer le filtre en ajoutant des pôles $r\,e^{\pm j\theta}$ ($r = 0{,}98$). Nouveau RSB ?
 5. Débruiter directement sur la TFD de $x$ ($M = N$) et reconstruire par `ifft`. Quelle condition sur $M$ ? Quels indices annuler ? Comparer les trois méthodes.
+
 :::
 
 :::: {.complement}
@@ -147,5 +158,6 @@ k = round([1000 5000]*M/fe);   Z = X;   Z([k+1, M-k+1]) = 0;   % indices Matlab 
 y3 = real(ifft(Z));
 ```
 RSB de sortie : **55,6 dB**. Comparaison : RIF 2,9 dB (bruit supprimé mais parole déformée) < RII 18,8 dB < TFD 55,6 dB. La TFD est idéale **ici** parce que les parasites sont des sinusoïdes stationnaires tombant exactement sur des points de la TFD ; avec une fréquence non entière ($k_i$ non entier), l'énergie fuit sur les indices voisins et il faut en annuler plusieurs. Elle n'est pas causale (tout le signal doit être enregistré) ; les filtres, eux, marchent en temps réel.
+
 :::
 ::::

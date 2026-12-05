@@ -57,8 +57,9 @@ Le cours EANA3 a pour objectif l'introduction aux circuits intégrés, la connai
 4. compromis gain-bande passante ;
 5. stabilité ; séparation des pôles (exercice guidé).
 
-::: {.notes-externes}
+::: {.content-hidden}
 Les notes disponibles pour ce chapitre ne sont pas celles d'Armand : tableau numérique d'un enseignant en 2020 [tableau-2020-c01] à [tableau-2020-c03], et notes manuscrites d'un étudiant en 2023 [notes-2023-c01] et [notes-2023-c02]. Les deux suivent le même plan et donnent les mêmes résultats ; quand elles diffèrent, c'est signalé.
+
 :::
 
 ### Un peu d'histoire {#sec-histoire-black}
@@ -67,6 +68,7 @@ Harold Stephen Black (1898-1983) a inventé le premier amplificateur à contre-r
 
 ::: {.notes-externes}
 Le tableau de 2020 montre une photographie de cette page du *New York Times* du samedi 6 août 1927, couverte de schémas et de calculs, avec la mention manuscrite « H S Black Aug 15, 1927 » et une signature de témoin, ainsi qu'une photographie du ferry de Staten Island [tableau-2020-c01, p. 4].
+
 :::
 
 ## Systèmes asservis en réaction négative {#sec-reaction-negative}
@@ -92,9 +94,11 @@ $$
 $$
 v_s = A_F\, v_e, \qquad A_F = \frac{A}{1 + A\beta_F} .
 $$ {#eq-gain-boucle-fermee}
+
 :::
 
 [tableau-2020-c01, p. 2] ; [notes-2023-c01, p. 1].
+
 ::::
 
 ::: {.complement}
@@ -103,6 +107,7 @@ $$ {#eq-gain-boucle-fermee}
 **Correspondance des notations.** Dans ce chapitre, $v_e$ est l'entrée du montage et $v_i$ l'entrée de l'amplificateur, comme dans les notes. Les énoncés de la matière (chapitres 2 et 3) font l'inverse : $v_i$ y désigne l'entrée du montage, $v_e$ celle de l'amplificateur, et $v_{fb}$ (ou $i_{fb}$) le signal de contre-réaction.
 
 **Cas limite.** Si $A\beta_F \gg 1$, $A_F \approx \frac{1}{\beta_F}$ : le gain du montage ne dépend plus de l'amplificateur, mais seulement du réseau de contre-réaction. Les trois sections suivantes exploitent cette propriété.
+
 :::
 
 ## Robustesse du montage {#sec-robustesse}
@@ -123,10 +128,12 @@ $$
 $$ {#eq-sensibilite-gain}
 
 Le facteur $\frac{1}{1 + A\beta_F}$ est très petit. Même une variation de $A$ de 100 % ($\mathrm{d}A = A = 10^6$, $\frac{\mathrm{d}A}{A} = 1$) ne perturbe que très peu $A_F$ [notes-2023-c01, p. 2] : c'est la **reproductibilité industrielle** ($\frac{\mathrm{d}A_F}{A_F} \ll 1$), par exemple pour l'intégration des circuits (transistors) [tableau-2020-c01, p. 5]. Les notes de 2023 signalent ce résultat comme important pour l'examen [notes-2023-c01, p. 1].
+
 ::::
 
 ::: {.complement}
 **Ordre de grandeur.** Avec $A = 10^5$ et $\beta_F = 10^{-2}$ ($A\beta_F = 1000$), une variation de 10 % de $A$ ne change $A_F$ que de $10\,\% / 1001 \approx 0{,}01\,\%$.
+
 :::
 
 ### Le prix à payer : le réseau de contre-réaction {#sec-robustesse-beta}
@@ -145,6 +152,7 @@ $$
 $$ {#eq-sensibilite-beta}
 
 **Pas de gain en robustesse** : les variations de $\beta_F$ se répercutent directement sur $A_F$. Pour que le montage soit reproductible, il faut **maîtriser** les composants de la boucle de retour [tableau-2020-c01, p. 5] ; [notes-2023-c01, p. 2].
+
 ::::
 
 ::: {.a-verifier .tranche #av-sensibilite-beta-signe}
@@ -154,11 +162,13 @@ $$ {#eq-sensibilite-beta}
 
 **Proposition** : $\frac{\mathrm{d}A_F}{A_F} \approx -\frac{\mathrm{d}\beta_F}{\beta_F}$, soit $\left|\frac{\mathrm{d}A_F}{A_F}\right| \approx \left|\frac{\mathrm{d}\beta_F}{\beta_F}\right|$ (écrit ainsi dans @eq-sensibilite-beta).
 
-**Décision** : tranché par Armand (2026-10-14) : résultat retenu en valeur absolue, $\left|\frac{\mathrm{d}A_F}{A_F}\right| \approx \left|\frac{\mathrm{d}\beta_F}{\beta_F}\right|$ ; le signe « − » reste écrit dans @eq-sensibilite-beta.
+**Décision** : tranché[ par Armand (2026-10-14)]{.content-hidden} : résultat retenu en valeur absolue, $\left|\frac{\mathrm{d}A_F}{A_F}\right| \approx \left|\frac{\mathrm{d}\beta_F}{\beta_F}\right|$ ; le signe « − » reste écrit dans @eq-sensibilite-beta.
+
 :::
 
 ::: {.complement}
 **En pratique.** $\beta_F$ est en général réalisé par des composants passifs (résistances, capacités) dont on maîtrise les **rapports** bien mieux que les valeurs absolues, en particulier sur un circuit intégré où des composants voisins subissent les mêmes dispersions de fabrication (idée reprise dans les exercices du chapitre 2, partie « robustesse »).
+
 :::
 
 ## Linéarisation {#sec-linearisation}
@@ -178,10 +188,12 @@ $$ {#eq-approx-un-sur-beta}
 - si on maîtrise $\beta_F$ (linéaire), alors on maîtrise la linéarité du montage.
 
 Le tableau conclut cette partie par « Robustesse ① Rentabilité ② » [tableau-2020-c01, p. 6].
+
 ::::
 
 ::: {.complement}
 « $A$ est un polynôme » signifie que la caractéristique de l'amplificateur s'écrit $v_s = a_1 v_i + a_2 v_i^2 + a_3 v_i^3 + \dots$ : avec $v_i = V\cos(2\pi f_0 t)$, les termes $v_i^2$, $v_i^3$… produisent des composantes aux fréquences $2f_0$, $3f_0$… L'approximation @eq-approx-un-sur-beta n'est valable que tant que l'amplificateur reste dans son domaine de fonctionnement (pas de saturation) et que $A\beta_F \gg 1$ ; c'est la raison pour laquelle la distorsion réapparaît aux fréquences où le gain de boucle diminue (@sec-gain-bande).
+
 :::
 
 ## Compromis gain-bande passante {#sec-gain-bande}
@@ -195,6 +207,7 @@ Sur le diagramme de Bode (@fig-gain-bande), le gain de l'amplificateur seul pré
 2. si $A\beta_F \gg 1$ : $A_F \approx \frac{1}{\beta_F}$, donc $\log(A_F) = \log\left(\frac{1}{\beta_F}\right)$ (palier horizontal).
 
 $A_F$ reste sur le palier $\log(1/\beta_F)$ jusqu'à l'intersection avec la pente de $A$, à la pulsation $\omega_0\,(1 + A\beta_F)$, puis suit la pente de $A$ : le **gain diminue** (de $\log A$ à $\log(1/\beta_F)$) et la **bande passante augmente** (de $\omega_0$ à $\omega_0(1 + A\beta_F)$) [tableau-2020-c01, p. 7] ; [notes-2023-c01, p. 3].
+
 ::::
 
 ::: {.a-verifier .tranche #av-niveau-gain-boucle-fermee}
@@ -204,7 +217,8 @@ $A_F$ reste sur le palier $\log(1/\beta_F)$ jusqu'à l'intersection avec la pent
 
 **Proposition** : $\log(A_F) = \log\left(\frac{1}{\beta_F}\right)$ (écrit ainsi dans ce chapitre).
 
-**Décision** : proposition retenue (Armand a délégué la décision ; calcul vérifié par Claude), 2026-10-14.
+**Décision** : proposition retenue[ (Armand a délégué la décision ; calcul vérifié par Claude), 2026-10-14]{.content-hidden}.
+
 :::
 
 ::: {.complement}
@@ -221,6 +235,7 @@ $$
 $$ {#eq-produit-gain-bande}
 
 C'est le **produit gain-bande** : on « échange » du gain contre de la bande passante. Dans les notes, $A$ désigne ici le gain statique $A_0$ (palier). Pour $A_0\beta_F \gg 1$, $\omega_0(1 + A_0\beta_F) \approx A_0\beta_F\,\omega_0$, abscisse où l'asymptote de $A$, qui vaut $A_0\omega_0/\omega$, atteint le niveau $1/\beta_F$ : c'est bien l'intersection lue sur la @fig-gain-bande.
+
 :::
 
 ## Stabilité {#sec-stabilite}
@@ -259,12 +274,14 @@ La droite horizontale $\log(1/\beta_F)$ est donc le **nouvel axe 0 dB** de $A_{O
 - Si elle croise $\log(1/\beta_F)$ entre $\omega_1$ et $\omega_2$, la phase est proche de −90° : $M_\varphi > 45°$, montage stable, « inconditionnellement stable » selon le tableau [tableau-2020-c02, p. 3] ; [notes-2023-c01, p. 5].
 
 Pour avoir de la marge de phase, il faut réduire la bande passante [notes-2023-c01, p. 5].
+
 ::::
 
 ![Lecture de la marge de phase : la droite $20\log(1/\beta_F)$ sert d'axe 0 dB pour $A\beta_F$ ; on projette son intersection avec le gain de $A$ sur la courbe de phase. D'après les notes externes [tableau-2020-c02, p. 2-3] et [notes-2023-c01, p. 4-5], redessinée ; courbes recalculées pour $A$ à deux pôles ($A_0 = 10^4$, $\omega_2 = 100\,\omega_1$) et deux valeurs de $\beta_F$ choisies pour la figure, $\beta_F$ supposé réel.](../figures/01-marges-stabilite.svg){#fig-marges-stabilite}
 
 ::: {.complement}
 **Annotation « 70° ».** Le tableau de 2020 porte, à côté du critère de 45°, une annotation « (70°) » peu lisible et non expliquée [tableau-2020-c02, p. 2]. Le chapitre retient le seul critère écrit en toutes lettres par les deux sources : $M_\varphi < 45°$ ⇒ risque d'instabilité ; $M_\varphi > 45°$ ⇒ stable. En pratique, on vise souvent une marge plus confortable (60° à 70°) pour une réponse peu oscillante, ce qui est peut-être le sens de l'annotation.
+
 :::
 
 ::: {.complement}
@@ -277,6 +294,7 @@ $$
 Chaque pôle apporte au plus −90° de phase (−45° à sa pulsation de coupure) : un gain de boucle à deux pôles n'atteint −180° qu'asymptotiquement, mais sa marge de phase devient très faible si $\omega_c$ est au-delà du second pôle (@fig-marges-stabilite : environ 18° pour $\beta_F = 0{,}1$, contre 90° pour $\beta_F = 0{,}001$). Avec un troisième pôle, la phase dépasse −180° et le montage peut osciller.
 
 Le seuil de 45° est une **marge de conception** usuelle : au sens strict, un système dont la boucle ouverte est stable est stable en boucle fermée si $M_\varphi > 0$ (critère du revers, cas simple) ; une faible marge donne une réponse très oscillante et laisse peu de place aux dispersions. Plus $\beta_F$ est grand (gain $A_F \approx 1/\beta_F$ faible), plus la droite $\log(1/\beta_F)$ est basse, plus l'intersection est à haute fréquence et plus la marge est faible : le cas le plus difficile à stabiliser est le **suiveur** ($\beta_F = 1$).
+
 :::
 
 ### Comment stabiliser un système instable ? {#sec-stabiliser}
@@ -287,10 +305,12 @@ Pour un système qui *pourrait* être instable [tableau-2020-c02, p. 4] ; [notes
 a. **Solution brutale** : déplacer le pôle dominant par une capacité, ce qui réduit la bande passante et atténue $A$.
 
 b. **Solution fine** : trouver l'optimum par la **séparation des pôles**, en plaçant la deuxième coupure à $M_\varphi = 45°$, c'est-à-dire $\omega_2$ à 0 dB de $\log(1/\beta_F)$ (sur la droite $\log(1/\beta_F)$).
+
 ::::
 
 ::: {.complement}
 Si le pôle dominant $\omega_1$ est très en dessous de $\omega_2$, il apporte −90° à la pulsation $\omega_2$, et le second pôle −45° : la phase de $A\beta_F$ y vaut −135°, d'où $M_\varphi = 45°$ lorsque $|A\beta_F(\omega_2)| \approx 1$. On obtient ainsi la plus grande bande passante compatible avec une marge de 45°. La section suivante montre comment une seule capacité éloigne les deux pôles l'un de l'autre.
+
 :::
 
 ## Séparation des pôles (exercice guidé) {#sec-separation-poles}
@@ -310,6 +330,7 @@ On considère le montage de la @fig-effet-miller (a).
 2. Déterminer l'impédance de sortie $Z_{out}$ en fonction du gain $A$ et de l'impédance $Z$.
 3. Considérons que $Z$ soit une capacité de valeur $C$. Rappeler l'impédance complexe d'une capacité et redéterminer $Z_{in}$ et $Z_{out}$ en fonction de $A$ et $C$.
 4. Quelles sont les capacités présentées en entrée et en sortie ?
+
 :::
 
 :::: {.solution}
@@ -331,6 +352,7 @@ On considère le montage de la @fig-effet-miller (a).
    et $Z_{out} \approx \frac{1}{jC\omega}$ : vue de la sortie, la capacité reste $C$.
 
 4. En entrée, la capacité est multipliée par le gain ($C_M$, « $C_M$ ++ » : c'est ainsi qu'on peut **déplacer le pôle dominant**) ; en sortie, on retrouve $C$ [tableau-2020-c02, p. 5].
+
 :::
 ::::
 
@@ -341,7 +363,8 @@ On considère le montage de la @fig-effet-miller (a).
 
 **Proposition** : $Z_{out} = \frac{AZ}{A - 1} = \frac{Z}{1 - 1/A}$ (calcul direct : $i_{out} = \frac{v_{out} - v_{in}}{Z} = \frac{v_{out}(1 - 1/A)}{Z}$), qui tend vers $Z$ pour $|A| \gg 1$.
 
-**Décision** : proposition retenue (Armand a délégué la décision ; calcul vérifié par Claude), 2026-10-14.
+**Décision** : proposition retenue[ (Armand a délégué la décision ; calcul vérifié par Claude), 2026-10-14]{.content-hidden}.
+
 :::
 
 ::: {.a-verifier .tranche #av-capacite-miller-signe}
@@ -351,11 +374,13 @@ On considère le montage de la @fig-effet-miller (a).
 
 **Proposition** : $C_M = C(1 - A) \approx |A|\,C = g_m R_S\, C$ pour un amplificateur inverseur de grand gain (écrit ainsi dans ce chapitre).
 
-**Décision** : proposition retenue (Armand a délégué la décision ; calcul vérifié par Claude), 2026-10-14.
+**Décision** : proposition retenue[ (Armand a délégué la décision ; calcul vérifié par Claude), 2026-10-14]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 Ce résultat est l'**effet Miller** (nom usuel, absent des sources) : une capacité placée entre l'entrée et la sortie d'un amplificateur inverseur de gain $A$ est vue de l'entrée comme une capacité $(1 - A)\,C$ vers la masse, très grande, et de la sortie comme une capacité $\approx C$. Avec $A < 0$, $1 - A = 1 + |A|$. C'est ce qui permet de créer un pôle dominant avec une petite capacité intégrée (@sec-capacite-compensation).
+
 :::
 
 ### Pôles d'un étage source commune {#sec-poles-source-commune}
@@ -370,10 +395,12 @@ On utilisera la notation $p = j\omega$ dans les calculs. Le but est de recherche
 5. Si on considère les capacités équivalentes définies dans la partie 1, déterminer sans effort calculatoire la capacité d'entrée et la capacité de sortie.
 6. Rappeler ce qu'est un pôle. Déduire de la question précédente le nombre de pôles dans le circuit de la figure 2 et leur valeur.
 7. Quel est le pôle dominant ?
+
 :::
 
 ::: {.complement}
 **Notations de l'énoncé.** La figure 2 ne comporte pas de résistance d'entrée, alors que la question 10 cite $R_e$ et $V_1$, et que la question 9 annonce « $V_{out}/i_s$ » pour un courant d'entrée noté $i_e$ sur la figure [support, p. 4-5]. Comme les notes, qui ajoutent une résistance entre grille et masse ($R_e$ dans [notes-2023-c02, p. 2], $R_g$ sur [tableau-2020-c02, p. 6]) et calculent $v_{out}/i_e$ [tableau-2020-c03, p. 1-2], on prend : $R_e$ = résistance interne de la source de courant d'entrée (en parallèle sur $C_e$), $V_1 = v_{gs}$, et on cherche $v_{out}/i_e$.
+
 :::
 
 :::: {.solution}
@@ -390,11 +417,13 @@ On utilisera la notation $p = j\omega$ dans les calculs. Le but est de recherche
 Le tableau barre ces réponses d'une grande croix rouge : « **FAUX** car + haut en fréquence, C n'est plus C » [tableau-2020-c02, p. 6] ; les notes de 2023 barrent de même $p_2 = \frac{1}{R_S(C + C_S)}$ (« non ») [notes-2023-c02, p. 2]. La partie b vérifie cette méthode par le calcul.
 
 Ordres de grandeur notés : $C_e$ et $C_S$ de l'ordre du femtofarad ($10^{-15}$ F), contre le picofarad ($10^{-12}$ F) [tableau-2020-c02, p. 6] ; [notes-2023-c02, p. 2] ; $g_m \approx 10$ mS pour un transistor MOS [notes-2023-c02, p. 3]. Le tableau rappelle l'origine des capacités sur une coupe de transistor MOS : $C_{GS}$ entre grille et source, $C_{GD}$ entre grille et drain [tableau-2020-c02, p. 6]. L'impédance d'un générateur de courant doit être la plus forte possible [notes-2023-c02, p. 3].
+
 :::
 ::::
 
 ::: {.complement}
-Dans la notation de l'énoncé, $A$ est ici le gain de l'étage, $A = -g_m R_S$ (bloc `av-capacite-miller-signe`), d'où $C_M \approx g_m R_S C$ et $p_1 \approx \frac{1}{g_m R_e R_S C}$. Les capacités de la figure 2 correspondent aux capacités du transistor : $C \approx C_{GD}$, $C_e \approx C_{GS}$ (plus les capacités parasites du nœud d'entrée), $C_S$ = capacités du nœud de sortie.
+Dans la notation de l'énoncé, $A$ est ici le gain de l'étage, $A = -g_m R_S$ (voir la [correction](#av-capacite-miller-signe)), d'où $C_M \approx g_m R_S C$ et $p_1 \approx \frac{1}{g_m R_e R_S C}$. Les capacités de la figure 2 correspondent aux capacités du transistor : $C \approx C_{GD}$, $C_e \approx C_{GS}$ (plus les capacités parasites du nœud d'entrée), $C_S$ = capacités du nœud de sortie.
+
 :::
 
 ::: {#exr-poles-enseirbienne}
@@ -413,6 +442,7 @@ Pour s'assurer de la justesse de l'approximation de l'enseirbien, on détermine 
 16. En prenant en considération les hautes fréquences, trouver une explication à l'erreur de l'enseirbien.
 
 Notations non définies par l'énoncé ($i_s$, $V_1$, $R_e$) : voir le complément « Notations de l'énoncé » ; la solution les remplace par $i_e$, $v_{gs}$ et la résistance d'entrée $R_e$.
+
 :::
 
 :::: {.solution}
@@ -455,6 +485,7 @@ $$ {#eq-pole-non-dominant}
 Ce n'est **pas** le résultat de l'enseirbien, $\frac{1}{R_S(C + C_S)}$.
 
 16. À haute fréquence, la capacité $C$ se comporte comme un court-circuit : la grille est reliée au drain, le transistor est **monté en diode**, d'impédance $Z_{out} = \frac{v_{gs}}{g_m v_{gs}} = \frac{1}{g_m}$. Les capacités $C_e$ et $C_S$ se retrouvent en parallèle sur $1/g_m$, d'où le pôle $p = \frac{1}{RC} = \frac{g_m}{C_e + C_S}$ [tableau-2020-c03, p. 3]. L'enseirbien suppose que $C$ reste une capacité de valeur $C$ vue de la sortie, ce qui est faux à ces fréquences (« C n'est plus C ») [tableau-2020-c02, p. 6].
+
 :::
 ::::
 
@@ -465,13 +496,15 @@ Ce n'est **pas** le résultat de l'enseirbien, $\frac{1}{R_S(C + C_S)}$.
 
 **Proposition** : $\frac{v_{out}}{i_e} = \frac{-(g_m - Cp)\,R_e R_S}{D(p)}$ (écrit ainsi dans @eq-transfert-source-commune). Les pôles ne changent pas.
 
-**Décision** : proposition retenue (Armand a délégué la décision ; calcul vérifié par Claude), 2026-10-14.
+**Décision** : proposition retenue[ (Armand a délégué la décision ; calcul vérifié par Claude), 2026-10-14]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 **Le zéro.** Le numérateur s'annule pour $p = g_m/C$ : c'est un zéro **à partie réelle positive** (dans le demi-plan droit), dû au passage direct du signal de la grille vers le drain à travers $C$. Avec $C \gg C_e + C_S$, il se trouve en dessous de $p_2$ ($g_m/C < g_m/(C_e + C_S)$) ; un tel zéro ajoute du retard de phase et réduit la marge de phase. Ce point n'est pas traité par les sources.
 
 **Hypothèses des simplifications.** @eq-pole-dominant suppose $g_m R_e R_S C \gg (C_S + C)R_S + (C_e + C)R_e$, vrai si $g_m R_e \gg 1$, $g_m R_S \gg 1$ et $C$ pas trop petite devant $C_e$, $C_S$ ; @eq-pole-non-dominant suppose en plus $C \gg C_e C_S/(C_e + C_S)$. La @fig-separation-poles compare ces approximations au calcul exact.
+
 :::
 
 ### Choix de la capacité de compensation {#sec-capacite-compensation}
@@ -484,20 +517,22 @@ Augmenter $C$ **sépare les pôles** : $p_1$ diminue (en $1/C$) et $p_2$ augment
 - $C$ choisie pour avoir $p_2$ au niveau 0 dB et $M_\varphi = 45°$ : montage **stable**, **bande passante maximale** (« BW ++ ») ; c'est l'utilisation la plus optimale de la capacité $C$ ;
 - $C$ plus grande : $M_\varphi > 45°$, stable, mais $p_1$ plus bas, donc bande passante plus faible ;
 - $C$ plus petite : les pôles se rapprochent, $M_\varphi < 45°$ [notes-2023-c02, p. 4].
+
 ::::
 
 ::: {.complement}
 On retrouve les deux solutions de @sec-stabiliser : la même capacité $C$ fait à la fois baisser le pôle dominant (effet Miller, $p_1 \approx 1/(g_m R_e R_S C)$) et monter le second pôle ($p_2 \approx g_m/(C_e + C_S)$, indépendant de $C$ dès que $C \gg C_e, C_S$). C'est la compensation dite « par effet Miller » des amplificateurs intégrés à deux étages, où $C$ est placée entre l'entrée et la sortie du second étage.
+
 :::
 
 ## À retenir {#sec-retenir-generalites}
 
 - **Gain du montage bouclé** : $A_F = \frac{A}{1 + A\beta_F}$ (@eq-gain-boucle-fermee) ; pour $A\beta_F \gg 1$, $A_F \approx \frac{1}{\beta_F}$ (@eq-approx-un-sur-beta) *(notes externes)*.
 - **Robustesse** : $\frac{\mathrm{d}A_F}{A_F} = \frac{\mathrm{d}A}{A}\,\frac{1}{1 + A\beta_F}$ (@eq-sensibilite-gain) : les variations de $A$ sont divisées par $1 + A\beta_F$ (reproductibilité industrielle) *(notes externes)*.
-- **Prix à payer** : $\frac{\mathrm{d}A_F}{A_F} \approx -\frac{\mathrm{d}\beta_F}{\beta_F}$ pour $A\beta_F \gg 1$ (@eq-sensibilite-beta) : il faut maîtriser les composants de la boucle de retour *(notes externes ; signe : bloc tranché `av-sensibilite-beta-signe`)*.
+- **Prix à payer** : $\frac{\mathrm{d}A_F}{A_F} \approx -\frac{\mathrm{d}\beta_F}{\beta_F}$ pour $A\beta_F \gg 1$ (@eq-sensibilite-beta) : il faut maîtriser les composants de la boucle de retour *(notes externes ; signe : voir la [correction](#av-sensibilite-beta-signe))*.
 - **Linéarisation** : la non-linéarité de $A$ disparaît si $A\beta_F \gg 1$ et si $\beta_F$ est linéaire *(notes externes)*.
 - **Gain-bande** : le gain est divisé et la bande passante multipliée par $1 + A_0\beta_F$ ; pour un premier ordre, le produit gain × bande $A_0\omega_0$ est conservé (@eq-produit-gain-bande) *(notes externes ; démonstration : complément)*.
 - **Stabilité** : étude sur la boucle ouverte $A_{OL} = A\beta_F$ ; point critique $A\beta_F = -1$ (@eq-point-critique). Sur le Bode de $A$, la droite $\log(1/\beta_F)$ est l'axe 0 dB de $A\beta_F$ ; $M_\varphi < 45°$ : risque d'instabilité ; $M_\varphi > 45°$ : stable *(notes externes)*.
 - **Stabiliser** : déplacer le pôle dominant (brutal : bande passante et gain réduits) ou séparer les pôles, en plaçant le second pôle sur l'axe 0 dB de $A\beta_F$ ($M_\varphi = 45°$) *(notes externes)*.
-- **Effet Miller** : $Z_{in} = \frac{Z}{1 - A}$ (@eq-impedance-entree-miller) ; une capacité $C$ entre entrée et sortie d'un inverseur de gain $A$ est vue en entrée comme $C_M = C(1 - A) \approx |A|\,C$ (@eq-capacite-miller), en sortie comme $\approx C$ *(notes externes ; signes corrigés : blocs tranchés `av-impedance-sortie-miller` et `av-capacite-miller-signe`)*.
+- **Effet Miller** : $Z_{in} = \frac{Z}{1 - A}$ (@eq-impedance-entree-miller) ; une capacité $C$ entre entrée et sortie d'un inverseur de gain $A$ est vue en entrée comme $C_M = C(1 - A) \approx |A|\,C$ (@eq-capacite-miller), en sortie comme $\approx C$ *(notes externes ; signes corrigés : voir les corrections [1](#av-impedance-sortie-miller) et [2](#av-capacite-miller-signe))*.
 - **Séparation des pôles** (source commune avec $C$ entre grille et drain) : $p_1 \approx \frac{1}{g_m R_e R_S C}$ (@eq-pole-dominant), $p_2 \approx \frac{g_m}{C_e + C_S}$ (@eq-pole-non-dominant), valables pour $g_m R \gg 1$ et $C \gg C_e, C_S$ ; la méthode des capacités équivalentes (« enseirbien ») donne le bon $p_1$ mais un $p_2$ faux, car à haute fréquence $C$ court-circuite grille et drain (transistor monté en diode, $1/g_m$) *(notes externes)*.

@@ -41,6 +41,7 @@ Le module de $H(f)$ dit quelles fréquences passent ; la **phase** dit avec quel
 
 ::: {.complement}
 Les notes ne donnent pas de titre à ce chapitre (f. 12 r°) ; le titre retenu est celui du chapitre correspondant des notes d'un ancien élève (2023), voir la [fiche matière](../index.qmd).
+
 :::
 
 ## Contexte : retard de groupe {#sec-retard-groupe}
@@ -61,10 +62,12 @@ y[n] = |H(f_0)| \cos\Bigl(2\pi f_0 \Bigl(n + \frac{\operatorname{Arg}(H(f_0))}{2
 $$
 
 Les deux composantes sont décalées de $k_0$ et $k_1$ échantillons ; si $k_0 \neq k_1$, elles subissent des **retards différents** [notes, f. 12 r°].
+
 :::
 
 ::: {.complement}
 Avec le signe : $\cos\bigl(2\pi f_0 (n - k_0)\bigr)$ est retardé de $k_0$ échantillons, donc $k_0 = -\dfrac{\operatorname{Arg}(H(f_0))}{2\pi f_0}$ (**retard de phase**). Des retards différents selon la fréquence déforment le signal : c'est la **distorsion de phase**, même si $|H(f_0)| = |H(f_1)| = 1$.
+
 :::
 
 :::: {.notes}
@@ -74,23 +77,28 @@ Avec le signe : $\cos\bigl(2\pi f_0 (n - k_0)\bigr)$ est retardé de $k_0$ écha
 $$
 \tau(H) = -\frac{\mathrm{d}\operatorname{Arg}\bigl(H(\omega)\bigr)}{\mathrm{d}\omega}, \qquad \omega = 2\pi f.
 $$ {#eq-retard-groupe}
+
 :::
 
 Si la phase a un **profil linéaire**, $\operatorname{Arg}(H(f)) = -2\pi D f + \beta$, le **retard de groupe est constant** [notes, f. 12 r°].
+
 ::::
 
 ::: {.complement}
 Les notes notent le retard de groupe $r(H)$ ou $r_H$ ; on garde cette notation dans les calculs de @sec-minimum-phase. Avec $\omega = 2\pi f$, une phase $-2\pi D f + \beta = -D\omega + \beta$ donne $\tau = D$ échantillons. Exemple du [chapitre 3](03-tfd-interpretation-frequentielle.qmd#eq-h-moyenne-normalisee) : $\operatorname{Arg}(H) = -\pi f = -\omega/2$, d'où $\tau = \frac12$ échantillon.
+
 :::
 
 ::: {.notes-externes}
 Mise en garde sur la variable : $\omega = \dfrac{2\pi f}{f_\text{éch}}$, pulsation **normalisée** par la fréquence d'échantillonnage [notes-2023-ch05, p. 1] ; $\omega \in [-\pi, \pi]$ quand $f \in [-\frac{f_\text{éch}}{2}, \frac{f_\text{éch}}{2}]$ [notes-2023-ch04, p. 7].
 
 **Phase linéaire équivalente à un retard de groupe constant** : $\operatorname{Arg}(H(\omega)) = -\beta\omega + \alpha$ [notes-2023-ch05, p. 3].
+
 :::
 
 ::: {.complement}
 Avec $\omega$ normalisée, le retard de groupe est en **échantillons** ; on le multiplie par $T_e$ pour l'avoir en secondes. Dans l'écriture des notes 2023, le retard de groupe vaut $\beta$.
+
 :::
 
 ## Filtre à phase linéaire {#sec-phase-lineaire}
@@ -111,6 +119,7 @@ h[n] = \pm\, h[M - n].
 $$ {#eq-rif-symetrique}
 
 [notes, f. 12 r°]
+
 :::
 
 ![Phase linéaire : réponse impulsionnelle à phase nulle $\tilde{h}[n]$, symétrique et non causale, puis $h[n]$ décalée de $D$ échantillons, causale. D'après les notes de cours [notes, f. 12 r°], redessinée (RIF symétrique de longueur 9, $D = 4$).](../figures/05-phase-lineaire-rif.svg){#fig-phase-lineaire-rif}
@@ -121,6 +130,7 @@ On veut un filtre **causal** à partir d'un filtre **non causal** pour la phase,
 Justification de la phase nulle : $\tilde h$ réelle avec $\tilde h[2] = \tilde h[-2]$. Dans la TF, les termes $\tilde h[-2]\, e^{j4\pi f}$ et $\tilde h[2]\, e^{-j4\pi f}$ se regroupent en $2\,\tilde h[2] \cos(4\pi f)$, réel ; dans le cas antisymétrique ($\tilde h[-2] = -\tilde h[2]$), on obtient $-2j\,\tilde h[2] \sin(4\pi f)$, imaginaire pur (exposant, cas et signe corrigés, voir le bloc ci-dessous).
 
 On peut générer un filtre à phase linéaire à condition d'avoir un RIF tel que $h[n] = \pm h[M - n]$ [notes-2023-ch05, p. 3].
+
 :::
 
 ::: {.a-verifier .tranche #av-phase-nulle-symetrie-tf}
@@ -134,11 +144,13 @@ On peut générer un filtre à phase linéaire à condition d'avoir un RIF tel q
 
 **Proposition** : $H(\omega) = e^{j(-\beta\omega + \alpha)}\, \tilde H(\omega)$ ; cas symétrique : $\tilde h[-2]\, e^{j4\pi f} + \tilde h[2]\, e^{-j4\pi f} = 2\,\tilde h[2] \cos(4\pi f)$ (réel, phase nulle) ; cas antisymétrique : $-2j\,\tilde h[2] \sin(4\pi f)$ (imaginaire pur, d'où une phase constante de $\pm\frac{\pi}{2}$, le terme $\alpha$).
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21) ; le bloc *Notes externes* ci-dessus est écrit sous la forme corrigée.
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-21)]{.content-hidden} ; le bloc *Notes externes* ci-dessus est écrit sous la forme corrigée.
+
 :::
 
 ::: {.complement}
 Pour des coefficients réels, les zéros complexes vont aussi par paires conjuguées : un zéro $z_i$ s'accompagne alors de $z_i^*$, $1/z_i$ et $1/z_i^*$ (zéros symétriques par rapport au cercle unité). Pour une réponse symétrique de longueur $M + 1$, le retard de groupe vaut $D = M/2$ échantillons.
+
 :::
 
 :::: {.notes-externes}
@@ -146,13 +158,16 @@ Pour des coefficients réels, les zéros complexes vont aussi par paires conjugu
 ## Zéros d'un RIF à phase linéaire
 
 Si $h[n] = h[M - n]$, alors $H(z) = z^{-M}\, H(z^{-1})$ : un filtre RIF à phase linéaire possède des **couples de zéros** $\{z_l,\ z_l^{-1}\}$.
+
 :::
 
 ::: {.proof}
 $H(z) = \sum_n h[n]\, z^{-n} = \sum_n h[M - n]\, z^{-n} = z^{-M} \sum_n h[n]\, z^{\,n}$ (exposant de $z$ non écrit dans les notes), soit $H(z) = z^{-M} H(z^{-1})$.
+
 :::
 
 [notes-2023-ch05, p. 4]
+
 ::::
 
 ::: {.a-verifier .tranche #av-rif-phase-lineaire-exposant}
@@ -162,11 +177,13 @@ $H(z) = \sum_n h[n]\, z^{-n} = \sum_n h[M - n]\, z^{-n} = z^{-M} \sum_n h[n]\, z
 
 **Proposition** : changement d'indice $m = M - n$ : $\sum_n h[M-n]\, z^{-n} = \sum_m h[m]\, z^{-(M-m)} = z^{-M} \sum_m h[m]\, z^{m} = z^{-M} H(z^{-1})$.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-21)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 Conséquence : si $H(z_l) = 0$ avec $z_l \neq 0$, alors $H(z_l^{-1}) = z_l^{-M} H(z_l) = 0$ (en appliquant la relation en $z = z_l^{-1}$). Dans le cas antisymétrique $h[n] = -h[M-n]$, $H(z) = -z^{-M} H(z^{-1})$ et la conclusion est la même. C'est la démonstration de la propriété énoncée en @eq-rif-symetrique.
+
 :::
 
 ## Filtres à minimum de phase {#sec-minimum-phase}
@@ -185,6 +202,7 @@ H_1(z) = \frac{z - b}{z + a}, \qquad H_2(z) = \frac{b z - 1}{z + a}, \qquad 0 < 
 $$
 
 $H_1$ a un zéro en $b$ (dans le disque unité), $H_2$ un zéro en $1/b$ (hors du disque) ; tous deux ont un pôle en $-a$.
+
 :::
 
 ![Cas étudié : diagrammes pôles-zéros de $H_1$ (zéro en $b$) et de $H_2$ (zéro en $1/b$), et retards de groupe $r_{H_1}$, $r_{H_2}$ et $r_A$ ($a = 0{,}5$, $b = 0{,}6$). D'après les notes de cours [notes, f. 12 v° et f. 13 r°], redessinée ; courbes de retard de groupe calculées.](../figures/05-minimum-phase.svg){#fig-minimum-phase}
@@ -199,6 +217,7 @@ $$
 $$
 
 Il suffit de comparer $|e^{j\omega} - b|^2$ et $|b\, e^{j\omega} - 1|^2$ [notes, f. 12 v°].
+
 :::
 
 ::: {.a-verifier .tranche #av-module-passe-tout}
@@ -217,7 +236,8 @@ d'où $|H_1(\omega)| = |H_2(\omega)|$.
 
 **Autres sources** : les notes 2023 font le calcul complet : « $\cos\omega + j\sin\omega - b = (\cos\omega - b) + j\sin\omega \Rightarrow |\,|^2 = 1 - 2b\cos\omega + b^2$ » et « $b(\cos\omega + j\sin\omega) - 1 = (b\cos\omega - 1) + jb\sin\omega \Rightarrow |\,|^2 = b^2 - 2b\cos\omega + 1$ », d'où $|H_1| = |H_2|$ [notes-2023-ch05, p. 1] ; même résultat dans le cas général, $|1 - \alpha e^{-j\omega}|^2 = 1 - 2b\cos(\omega - \theta) + b^2$ [notes-2023-ch04, p. 5].
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-21)]{.content-hidden}.
+
 :::
 
 ### Décomposition en passe-tout et retard de groupe {#sec-passe-tout}
@@ -265,13 +285,16 @@ d'où $r_A \geq 0$ pour tout $\omega$, et
 $$
 r_{H_2} \geq r_{H_1}.
 $$
+
 :::
 
 [notes, f. 12 v° et f. 13 r°]
+
 ::::
 
 ::: {.complement}
 Détail du calcul de $r_A$ avec @eq-retard-groupe : $r(b e^{j\omega} - 1) = -\dfrac{b^2 - b\cos\omega}{D}$ et $r(e^{j\omega} - b) = -\dfrac{1 - b\cos\omega}{D}$, avec $D = 1 - 2b\cos\omega + b^2$. Leur différence vaut $\dfrac{-b^2 + b\cos\omega + 1 - b\cos\omega}{D} = \dfrac{1 - b^2}{D}$. Le numérateur est positif car $b < 1$, et $D = |e^{j\omega} - b|^2 > 0$.
+
 :::
 
 ## Définition et décomposition {#sec-definition-minimum-phase}
@@ -281,6 +304,7 @@ Détail du calcul de $r_A$ avec @eq-retard-groupe : $r(b e^{j\omega} - 1) = -\df
 ## Filtre à minimum de phase
 
 Un filtre à minimum de phase est un filtre dont les **zéros sont à l'intérieur du cercle unité**.
+
 :::
 
 Tout filtre se décompose en
@@ -293,18 +317,22 @@ $$ {#eq-decomposition-min-passe-tout}
 - et $A(z)$ est un **passe-tout**, $|A(\omega)| = 1$ pour tout $\omega$.
 
 [notes, f. 13 r°]
+
 ::::
 
 ::: {.notes-externes}
 Généralisation : $H_2(z) = \dfrac{d_0}{c_0} \dfrac{\prod_l (1 - z_l z^{-1})}{\prod_k (1 - p_k z^{-1})} = A(z)\, H_\mathrm{min}(z)$, où $H_\mathrm{min}(z)$ est un filtre à minimum de phase : **$H_\mathrm{min}(z)$ a ses zéros et ses pôles $\subset \mathcal{C}_1$** (à l'intérieur du cercle unité ; schéma avec un pôle $p_k$ dans le disque) [notes-2023-ch05, p. 2 et 3].
+
 :::
 
 ::: {.complement}
 @def-minimum-phase ne parle que des zéros ; la formulation 2023 ajoute les pôles. Pour un filtre causal, les deux formulations coïncident dès qu'il est stable, puisque ses pôles sont alors dans le disque unité ([condition de stabilité du chapitre 4](04-implementation-equations-differences.qmd#thm-stabilite-poles)).
+
 :::
 
 ::: {.complement}
 Méthode (exercice fréquent des partiels) : chaque zéro $z_0$ de $H$ situé **hors** du cercle unité est remplacé dans $H_\mathrm{min}$ par son inverse conjugué $1/z_0^*$ (à l'intérieur), et le passe-tout $A(z)$ compense : $|H_\mathrm{min}| = |H|$ à un facteur constant près, et $H_\mathrm{min}$ a le plus petit retard de groupe parmi les filtres de même module. C'est exactement le passage de $H_2$ à $H_1$ ci-dessus. Pour un filtre causal et stable, les pôles sont déjà dans le cercle unité ; $H_\mathrm{min}$ et son inverse $1/H_\mathrm{min}$ sont alors tous deux causaux et stables.
+
 :::
 
 ## Exercices du TD {#sec-exercices-td-ch05}

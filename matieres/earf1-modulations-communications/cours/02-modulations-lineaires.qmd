@@ -52,6 +52,7 @@ s(t) = A(t)\cos(2\pi f_p t),
 $$
 
 où l'amplitude $A(t)$ dépend du modulant.
+
 :::
 
 Il existe trois types de modulation d'amplitude :
@@ -72,6 +73,7 @@ La porteuse $p(t) = \cos(2\pi f_p t)$ est directement mélangée avec le signal 
 $$
 s_{AMDBSP}(t) = m(t)\,p(t) = m(t)\cos(2\pi f_p t).
 $$ {#eq-amdbsp}
+
 :::
 
 **Modulant sinusoïdal**, $m(t) = A\cos(2\pi f_m t)$ : d'après le [chapitre 1](01-introduction-signaux-outils.qmd#eq-melange-sinus), le spectre comporte deux raies d'amplitude $A/2$ en $f_p - f_m$ et $f_p + f_m$, séparées de $2f_m$ ; **aucune raie à $f_p$** (@fig-amdbsp-temporel).
@@ -85,6 +87,7 @@ $$ {#eq-amdbsp}
 
 ::: {.complement}
 L'enveloppe d'un signal AMDBSP est $|m(t)|$ et non $m(t)$ : quand $m(t)$ change de signe, la porteuse change de phase de $\pi$ (@fig-amdbsp-temporel). Un simple détecteur d'enveloppe ([TD 3](../td/td03-demodulateurs.qmd#exr-td3-detecteur-principe)) ne restitue donc pas $m(t)$ : il faut une démodulation **cohérente** (synchrone), décrite ci-dessous.
+
 :::
 
 ### Modulation et démodulation {#sec-amdbsp-demodulation}
@@ -105,6 +108,7 @@ Le passe-bas élimine le terme centré sur $2f_p$.
 
 ::: {.complement}
 Pour que le passe-bas sépare les deux termes, il faut $B_m < f_c < 2f_p - B_m$ : en pratique $B_m \ll f_p$, d'où la condition « $f_c \ll f_p$ » du support.
+
 :::
 
 ### Problème de la démodulation {#sec-amdbsp-probleme}
@@ -123,6 +127,7 @@ Le facteur $\cos\varphi$ **affecte l'amplitude du signal démodulé** : l'inform
 
 ::: {.notes-externes}
 Problème de démodulation : émission et réception ne sont pas en phase, d'où un problème de décalage [notes-2023-ana, p. 4].
+
 :::
 
 La solution du support (« Solution… », p. 25) est d'**envoyer la porteuse** avec le signal : c'est la modulation double bande avec porteuse.
@@ -139,6 +144,7 @@ Une portion de la porteuse $p(t) = \cos(2\pi f_p t)$ est introduite dans le sign
 $$
 s_{AMDBAP}(t) = \bigl(A + m(t)\bigr)\cos(2\pi f_p t).
 $$ {#eq-amdbap}
+
 :::
 
 **Modulant sinusoïdal**, $m(t) = A_m\cos(2\pi f_m t)$ :
@@ -156,6 +162,7 @@ Le **taux de modulation** $k$ est le rapport entre l'amplitude du signal modulan
 $$
 k = \frac{|m(t)|_\mathrm{max}}{A}.
 $$ {#eq-taux-modulation}
+
 :::
 
 ### Allure temporelle {#sec-amdbap-temporel}
@@ -175,6 +182,7 @@ Avec $m(t) = A_m\cos(2\pi f_m t)$, $p(t) = A\cos(2\pi f_p t)$ et $k = A_m/A$ [mo
 
 ::: {.complement}
 @eq-taux-smax-smin se démontre avec $S_\mathrm{max} = A(1 + k)$ et $S_\mathrm{min} = A(1 - k)$ : $S_\mathrm{max} - S_\mathrm{min} = 2Ak$ et $S_\mathrm{max} + S_\mathrm{min} = 2A$. Exemple de la figure : $k = 0{,}5$ donne $S_\mathrm{max} = 1{,}5A$ et $S_\mathrm{min} = 0{,}5A$.
+
 :::
 
 ::: {.a-verifier .tranche #av-condition-surmodulation}
@@ -184,7 +192,8 @@ Avec $m(t) = A_m\cos(2\pi f_m t)$, $p(t) = A\cos(2\pi f_p t)$ et $k = A_m/A$ [mo
 
 **Proposition** : condition d'exploitation $k \leq 1$ (le support fait foi) ; $k = 1$ est la limite : l'enveloppe s'annule et la détection d'enveloppe devient critique, d'où la marge $k < 1$ recommandée en pratique.
 
-**Décision** : proposition retenue (décision déléguée par Armand, 2026-10-29).
+**Décision** : proposition retenue[ (décision déléguée par Armand, 2026-10-29)]{.content-hidden}.
+
 :::
 
 ### Représentation spectrale {#sec-amdbap-spectre}
@@ -206,7 +215,8 @@ Le spectre comporte la **porteuse** (raie d'amplitude $A$ à $f_p$) et deux raie
 
 **Proposition** : bornes $f_p - B_m$ et $f_p + B_m$.
 
-**Décision** : proposition retenue (décision déléguée par Armand, 2026-10-29).
+**Décision** : proposition retenue[ (décision déléguée par Armand, 2026-10-29)]{.content-hidden}.
+
 :::
 
 ![Spectres d'amplitude (fréquences positives) pour un modulant quelconque de largeur $B_m$ : AMDBSP (pas de porteuse, $2B_m$), AMDBAP (porteuse, BLI et BLS, $2B_m$), AM BLU (une seule bande, $B_m$). D'après le support [mod-ana, p. 22, 28 et 30], redessinée.](../figures/02-spectres-am.svg){#fig-spectres-am}
@@ -236,6 +246,7 @@ $$ {#eq-demod-amdbap}
 
 ::: {.complement}
 Dans @eq-demod-amdbap, le support écrit le signal sous la forme $A[1 + k\,m(t)]\cos(2\pi f_p t)$ : $m(t)$ y désigne le modulant **normalisé** ($|m(t)|_\mathrm{max} = 1$), alors que @eq-amdbap utilise le modulant non normalisé ($A + m(t)$). Les deux écritures coïncident en remplaçant $m(t)$ par $m(t)/|m(t)|_\mathrm{max}$.
+
 :::
 
 ### Puissance et rendement {#sec-amdbap-rendement}
@@ -254,6 +265,7 @@ $$
 $$ {#eq-rendement-amdbap}
 
 soit au mieux $1/3$ ($k = 1$) : au moins deux tiers de la puissance émise sont dépensés dans la porteuse. C'est le « mauvais rendement des émetteurs » des modulations linéaires ([chapitre 3](03-modulations-angulaires.qmd#sec-bilan-analogiques)). Cette formule est celle du [TD 1](../td/td01-gnuradio-modulations.qmd#exr-td1-am-sinus).
+
 :::
 
 ## AM à bande latérale unique (AM BLU) {#sec-am-blu}
@@ -264,6 +276,7 @@ soit au mieux $1/3$ ($k = 1$) : au moins deux tiers de la puissance émise sont 
 ## AM BLU
 
 L'une des bandes latérales, BLS ou BLI, est supprimée afin de réduire l'encombrement spectral du signal AM [mod-ana, p. 30].
+
 :::
 
 En AM double bande (AMDBSP ou AMDBAP), l'information est **dupliquée** dans les deux bandes latérales, ce qui est inutile : la bande passante est deux fois plus large, ce qui coûte cher. En AM BLU, le signal modulé n'occupe que $B_m$, au-dessus de $f_p$ (BLS) ou au-dessous (BLI) (@fig-spectres-am).
@@ -278,6 +291,7 @@ La **démodulation** se fait sur le même principe que l'AM double bande (démod
 
 ::: {.complement}
 Pour un modulant de bande $[\Delta f, f_m]$, le signal BLS occupe $[f_p + \Delta f,\ f_p + f_m]$, de largeur $f_m - \Delta f$ ; la transition du filtre HF dispose de $2\Delta f$ (entre $f_p - \Delta f$ et $f_p + \Delta f$). Pour la voix, dont l'information utile est au-dessus de quelques centaines de hertz, cette variante est naturelle.
+
 :::
 
 ## Questions de cours {#sec-questions-lineaires}
@@ -298,6 +312,7 @@ Pour un modulant de bande $[\Delta f, f_m]$, le signal BLS occupe $[f_p + \Delta
 9. Quelle contrainte pour que le signal AMDBAP soit exploitable ?
 10. Si la bande passante du signal modulant est $B_0$, quelle est la bande passante du signal AM double bande ?
 11. Si la bande passante du signal modulant est $B_0$, quelle est la bande passante du signal BLU ?
+
 :::
 
 :::: {.notes-externes}
@@ -311,14 +326,16 @@ Réponses des notes de 2023 aux questions 2 à 11 [notes-2023-ana, p. 4] :
 6. Double bande sans porteuse, double bande avec porteuse, bande latérale unique.
 7. Problème de démodulation : émission et réception pas en phase, donc problème de décalage.
 8. Taux de modulation $k = A_m/A$.
-9. $|k| < 1$, sinon surmodulation (voir `av-condition-surmodulation`).
+9. $|k| < 1$, sinon surmodulation (voir la [correction](#av-condition-surmodulation)).
 10. $2B_0$.
 11. $B_0$.
+
 :::
 ::::
 
 ::: {.complement}
 Question 1 (sans réponse dans les notes) : pour rayonner efficacement avec une antenne de taille raisonnable ($L_0 = \lambda/2$, [chapitre 1](01-introduction-signaux-outils.qmd#sec-antenne)), on transpose l'information en haute fréquence ; la démodulation la ramène en bande de base. Question 8 : on peut ajouter la fréquence porteuse $f_p$, la bande $2B_m$ et le rendement @eq-rendement-amdbap.
+
 :::
 
 ## Exercices du TD {#sec-exercices-td-ch02}

@@ -70,10 +70,12 @@ et l'on déplace, au rythme des bits, l'un de ses paramètres :
 
 ::: {.notes-externes}
 Avec un modulant numérique, il n'y a « plus de notion de linéarité » [notes-2023-num, p. 1].
+
 :::
 
 ::: {.complement}
 Comprendre : en analogique, la qualité de la modulation dépend de la linéarité de la relation entre $m(t)$ et l'amplitude, la fréquence ou la phase (par exemple $f_i = f_p + k_f m(t)$ en FM, [chapitre 3](03-modulations-angulaires.qmd#eq-fm-frequence)) ; en numérique, le paramètre ne prend qu'un nombre fini de valeurs, et seule compte leur distinction à la réception.
+
 :::
 
 ### Critères de performance {#sec-criteres-performance}
@@ -95,6 +97,7 @@ Exemple du support : une modulation à deux états d'amplitude (un bit par symbo
 
 ::: {.complement}
 Avec quatre niveaux d'amplitude à puissance crête donnée, les niveaux sont plus proches (moins bonne détectabilité), l'amplitude n'est pas constante (amplificateur linéaire, peu efficace), mais chaque symbole porte deux bits (meilleure efficacité spectrale, voir @eq-efficacite-generale).
+
 :::
 
 ## Représentation {#sec-representation}
@@ -115,6 +118,7 @@ Pour le message 10010 [mod-num, p. 7] :
 
 ::: {.complement}
 Pour la PSK, le support écrit la porteuse $f_0$ (dans le tableau) et $f_c$ ailleurs : c'est la même fréquence porteuse.
+
 :::
 
 ### Constellation IQ {#sec-constellation-iq}
@@ -136,6 +140,7 @@ $$ {#eq-iq}
 ## Diagramme de constellation
 
 Le signal $s(t)$, défini par $(E, \varphi_c)$, est représenté par le point $(I, Q)$ du plan : $I$ est la **composante en phase**, $Q$ la **composante en quadrature**. Le diagramme de constellation trace $Q = f(I)$ pour tous les symboles de la modulation [mod-num, p. 8].
+
 :::
 
 Exemples [mod-num, p. 9] :
@@ -153,6 +158,7 @@ Exemples [mod-num, p. 9] :
 
 ::: {.complement}
 Le même circuit produit **toutes** les modulations numériques : seul le calcul de $(I, Q)$ change. C'est pourquoi la plupart des émetteurs modernes sont des modulateurs IQ.
+
 :::
 
 ## Grandeurs caractéristiques {#sec-grandeurs}
@@ -176,12 +182,14 @@ Les caractéristiques des modulations numériques sont reliées au débit binair
 
 **Proposition** : vitesse de transmission en **bauds** (symboles/s).
 
-**Décision** : proposition retenue (décision déléguée par Armand, 2026-10-29).
+**Décision** : proposition retenue[ (décision déléguée par Armand, 2026-10-29)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 - $M$ symboles distincts portent $N_{sym} = \log_2 M$ bits chacun.
 - Avec des impulsions rectangulaires, le lobe principal du spectre a une largeur $2R$, où $R = D/N_{sym}$ est la vitesse de transmission : d'où $BW_{mod} \approx 2D/N_{sym}$ et $\eta \approx N_{sym}/2$ (@fig-dsp-numeriques).
+
 :::
 
 ## Modulations d'amplitude : OOK {#sec-ook}
@@ -203,10 +211,12 @@ $$ {#eq-ook}
 
 ::: {.notes-externes}
 OOK : modulation d'amplitude ; débit $D = 1/T_r$ (bit/s) ; 1 symbole = 1 bit [notes-2023-num, p. 1].
+
 :::
 
 ::: {.complement}
 L'OOK est une AMDBAP à 100 % ([chapitre 2](02-modulations-lineaires.qmd#sec-amdbap)) dont le modulant est un signal binaire (0, 1) : d'où la raie de porteuse, qui ne porte aucune information, et la démodulation par simple détecteur d'enveloppe ([TD 3](../td/td03-demodulateurs.qmd#exr-td3-detecteur-ook)).
+
 :::
 
 ## Modulations de phase {#sec-modulations-phase}
@@ -229,6 +239,7 @@ Application : WiFi bas débit.
 
 ::: {.complement}
 Les spectres mesurés du support (BPSK, QPSK) sont tracés autour de 0 (axe de $-4$ à $+4$ MHz) : ce sont des spectres **centrés sur la porteuse** (enveloppe complexe), d'où les bandes « $[-D, +D]$ » ; en fréquence réelle, il s'agit de $[f_c - D,\ f_c + D]$, comme pour l'OOK. La BPSK est une AMDBSP à modulant binaire $\pm 1$ : même bande que l'OOK, mais sans raie de porteuse, donc toute la puissance sert à l'information.
+
 :::
 
 ### QPSK {#sec-qpsk}
@@ -254,6 +265,7 @@ Application : normes WiFi a, b, g, n…
 
 ::: {.notes-externes}
 QPSK : modulation de phase à 4 états ; sauts de phase de plus en plus petits entre les symboles pour réduire le *symbol rate* : débit identique, vitesse plus lente, et on envoie plus de bits par symbole [notes-2023-num, p. 1].
+
 :::
 
 ### 8PSK, 16PSK… MPSK {#sec-mpsk}
@@ -275,6 +287,7 @@ Pour une MPSK ($M = 32, 64, \dots$) :
 
 ::: {.complement}
 L'écart entre deux phases voisines est exactement $2\pi/M = 2\pi/2^{N_{sym}}$ (le support écrit « $\approx$ »). Les points restent sur le cercle de rayon $E$ (enveloppe constante) mais se rapprochent : la distance entre voisins vaut $2E\sin(\pi/M)$, d'où la sensibilité au bruit.
+
 :::
 
 ## Modulations de phase et d'amplitude : QAM {#sec-qam}
@@ -288,7 +301,8 @@ La **QAM** (*Quadrature Amplitude Modulation*) combine modulations de phase et d
 
 **Proposition** : retenir $\Delta\varphi = \pi/4 = 45°$ entre les points des coins (diagonales) et signaler que la phase seule ne suffit plus à distinguer les symboles (l'amplitude intervient) ; ne pas utiliser la valeur « $\pi/8$ ».
 
-**Décision** : proposition retenue (décision déléguée par Armand, 2026-10-29).
+**Décision** : proposition retenue[ (décision déléguée par Armand, 2026-10-29)]{.content-hidden}.
+
 :::
 
 **MQAM** : $[\text{Symbol Rate}]_{MQAM} = \text{Bit Rate}/\log_2 M$ :
@@ -322,6 +336,7 @@ Modulations par **saut discret de la fréquence porteuse** (*Frequency Shift Key
 ::: {.complement}
 - Le quart de tour par bit et @eq-msk-excursion sont liés : avec $f_{0,1} = f_c \mp \Delta f$, la phase relative à la porteuse $f_c$ tourne de $2\pi\Delta f\,T_r = \pi/2$ pendant un bit. L'écart $f_1 - f_0 = 1/(2T_r)$ est le plus petit qui rende les deux signaux orthogonaux sur un bit, d'où le nom *Minimum Shift Keying*.
 - La CPFSK s'obtient naturellement avec un oscillateur commandé en tension (VCO) attaqué par le signal binaire, comme au [TD 2](../td/td02-modulateurs.qmd#exr-td2-fsk-varicap) : la phase d'un oscillateur ne saute pas.
+
 :::
 
 ### MSK et GMSK {#sec-msk-gmsk}
@@ -345,7 +360,8 @@ Applications : standard cellulaire GSM, Bluetooth…
 
 **Proposition** : retenir **$1{,}5\,D$** comme largeur théorique du lobe principal MSK ; garder $1{,}75\,D$ comme valeur lue sur la mesure du support.
 
-**Décision** : proposition retenue (décision déléguée par Armand, 2026-10-29).
+**Décision** : proposition retenue[ (décision déléguée par Armand, 2026-10-29)]{.content-hidden}.
+
 :::
 
 ![Densités spectrales théoriques, centrées sur la porteuse, pour un même débit binaire $D$ : BPSK (lobe principal $2D$ ; l'OOK a la même forme, plus une raie de porteuse), QPSK ($D$), MSK ($1{,}5D$, lobes secondaires beaucoup plus faibles). Reconstruite : formules classiques, impulsions rectangulaires pour BPSK et QPSK.](../figures/04-dsp-numeriques.svg){#fig-dsp-numeriques}
@@ -372,6 +388,7 @@ Applications : standard cellulaire GSM, Bluetooth…
 
 ::: {.complement}
 Le support renvoie, pour la suite (codage, performances en présence de bruit), au cours de G. Ferré : c'est le cours TS227 de communications numériques ([chapitre 4 de TS227](../../ts227-communications-numeriques/cours/04-transmission-presence-bruit.qmd)).
+
 :::
 
 ## Exercices du TD {#sec-exercices-td-ch04}

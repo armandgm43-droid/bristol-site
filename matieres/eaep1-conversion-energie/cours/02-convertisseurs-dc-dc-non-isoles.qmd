@@ -53,6 +53,7 @@ Hypothèses de l'étude fonctionnelle des convertisseurs statiques [cours, p. 19
 
 ::: {.complement}
 **Démarche type**, appliquée dans tout le chapitre et dans les TD : (1) pour chaque séquence, état des interrupteurs et schéma équivalent ; (2) loi de maille sur l'inductance, donc pente de $i_L$ ; (3) $\langle u_L \rangle = 0$ (égalité des aires) donne $M$ ; (4) limite $I_{min} = 0$ donne la conduction critique ; (5) en discontinu, on introduit $\beta$ et on ajoute une équation de charge (courant moyen de sortie). L'égalité des aires découle de $u_L = L\,\mathrm{d}i_L/\mathrm{d}t$ : $\int_T u_L\,\mathrm{d}t = L\,[i_L(T) - i_L(0)] = 0$.
+
 :::
 
 ![Trois hacheurs non isolés étudiés : buck, boost et buck-boost (orientations du support : $u_s$ du buck-boost orientée vers le bas pour que $U_s > 0$). D'après le support [cours, p. 20, 25, 36], redessinés.](../figures/02-schemas-hacheurs.svg){#fig-schemas-hacheurs}
@@ -82,6 +83,7 @@ Le buck est **abaisseur** ; en conduction continue, sa **sortie est indépendant
 
 ::: {.complement}
 **Courants et contraintes.** $i_{Tr} = i_L$ pendant $\alpha T$ et $i_D = i_L$ ensuite ; $i_e = i_{Tr}$ est **découpé** (courant d'entrée haché), $i_s = i_L$ est continu. $T_r$ et $D$ supportent la tension $U_e$ à l'état bloqué et le courant $I_{max}$ à l'état passant. Conservation de la puissance (interrupteurs parfaits) : $I_e/I_s = U_s/U_e = \alpha$.
+
 :::
 
 ### Conduction critique {#sec-buck-critique}
@@ -96,6 +98,7 @@ La conduction est continue si $L > L_c$.
 
 ::: {.complement}
 **Démonstration.** À la limite, $I_s = \langle i_L \rangle = \Delta I/2$ avec $\Delta I = \frac{(U_e - U_s)\alpha T}{L} = \frac{\alpha(1-\alpha)U_e}{LF}$. Avec $I_s = U_s/R = \alpha U_e/R$ : $\frac{\alpha U_e}{R} = \frac{\alpha(1-\alpha)U_e}{2LF}$, d'où @eq-buck-lc. Le courant moyen de sortie critique correspondant est $I_{s0} = \frac{\alpha(1-\alpha)U_e}{2LF}$, maximal pour $\alpha = 0{,}5$ ($U_e/(8LF)$) : c'est la courbe « critique » du plan de sortie (@fig-plans-sortie).
+
 :::
 
 ### Conduction discontinue {#sec-buck-discontinue}
@@ -116,6 +119,7 @@ $$ {#eq-buck-m-discontinu}
 $\beta$ dépend du courant de charge : $I_s = \langle i_L \rangle = I_{max}\beta/2$ avec $I_{max} = \frac{(U_e - U_s)\alpha T}{L}$. En éliminant $\beta = \alpha U_e/U_s$ et en posant le courant réduit $x = \frac{LFI_s}{U_e}$, on obtient
 $$M = \frac{\alpha^2}{\alpha^2 + 2x}\quad\text{(buck, conduction discontinue)},$$
 qui tend vers 1 à vide ($x \to 0$) : en conduction discontinue, la tension de sortie **remonte** quand la charge diminue.
+
 :::
 
 ### Caractéristiques de sortie {#sec-buck-plan-sortie}
@@ -145,6 +149,7 @@ $$ {#eq-buck-delta-u}
 
 ::: {.complement}
 Entre $t_1$ et $t_2$ (une demi-période), $\delta i_L$ est un triangle de hauteur $\Delta I_L/2$ et de base $T/2$ : aire $\frac12 \cdot \frac{T}{2}\cdot\frac{\Delta I_L}{2} = \frac{\Delta I_L T}{8}$, d'où $\Delta U_s = \frac{\Delta I_L}{8CF}$. L'ondulation relative $\frac{\Delta U_s}{U_s} = \frac{1-\alpha}{8LCF^2}$ décroît comme $1/F^2$ : c'est l'intérêt d'une fréquence de découpage élevée. Le bureau d'études PSIM (partie 1) montre que les éléments parasites du condensateur (ESR, ESL) s'ajoutent à cette ondulation capacitive [be, p. 2-3] ([chapitre 6](06-composants-passifs-puissance.qmd#sec-condensateur-modele)).
+
 :::
 
 ## Hacheur parallèle (boost) {#sec-boost}
@@ -164,6 +169,7 @@ Le boost est **élévateur** ; en conduction continue, sa sortie est indépendan
 
 ::: {.complement}
 Égalité des aires : $U_e\,\alpha T = (U_s - U_e)(1 - \alpha)T$. Le courant d'entrée $i_e = i_L$ n'est **pas découpé** ; c'est le courant de sortie $i_D$ qui l'est. $T_r$ et $D$ supportent $U_s$ à l'état bloqué et $I_{max}$ à l'état passant ; $I_e = I_s/(1-\alpha)$.
+
 :::
 
 ### Conduction critique {#sec-boost-critique}
@@ -176,6 +182,7 @@ $$ {#eq-boost-lc}
 
 ::: {.complement}
 À la limite, $I_e = \langle i_L \rangle = \frac{\Delta I}{2} = \frac{\alpha U_e}{2LF}$, et $I_e = \frac{I_s}{1-\alpha} = \frac{U_s}{(1-\alpha)R} = \frac{U_e}{(1-\alpha)^2 R}$ : d'où @eq-boost-lc. Application numérique : [partiel 2017-2018, partie B](../annales/2017-2018-partiel.qmd#sec-ann1718-b).
+
 :::
 
 ### Conduction discontinue {#sec-boost-discontinue}
@@ -192,6 +199,7 @@ La sortie dépend de la charge au travers de $\beta$ [cours, p. 27]. Chronogramm
 
 ::: {.complement}
 Avec $I_s = \langle i_D \rangle = \frac{I_{max}(\beta - \alpha)}{2}$, $I_{max} = \frac{\alpha U_e T}{L}$ et $\beta - \alpha = \frac{\alpha U_e}{U_s - U_e}$ : $M = 1 + \frac{\alpha^2}{2x}$ avec $x = \frac{LFI_s}{U_e}$. À vide ($x \to 0$), la tension de sortie d'un boost en conduction discontinue **diverge** : il ne faut jamais faire fonctionner un boost à vide sans régulation.
+
 :::
 
 ### Caractéristiques de sortie et limitation du rapport d'élévation {#sec-boost-plan-sortie}
@@ -202,6 +210,7 @@ Le support trace $U_s/U_e$ et $U_e/U_s$ en fonction de $\frac{LFI_s}{U_e}$ (@fig
 Modèle qui reproduit ces courbes : avec $R_L$ en série avec $L$, les bilans en valeurs moyennes donnent
 $$\frac{U_s}{U_e} = \frac{1}{1-\alpha}\cdot\frac{1}{1 + \dfrac{R_L}{(1-\alpha)^2 R}} .$$
 Pour $R/R_L = 100$, le maximum vaut $\frac{\sqrt{R/R_L}}{2} = 5$ (en $1 - \alpha = \sqrt{R_L/R} = 0{,}1$) ; pour $R/R_L = 10$, $\frac{\sqrt{10}}{2} \approx 1{,}58$. Ces valeurs concordent avec la figure du support.
+
 :::
 
 ### Ondulations {#sec-boost-ondulations}
@@ -222,7 +231,8 @@ Pendant $\alpha T$, $D$ est bloquée et le condensateur fournit seul le courant 
 
 **Proposition** : retenir la formule $\Delta I = \frac{\alpha U_e}{LF}$ (à $U_e$ fixée) ; le graphe en parabole correspond à $U_s$ fixée, avec un maximum $\frac{U_s T}{4L}$ (et non $\frac{U_e T}{4L}$).
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ## Hacheur réversible en courant {#sec-hacheur-reversible}
@@ -240,6 +250,7 @@ En associant deux cellules transistor-diode, on obtient un **hacheur bidirection
 
 ::: {.complement}
 Temps mort : pendant quelques dizaines à centaines de nanosecondes, les deux transistors du bras sont commandés ouverts, pour qu'ils ne conduisent jamais simultanément (court-circuit de la source de tension, association interdite du [chapitre 1](01-enjeux-electronique-puissance.qmd#sec-association-sources)) ; pendant ce temps, le courant passe par les diodes. La conduction du MOSFET en inverse est décrite au [chapitre 3](03-composants-semiconducteur-puissance.qmd#sec-mosfet-statique).
+
 :::
 
 ## Hacheur à stockage inductif : buck-boost {#sec-buck-boost}
@@ -270,7 +281,8 @@ $$ {#eq-buck-boost-m-discontinu}
 
 **Proposition** : $i_{L1}(t) = \frac{U_e}{L}\,t$.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 **Ondulations et plan de sortie** [cours, p. 38] :
@@ -281,6 +293,7 @@ $$ {#eq-buck-boost-ondulations}
 
 ::: {.complement}
 $\Delta U_s = \frac{I_s\,\alpha T}{C}$ comme pour le boost (le condensateur alimente seul la charge pendant $\alpha T$), avec $I_s = U_s/R = \frac{\alpha U_e}{(1-\alpha)R}$. Plan de sortie (@fig-plans-sortie, tracé en $U_s/U_e < 0$ par le support) : en discontinu, $|M| = \frac{\alpha^2}{2x}$ ; limite critique $x = \frac{|M|}{2(1+|M|)^2}$, maximale (0,125) pour $|M| = 1$. Le buck-boost est étudié en détail dans le [partiel 2022-2023, exercice 2](../annales/2022-2023-partiel.qmd#sec-ann2223-ex2).
+
 :::
 
 ## Hacheurs à stockage capacitif {#sec-stockage-capacitif}
@@ -294,6 +307,7 @@ Le **Ćuk** (*boost-buck*) est le **dual du buck-boost** : l'énergie transite p
 
 ::: {.complement}
 Rapport de conversion (égalité des aires sur $L_1$ puis sur $L_2$, $V_C = U_e + |U_s|$) : $|M| = \frac{\alpha}{1-\alpha}$, avec une sortie **inversée** comme pour le buck-boost. Les courants d'entrée et de sortie, chacun dans une inductance, sont peu ondulés (intérêt souligné par le sujet de 2018-2019 [td, p. 4]).
+
 :::
 
 ### Variantes non inverseuses : SEPIC et Zeta {#sec-sepic-zeta}
@@ -309,6 +323,7 @@ Rapport de conversion (égalité des aires sur $L_1$ puis sur $L_2$, $V_C = U_e 
 
 ::: {.complement}
 SEPIC et Zeta ont le même rapport de conversion que le buck-boost, $M = \frac{\alpha}{1-\alpha}$, mais sans inversion de polarité. L'étude complète du SEPIC (séquences, $M$, courants, ondulation) est faite dans le [TD SEPIC](../td/td01-sepic.qmd#sec-td-sepic-sequences) et dans le [partiel 2016-2017, exercice 1](../annales/2016-2017-partiel.qmd#sec-ann1617-ex1).
+
 :::
 
 ## Vers les alimentations isolées : le flyback {#sec-flyback}
@@ -321,6 +336,7 @@ En remplaçant l'inductance du buck-boost par deux **inductances couplées** $n_
 
 ::: {.complement}
 Bilan des volts-secondes sur le circuit magnétique : $\frac{U_e}{n_1}\alpha T = \frac{U_s}{n_2}(1-\alpha)T$, soit $M = \frac{n_2}{n_1}\cdot\frac{\alpha}{1-\alpha}$ en conduction continue ou limite. Le couplage apporte l'**isolation galvanique** et un degré de liberté supplémentaire (le rapport $n_2/n_1$). C'est la structure du chargeur de téléphone du [chapitre 1](01-enjeux-electronique-puissance.qmd#sec-applications-ep).
+
 :::
 
 ## Exercices du TD {#sec-exercices-td-ch02}
@@ -333,11 +349,17 @@ Bilan des volts-secondes sur le circuit magnétique : $\frac{U_e}{n_1}\alpha T =
 ## Hacheur à accumulation capacitive : convertisseur Ćuk
 
 [td, p. 4] $T_r$ fermé de 0 à $\alpha T$ ; $C$ et $C_s$ assez grands pour négliger l'ondulation de leur tension ; ondulations de $i_{L1}$, $i_{L2}$ faibles. Questions principales : relation entre $i_D$ et la sortie, signe de $V_s$ ; valeur moyenne $V_C$ ; séquences 1 et 2 (état des interrupteurs, échanges d'énergie, $i_{L1}(t)$, $i_{L2}(t)$) ; rapport $M = V_s/V_e$ ; chronogrammes.
+
+:::
+
+::: {.content-hidden}
+Solution rédigée par Claude (pas de corrigé).
+
 :::
 
 :::: {.complement}
 ::: {.solution}
-Solution rédigée par Claude (pas de corrigé), avec $V_s$ orientée comme la tension de sortie d'un hacheur usuel (borne + en haut) :
+Avec $V_s$ orientée comme la tension de sortie d'un hacheur usuel (borne + en haut) :
 
 1. Nœuds aux bornes de $L_2$ : en valeurs moyennes ($\langle i_{Cs} \rangle = 0$), le courant moyen de la diode vaut le courant de charge, $\langle i_D \rangle = I_s$, mais il circule dans le sens qui charge $C_s$ négativement : $V_s < 0$ (sortie inversée).
 2. Maille centrale $V_e - v_{L1} - v_C + v_{L2} + \dots$ : en valeurs moyennes ($\langle v_{L1} \rangle = \langle v_{L2} \rangle = 0$), $V_C = V_e - V_s = V_e + |V_s| > 0$.
@@ -345,6 +367,7 @@ Solution rédigée par Claude (pas de corrigé), avec $V_s$ orientée comme la t
 4. Séquence 2 ($T_r$ ouvert, $D$ passante) : $L_1$ recharge $C$, $v_{L1} = V_e - V_C = -|V_s|$ ; $L_2$ alimente la sortie, $v_{L2} = -|V_s|$.
 5. $\langle v_{L1} \rangle = 0$ : $V_e\,\alpha = |V_s|(1-\alpha)$, soit $M = \frac{V_s}{V_e} = -\frac{\alpha}{1-\alpha}$ : même rapport que le buck-boost.
 6. Chronogrammes : $v_{L1}$ et $v_{L2}$ identiques ($+V_e$ puis $-|V_s|$), d'où la possibilité de coupler les deux inductances ; $i_{L1}$ et $i_{L2}$ triangulaires de pentes $V_e/L_{1,2}$ puis $-|V_s|/L_{1,2}$.
+
 :::
 ::::
 

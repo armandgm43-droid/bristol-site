@@ -48,10 +48,12 @@ Un SLI de réponse impulsionnelle $h[n]$ calcule $y[n] = \sum_{k=-\infty}^{+\inf
 - **Réponse impulsionnelle infinie (RII)** : comment la réaliser avec un nombre fini d'opérations ? C'est l'objet de ce chapitre.
 
 [notes, f. 9 r°]
+
 :::
 
 ::: {.complement}
 Un RIF est stable car $\sum_n |h[n]|$ est une somme finie de termes finis ([condition de stabilité](02-systemes-discrets-convolution.qmd#eq-cns-stabilite)). Exemple de profil en cosinus : la moyenne de deux échantillons du [chapitre 3](03-tfd-interpretation-frequentielle.qmd#eq-h-moyenne-normalisee). « Faiblement réjecteur » : avec peu de coefficients, la transition entre bande passante et bande coupée est lente et l'atténuation hors bande reste modeste.
+
 :::
 
 ::: {.notes-externes}
@@ -73,6 +75,7 @@ $$
 C'est un passe-bas « au profil en cosinus ». Mise en garde notée : « réjection fréquentielle » ; un **bon filtre** a une **zone de réjection marquée**, ce que ce filtre n'a pas.
 
 Un RII n'est **pas implémentable via le produit de convolution** $y[n] = \sum_{k=-\infty}^{+\infty} h[k]\, x[n-k]$ (somme infinie) [notes-2023-ch04, p. 1].
+
 :::
 
 ::: {.a-verifier .tranche #av-rif-somme-cosinus-exposant}
@@ -82,11 +85,13 @@ Un RII n'est **pas implémentable via le produit de convolution** $y[n] = \sum_{
 
 **Proposition** : $H(f) = e^{-j\pi f}\, 2\cos(\pi f)$, soit deux fois la réponse de la [moyenne de deux échantillons du chapitre 3](03-tfd-interpretation-frequentielle.qmd#eq-h-moyenne-normalisee).
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-21)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 Pour $K > 0$, @eq-rif-non-causal utilise des échantillons futurs : le filtre n'est pas causal. Le retarder de $K$ échantillons donne un RIF causal de même module ; c'est le procédé du [chapitre 5](05-representation-en-phase.qmd#sec-phase-lineaire). L'exemple est la moyenne de deux échantillons du chapitre 3 sans le facteur $0{,}5$ : même forme, gain 2 en $f = 0$.
+
 :::
 
 ## Équations aux différences {#sec-equations-differences}
@@ -115,10 +120,12 @@ $$
 $$
 
 une approximation discrète possible est le filtre $h[n] = \delta[n+1] - \delta[n]$ [notes, f. 9 r°].
+
 :::
 
 ::: {.complement}
 Ce filtre calcule $x[n+1] - x[n]$ : il utilise un échantillon futur, il n'est donc **pas causal**. La version causale (différence arrière) est $h[n] = \delta[n] - \delta[n-1]$, soit $y[n] = x[n] - x[n-1]$ ; au facteur $1/T_e$ près, c'est une approximation de la dérivée.
+
 :::
 
 ::: {.notes-externes}
@@ -128,10 +135,12 @@ Avec un pas discret $h = T_e$, $x'[n] \simeq x[n+1] - x[n]$. **Masques numériqu
 - ordre 2 : $[\,1 \ \ {-2} \ \ 1\,]$.
 
 Les deux membres de l'équation différentielle sont écrits avec des bornes finies, $\sum_{k=0}^{K-1} a_k \frac{\mathrm{d}^k y(t)}{\mathrm{d}t^k} = \sum_{l=0}^{L-1} b_l \frac{\mathrm{d}^l x(t)}{\mathrm{d}t^l}$ (« structure continue causale ») ; l'équation aux différences en est l'**approximation discrète** [notes-2023-ch04, p. 2].
+
 :::
 
 ::: {.complement}
 Le facteur $1/T_e$ est omis dans les notes. Le masque d'ordre 2 correspond à $x[n+1] - 2x[n] + x[n-1] \simeq T_e^2\, x''(nT_e)$ : c'est le masque d'ordre 1 appliqué deux fois (une différence avant, puis une différence arrière).
+
 :::
 
 ### Forme générale {#sec-forme-generale-equation-differences}
@@ -145,16 +154,19 @@ Les formes dérivées sont approchées par des **combinaisons à coefficients co
 $$
 \sum_{k=0}^{K-1} c_k\, y[n-k] = \sum_{l=0}^{L-1} d_l\, x[n-l].
 $$ {#eq-equation-differences}
+
 :::
 
 Exemples [notes, f. 9 v°] :
 
 - $y[n] = 0{,}5\,x[n] - 0{,}25\,x[n-1]$ : la sortie ne dépend que des entrées, filtre **RIF** ;
 - $y[n] = y[n-1] + 0{,}5\,x[n] - 0{,}75\,x[n-2]$ : le terme $y[n-1]$ (sortie passée) rend la réponse impulsionnelle infinie, filtre **RII**.
+
 ::::
 
 ::: {.complement}
 Un RII est **récursif** : on calcule $y[n]$ à partir de $y[n-1], y[n-2], \dots$ déjà calculés. Avec $c_0 = 1$, @eq-equation-differences donne directement l'algorithme $y[n] = \sum_l d_l\, x[n-l] - \sum_{k \geq 1} c_k\, y[n-k]$ : un nombre fini d'opérations par échantillon, pour une réponse impulsionnelle infinie.
+
 :::
 
 ::: {.notes-externes}
@@ -164,10 +176,12 @@ Exemples de **filtres récursifs** :
 - $y[n] = 0{,}5\, y[n-1] + 0{,}8\, x[n] - 0{,}77\, x[n-1]$ [notes-2023-ch04, p. 7].
 
 Utilisation : $y[n] = \sum_{l=0}^{L-1} d_l\, x[n-l]$ réalise un **RIF**, $\sum_k c_k\, y[n-k] = \sum_{l=0}^{L-1} d_l\, x[n-l]$ un **RII** [notes-2023-ch04, p. 7].
+
 :::
 
 ::: {.complement}
 Fonctions de transfert (calcul de rédaction) : $H(z) = \dfrac{1 - z^{-1}}{1 - 0{,}5\, z^{-1}}$ pour le premier (pôle $0{,}5$, zéro $1$ : gain nul en $f = 0$, passe-haut) et $H(z) = \dfrac{0{,}8 - 0{,}77\, z^{-1}}{1 - 0{,}5\, z^{-1}}$ pour le second (pôle $0{,}5$, zéro $0{,}9625$). Les deux sont stables.
+
 :::
 
 ## Interprétation fréquentielle {#sec-interpretation-frequentielle-equations}
@@ -186,12 +200,14 @@ H(z) = \frac{\sum_l d_l\, z^{-l}}{\sum_k c_k\, z^{-k}} = \frac{N(z)}{D(z)},
 $$ {#eq-h-z-fraction}
 
 où $N$ et $D$ sont deux polynômes (en $z^{-1}$) [notes, f. 9 v°].
+
 :::
 
 ::: {.notes-externes}
 **Relation avec la TF** : $z = e^{j\omega}$ ou $z = e^{j2\pi f}$, avec $\omega$ et $f$ **normalisées** : $\omega \in [-\pi, \pi]$, $f \in [-\frac12, \frac12]$ [notes-2023-ch04, p. 7].
 
 La transformée en $z$ s'obtient par généralisation de la TF : $e^{j2\pi f T_e} \to r\, e^{j\theta} = z$ [notes-2023-ch04, p. 3].
+
 :::
 
 ## Stabilité et transformée en $z$ {#sec-stabilite-transformee-z}
@@ -215,6 +231,7 @@ H(z) = \sum_{n=-\infty}^{+\infty} h[n]\, z^{-n}, \qquad z \in \mathbb{C}.
 $$ {#eq-transformee-z}
 
 Pour $z = e^{j2\pi f}$ (cercle unité), on retrouve la transformée de Fourier : le cercle unité est le **lieu de la transformée de Fourier**.
+
 :::
 ::::
 
@@ -223,6 +240,7 @@ Pour $z = e^{j2\pi f}$ (cercle unité), on retrouve la transformée de Fourier :
 ## Stabilité et zone de convergence
 
 Un SLI est stable si et seulement si la zone de convergence de $H(z)$ **inclut le cercle unité**.
+
 :::
 
 **Type de zone de convergence.** Pour un système causal ($h[n] = 0$ pour $n < 0$), avec $z = r\,e^{j\theta}$ :
@@ -232,10 +250,12 @@ $$
 $$
 
 la zone de convergence est l'**extérieur d'un disque** [notes, f. 10 r°].
+
 ::::
 
 ::: {.complement}
 La majoration $\sum_n |h[n]|\, r^{-n}$ décroît quand $r$ augmente : si elle est finie pour un rayon $r_0$, elle l'est pour tout $r > r_0$, d'où la forme de la zone. Pour un système causal, la zone de convergence est $|z| > \max_k |p_k|$ (extérieur du cercle passant par le pôle de plus grand module). Elle contient le cercle unité si et seulement si tous les pôles sont de module inférieur à 1 : c'est la condition de @thm-stabilite-poles plus bas.
+
 :::
 
 ### Pôles et zéros {#sec-poles-zeros}
@@ -259,6 +279,7 @@ $$
 $$ {#eq-phase-poles-zeros}
 
 [notes, f. 10 r°]
+
 :::
 
 ::: {.a-verifier .tranche #av-bornes-factorisation}
@@ -270,11 +291,13 @@ $$ {#eq-phase-poles-zeros}
 
 **Autres sources** : les notes 2023 écrivent $\dfrac{d_0}{c_0}\dfrac{\prod_l (1 - z_l z^{-1})}{\prod_k (1 - p_k z^{-1})}$, **sans bornes** sur les produits [notes-2023-ch04, p. 5] [notes-2023-ch05, p. 2], comme la forme actuelle de @eq-factorisation-poles-zeros ; elles ne disent rien du nombre de zéros ou de pôles.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-21)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 Lecture géométrique de @eq-module-poles-zeros : $|1 - p\,e^{-j2\pi f}| = |e^{j2\pi f} - p|$ est la distance entre le point $e^{j2\pi f}$ du cercle unité et le pôle $p$. Le gain est donc **grand près d'un pôle** et **nul sur un zéro** placé sur le cercle unité : c'est la base de la lecture d'un diagramme pôles-zéros (passe-bas, passe-haut, réjecteur…), question fréquente des partiels.
+
 :::
 
 ::: {.notes-externes}
@@ -293,6 +316,7 @@ $$
 $$ {#eq-phase-facteur-elementaire}
 
 [notes-2023-ch04, p. 5]
+
 :::
 
 ::: {.a-verifier .tranche #av-phase-facteur-elementaire-signe}
@@ -302,11 +326,13 @@ $$ {#eq-phase-facteur-elementaire}
 
 **Proposition** : $\operatorname{Arg}\bigl(1 - \alpha e^{-j\omega}\bigr) = \operatorname{Arctan}\dfrac{b\sin(\omega - \theta)}{1 - b\cos(\omega - \theta)}$, valable sans correction de $\pm\pi$ quand la partie réelle est positive, par exemple pour $b < 1$.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21) ; @eq-phase-facteur-elementaire est écrite avec le signe corrigé.
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-21)]{.content-hidden} ; @eq-phase-facteur-elementaire est écrite avec le signe corrigé.
+
 :::
 
 ::: {.complement}
 @eq-module-facteur-elementaire donne la lecture géométrique : la distance au carré entre $e^{j\omega}$ et $\alpha$ est minimale, égale à $(1 - b)^2$, pour $\omega = \theta$. Un pôle $\alpha$ proche du cercle donne donc un pic de gain à la fréquence $\omega = \theta = \operatorname{Arg}(\alpha)$. Avec $\theta = 0$, on retrouve $|e^{j\omega} - b|^2 = 1 - 2b\cos\omega + b^2$, utilisé au [chapitre 5](05-representation-en-phase.qmd#sec-egalite-modules).
+
 :::
 
 ### Cellule d'ordre 1 {#sec-cellule-ordre-1}
@@ -330,6 +356,7 @@ La série converge pour $|\alpha z^{-1}| < 1$, c'est-à-dire $|z| > |\alpha|$ (e
 $$
 |\alpha| < 1.
 $$
+
 :::
 
 **Remarque.** $h[n] = \alpha^n\, u[n]$ : la réponse impulsionnelle est infinie (RII), et
@@ -339,6 +366,7 @@ H(z) = \sum_{n=0}^{+\infty} \alpha^n z^{-n} = \sum_{n=0}^{+\infty} \bigl(\alpha 
 $$ {#eq-tz-exponentielle}
 
 [notes, f. 10 r° et v°]
+
 ::::
 
 :::: {.notes-externes}
@@ -348,13 +376,16 @@ $$ {#eq-tz-exponentielle}
 $$
 \sum_n h[n-k]\, z^{-n} = z^{-k}\, H(z).
 $$
+
 :::
 
 ::: {.proof}
 $\displaystyle\sum_n h[n-k]\, z^{-n} = \sum_n h[n]\, z^{-n-k} = z^{-k} \sum_n h[n]\, z^{-n} = z^{-k}\, H(z)$.
+
 :::
 
 Pour la cellule d'ordre 1, la convergence exige $|\alpha z^{-1}| < 1$, soit $r > |\alpha|$ ; condition de stabilité $|\alpha| < 1$. Remarque : $\alpha$ est la **racine du dénominateur** (le pôle) [notes-2023-ch04, p. 4].
+
 ::::
 
 ::: {.a-verifier .tranche #av-roc-inclusion-disque}
@@ -364,7 +395,8 @@ Pour la cellule d'ordre 1, la convergence exige $|\alpha z^{-1}| < 1$, soit $r >
 
 **Proposition** : $\mathcal{C}_1 \subset \mathrm{ROC}(H)$ (le cercle unité est inclus dans la zone de convergence), ce qui équivaut à $|\alpha| < 1$.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-21)]{.content-hidden}.
+
 :::
 
 ### Généralisation : décomposition en éléments simples {#sec-generalisation-elements-simples}
@@ -386,13 +418,16 @@ $$
 $$
 
 tous les pôles sont à l'intérieur du **cercle unité** (disque unité ouvert, noté $\mathcal{C}_1$ dans les notes).
+
 :::
 
 [notes, f. 10 v°]
+
 ::::
 
 ::: {.complement}
 Chaque terme $\dfrac{A\, z}{z - p} = \dfrac{A}{1 - p\, z^{-1}}$ a pour réponse impulsionnelle causale $A\, p^n\, u[n]$ (@eq-tz-exponentielle). D'où $h[n] = \sum_k A_k\, p_k^n\, u[n]$ : elle tend vers 0, et reste absolument sommable, exactement quand tous les $|p_k|$ sont inférieurs à 1. Décomposer $H(z)/z$ plutôt que $H(z)$ fait apparaître directement la forme $\frac{A z}{z - p}$.
+
 :::
 
 ::: {.notes-externes}
@@ -403,10 +438,12 @@ H(z) = \sum_i \frac{A_i}{1 - p_i\, z^{-1}},
 $$
 
 puis, par **théorème de superposition**, CNS de stabilité : $\{p_k\} \subset \mathcal{C}_1$, où $\mathcal{C}_1$ est noté « cercle unité » [notes-2023-ch04, p. 5].
+
 :::
 
 ::: {.complement}
 Ici $\{p_k\} \subset \mathcal{C}_1$ doit se lire « pôles à l'intérieur du cercle unité » (disque ouvert), comme dans @thm-stabilite-poles.
+
 :::
 
 ![Cellule d'ordre 1 : zone de convergence $|z| > |\alpha|$ et réponse impulsionnelle $h[n] = \alpha^n u[n]$ pour $\alpha = 0{,}8$ (stable) et $\alpha = -0{,}8$ (stable, alternée). D'après les notes de cours [notes, f. 10 v°], redessinée ; réponses impulsionnelles ajoutées.](../figures/04-cellule-ordre-1.svg){#fig-cellule-ordre-1}
@@ -452,6 +489,7 @@ h[n] = A_0 \Bigl(\frac12\Bigr)^n u[n] + A_1 \Bigl(-\frac34\Bigr)^n u[n].
 $$
 
 [notes, f. 10 v° et f. 11 r°]
+
 :::
 
 ::: {.complement}
@@ -464,6 +502,7 @@ $$ {#eq-exemple-h-n}
 Contrôle sur les premiers termes, par l'équation de récurrence avec $x = \delta$ : $h[0] = 1$ et $h[1] = -\frac14 h[0] = -\frac14$. La formule donne $h[0] = \frac25 + \frac35 = 1$ et $h[1] = \frac15 - \frac{9}{20} = -\frac14$.
 
 Les notes nomment $z_1$, $z_2$ les racines de $z^2 + \frac14 z - \frac38$ : ce sont des **pôles** de $H(z)$ ; on les note $p_1$, $p_2$ ici. $H(z)$ a un zéro double en $z = 0$.
+
 :::
 
 ![Exemple complet : diagramme pôles-zéros (pôles en $\frac12$ et $-\frac34$, zéro double en 0) et réponse impulsionnelle @eq-exemple-h-n. D'après les notes de cours [notes, f. 10 v°], redessinée ; réponse impulsionnelle calculée.](../figures/04-exemple-poles-zeros.svg){#fig-exemple-poles-zeros}
@@ -494,15 +533,18 @@ $$
 $$
 h[n] = A_1 \Bigl(\frac34\Bigr)^n u[n] + A_2 \Bigl(-\frac12\Bigr)^n u[n].
 $$
+
 :::
 
 [notes-2023-ch04, p. 5 et 6]
+
 ::::
 
 ::: {.complement}
 Méthode : $A$ s'obtient en multipliant par $1 + \frac12 z^{-1}$ puis en posant $z^{-1} = -2$ (le pôle $-\frac12$), $B$ en posant $z^{-1} = \frac43$ (le pôle $\frac34$). Les notes ne reportent pas les valeurs : $A_1 = B = \frac35$ et $A_2 = A = \frac25$, d'où $h[n] = \bigl[\frac35 (\frac34)^n + \frac25 (-\frac12)^n\bigr] u[n]$. Contrôle par la récurrence : $h[0] = 1$, $h[1] = \frac14$ ; la formule donne $\frac35 + \frac25 = 1$ et $\frac{9}{20} - \frac{4}{20} = \frac14$.
 
 Cette équation se déduit de celle de @sec-exemple-complet-rii en changeant le signe du coefficient de $y[n-1]$, c'est-à-dire $z \to -z$ : les pôles changent de signe et $h[n]$ est multipliée par $(-1)^n$, ce que confirment @eq-exemple-h-n et le résultat ci-dessus.
+
 :::
 
 ## Exercices du TD {#sec-exercices-td-ch04}

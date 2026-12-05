@@ -4,7 +4,7 @@
 > À lire avec `CONTEXTE_PROJET.md` (le *pourquoi*) et `ETAT_PROJET.md` (l'état du projet).
 > Ces conventions s'appliquent à **toutes les matières**. Ce qui est propre à une matière (notations, convention de la TF…) va dans sa fiche matière, pas ici.
 >
-> Dernière mise à jour : 4 décembre 2026 (§ 10 : le champ `ref` sert aussi au lien « Voir dans le cours »). Précédentes : 1er décembre 2026 (§ 11 : renvoi vers la règle Git de `CONTEXTE_PROJET.md` § 15.1) ; 31 octobre 2026 (TD corrigés dans des pages à part, § 12) ; 28 octobre 2026 (refonte complète de la direction artistique, § 13 ; classe `.attention` proposée, § 6).
+> Dernière mise à jour : 4 décembre 2026 (§ 5.4 : pas de coulisses sur le site ; § 10 : le champ `ref` sert aussi au lien « Voir dans le cours »). Précédentes : 1er décembre 2026 (§ 11 : renvoi vers la règle Git de `CONTEXTE_PROJET.md` § 15.1) ; 31 octobre 2026 (TD corrigés dans des pages à part, § 12) ; 28 octobre 2026 (refonte complète de la direction artistique, § 13 ; classe `.attention` proposée, § 6).
 
 Toute nouvelle convention est **proposée explicitement** avant d'être appliquée, puis ajoutée ici et dans le [journal des conventions](#12-journal-des-conventions).
 
@@ -198,6 +198,34 @@ Contenu obligatoire, dans cet ordre :
 - Une faute d'orthographe ou de typographie **sans effet sur le sens** (accord, accent, mot manquant évident dans un titre, nom propre mal orthographié dans les notes) est corrigée **sans bloc**.
 - Chaque correction de ce type est **listée dans le rapport d'analyse** du chapitre (source, texte d'origine, texte corrigé).
 - Tout ce qui touche au sens (formule, valeur, unité, réponse, définition) reste traité en *À vérifier*.
+
+### 5.4 Ce que voit le lecteur : pas de coulisses (4 décembre 2026)
+
+Décision d'Armand : les pages publiées ne montrent **aucun détail de fabrication**. L'origine du contenu reste visible par les quatre catégories (règle 10) ; le reste de la traçabilité est gardé **dans les fichiers**, invisible sur le site.
+
+**Masqué sur le site, gardé dans le `.qmd`** :
+
+- les citations de source entre crochets (`[poly, p. 78]`, `[notes, f. 1 v°]`, `[sujet-2016]`) : on continue à les écrire (§ 3.1), le filtre `assets/citations.lua` les retire au rendu (`citations-visibles: true` dans le front matter pour les afficher sur une page) ;
+- les **coulisses** : état des scans et photos (redressés, éclairage égalisé, annotations ou flèches d'étudiant effacées), noms de fichiers et identifiants de sources, « aucun corrigé officiel », « solutions rédigées par Claude », « vérifié par le calcul (Python, SymPy…) », « à relire », « signaler toute erreur », énoncé reconstitué, renvois à `ETAT_PROJET.md`, aux rapports ou aux décisions déléguées, historique de validation, section « Sources » et remarques internes des fiches matières. On les enveloppe dans un bloc caché :
+
+  ```markdown
+  ::: {.content-hidden}
+  Aucun corrigé officiel. Énoncés extraits du scan [sujet-2013-hf] ; flèches au stylo effacées des figures 4 et 5.
+  :::
+  ```
+
+  Ce bloc n'est pas une catégorie : il peut contenir n'importe quoi et ne s'imbrique pas dans un bloc de catégorie (fermer le bloc, ouvrir le bloc caché, rouvrir).
+
+**Reste visible**, en une ou deux phrases courtes, seulement ce qui sert au lecteur : renvois vers les chapitres, les TD ou un autre sujet qui contient le même exercice (avec lien), mise en garde de notation, différence d'énoncé utile pour réviser. Liens de navigation en texte normal ; remarque de fond de Claude en `.complement`. Les étiquettes des catégories suffisent : pas de « (Claude) », « solution de Claude » dans le texte.
+
+Les blocs *À vérifier* restent visibles (leur ligne **Source** perd seulement la citation entre crochets). Dans la ligne **Décision**, la partie de fabrication est un segment caché : `**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.`
+
+Autres règles d'écriture :
+
+- pas d'identifiant `av-…` en clair dans le texte : un lien vers le bloc, `voir la [correction](#av-slug)` (ou `../cours/NN-slug.qmd#av-slug`) ;
+- pas de prénom dans le texte visible : « Mesures en séance », « notes de cours », « correction faite en séance » (la catégorie *Notes de cours* dit déjà d'où vient le contenu) ;
+- les commentaires HTML `<!-- … -->` sont retirés au rendu par `assets/citations.lua` ;
+- un `:::` est toujours précédé d'une ligne vide (sinon, après une liste, il est lu comme du texte).
 
 ---
 
@@ -408,6 +436,7 @@ Le paquet généré est le **contenu complet** de la matière : ne jamais le mod
 | 2026-10-20 | Annales corrigées : sujet affiché **en images découpées question par question**, solution (bloc *Complément*) sous chaque question ; images régénérables par script ; sujets reproduits dans le recueil de TD traités comme des annales | Demande d'Armand (TSIG1) |
 | 2026-10-31 | **TD corrigés dans des pages à part** (`td/tdNN-slug.qmd`), comme les annales : énoncé découpé question par question, sous chaque question la correction d'Armand (`.notes`), le corrigé d'un tiers (`.notes-externes`), les explications de Claude (`.complement`). Les chapitres ne contiennent plus les corrections de TD, seulement une section « Exercices du TD » qui renvoie aux pages ; les labels `exr-…` des exercices sont déplacés dans les pages de TD (flashcards : `ref: ../td/tdNN-slug.qmd#exr-…`) | Demande d'Armand (EARF1, pilote) ; à étendre aux autres matières |
 | 2026-10-28 | **Refonte complète de la DA** (§ 13) : design system « Bristol 2026 » (neutres zinc, accent bleu, *Geist* et *Geist Mono* auto-hébergées, icônes Lucide), accueil généré par `scripts/catalogue.ts` (§ 13.7, remplace les compteurs écrits à la main), en-tête de contexte et « Pour continuer » sur les chapitres, page Annales, application de révision en mode concentration ; quatre catégories inchangées (couleurs reprises) ; classe `.attention` proposée (§ 6) | Demande d'Armand (« trop austère ») ; choix de mise en œuvre par défaut |
+| 2026-12-04 | **Pas de coulisses sur le site** (§ 5.4) : citations `[id, p. N]` masquées au rendu (`assets/citations.lua`) ; détails de fabrication dans `::: {.content-hidden}` ; seuls les renvois et mises en garde utiles restent visibles | Décision d'Armand |
 | 2026-12-04 | Flashcards : le champ `ref` sert aussi au lien « Voir dans le cours » de l'application (adresse de la page et ancre calculées par `scripts/flashcards.py`) ; choisir le label le plus précis | Tâche « lien Voir dans le cours » du `TODO.md` ; choix de mise en œuvre par défaut |
 
 ---

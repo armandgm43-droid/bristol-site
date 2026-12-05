@@ -12,12 +12,16 @@ sources:
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+::: {.content-hidden}
 Aucun corrigé officiel : **toutes les solutions de cette page sont rédigées par Claude**. Les énoncés sont des extraits des photos du sujet [sujet-2015] ; les annotations manuscrites d'un étudiant (points d'interrogation, « 1/2 », « $\delta(t - nT_s)$ », formule ajoutée à la question 12, surligneur) ont été effacées des images. À relire avec un œil critique ; signaler toute erreur.
 
+:::
+
+::: {.complement}
 **Notations.** Le sujet suit les notations du TD : $g_\alpha(t)$ pour le filtre de mise en forme (cours : $h(t)$), $v_\alpha(t)$ pour le filtre global (cours : $g(t)$), $n_l(t)$ et $n'_l[n]$ pour le bruit (cours : $z_l(t)$, $Z'_n$), $r_l[n]$ pour l'échantillon reçu (cours : $r_n$), $R_A[n] = \E(A_k A_{k+n})$ (cours : $\E[A_n A^*_{n-m}]$, même valeur pour des symboles réels stationnaires). La question 16 définit $\operatorname{sinc}(x) = \frac{\sin x}{x}$ ; les solutions utilisent celle du cours, $\sinc(x) = \frac{\sin \pi x}{\pi x}$ (voir la [fiche matière](../index.qmd)).
 
 **Correspondances.** Les questions 1, 3, 5 et 6 reviennent à l'identique en 2019-2020 (questions 1, 2, 3 et 6, [corrigé 2019-2020](2019-2020-partiel.qmd#sec-ann1920-gen)). Le cas $\alpha = 1$ de l'exercice 2 est la DSP de l'OOK de l'exercice 2, question 11 du TD ([corrigé du TD](../td/td01-transmissions-bande-de-base.qmd#exr-td-dsp-ook)) ; le cas $\alpha = \frac12$ est le [code Manchester](../cours/02-communication-sans-bruit.qmd#exm-manchester) ; la question 17 reprend l'exercice 3 du TD ([filtrage adapté](../td/td01-transmissions-bande-de-base.qmd#exr-td-filtre-adapte)).
+
 :::
 
 ![](sujets/2015-2016-partiel-notations.png){fig-alt="Notations et hypothèses : Tb, Ts et nb désignent le temps bit, le temps symbole et le nombre de bits par symbole ; bk est l'information binaire émise à l'instant kTb ; les bk sont iid, de loi uniforme sur {0, 1}."}
@@ -36,6 +40,7 @@ Chapitres du cours : [Introduction](../cours/01-introduction.qmd#sec-definitions
 - **Numérique** : le message est d'abord échantillonné et quantifié, puis représenté par une suite de bits ([définition du cours](../cours/01-introduction.qmd#def-communications-numeriques)) ; on émet une suite de **symboles** choisis dans un alphabet fini. Le récepteur n'a pas à reproduire une forme d'onde mais à **décider** quel symbole a été émis : tant que le bruit ne fait pas franchir un seuil, le message est retrouvé exactement.
 
 Conséquences : en numérique, régénération du signal sans accumulation du bruit, codage correcteur d'erreurs, chiffrement, compression, multiplexage de sources différentes (voix, données, vidéo) sur le même support, traitements par circuits numériques bon marché. En contrepartie : bande occupée souvent plus grande, erreurs de quantification, besoin de synchronisation (rythme symbole, porteuse).
+
 :::
 ::::
 
@@ -44,6 +49,7 @@ Conséquences : en numérique, régénération du signal sans accumulation du br
 :::: {.complement}
 ::: {.solution}
 Le **canal est physique** : câble, fibre, air. Ce qui s'y propage est une onde, donc un signal à temps continu et à amplitude continue, même s'il porte des bits (voir le [canal du modèle de Shannon et Weaver](../cours/01-introduction.qmd#sec-canal)). Il faut donc, à l'émission, convertir les échantillons en signal (convertisseur numérique-analogique, filtre de mise en forme ou de reconstruction), transposer en fréquence (mélangeur, oscillateur local), amplifier (amplificateur de puissance) et rayonner (antenne) ; à la réception, capter, amplifier à faible bruit, filtrer, transposer en bande de base, puis échantillonner (convertisseur analogique-numérique). Tous ces étages sont analogiques ; seuls le codage, la décision et le traitement des échantillons sont numériques.
+
 :::
 ::::
 
@@ -58,6 +64,7 @@ On distingue les mécanismes qui **réduisent** la probabilité d'erreur et ceux
 - protocole : **retransmission** des trames détectées fausses (ARQ, accusés de réception).
 
 Seule la combinaison détection + retransmission garantit l'intégrité au sens de la note 1 (à une probabilité d'erreur non détectée près, rendue très faible par le CRC).
+
 :::
 ::::
 
@@ -70,6 +77,7 @@ Seule la combinaison détection + retransmission garantit l'intégrité au sens 
 **SMS.** Un SMS est un message texte : **un seul bit faux change un caractère** (code ASCII, voir le [partiel 2019-2020](2019-2020-partiel.qmd#sec-ann1920-ex2)) et le message n'a pas de redondance qui permette au lecteur de corriger (contrairement à la voix, pour laquelle un TEB de l'ordre de $10^{-3}$ reste audible). La QDS exigée est donc un TEB **nul en pratique** au niveau de l'application : on vise un TEB brut faible (typiquement $10^{-5}$ à $10^{-6}$ après décodage de canal), puis la détection d'erreurs et la retransmission (question 3) rendent la probabilité d'un message faux négligeable.
 
 Le cours ne donne pas de valeur chiffrée de QDS par service (le support cite seulement $P_b = 10^{-3}$ comme qualité de service de référence pour comparer des modulations [poly, p. 177]) : les ordres de grandeur ci-dessus sont des connaissances générales.
+
 :::
 ::::
 
@@ -84,6 +92,7 @@ Le canal agit d'abord de façon **convolutive** : il se modélise par un filtre 
 - Si l'émetteur ou le récepteur bouge, $h_c$ varie dans le temps (effet Doppler) : l'atténuation devient un gain **multiplicatif** variable (évanouissements).
 
 Le bruit thermique, lui, est **additif** (questions 6 à 8).
+
 :::
 ::::
 
@@ -94,6 +103,7 @@ Le bruit thermique, lui, est **additif** (questions 6 à 8).
 À chaque instant $t$, $n(t)$ est une variable aléatoire gaussienne ; la stationnarité rend sa loi indépendante de $t$ ([loi gaussienne](../cours/03-dsp-signaux-codes-en-ligne.qmd#eq-densite-gaussienne)) :
 $$\boxed{f_n(x) = \frac{1}{\sqrt{2\pi\sigma_n^2}}\, \exp\!\left(-\frac{(x - \mu_n)^2}{2\sigma_n^2}\right)}$$
 Pour le bruit thermique, $\mu_n = 0$. (Pour un bruit rigoureusement blanc, $\sigma_n^2 = R_n(0)$ serait infinie : en pratique $\sigma_n^2$ est la variance du bruit **filtré** dans la bande du récepteur, voir la question 7.)
+
 :::
 ::::
 
@@ -106,6 +116,7 @@ $$\boxed{R_n(\tau) = \frac{N_0}{2}\,\delta(\tau)}$$
 Le processus est stationnaire au sens large : sa DSP est la TF de l'autocorrélation ([Wiener-Khintchine](../cours/03-dsp-signaux-codes-en-ligne.qmd#eq-wiener-khintchine)), avec $\TF[\delta] = 1$ :
 $$\boxed{\Gamma_n(f) = \frac{N_0}{2} \quad \forall f}$$
 ($N_0/2$ en W/Hz, DSP bilatérale ; pour le bruit thermique, $N_0 = k_B T$.) Le sujet ne donne pas la constante : $\frac{N_0}{2}$ est la notation du cours ([bruit blanc gaussien](../cours/03-dsp-signaux-codes-en-ligne.qmd#sec-bruit-blanc)).
+
 :::
 ::::
 
@@ -114,6 +125,7 @@ $$\boxed{\Gamma_n(f) = \frac{N_0}{2} \quad \forall f}$$
 :::: {.complement}
 ::: {.solution}
 La DSP est **constante sur toutes les fréquences** : toutes les composantes fréquentielles ont la même puissance, comme toutes les longueurs d'onde dans la lumière blanche (par analogie avec l'optique). C'est un modèle : sa puissance totale $\int \Gamma_n = R_n(0)$ serait infinie. Il est valable parce que le bruit thermique a une DSP plate jusqu'à des fréquences (de l'ordre de $k_B T / h \approx 6$ THz à 300 K) bien supérieures à la bande de tout récepteur.
+
 :::
 ::::
 
@@ -130,6 +142,7 @@ Chapitres du cours : [Formule de Bennett](../cours/03-dsp-signaux-codes-en-ligne
 $A_k \in \{0, 1\}$ équiprobables ([espérance](../cours/03-dsp-signaux-codes-en-ligne.qmd#def-esperance)) :
 $$\E(A_k) = 0 \times \tfrac12 + 1 \times \tfrac12 = \boxed{\tfrac12}$$
 Les symboles ne sont **pas centrés** : c'est ce qui fera apparaître des raies dans la DSP.
+
 :::
 ::::
 
@@ -142,6 +155,7 @@ Les symboles ne sont **pas centrés** : c'est ce qui fera apparaître des raies 
 
 $$\boxed{R_A[n] = \frac14\,\delta[n] + \frac14 \sum_{m \in \mathbb{Z}} \delta[n - m]}$$
 Le premier terme est la variance $\sigma_A^2 = \frac12 - \frac14 = \frac14$ (partie centrée, « blanche ») ; le second est la constante $m_A^2 = \frac14$, écrite comme un **peigne** d'impulsions discrètes. C'est ce terme constant dont la TF à temps discret est un peigne de Dirac en fréquence (question 12), d'où l'expression attendue par l'énoncé. Dans la convention du cours, $R_A[m] = \E[A_n A^*_{n-m}]$ donne la même suite (symboles réels, $R_A$ paire).
+
 :::
 ::::
 
@@ -158,9 +172,15 @@ Cas particuliers :
 - $\alpha = \frac12$ (code Manchester) : $G_{1/2}(f) = \frac{\Ts}{2}\sinc\!\left(\frac{f\Ts}{2}\right) e^{-j\pi f\Ts/2}\left(1 - e^{-j\pi f\Ts}\right)$, d'où, avec $|1 - e^{-jx}| = 2\left|\sin\frac{x}{2}\right|$ :
 $$|G_{1/2}(f)|^2 = \Ts^2 \sinc^2\!\left(\frac{f\Ts}{2}\right) \sin^2\!\left(\frac{\pi f\Ts}{2}\right).$$
 
-Contrôles : $G_\alpha(0) = \int g_\alpha = \alpha\Ts - (1 - \alpha)\Ts = (2\alpha - 1)\Ts$ ✓ ; $|G_{1/2}|^2$ comparé à la TF calculée numériquement en plusieurs fréquences ✓.
+Contrôles : $G_\alpha(0) = \int g_\alpha = \alpha\Ts - (1 - \alpha)\Ts = (2\alpha - 1)\Ts$ ✓.
+
 :::
 ::::
+
+::: {.content-hidden}
+Contrôle : $|G_{1/2}|^2$ comparé à la TF calculée numériquement en plusieurs fréquences.
+
+:::
 
 ![](sujets/2015-2016-partiel-ex2-q12.png){fig-alt="Question 12 : après filtrage par gα(t), sl(t) = somme sur k de Ak gα(t − kTs). Avec la formule de Bennett Γ = (1/Ts)|Gα(f)|² somme sur n de RA[n] e^{−j2πfnTs}, donner l'expression générale de la DSP de sl(t) en fonction de Gα(f) et en déduire la présence d'un spectre de raies. Rappel : la somme sur n de x(nT) e^{−j2πfTn} vaut (1/T) somme sur k de X(f − k/T)."}
 
@@ -171,6 +191,7 @@ $$\sum_n R_A[n]\, e^{-j2\pi fn\Ts} = \frac14 + \frac14 \sum_n e^{-j2\pi fn\Ts}.$
 Le rappel de l'énoncé, appliqué à $x \equiv 1$ (donc $X(f) = \delta(f)$) avec $T = \Ts$, donne la formule sommatoire de Poisson : $\sum_n e^{-j2\pi fn\Ts} = \frac{1}{\Ts}\sum_k \delta\!\left(f - \frac{k}{\Ts}\right)$. D'où, avec $|G_\alpha(f)|^2\,\delta(f - f_k) = |G_\alpha(f_k)|^2\,\delta(f - f_k)$ :
 $$\boxed{\Gamma_{s_l}^\alpha(f) = \underbrace{\frac{|G_\alpha(f)|^2}{4\Ts}}_{\text{partie continue}} + \underbrace{\frac{1}{4\Ts^2}\sum_{k \in \mathbb{Z}} \left|G_\alpha\!\left(\tfrac{k}{\Ts}\right)\right|^2 \delta\!\left(f - \tfrac{k}{\Ts}\right)}_{\text{raies}}}$$
 La moyenne non nulle $m_A = \frac12$ crée un **spectre de raies** aux multiples du débit symbole $\frac{k}{\Ts}$, de poids $\frac{m_A^2}{\Ts^2}|G_\alpha(k/\Ts)|^2$. Une raie n'existe que si $G_\alpha$ ne s'annule pas en $k/\Ts$ : la forme du filtre décide quelles raies subsistent.
+
 :::
 ::::
 
@@ -181,6 +202,7 @@ La moyenne non nulle $m_A = \frac12$ crée un **spectre de raies** aux multiples
 $|G_1(f)|^2 = \Ts^2\sinc^2(f\Ts)$ s'annule en $f = \frac{k}{\Ts}$ pour $k \neq 0$ et vaut $\Ts^2$ en $0$ : seule la raie en $f = 0$ subsiste.
 $$\boxed{\Gamma_{s_l}^1(f) = \frac{\Ts}{4}\sinc^2(f\Ts) + \frac14\,\delta(f)}$$
 C'est le résultat de l'[exercice du TD sur l'OOK](../td/td01-transmissions-bande-de-base.qmd#exr-td-dsp-ook). Lobe principal sur $[-\frac{1}{\Ts}, \frac{1}{\Ts}]$, sommet $\frac{\Ts}{4}$ ; la raie (composante continue du signal, puissance $m_A^2 = \frac14$) est en $f = 0$ (@fig-ann15-dsp-ook-alpha, en haut).
+
 :::
 ::::
 
@@ -190,11 +212,17 @@ C'est le résultat de l'[exercice du TD sur l'OOK](../td/td01-transmissions-band
 ::: {.solution}
 Avec $|G_{1/2}|^2$ de la question 11 : en $f = \frac{k}{\Ts}$, $\sin^2\frac{\pi k}{2} = 0$ pour $k$ pair (y compris $k = 0$ : pas de composante continue, $\int g_{1/2} = 0$), et pour $k$ impair $|G_{1/2}(k/\Ts)|^2 = \Ts^2 \cdot \frac{4}{\pi^2 k^2}$. D'où
 $$\boxed{\Gamma_{s_l}^{1/2}(f) = \frac{\Ts}{4}\sinc^2\!\left(\frac{f\Ts}{2}\right)\sin^2\!\left(\frac{\pi f\Ts}{2}\right) + \sum_{k\ \text{impair}} \frac{1}{\pi^2 k^2}\, \delta\!\left(f - \frac{k}{\Ts}\right)}$$
-Partie continue nulle en $f = 0$, maximale vers $f \approx \frac{0{,}74}{\Ts}$, nulle aux multiples de $\frac{2}{\Ts}$ ; raies en $\pm\frac{1}{\Ts}$ (poids $\frac{1}{\pi^2} \approx 0{,}101$), $\pm\frac{3}{\Ts}$ (poids $\frac{1}{9\pi^2}$)… (@fig-ann15-dsp-ook-alpha, en bas). Poids des raies vérifiés numériquement par la TF de $g_{1/2}$ ✓.
+Partie continue nulle en $f = 0$, maximale vers $f \approx \frac{0{,}74}{\Ts}$, nulle aux multiples de $\frac{2}{\Ts}$ ; raies en $\pm\frac{1}{\Ts}$ (poids $\frac{1}{\pi^2} \approx 0{,}101$), $\pm\frac{3}{\Ts}$ (poids $\frac{1}{9\pi^2}$)… (@fig-ann15-dsp-ook-alpha, en bas).
 
 ![DSP de l'OOK $\{0, 1\}$ mise en forme par $g_\alpha$ : $\alpha = 1$ (en haut) et $\alpha = \frac12$ (en bas). Les flèches sont les raies, de hauteur égale à leur poids (hors échelle de la partie continue) ; zone grisée : lobe principal sur les fréquences positives (question 15). Figure calculée.](../figures/ann-2015-dsp-ook-alpha.svg){#fig-ann15-dsp-ook-alpha}
+
 :::
 ::::
+
+::: {.content-hidden}
+Poids des raies vérifiés numériquement par la TF de $g_{1/2}$.
+
+:::
 
 ![](sujets/2015-2016-partiel-ex2-q15.png){fig-alt="Définition : largeur de bande monolatérale = largeur du lobe principal de la DSP sur les fréquences positives. Question 15 : en déduire en MHz la bande occupée lorsque Ts = 10^6 symboles/s, pour α = 1 et α = 1/2, puis les efficacités spectrales."}
 
@@ -204,6 +232,7 @@ Partie continue nulle en $f = 0$, maximale vers $f \approx \frac{0{,}74}{\Ts}$, 
 **Problème** : $\Ts$ est une durée (en s) ; « symboles/s » est l'unité du débit symbole $D_s = 1/\Ts$.
 
 **Proposition** : lire $D_s = 10^6$ symboles/s, soit $\Ts = 1\ \mu$s.
+
 :::
 
 :::: {.complement}
@@ -216,6 +245,7 @@ Avec $\Ts = 1\ \mu$s (bloc ci-dessus) et la définition de l'énoncé :
 OOK : un bit par symbole, donc $D_b = D_s = 10^6$ bit/s. [Efficacité spectrale](../cours/02-communication-sans-bruit.qmd#sec-efficacite-spectrale) $\eta = D_b/B$ :
 $$\eta_1 = \frac{10^6}{10^6} = \boxed{1\ \text{bit/s/Hz}}, \qquad \eta_{1/2} = \frac{10^6}{2 \cdot 10^6} = \boxed{0{,}5\ \text{bit/s/Hz}}.$$
 Le code Manchester occupe deux fois plus de bande : chaque symbole contient une transition au milieu, donc des variations deux fois plus rapides.
+
 :::
 ::::
 
@@ -232,6 +262,7 @@ Le code Manchester occupe deux fois plus de bande : chaque symbole contient une 
 
 $$\boxed{P_{moy}^1 = P_{moy}^{1/2} = \frac14 + \frac14 = \frac12}$$
 Contrôle direct : $|s_l(t)|^2 = A_k^2$ sur chaque intervalle $[k\Ts, (k+1)\Ts[$ ($|g_\alpha| = 1$), donc $P = \E(A_k^2) = \frac12$ ✓. Dans les deux cas, **la moitié de la puissance** part dans les raies, qui ne portent aucune information.
+
 :::
 ::::
 
@@ -245,6 +276,7 @@ $v_\alpha(t) = \int g_\alpha(u)\, g_\alpha(u - t)\, \mathrm{d}u$ est l'autocorr�
 - $v_\alpha(0) = \int g_\alpha^2 = \Ts \neq 0$.
 
 Le critère est donc respecté, pour $\alpha = 1$ comme pour $\alpha = \frac12$ (et en fait pour tout $\alpha$). Formes explicites : $v_1(t) = \Ts\,\Lambda(t/\Ts)$ (triangle de base $[-\Ts, \Ts]$) ; $v_{1/2}$ vaut $\Ts - 3|t|$ pour $|t| \leq \frac{\Ts}{2}$ et $|t| - \Ts$ pour $\frac{\Ts}{2} \leq |t| \leq \Ts$ (minimum $-\frac{\Ts}{2}$ en $\pm\frac{\Ts}{2}$, nul en $\pm\frac{\Ts}{3}$ et $\pm\Ts$). C'est l'exercice 3 du TD avec la porte ([exercice](../td/td01-transmissions-bande-de-base.qmd#exr-td-filtre-adapte)).
+
 :::
 ::::
 
@@ -256,6 +288,7 @@ Le critère est donc respecté, pour $\alpha = 1$ comme pour $\alpha = \frac12$ 
 **Problème** : avec $g_\alpha = \pm 1$ sur $[0, \Ts]$ (définition de l'énoncé), l'énergie vaut $v_\alpha[0] = \Ts$, qui ne vaut $1$ que si $\Ts = 1$ ; or la question 15 prend $\Ts = 1\ \mu$s.
 
 **Proposition** : lire « $g_\alpha$ est remplacé par $g_\alpha/\sqrt{\Ts}$ » (amplitude $\pm\frac{1}{\sqrt{\Ts}}$), ce qui ne change ni la forme des DSP ni la conclusion de la question 17, mais divise les DSP et les puissances des questions 12 à 16 par $\Ts$. La solution ci-dessous suppose $v_\alpha[0] = 1$ comme l'énoncé.
+
 :::
 
 :::: {.complement}
@@ -270,6 +303,7 @@ $$\boxed{P_b = Q\!\left(\frac{1}{2\sigma}\right)}$$
 Conditions : critère de Nyquist respecté (pas d'IES), bruit gaussien centré indépendant des symboles, seuil au milieu. Contrôle par simulation de Monte-Carlo ($2 \cdot 10^6$ bits, $\sigma = 0{,}3$) : TEB $= 0{,}0479$ pour $Q(1{,}67) = 0{,}0478$ ✓.
 
 Comparaison : à distance égale entre symboles, l'OOK a la même $P_b$ qu'une 2-PAM $\{-\frac12, \frac12\}$, mais une puissance double ($\frac12$ au lieu de $\frac14$) : en fonction de $E_b/N_0$, elle perd 3 dB.
+
 :::
 ::::
 
@@ -290,5 +324,6 @@ Bilan des questions précédentes :
 À puissance et probabilité d'erreur égales, **$\alpha = 1$ est le meilleur choix** : il occupe deux fois moins de bande.
 
 $\alpha = \frac12$ (Manchester) se justifie seulement si le canal ne laisse pas passer la composante continue (liaison à couplage capacitif ou par transformateur) ou si l'on veut récupérer le rythme symbole : chaque symbole porte une transition, et la raie en $\frac{1}{\Ts}$ fournit directement l'horloge.
+
 :::
 ::::

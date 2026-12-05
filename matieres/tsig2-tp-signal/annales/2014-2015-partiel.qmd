@@ -16,14 +16,22 @@ sources:
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+::: {.content-hidden}
 Aucun corrigé officiel ni corrigé d'élève pour ce sujet : **toutes les solutions de cette page sont rédigées par Claude**. Le code Matlab a été testé sous GNU Octave et les calculs vérifiés numériquement. À relire avec un œil critique ; signaler toute erreur.
 
-Les énoncés sont des extraits de la photo du sujet [sujet-2014] ; les coches manuscrites d'un étudiant devant les questions de la page 2 ont été effacées des images. L'en-tête du sujet (adresse de téléchargement, identifiant, mots de passe et adresse d'envoi des fichiers) n'est volontairement pas reproduit. Les questions de l'énoncé sont des tirets non numérotés : elles sont numérotées ici dans l'ordre (q. 1 à 6 pour l'exercice 1, q. 1 à 7 pour l'exercice 2).
+Les énoncés sont des extraits de la photo du sujet [sujet-2014] ; les coches manuscrites d'un étudiant devant les questions de la page 2 ont été effacées des images. L'en-tête du sujet (adresse de téléchargement, identifiant, mots de passe et adresse d'envoi des fichiers) n'est volontairement pas reproduit.
 
 **Les trois fichiers sonores du sujet** (`signalexam1GB2.wav`, `signalexam2GB2.wav`, `filtrageexamGB2.wav`) **ne font pas partie des sources** : les questions qui portent sur eux sont corrigées par la méthode et le code, sans valeur numérique.
 
+:::
+
+::: {.complement}
+Les questions de l'énoncé sont des tirets non numérotés : elles sont numérotées ici dans l'ordre (q. 1 à 6 pour l'exercice 1, q. 1 à 7 pour l'exercice 2).
+
+**Les trois fichiers sonores du sujet** (`signalexam1GB2.wav`, `signalexam2GB2.wav`, `filtrageexamGB2.wav`) **ne sont pas disponibles** : les questions qui portent sur eux sont corrigées par la méthode et le code, sans valeur numérique.
+
 Correspondances : la partie « TFD et fenêtrage » reprend la séance 2 du poly de TP [tp, p. 9] ; la partie 2 du filtrage (musique bruitée par des sinusoïdes) est reprise en 2016-2017 ([partiel 2016-2017, partie 2](2016-2017-partiel.qmd#sec-ann1617-ex2)) et, sous forme de parole bruitée, en 2017-2018 ([partiel 2017-2018](2017-2018-partiel-groupes-5-7.qmd#sec-ann1718-ex2)) et dans le poly [tp, p. 15-16].
+
 :::
 
 ## Exercice 1 : transformée de Fourier (barème non indiqué) {#sec-ann1415-ex1}
@@ -47,6 +55,7 @@ Le triangle d'origine (hauteur $A$, support $[-F_{max}, F_{max}]$) est recopié 
 - $F_e < 2F_{max}$ : les copies **se recouvrent** et s'additionnent (repliement, *aliasing*) ; dans la zone de recouvrement, le spectre n'est plus le triangle d'origine et $x(t)$ ne peut plus être reconstruit.
 
 ![Spectre du signal échantillonné dans les trois cas : copies décalées (pointillés gris), triangle d'origine (tirets gris), somme (trait bleu). Hauteur normalisée $A/T_e$. Figure calculée.](../figures/ann-2014-spectre-echantillonne.svg){#fig-ann1415-spectre-echantillonne}
+
 :::
 ::::
 
@@ -61,6 +70,7 @@ C'est la [définition du cours](../../tsig1-traitement-numerique-signal/cours/03
 - si $N > M$, on complète $x$ par des zéros (*zero padding*) ; si $N < M$, `fft(x, N)` tronque $x$ à ses $N$ premiers échantillons ;
 - $X(k)$ échantillonne la TFSD $X(f)$ en $f_k = (k-1)\dfrac{F_e}{N}$ : pas fréquentiel $\Delta f = F_e/N$ ;
 - $X$ est périodique de période $N$ ; pour un signal réel, $X(N + 2 - k) = \overline{X(k)}$ : seule la moitié $k \leq N/2 + 1$ est utile.
+
 :::
 ::::
 
@@ -86,6 +96,7 @@ f(locs)                                       % fréquences estimées
 Le seuil `0.1*max(X)` écarte les lobes secondaires de la fenêtre rectangulaire (au plus $-13$ dB, soit $0{,}22$ fois le pic) ; une sinusoïde d'amplitude beaucoup plus faible que les autres demanderait un seuil plus bas.
 
 **Résultat** : non calculable ici, les fichiers ne sont pas dans les sources. Avec un signal test (deux cosinus à $440{,}3$ Hz et $1203{,}7$ Hz, $F_e = 8$ kHz, 2 s), ce code trouve $440{,}5$ Hz et $1203{,}5$ Hz : la précision est limitée au pas $F_e/N = 0{,}5$ Hz (question suivante).
+
 :::
 ::::
 
@@ -105,6 +116,7 @@ Le seuil `0.1*max(X)` écarte les lobes secondaires de la fenêtre rectangulaire
 - Observer plus longtemps (plus d'échantillons), si possible.
 
 **Fréquences obtenues** : non calculables sans les fichiers. Sur le signal test de la question 3, la TFD sur $8M$ points avec une fenêtre de Hann donne $440{,}31$ Hz et $1203{,}69$ Hz (valeurs vraies : $440{,}3$ et $1203{,}7$ Hz).
+
 :::
 ::::
 
@@ -137,6 +149,7 @@ Propriétés des quatre fenêtres (calculées pour $M = 256$ ; elles varient tr�
 La fenêtre rectangulaire a le lobe principal le plus étroit (meilleure résolution) mais la plus forte fuite ; Hamming et Hann divisent la fuite par 10 à 40 au prix d'un lobe principal deux fois plus large. Pour estimer les fréquences de sinusoïdes bien séparées et d'amplitudes différentes, **Hann ou Hamming** sont le bon choix.
 
 **Fréquences obtenues** : non calculables sans les fichiers (signal test : voir la question 4).
+
 :::
 ::::
 
@@ -152,6 +165,7 @@ La fenêtre rectangulaire a le lobe principal le plus étroit (meilleure résolu
 La forme de la TFD change donc radicalement avec $f_0$.
 
 **Fenêtres conseillées : Hann (ou Hamming).** Leur lobe principal couvre **deux cases** de part et d'autre de la raie et leurs lobes secondaires sont faibles : quelle que soit la position de $f_0$ sur la grille, la TFD montre 2 ou 3 cases significatives, la hauteur du pic ne varie que de $1{,}4$ dB (Hann) ou $1{,}7$ dB (Hamming) contre $3{,}9$ dB, et la fuite lointaine est négligeable. La forme est quasi indépendante de la fréquence. (La fenêtre triangulaire va dans le même sens mais avec des lobes secondaires plus forts ; une fenêtre à sommet plat, *flat top*, réduit encore la variation d'amplitude au prix d'un lobe très large.)
+
 :::
 ::::
 
@@ -170,6 +184,7 @@ L'équation (1) se lit directement comme une **forme directe I** : deux lignes �
 ![Forme directe I du filtre $T_1$ : chaîne de retards $z^{-1}$ sur l'entrée (à gauche) et sur la sortie (à droite), gains $\frac14$, $\frac34$, $\frac12$ et $\frac15$, $\frac15$, additionneurs au centre. Figure construite d'après l'équation (1).](../figures/ann-2014-schema-t1.svg){#fig-ann1415-schema-t1}
 
 Variante équivalente : la forme directe II (canonique) n'utilise que deux retards au lieu de quatre, en plaçant la partie récursive avant la partie non récursive.
+
 :::
 ::::
 
@@ -194,6 +209,7 @@ zplane(b, a); title('Pôles (x) et zéros (o) de T_1');
 ```
 
 Le zéro $-1$ est **sur** le cercle unité : $H(-1) = 0$, la fréquence $F_e/2$ est totalement éliminée ; avec $H(1) = \frac{3/2}{3/5} = 2{,}5$, le filtre est un **passe-bas** (@fig-ann1415-filtre-t1, à droite).
+
 :::
 ::::
 
@@ -203,6 +219,7 @@ Le zéro $-1$ est **sur** le cercle unité : $H(-1) = 0$, la fréquence $F_e/2$ 
 ::: {.solution}
 - **RII** : l'équation est récursive (la sortie dépend des sorties passées, $a_1, a_2 \neq 0$) ; $H(z)$ a des pôles non nuls qui ne sont pas compensés par des zéros, donc $h(n)$ est une somme d'exponentielles $p_i^n$ non nulles pour tout $n$ : réponse impulsionnelle **infinie**. Ce n'est pas un RIF.
 - **Stable** : réalisé de façon causale, le filtre est stable si et seulement si tous ses pôles sont dans le cercle unité ([théorème](../../tsig1-traitement-numerique-signal/cours/04-implementation-equations-differences.qmd#thm-stabilite-poles)). Ici $|p_1| \approx 0{,}558 < 1$ et $|p_2| \approx 0{,}358 < 1$ : **stable**. (Les zéros, dont $-2$ hors du cercle, n'interviennent pas dans la stabilité ; ils indiquent seulement que le filtre n'est pas à minimum de phase.)
+
 :::
 ::::
 
@@ -226,6 +243,7 @@ $$h(n) = \tfrac15 h(n-1) + \tfrac15 h(n-2) + \tfrac14\delta(n) + \tfrac34\delta(
 **Forme close** (décomposition en éléments simples de $H(z)$, partie entière $-2{,}5$ car numérateur et dénominateur sont de même degré) :
 $$h(n) = -2{,}5\,\delta(n) + \bigl[1{,}948\,(0{,}558)^n + 0{,}802\,(-0{,}358)^n\bigr]\,u(n).$$
 Contrôle : $h(0) = -2{,}5 + 1{,}948 + 0{,}802 = 0{,}25$ ✓ ; les valeurs du tableau sont retrouvées par le calcul exact en fractions ($h(3) = \frac{151}{500}$, $h(4) = \frac{253}{1250}$).
+
 :::
 ::::
 
@@ -246,6 +264,7 @@ h(1:6)                               % 0.25  0.8  0.71  0.302  0.2024  0.1009
 Les valeurs coïncident avec le calcul à la main (exécuté sous Octave).
 
 ![Filtre $T_1$ : pôles et zéros (à gauche), impulsion d'entrée en gris et réponse impulsionnelle en bleu (au centre), module de la réponse en fréquence (à droite). Figure calculée.](../figures/ann-2014-filtre-t1.svg){#fig-ann1415-filtre-t1}
+
 :::
 ::::
 
@@ -269,6 +288,7 @@ fbruit = f(locs)                              % fréquence(s) du bruit en Hz
 ```
 
 La TFD sur toute la durée $L$ donne une précision $F_e/L$, très fine pour un enregistrement de plusieurs secondes. **Valeurs** : non calculables, le fichier n'est pas dans les sources.
+
 :::
 ::::
 
@@ -292,5 +312,6 @@ spectrogram(y, 1024, 512, 1024, Fe, 'yaxis');   % les lignes horizontales ont di
 ```
 
 Le simple RIF à deux zéros (numérateur seul) supprimerait aussi $f_b$, mais avec une encoche très large qui déforme la musique (voir le [partiel 2016-2017, q. 4](2016-2017-partiel.qmd#sec-ann1617-ex2)). **Autre méthode** : annuler directement les cases de la TFD correspondant au bruit, puis reconstruire par TFD inverse [tp, p. 16].
+
 :::
 ::::

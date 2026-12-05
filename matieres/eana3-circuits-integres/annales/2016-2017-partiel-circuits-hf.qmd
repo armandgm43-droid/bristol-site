@@ -16,7 +16,7 @@ sources:
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+::: {.content-hidden}
 Aucun corrigé officiel : **toutes les solutions de cette page sont rédigées par Claude**. À relire avec un œil critique ; signaler toute erreur.
 
 Le sujet vient de l'ancien module EA210 « Circuits HF et oscillateurs », rangé avec EANA3. Il comporte deux exercices : questions générales sur les circuits intégrés HF (exercice I : pôle dominant, capacités intégrées, varactor MOS) et charge active à paire croisée PMOS (exercice II). Le corrigé manuscrit `2016-2017-corrige-manuscrit.pdf` rangé avec les annales porte sur le partiel « Contre-réaction » de la même année, pas sur ce sujet.
@@ -24,7 +24,10 @@ Le sujet vient de l'ancien module EA210 « Circuits HF et oscillateurs », rang�
 L'exercice I est un questionnaire de cours : les réponses données sont des réponses types, sans corrigé de l'enseignante. Des questions voisines reviennent en 2022-2023 ([exercice I](2022-2023-partiel-circuits-hf.qmd#sec-ann2223hf-ex1) : capacité MOS, Miller).
 
 **L'exercice II est tombé en 2013-2014** (Partie I « Étude de charges actives ») [sujet-2013-hf, p. 1] : ses questions 1 et 2 sont les questions 1 et 2 de l'exercice II ci-dessous, sa question 3 est la question 7, sa question bonus 3+ est la question 10 (voir le [partiel 2013-2014](2013-2014-partiel-circuits-hf.qmd#sec-ann1314hf-ex1)).
+
 :::
+
+L'exercice I est un questionnaire de cours ; des questions voisines reviennent en 2022-2023 ([exercice I](2022-2023-partiel-circuits-hf.qmd#sec-ann2223hf-ex1) : capacité MOS, Miller). L'exercice II est tombé en 2013-2014 ([partie I](2013-2014-partiel-circuits-hf.qmd#sec-ann1314hf-ex1)) : ses questions 1, 2, 3 et 3+ sont les questions 1, 2, 7 et 10 ci-dessous.
 
 ## Exercice I : questions générales sur les circuits intégrés HF (6 points) {#sec-ann16hf-ex1}
 
@@ -39,6 +42,7 @@ Questions de cours. Chapitres liés : [pôles d'un étage source commune](../cou
 La fonction de transfert d'un circuit a autant de pôles que de nœuds « capacitifs » indépendants. Le **pôle dominant** est le pôle de plus basse fréquence, nettement séparé des autres (en pratique d'un facteur 4 à 10 au moins). Jusqu'au voisinage des pôles suivants, le circuit se comporte alors comme un premier ordre :
 $$H(j\omega) \approx \frac{H_0}{1 + j\omega/\omega_1}, \qquad f_{-3\,\mathrm{dB}} \approx \frac{\omega_1}{2\pi} .$$
 Il est associé au nœud de plus forte constante de temps $R_{nœud} C_{nœud}$ (résistance vue du nœud, capacités qui y sont reliées, capacités ramenées par effet Miller comprises) ; méthode et exemple : [pôle dominant d'un étage source commune](../cours/01-generalites-contre-reaction.qmd#eq-pole-dominant).
+
 :::
 ::::
 
@@ -49,6 +53,7 @@ Il est associé au nœud de plus forte constante de temps $R_{nœud} C_{nœud}$ 
 Par définition, le pôle dominant est le **plus bas** en fréquence ; la question porte sur l'endroit où on le place. Dans un circuit HF (amplificateur, LNA, étage de mélangeur), il doit être à **haute fréquence**, au-delà de la bande utile : le gain doit encore être disponible à la fréquence de travail, et la bande passante est fixée par ce pôle. On cherche donc des nœuds de faible impédance (de l'ordre de $1/g_m$) et peu de capacités, en évitant l'effet Miller.
 
 Nuance : dans un amplificateur bouclé (amplificateur opérationnel), on **abaisse** volontairement le pôle dominant (compensation) pour garantir la marge de phase ([stabilité](../cours/01-generalites-contre-reaction.qmd#sec-stabiliser)) ; c'est l'inverse de ce qu'on recherche dans une chaîne HF en boucle ouverte, d'où le compromis gain-bande ([cours](../cours/01-generalites-contre-reaction.qmd#sec-gain-bande)).
+
 :::
 ::::
 
@@ -61,6 +66,7 @@ Nuance : dans un amplificateur bouclé (amplificateur opérationnel), on **abais
 - **Capacité MIM** (*metal-insulator-metal*) : deux armatures métalliques séparées par un diélectrique mince dédié ; linéaire, précise, bon facteur de qualité, mais demande des étapes de fabrication supplémentaires.
 - **Capacités entre niveaux de métal** : plan-plan entre deux couches d'interconnexion, ou **MOM / interdigitées** (*metal-oxide-metal*, doigts imbriqués exploitant les capacités latérales entre lignes d'un même niveau et entre niveaux) ; disponibles dans tout procédé CMOS standard.
 - **Capacité poly-poly** (PIP) : deux couches de polysilicium, procédés analogiques.
+
 :::
 ::::
 
@@ -69,6 +75,7 @@ Nuance : dans un amplificateur bouclé (amplificateur opérationnel), on **abais
 :::: {.complement}
 ::: {.solution}
 Pour quelques femtofarads à quelques centaines de femtofarads, les capacités **métal-métal** : MOM interdigitées et MIM. Elles sont linéaires (indépendantes de la tension), peu sensibles à la température, précises en valeur relative (appariement), avec peu de pertes (bon $Q$ en HF) et une faible capacité parasite vers le substrat si on utilise les niveaux de métal hauts. La capacité MOS, très dense, convient au contraire aux **fortes** valeurs (découplage) ; pour une faible valeur, sa non-linéarité et ses parasites (capacité vers le substrat, résistance du canal) dominent.
+
 :::
 ::::
 
@@ -76,13 +83,14 @@ Pour quelques femtofarads à quelques centaines de femtofarads, les capacités *
 
 :::: {.complement}
 ::: {.solution}
-Le poly de 2016 n'est pas disponible ; la méthode vue dans le cours de Bristol est la **jonction drain-substrat** bloquée ([capacité variable](../cours/04-oscillateurs.qmd#sec-capacite-variable)). Autre méthode : le **varactor MOS**, qui utilise la capacité de **grille**.
+Le poly de 2016 n'est pas disponible ; la méthode vue dans le cours est la **jonction drain-substrat** bloquée ([capacité variable](../cours/04-oscillateurs.qmd#sec-capacite-variable)). Autre méthode : le **varactor MOS**, qui utilise la capacité de **grille**.
 
 - **Montage** : source, drain et substrat (ou caisson) reliés ensemble ; la capacité est vue entre la grille et ce nœud commun. Variante courante : NMOS dans un caisson N (varactor à accumulation).
 - **Schéma petit signal** : la capacité d'oxyde $C_{ox}WL$ en série avec la capacité de la zone de charge d'espace sous la grille $C_{dep}$ (qui dépend de la tension), plus la résistance série du canal ou du caisson :
 $$C(V_{GB}) = \frac{C_{ox}\, C_{dep}(V_{GB})}{C_{ox} + C_{dep}(V_{GB})} .$$
 - **Comportement** : en accumulation ou en forte inversion, $C \approx C_{ox}WL$ (maximum) ; en déplétion, la zone de charge d'espace s'élargit et $C$ diminue jusqu'à un minimum.
 - **Contrôle** : par la tension continue $V_{GB}$ appliquée entre la grille et le nœud source-drain-substrat (tension de commande d'un VCO), le signal HF se superposant à cette polarisation. La plage $C_{max}/C_{min}$ (typiquement 2 à 3) fixe la plage d'accord de l'oscillateur ($f \propto 1/\sqrt{C}$).
+
 :::
 ::::
 
@@ -103,6 +111,7 @@ $$C(V_{GB}) = \frac{C_{ox}\, C_{dep}(V_{GB})}{C_{ox} + C_{dep}(V_{GB})} .$$
 - substrat silicium conducteur : pertes et couplages entre blocs (bruit numérique ramené sur l'analogique) ;
 - faibles tensions de claquage : puissance et dynamique limitées ;
 - coûts fixes élevés (masques, conception) et pas de réglage possible après fabrication.
+
 :::
 ::::
 
@@ -121,6 +130,7 @@ Chapitre du cours : [Oscillateur à résistance négative](../cours/04-oscillate
 Transistor monté en diode : $v_g = v_d = v$, donc $i = (g_m + g_{ds})\, v$ :
 $$r_\text{diode} = \frac{1}{g_m + g_{ds}} = \frac{1}{g_m} \parallel r_{ds} \approx \frac{1}{g_m} \quad (g_m \gg g_{ds}).$$
 Résistance **faible et positive**, réglée par le courant de polarisation (à travers $g_m$). Valable en régime saturé (toujours vrai pour un MOS en diode : $V_{DS} = V_{GS} > V_{GS} - V_{T}$).
+
 :::
 ::::
 
@@ -136,6 +146,7 @@ On note $M_a$ le transistor dont le drain est au nœud 1 et $M_b$ celui dont le 
 Donc $v_x = v_1 - v_2 = -\dfrac{i_x}{g_m} - \dfrac{i_x}{g_m}$ :
 $$\boxed{Z_{diff} = \frac{v_x}{i_x} = -\frac{2}{g_m}}$$
 C'est la **résistance négative** du cours ([chapitre 4](../cours/04-oscillateurs.qmd#eq-resistance-paire-croisee)). Interprétation : si $v_1$ monte, la grille de $M_b$ monte, $M_b$ (PMOS) conduit moins et $v_2$ descend ; la grille de $M_a$ descend, $M_a$ conduit plus et $v_1$ monte encore. La paire accentue l'écart au lieu de s'y opposer : réaction positive. Avec $g_{ds}$ : $Z_{diff} = -\dfrac{2}{g_m - g_{ds}}$.
+
 :::
 ::::
 
@@ -147,6 +158,7 @@ C'est la **résistance négative** du cours ([chapitre 4](../cours/04-oscillateu
 - **Polarisation** : la source de courant $I_0$ fixe le courant total ; au repos, symétrie : $I_{D1} = I_{D2} = I_0/2$. Dans chaque branche, ce courant se partage entre le PMOS en diode ($M_3$) et le PMOS de la paire croisée ($M_2$).
 - **Charge active** : quatre PMOS. Les diodes $M_3$, $M_3'$ fixent le potentiel continu des drains (d'où « auto-polarisée » : pas de circuit de contre-réaction de mode commun) ; la paire croisée $M_2$, $M_2'$ apporte une résistance différentielle négative qui **compense** celle, positive, des diodes, pour augmenter la résistance de charge différentielle, donc le gain.
 - **En mode commun** ($v_1 = v_2 = v_c$), la paire croisée se comporte au contraire comme deux diodes : chaque nœud voit $\frac{1}{g_{m2} + g_{m3}}$, faible. Le mode commun de sortie reste donc bien défini même quand la charge différentielle devient très grande.
+
 :::
 ::::
 
@@ -159,6 +171,7 @@ $$g_{m1} = g_{m1'}, \qquad g_{m2} = g_{m2'}, \qquad g_{m3} = g_{m3'} .$$
 De plus, au repos $V_{out1} = V_{out2}$ : $M_2$ (grille à $V_{out2}$) et $M_3$ (grille à $V_{out1}$) ont **la même $V_{SG}$** et la même $V_{SD}$. Ils ont donc la même tension de saturation $V_{SG} - |V_{Tp}|$ ; leurs courants sont dans le rapport de leurs $W/L$, et comme $g_m = \frac{2 I_D}{V_{SG} - |V_{Tp}|}$ :
 $$\frac{g_{m2}}{g_{m3}} = \frac{I_{D2}}{I_{D3}} = \frac{(W/L)_2}{(W/L)_3}, \qquad I_{D2} + I_{D3} = \frac{I_0}{2} .$$
 Ce rapport de géométries est le paramètre de conception de la question 10.
+
 :::
 ::::
 
@@ -172,6 +185,7 @@ Chaque transistor est remplacé par son modèle petit signal HF : source de cour
 - $I_0$ idéale : circuit ouvert en dynamique. En mode différentiel, par symétrie, le nœud des sources de $M_1$, $M_1'$ ne bouge pas : **masse virtuelle**.
 - Nœud $V_{out1}$ : drains de $M_1$, $M_2$, $M_3$, grille de $M_3$ et grille de $M_2'$. On y trouve, vers la masse : $g_{m1} v_{gs1}$ (avec $v_{gs1} = v_{id}/2$), $r_{ds1} \parallel r_{ds2} \parallel r_{ds3}$, la source $g_{m3} v_1$ (diode), la source $g_{m2} v_2$ commandée par l'**autre** sortie, et les capacités $C_{db1} + C_{db2} + C_{db3} + C_{gs3} + C_{gs2'}$ ; $C_{gd1}$ relie l'entrée $v_{in1}$ à $v_1$, $C_{gd2}$ et $C_{gd2'}$ relient les deux sorties ($C_{gd3}$ est court-circuitée par la liaison grille-drain).
 - Nœud $V_{out2}$ : symétrique.
+
 :::
 ::::
 
@@ -187,6 +201,7 @@ Capacités ouvertes (basse fréquence devant les pôles parasites), $\lambda = 0
 
 Équation du nœud 1 (courants sortant du nœud) :
 $$g_{m1}\frac{v_{id}}{2} + g_{m3}\, v_1 + g_{m2}\, v_2 = 0 .$$
+
 :::
 ::::
 
@@ -199,6 +214,7 @@ $$i_x = g_{m3} v_1 + g_{m2} v_2, \qquad -i_x = g_{m3} v_2 + g_{m2} v_1 .$$
 Par différence : $2 i_x = (g_{m3} - g_{m2})(v_1 - v_2)$, d'où
 $$\boxed{Z_{diff} = \frac{v_1 - v_2}{i_x} = \frac{2}{g_{m3} - g_{m2}}}$$
 Positive si $g_{m3} > g_{m2}$, infinie si $g_{m3} = g_{m2}$, négative si $g_{m2} > g_{m3}$.
+
 :::
 ::::
 
@@ -213,6 +229,7 @@ La charge est l'association de deux dipôles connus, branchés entre les **même
 
 Les deux sont **en parallèle** : les admittances s'ajoutent,
 $$\frac{1}{Z_{diff}} = \frac{g_{m3}}{2} - \frac{g_{m2}}{2} \quad\Longrightarrow\quad Z_{diff} = \frac{2}{g_{m3} - g_{m2}} .$$
+
 :::
 ::::
 
@@ -225,6 +242,7 @@ $$g_{m1}\frac{v_{id}}{2} + (g_{m3} - g_{m2})\, v_1 = 0 \quad\Longrightarrow\quad
 Avec $v_{out1} - v_{out2} = 2 v_1$ :
 $$\boxed{A_v = \frac{v_{out1} - v_{out2}}{v_{in1} - v_{in2}} = -\frac{g_{m1}}{g_{m3} - g_{m2}}}$$
 Contrôle par la question 7 : la paire différentielle injecte un courant différentiel $g_{m1} v_{id}/2$ dans la charge $Z_{diff}$, soit $A_v = -g_{m1}\frac{Z_{diff}}{2}$, même résultat. Sans la paire croisée ($g_{m2} = 0$), on retrouve le gain classique d'une paire à charges diodes, $-\frac{g_{m1}}{g_{m3}}$.
+
 :::
 ::::
 
@@ -241,5 +259,6 @@ $$A_v = -\frac{g_{m1}}{g_{m3} - g_{m2} + g_{ds1} + g_{ds2} + g_{ds3}} \;\xrighta
 et l'égalité $g_{m2} = g_{m3}$ n'est jamais exacte (dispersions technologiques). On choisit donc $g_{m2}$ un peu inférieur à $g_{m3}$.
 
 Mise en garde : si $g_{m2} > g_{m3}$, la résistance différentielle totale est **négative** ; le circuit bascule (bascule bistable, *latch*), ce qui sert dans les comparateurs. Avec un résonateur $LC$ entre les drains au lieu des diodes, la même résistance négative compense les pertes du résonateur : c'est l'**oscillateur à résistance négative** du chapitre 4.
+
 :::
 ::::

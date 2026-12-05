@@ -24,13 +24,22 @@ sources:
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+::: {.content-hidden}
 **Origine des solutions.** Aucun corrigé officiel ni corrigé d'élève pour ce sujet : **toutes les solutions de cette page sont rédigées par Claude**, et tous les résultats ont été vérifiés par le calcul numérique (Python : `control`, `sympy`), y compris en simulant la boucle échantillonnée réelle. Les annotations manuscrites d'un étudiant (formules de conversion en décibels à droite des questions 2.3 et 2.4, quelques marques au crayon) ont été effacées des images. À relire avec un œil critique ; signaler toute erreur.
 
-**Même problème qu'aux partiels [2016-2017](2016-2017-partiel-temps-discret.qmd) et [2017-2018](2017-2018-partiel-temps-discret.qmd)**, avec le même procédé que 2017-2018, mais les deux parties sont **inversées** : ici la partie 1 (transformation en W, $T = 0{,}01$ s, $G_0(w)$ donné) correspond aux questions 6 à 8 de 2016-2017, et la partie 2 (transformation en $\Delta$, $T = 1$ ms) aux questions 1 à 4. Le calcul de $G_0(p)$, $G_0(z)$ et $G_0(w)$ (question 5 de 2016-2017) n'est pas demandé ; un corrigé d'élève existe pour le sujet 2016-2017.
 :::
 
-Aucun chapitre AUTO1 n'est encore rédigé. Méthodes utilisées : support « Synthèse fréquentielle d'un correcteur numérique à l'aide des transformations en $\Delta$, en W (bilinéaire) et de Tustin » [synthese-freq], synthèse d'un correcteur à avance de phase (PD) [cours-v03, p. 49-53] ; rappels de TSIG1 sur la [transformée en $z$](../../tsig1-traitement-numerique-signal/cours/04-implementation-equations-differences.qmd#sec-transformee-z) et les [équations aux différences](../../tsig1-traitement-numerique-signal/cours/04-implementation-equations-differences.qmd#sec-equations-differences).
+::: {.complement}
+**Même problème qu'aux partiels [2016-2017](2016-2017-partiel-temps-discret.qmd) et [2017-2018](2017-2018-partiel-temps-discret.qmd)**, avec le même procédé que 2017-2018, mais les deux parties sont **inversées** : ici la partie 1 (transformation en W, $T = 0{,}01$ s, $G_0(w)$ donné) correspond aux questions 6 à 8 de 2016-2017, et la partie 2 (transformation en $\Delta$, $T = 1$ ms) aux questions 1 à 4. Le calcul de $G_0(p)$, $G_0(z)$ et $G_0(w)$ (question 5 de 2016-2017) n'est pas demandé ; un corrigé d'élève existe pour le sujet 2016-2017.
+
+:::
+
+::: {.content-hidden}
+Aucun chapitre AUTO1 n'est encore rédigé.
+
+:::
+
+Méthodes utilisées : support « Synthèse fréquentielle d'un correcteur numérique à l'aide des transformations en $\Delta$, en W (bilinéaire) et de Tustin » [synthese-freq], synthèse d'un correcteur à avance de phase (PD) [cours-v03, p. 49-53] ; rappels de TSIG1 sur la [transformée en $z$](../../tsig1-traitement-numerique-signal/cours/04-implementation-equations-differences.qmd#sec-transformee-z) et les [équations aux différences](../../tsig1-traitement-numerique-signal/cours/04-implementation-equations-differences.qmd#sec-equations-differences).
 
 ## Énoncé commun {#sec-ann1516td-enonce}
 
@@ -40,6 +49,7 @@ Aucun chapitre AUTO1 n'est encore rédigé. Méthodes utilisées : support « Sy
 **Données et notations de la correction.** Procédé $G(p) = \dfrac{22}{p\,(1 + 0{,}16\,p)} = \dfrac{137{,}5}{p\,(p + 6{,}25)}$ (intégrateur, pôle en $6{,}25$ rad/s) ; calculateur avec CAN (échantillonneur de période $T$) et CNA (bloqueur d'ordre zéro $B_0(p)$) ; erreur $\varepsilon[kT] = e[kT] - s[kT]$, commande $u[kT]$, correcteur $C(z^{-1}) = U(z)/\varepsilon(z)$ [synthese-freq, p. 1]. Le cahier des charges se traduit, pour la boucle ouverte, par
 $$\omega_u = \frac{3}{t_r} = 20\ \mathrm{rad/s}, \qquad M_\varphi = 60°,$$
 soit $|\beta(j\omega_u)| = 1$ et $\arg[\beta(j\omega_u)] = -120°$.
+
 ::::
 
 ## Partie 1 : synthèse par transformation en W ($T = 0{,}01$ s) {#sec-ann1516td-p1}
@@ -53,6 +63,7 @@ soit $|\beta(j\omega_u)| = 1$ et $\arg[\beta(j\omega_u)] = -120°$.
 **Transformation en W** [synthese-freq, p. 3-5]. On travaille sur le **vrai** procédé vu du calculateur, $G_0(z) = \mathcal{Z}\{B_0(p)\,G(p)\}$, sans approximation, puis on pose
 $$z = \frac{1 + w}{1 - w} \quad\Longleftrightarrow\quad w = \frac{1 - z^{-1}}{1 + z^{-1}} = \frac{z - 1}{z + 1}.$$
 Sur le cercle unité ($z = e^{j\omega T}$), $w = j\,\tan(\omega T/2) = j\nu$ : la bande $0 \leq \omega < \omega_e/2$ est envoyée **exactement** sur $0 \leq \nu < \infty$. On peut alors appliquer à $G_0(w)$ les méthodes du continu (Bode, marges), le changement de variable étant exact. Pour $\omega T \ll 1$, $\nu \approx \omega T/2$.
+
 :::
 ::::
 
@@ -61,6 +72,7 @@ Sur le cercle unité ($z = e^{j\omega T}$), $w = j\,\tan(\omega T/2) = j\nu$ : l
 :::: {.complement}
 ::: {.solution}
 Origine de cette expression (non demandée ici, voir la question 5 du [partiel 2016-2017](2016-2017-partiel-temps-discret.qmd#sec-ann1617td-p2)) : $G_0(z) = \mathcal{Z}\{B_0(p)G(p)\}$ puis $z = \dfrac{1+w}{1-w}$. Le gain $0{,}11 = \dfrac{22 \times T}{2}$, le pôle $1/32 \approx aT/2$ (image du pôle $6{,}25$ rad/s du moteur), le zéro instable $w = 1$ (retard d'une demi-période du bloqueur) et le zéro en $-96$ (zéro d'échantillonnage, $z = -0{,}979$) s'en déduisent. On note $\nu_1 = 1/32$, $\nu_2 = 1$, $\nu_3 = 96$.
+
 :::
 ::::
 
@@ -71,6 +83,7 @@ Origine de cette expression (non demandée ici, voir la question 5 du [partiel 2
 La pulsation au gain unité imposée reste $\omega_u = 3/t_r = 20$ rad/s (le cahier des charges porte sur le vrai système). Son image en pseudo-pulsation [synthese-freq, p. 3] :
 $$\boxed{\nu_u = \tan\!\left(\frac{\omega_u T}{2}\right) = \tan(0{,}1) = 0{,}1003 \approx 0{,}1}$$
 ($\omega_u T = 0{,}2 \ll \pi$ : on est dans la zone où $\nu \approx \omega T/2$, la tangente ne change presque rien.)
+
 :::
 ::::
 
@@ -96,6 +109,7 @@ Points de calcul : l'asymptote de départ $0{,}11/\nu$ vaut $0{,}11 \times 32 = 
 - **Zéro en $\nu = 96$** : zéro d'échantillonnage ($z = -0{,}979$), sans équivalent continu ; il ramène la phase vers $-180°$ à l'infini.
 - Au-delà de $\nu = 1$ il n'y a plus de correspondance d'échelle simple avec $\omega$ : $\nu \to \infty$ correspond à $\omega \to \omega_e/2 = 314$ rad/s (Nyquist). La zone utile pour la synthèse ($\nu_u = 0{,}1$) est bien dans la zone « continue ».
 - Sans correcteur, le gain passe par 0 dB vers $\nu \approx 0{,}055$ avec une phase d'environ $-153°$ : marge de phase de $27°$ seulement, et pulsation au gain unité trop basse ($\omega \approx 11$ rad/s) : il faut corriger.
+
 :::
 ::::
 
@@ -107,6 +121,7 @@ Avec $\nu_u = 0{,}1003$ :
 $$|G_0(j\nu_u)| = 0{,}11\,\frac{\sqrt{1 + (\nu_u/96)^2}\,\sqrt{1 + \nu_u^2}}{\nu_u\,\sqrt{1 + (32\,\nu_u)^2}} = 0{,}11\,\frac{1 \times 1{,}0050}{0{,}1003 \times 3{,}364} = 0{,}3277 \quad\Longrightarrow\quad \boxed{|G_0(j\nu_u)|_\mathrm{dB} = -9{,}69\ \mathrm{dB}}$$
 $$\arg[G_0(j\nu_u)] = -90° - \arctan(3{,}211) - \arctan(0{,}1003) + \arctan(0{,}00105) = -90° - 72{,}70° - 5{,}73° + 0{,}06° \quad\Longrightarrow\quad \boxed{\arg[G_0(j\nu_u)] = -168{,}4°}$$
 (avec l'arrondi $\nu_u = 0{,}1$ : $-9{,}64$ dB et $-168{,}3°$.)
+
 :::
 ::::
 
@@ -122,6 +137,7 @@ $$C_W(w) = C_0\,\frac{1 + w/\nu_b}{1 + w/\nu_h}, \qquad \nu_b = \frac{\nu_u}{\sq
 $$a = \frac{1 + \sin 48{,}4°}{1 - \sin 48{,}4°} = 6{,}92, \quad \sqrt a = 2{,}631, \quad \nu_b = 0{,}03814, \quad \nu_h = 0{,}2639, \quad C_0 = \frac{1}{\sqrt a\,|G_0(j\nu_u)|} = \frac{1}{2{,}631 \times 0{,}3277} = 1{,}160$$
 $$\boxed{C_W(w) = 1{,}160\,\frac{1 + w/0{,}03814}{1 + w/0{,}2639}}$$
 L'avance de phase demandée est plus grande qu'en $\Delta$ ($48{,}4°$ contre $42{,}6°$) : c'est le prix du retard du bloqueur à $T = 0{,}01$ s, que la transformation en W prend en compte exactement.
+
 :::
 ::::
 
@@ -136,6 +152,7 @@ $$C_W(z^{-1}) = \frac{8{,}334 - 7{,}722\,z^{-1}}{1{,}2639 - 0{,}7361\,z^{-1}} \q
 Contrôles : gain statique $C_W(z = 1) = \dfrac{0{,}484}{0{,}4176} = 1{,}160 = C_0$ ✓ ; pôle $z = 0{,}5824$ et zéro $z = 0{,}9265$, images exactes de $w = -\nu_h$ et $w = -\nu_b$.
 
 Vérification sur le vrai système échantillonné ($G_0(z)$ exact, $T = 0{,}01$ s, calcul numérique) : marge de phase $60{,}0°$ à $\omega = 20{,}0$ rad/s (la transformation est exacte), premier dépassement $8{,}9\ \%$, temps de réponse à $5\ \%$ en rejet de perturbation de sortie $0{,}19$ s (règle $3/\omega_u$ approchée, comme en $\Delta$), boucle fermée stable (pôles de module $0{,}92$ et $0{,}80$).
+
 :::
 ::::
 
@@ -146,6 +163,7 @@ Vérification sur le vrai système échantillonné ($G_0(z)$ exact, $T = 0{,}01$
 De $(1 - 0{,}5824\,z^{-1})\,U(z) = (6{,}594 - 6{,}110\,z^{-1})\,\varepsilon(z)$ ([équations aux différences](../../tsig1-traitement-numerique-signal/cours/04-implementation-equations-differences.qmd#sec-equations-differences)) :
 $$\boxed{u[kT] = 0{,}5824\,u[(k-1)T] + 6{,}594\,\varepsilon[kT] - 6{,}110\,\varepsilon[(k-1)T]}$$
 avec $T = 0{,}01$ s : à chaque période, lecture de $\varepsilon[kT]$, calcul, sortie de $u[kT]$ vers le CNA, mise en mémoire de $u[kT]$ et $\varepsilon[kT]$. Même structure qu'en $\Delta$ (un pôle, un zéro), mais coefficients différents : le pôle ($0{,}58$) est bien plus loin de 1, la cadence étant 10 fois plus lente. Garder 4 chiffres significatifs.
+
 :::
 ::::
 
@@ -157,6 +175,7 @@ avec $T = 0{,}01$ s : à chaque période, lecture de $\varepsilon[kT]$, calcul, 
 
 ::: {.notes-externes}
 Règle de choix de la période d'échantillonnage, dans les pages manuscrites jointes à l'ancienne version de la note de cours [notes-ancien, p. 75 et 81] : « on choisit $10 \times (10 f_u) \leq f_e \leq 100 \times (10 f_u)$ », où $f_u$ est la fréquence au gain unité de la boucle ouverte (ou, variante, la plus haute fréquence de cassure significative). « Si $T_e$ petite : on peut utiliser l'approximation en $\Delta$. » [notes-ancien, p. 81]
+
 :::
 
 :::: {.complement}
@@ -166,6 +185,7 @@ $$318\ \mathrm{Hz} \leq f_e \leq 3{,}18\ \mathrm{kHz} \quad\Longleftrightarrow\q
 $T = 1$ ms ($f_e = 1$ kHz) est au milieu de la plage : l'échantillonnage ne déforme pas la réponse en fréquences de la boucle autour de $\omega_u$ (Shannon est très largement respecté, et le retard dû au bloqueur, $T/2$, ne coûte que $\omega_u T/2 = 0{,}01$ rad $= 0{,}57°$ de phase à $\omega_u$), sans imposer au calculateur une cadence inutilement élevée ni des coefficients trop proches de 1.
 
 **Choix de la transformation en $\Delta$.** Elle consiste à synthétiser un correcteur **continu** $C(p)$ sur le procédé **continu** $G(p)$, puis à remplacer $p$ par $\Delta(z) = \dfrac{1 - z^{-1}}{T}$ (dérivée approchée par une différence arrière) [synthese-freq, p. 2-3]. Ce n'est qu'une approximation, à double titre : $C_\Delta(e^{j\omega T}) \approx C(j\omega)$ et $G_0(e^{j\omega T}) \approx G(j\omega)$ (on ignore le bloqueur). Elle est légitime ici parce que $T$ est très petite devant les constantes de temps en jeu : $\omega_u T = 0{,}02 \ll 1$. À $\omega_u$, $\Delta(e^{j\omega_u T}) = j\omega_u\,\dfrac{\sin(\omega_u T/2)}{\omega_u T/2}\,e^{-j\omega_u T/2}$ : erreur de module $< 0{,}01\ \%$ et erreur de phase $-\omega_u T/2 = -0{,}57°$. C'est la méthode la plus simple : outils du continu, calcul direct.
+
 :::
 ::::
 
@@ -176,6 +196,7 @@ $T = 1$ ms ($f_e = 1$ kHz) est au milieu de la plage : l'échantillonnage ne dé
 Méthode de synthèse fréquentielle d'un régulateur [synthese-freq, p. 3], [cours-v03, p. 49-53] : on veut que la boucle ouverte $\beta(j\omega) = C(j\omega)\,G(j\omega)$ passe par 0 dB à la pulsation $\omega_u$ imposée, avec la marge de phase imposée :
 $$|C(j\omega_u)\,G(j\omega_u)| = 1, \qquad \arg[C(j\omega_u)\,G(j\omega_u)] = -180° + M_\varphi = -120°.$$
 On mesure ce que le procédé apporte seul à $\omega_u$ ; le correcteur apporte la différence (en module et en phase).
+
 :::
 ::::
 
@@ -186,6 +207,7 @@ On mesure ce que le procédé apporte seul à $\omega_u$ ; le correcteur apporte
 La relation donnée par le cahier des charges, $t_r = 3\tau = 3/\omega_u$, avec $t_r = 0{,}15$ s :
 $$\boxed{\omega_u = \frac{3}{t_r} = \frac{3}{0{,}15} = 20\ \mathrm{rad/s}}$$
 C'est une règle d'ordre de grandeur (boucle fermée assimilée à un premier ordre de constante de temps $\tau = 1/\omega_u$).
+
 :::
 ::::
 
@@ -197,6 +219,7 @@ $G(j\omega_u) = \dfrac{22}{p\,(1 + 0{,}16\,p)}$ avec $p = j\,20$ :
 $$|G(j\omega_u)| = \dfrac{22}{20\sqrt{1 + 3{,}2^2}} = \dfrac{22}{20 \times 3{,}353} = 0{,}3281 \quad\Longrightarrow\quad \boxed{|G(j\omega_u)|_\mathrm{dB} = -9{,}68\ \mathrm{dB}}$$
 $$\arg[G(j\omega_u)] = -90° - \arctan\!\left(\frac{\omega_u}{6{,}25}\right) = -90° - \arctan(3{,}2) \quad\Longrightarrow\quad \boxed{\arg[G(j\omega_u)] = -162{,}6°}$$
 L'énoncé écrit « à cette pseudo-pulsation » : il s'agit ici de la **pulsation** $\omega_u$ du continu (la pseudo-pulsation $\nu$ n'intervient que dans la transformation en W de la partie 1). (l'intégrateur apporte $-90°$, le pôle en $6{,}25$ rad/s, bien en dessous de $\omega_u$, presque $-90°$ de plus.)
+
 :::
 ::::
 
@@ -218,6 +241,7 @@ $$\boxed{C_\Delta(p) = 1{,}336\,\frac{1 + p/8{,}77}{1 + p/45{,}6}}$$
 Conditions de validité : la phase à apporter reste modérée ($\varphi_m < 60°$ environ pour une seule cellule, sinon $a$ devient très grand et le gain haute fréquence $C_0 a$ amplifie le bruit) ; ici $C_0 a = 6{,}951$, raisonnable.
 
 Contrôle (calcul numérique, continu) : marge de phase $60{,}0°$ à $20$ rad/s, premier dépassement $10{,}8\ \%$ en asservissement. Le temps de réponse à $5\ \%$ du rejet d'une perturbation de sortie en échelon vaut en fait $0{,}22$ s : la règle $t_r = 3/\omega_u$ ne donne que l'ordre de grandeur.
+
 :::
 ::::
 
@@ -232,6 +256,7 @@ $$C_\Delta(z^{-1}) = \frac{7{,}012 - 6{,}951\,z^{-1}}{1{,}04561 - z^{-1}} \quad\
 (normalisation : coefficient de $z^0$ du dénominateur égal à 1). Contrôles : gain statique $C_\Delta(z = 1) = \dfrac{6{,}706 - 6{,}648}{1 - 0{,}9564} = C_0$ ✓ ; pôle $z = 0{,}9564 = 1/(1 + \omega_h T) \approx e^{-\omega_h T}$, zéro $z = 1/(1 + \omega_b T) = 0{,}9913 \approx e^{-\omega_b T}$ : ce sont les images (différence arrière) du pôle et du zéro de $C_\Delta(p)$, très près de 1 parce que $T$ est petite.
 
 Vérification sur le vrai système échantillonné (bloqueur d'ordre 0 + $G(p)$, $T = 1$ ms, calcul numérique) : marge de phase $59{,}0°$ à $20$ rad/s (on perd environ $1°$ : le retard $T/2$ du bloqueur et l'erreur de l'approximation, $0{,}57°$ chacun), premier dépassement $11{,}4\ \%$, boucle fermée stable (pôles de module $0{,}99$ et $0{,}98$). L'approximation en $\Delta$ est donc justifiée à cette cadence.
+
 :::
 ::::
 
@@ -244,5 +269,6 @@ $$\boxed{u[kT] = 0{,}9564\,u[(k-1)T] + 6{,}706\,\varepsilon[kT] - 6{,}648\,\vare
 À chaque période $T$, le calculateur lit $\varepsilon[kT] = e[kT] - s[kT]$, calcule $u[kT]$ avec la valeur précédente de la commande et de l'erreur, l'envoie au CNA, puis mémorise $u[kT]$ et $\varepsilon[kT]$. L'équation est causale (seule $\varepsilon[kT]$ est prise à l'instant courant) et récursive (pôle en $0{,}9564$, stable).
 
 Précision des coefficients : le pôle est proche de 1 et les deux coefficients du numérateur se compensent presque (leur différence, $0{,}058$, fixe le gain statique) ; il faut donc garder au moins 4 chiffres significatifs, sinon le gain statique et la position du pôle changent notablement.
+
 :::
 ::::

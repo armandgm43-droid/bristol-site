@@ -42,6 +42,7 @@ Un onduleur est une **source de tension contrôlable en amplitude, en fréquence
 
 ::: {.complement}
 Règle impérative pour tous les onduleurs : les deux interrupteurs d'un **même bras** ne doivent jamais être fermés ensemble (court-circuit de la source de tension, association interdite du [chapitre 1](01-enjeux-electronique-puissance.qmd#sec-association-sources)), ni ouverts ensemble si la charge est inductive (sauf pendant les temps morts, où les diodes assurent la continuité du courant) : leurs commandes sont **complémentaires**.
+
 :::
 
 ## Rappel : décomposition en série de Fourier {#sec-rappel-fourier}
@@ -82,6 +83,7 @@ Pont en H alimenté sous $U_{DC}$, charge $R$-$L$ ; chaque interrupteur $K_i$ es
 
 ::: {.complement}
 **Spectre de la pleine onde.** Le créneau $\pm U$ (impair, symétrie de glissement) a pour harmoniques de rang impair $V_k = \frac{2\sqrt2\,U}{k\pi}$ (valeur efficace), soit $V_1 = 0{,}90\,U$ ; valeur efficace totale $V = U$ ; taux de distorsion $d_g = \frac{\sqrt{V^2 - V_1^2}}{V_1} \approx 48\ \%$. Avec un décalage d'angle $\alpha$ (créneau de largeur $\pi - \alpha$ par demi-période), $V_k = \frac{2\sqrt2\,U}{k\pi}\cos\frac{k\alpha}{2}$ : pour $\alpha = 60°$, l'**harmonique 3 et ses multiples s'annulent** ($\cos 90° = 0$), $V_1 = 0{,}78\,U$, $V = U\sqrt{2/3}$ et $d_g \approx 31\ \%$.
+
 :::
 
 ## Amélioration du spectre : MLI calculée {#sec-mli-calculee}
@@ -92,6 +94,7 @@ Le support compare les spectres de $v$ pour la commande unipolaire et pour une *
 
 ::: {.complement}
 Intérêt : les harmoniques restants étant de rang élevé, un **filtre LC** de petite taille suffit pour les atténuer (atténuation en $1/n^2$ au-delà de la résonance). L'exercice du TD (@exr-onduleur-a320) le quantifie : avec $L = 0{,}47$ mH et $C = 22$ µF, le taux de distorsion passe de 49 % à environ 3,4 %, et il faudrait un produit $LC$ environ dix fois plus grand pour un résultat comparable en pleine onde.
+
 :::
 
 ## Exemple : micro-onduleur photovoltaïque {#sec-micro-onduleur}
@@ -120,6 +123,7 @@ et $v_{AN} = v_A$, tensions composées $u_{AB} = v_A - v_B$, $u_{BC} = v_B - v_C
 
 ::: {.complement}
 Fondamental des tensions simples en commande 180° : $V_1 = \frac{\sqrt2}{\pi}U_{dc} \approx 0{,}45\,U_{dc}$ (efficace), et les harmoniques de rang multiple de 3 sont absents des tensions simples et composées (ils forment un système homopolaire porté par $v_{NM}$).
+
 :::
 
 ## Exercices du TD {#sec-exercices-td-ch07}
@@ -128,12 +132,16 @@ Fondamental des tensions simples en commande 180° : $V_1 = \frac{\sqrt2}{\pi}U_
 ## Onduleur monophasé : commande décalée et calculée (TD 5)
 
 [td, p. 32-34] Onduleur de secours d'un Airbus A320 : réseau 115 V / 400 Hz monophasé à partir d'une batterie $U$, charge $R$-$L$, interrupteurs parfaits. (1) À quoi assimiler la charge pour un convertisseur direct ? (2) Interrupteurs d'un même bras ? Commande décalée, $\alpha = 60°$ : (3) chronogrammes ; (4)-(5) série de Fourier, cas $\alpha = 60°$ ; (6) $V$ et $V_1$, $U$ pour $V_1 = 115$ V ; (7) $d_g$. Avec $U = 150$ V, $R = 12\ \Omega$, $L = 5$ mH : (8)-(12) courant $i(t)$, $I_{Max}$, $I_{min}$, instant d'annulation $t_1$ ; (13)-(14) tableau et tracé. MLI unipolaire calculée ($\alpha_1$ … $\alpha_5$ = 18°, 27°, 37°, 53°, 57°) : (15)-(20) chronogrammes, $V_{2k+1}$, point commun avec la commande décalée, $V$, $V_1$, $d_g$. Filtre LC ($L = 0{,}47$ mH, $C = 22$ µF, $R = 12\ \Omega$) : (21)-(25) transmittance, module au fondamental et pour $n = 13$, $d_g$, intérêt de la MLI.
+
+:::
+
+::: {.content-hidden}
+Solution rédigée par Claude (pas de corrigé), vérifiée numériquement (script de la figure @fig-onduleur-commandes et calculs du rapport d'analyse).
+
 :::
 
 :::: {.complement}
 ::: {.solution}
-Solution rédigée par Claude (pas de corrigé), vérifiée numériquement (script de la figure @fig-onduleur-commandes et calculs du rapport d'analyse).
-
 1. La charge $R$-$L$ doit se comporter comme une **source de courant** (inductance suffisante) : l'onduleur relie alors directement une source de tension à une source de courant.
 2. Les deux interrupteurs d'un même bras doivent être **complémentaires** (jamais fermés ensemble : court-circuit de la batterie ; jamais ouverts ensemble : coupure du courant inductif, surtension).
 3. Origine au début de la séquence 1 (fermeture de $K_1$) : $v = 0$ de 0 à 60°, $+U$ de 60° à 180°, $0$ de 180° à 240°, $-U$ de 240° à 360°.
@@ -159,6 +167,7 @@ Solution rédigée par Claude (pas de corrigé), vérifiée numériquement (scri
 23. Pour $n$ grand, $T_n \approx -\frac{1}{LC n^2\omega^2}$ ; $|T_{13}| \approx 0{,}099$.
 24. En sommant les harmoniques filtrés : $d_g \approx 3{,}4\ \%$.
 25. Les harmoniques de la MLI calculée sont de rang élevé, donc très atténués par un filtre en $1/n^2$ : à distorsion égale, la MLI permet un filtre environ dix fois plus petit ($LC$), donc plus léger et moins cher.
+
 :::
 ::::
 

@@ -44,12 +44,14 @@ Fabrication d'un composant actif de puissance [cours, p. 44] : croissance crista
 
 ::: {.complement}
 Loi usuelle : $n_i^2 \propto T^3 e^{-E_g/(kT)}$ ; la forte croissance de $n_i$ avec $T$ explique l'augmentation des courants de fuite avec la température (« ×2 tous les 10 °C » pour la diode, p. 56). Le support affiche une formule de ce type, illisible dans l'extraction du texte : elle n'est pas reprise ici.
+
 :::
 
 **Jonction PN, zone de charge d'espace** [cours, p. 46, 48]. Au contact, les porteurs majoritaires diffusent (gradient de dopage) : côté P, les trous évacués laissent une charge d'espace négative (accepteurs ionisés) ; côté N, les électrons évacués laissent une charge positive. Il apparaît une **zone de charge d'espace** (ZCE, ou zone désertée) entourée de régions neutres ; le champ est nul hors de la ZCE et **maximal à la jonction** ; un potentiel de diffusion (*built-in voltage*) $V_{bi}$ se développe, qui dépend de $\frac{kT}{q}$ et du produit $N_A N_D$.
 
 ::: {.complement}
 Expression classique : $V_{bi} = \frac{kT}{q}\ln\frac{N_A N_D}{n_i^2}$ (environ 0,6 à 0,9 V pour le silicium).
+
 :::
 
 **Jonction en inverse** [cours, p. 49-50] : quand la tension inverse augmente, la zone désertée **s'élargit** ; si les dopages sont asymétriques, **la zone la moins dopée supporte la plus grande tension** ; la limite est le **champ de claquage** ; un matériau moins dopé supporte une plus forte tension à champ maximal équivalent.
@@ -65,6 +67,7 @@ Le support classe les composants actifs de puissance selon leur commutation (spo
 
 ::: {.complement}
 Répartition habituelle de ce tableau : diode **PiN** (bipolaire) et diode **Schottky** (unipolaire) à commutation spontanée ; **MOSFET** (unipolaire), **IGBT**, transistor bipolaire, thyristor et GTO (bipolaires) à commutation commandée. Seules la diode PiN et le thyristor sont lisibles dans le texte extrait de la p. 52.
+
 :::
 
 ## Diodes de puissance {#sec-diodes}
@@ -91,6 +94,7 @@ p_\text{cond} = V_0\,\overline{i_F} + r_d\,I_{F\,rms}^2 ,
 $$ {#eq-pertes-conduction-diode}
 
 où $\overline{i_F}$ est le courant moyen et $I_{F\,rms}$ le courant efficace.
+
 :::
 
 En polarisation inverse, un **courant de fuite** circule (il double tous les 10 °C) jusqu'à l'**avalanche** ($V_{BD}$, au-delà de $V_{RRM}$) ; la caractéristique directe se déplace avec la température (flèche « T° ↗ » vers les tensions plus faibles à faible courant) [cours, p. 56].
@@ -111,6 +115,7 @@ Structure **métal-semiconducteur** ; **pas de modulation** de la conductivité 
 
 ::: {.complement}
 Contrepartie (non écrite dans le support) : la diode Schottky silicium est limitée en tension (quelques dizaines à 200 V environ) et présente un courant de fuite plus élevé ; on la réserve aux basses tensions (redressement de sortie des alimentations), alors que la PiN couvre les hautes tensions.
+
 :::
 
 ## Transistor MOSFET de puissance {#sec-mosfet}
@@ -139,6 +144,7 @@ C_{iss} = C_{gd} + C_{gs},\qquad C_{oss} = C_{gd} + C_{ds},\qquad C_{rss} = C_{g
 $$ {#eq-capacites-mosfet}
 
 capacités d'entrée (*input*), de sortie (*output*) et de transfert inverse (*reverse transfer*).
+
 :::
 
 Le comportement dynamique (en commutation) est **fixé par les capacités parasites et le câblage** du composant. On représente trois capacités ($C_{GS}$, $C_{GD}$ et la capacité de la diode de structure $C_{DS}$), **non linéaires** : elles diminuent quand $v_{DS}$ augmente [cours, p. 70, 72].
@@ -164,6 +170,7 @@ Circuit d'étude : cellule de commutation alimentée sous $U_{DC}$, charge induc
 
 ::: {.notes-externes}
 [corrige-2023-ex3, p. 2-3] Séquence de mise ON commentée en TD : à $t = 0^-$, K ouvert ; $I_G$ charge les capacités d'entrée, $C_{gs}$ // $C_{gd}$ (du point de vue dynamique, drain et source sont reliés à l'entrée) : croissance linéaire de $V_{GS}$. En $t_1$, $V_{GS}$ atteint $V_{TH}$ : le transistor commence à devenir passant, le courant de drain augmente. En $t_2$, $I_D$ atteint $I_L$ (100 % du courant dans le transistor, la diode se bloque). Le MOSFET très passant a un gain en tension (inverseur) : par **effet Miller**, $C_{gd}$ ramenée en entrée vaut $C_{gd}(1 - A_v)$, capacité très grande « dès qu'on a du gain ». À mettre en relation avec $C_{iss}$, $C_{oss}$, $C_{rss}$.
+
 :::
 
 ### Commande de grille et consommation {#sec-commande-grille}
@@ -180,16 +187,19 @@ E_G = \int_T u_S\,i_G\,\mathrm{d}t = V_{CC}\,Q_G ,\qquad P_G = f\,V_{CC}\,Q_G .
 $$ {#eq-puissance-grille}
 
 $Q_G$ dépend de $V_{CC}$, de $U_{DC}$ et de $I_0$ ; le fabricant ne spécifie pas la totalité de cette dépendance (courbe de charge de grille $V_{GS}(Q_G)$ pour quelques $V_{DS}$, exemple IRFP250N).
+
 :::
 
 ::: {.complement}
 L'énergie $V_{CC}Q_G$ est prélevée sur l'alimentation de commande ; la moitié environ est dissipée dans $R_G$ à la charge, le reste à la décharge : elle ne dépend pas de $R_G$, qui ne fixe que la vitesse.
+
 :::
 
 **Conseils de câblage et effets parasites** [cours, p. 74-76] : boucle de commande courte, découplage au plus près ; les **inductances parasites** du câblage provoquent des surtensions $L\,\mathrm{d}i/\mathrm{d}t$ ; ordres de grandeur à la mise ON : environ 10 kV/µs et 1,5 kA/µs.
 
 ::: {.notes-externes}
 [corrige-2023-ex3, p. 1-2] Rôle de $R_G$ : $\tau = R_G C_{iss}$ fixe la montée de $V_{GS}$ ; $R_G$ **limite l'appel de courant** issu de l'alimentation $V_{CC}$ (pics $\pm V_{CC}/R_G$), valeurs typiques $4{,}7\ \Omega < R_G < 47\ \Omega$. Exemple : $R_G = 10\ \Omega$, $I_{C\,max} = \frac{V_{CC} - V_{CE\,sat}}{R_G} \approx \frac{V_{CC}}{R_G} = 1{,}5$ A (avec $V_{CC} = 15$ V). Il faut que $\tau$ ne soit pas trop grand : on doit atteindre $V_{CC}$ assez vite. Autre ennemi : l'**inductance** des connexions, $v_\ell = \ell\,\frac{\mathrm{d}i}{\mathrm{d}t}$, avec environ 10 nH par cm (1 µH par m) : 10 cm (100 nH) parcourus par 10 A en 100 ns donnent $v_\ell = 10$ V, à comparer à $V_{CC} = 15$ V, d'où la nécessité de la capacité de découplage.
+
 :::
 
 ## Lire la fiche technique d'un transistor de puissance {#sec-lire-datasheet}
@@ -210,23 +220,31 @@ Le poly de TD 2020-2021 numérote ces exercices 3 et 4 ; l'énoncé de l'exercic
 ## Circuit de commande du transistor de puissance (TD, exercice 3)
 
 [td, p. 21-25] MOSFET IRFZ34N ($C_{iss} = 700$ pF, $Q_g \leq 34$ nC, $t_{d(on)} = 7$ ns, $t_r = 49$ ns, $t_{d(off)} = 31$ ns, $t_f = 40$ ns), commandé par un *push-pull* bipolaire alimenté sous $V_{CC}$ avec une résistance $R_G$. (1) Commentaires sur le MOSFET, le circuit et les chronogrammes ; (2) fréquence de commutation maximale ; (3) charge de grille et courant de grille pour $t_{don} = 400$ ns et $V_{GS} = 7{,}5$ V ($I_D = 10$ A, $V_{DS} = 28$ V, $V_{GS(TH)} = 3{,}7$ V, $V_{CC} = 20$ V) ; (4) résistance $R_G$ ; (5) temps de commutation différents à l'ouverture et à la fermeture ; (6) puissance dissipée dans la commande.
+
 :::
 
 :::: {.notes-externes}
 ::: {.solution}
 [corrige-2023-ex3, p. 1] Question 1 : étage *push-pull* à transistors bipolaires (*driver*) : **NPN en haut, PNP en bas : correct** ; l'inverse **n'est pas correct** : les jonctions base-collecteur mettent l'alimentation en **court-circuit** (interdit). Rôle de $R_G$ : constante de temps $\tau = R_G C_{iss}$ et limitation des pics de courant $\pm V_{CC}/R_G$ (voir @sec-commande-grille). Un *driver* se caractérise par trois grandeurs : le nombre de voies, le courant qu'il peut fournir à l'étage suivant, la tension maximale côté puissance.
+
 :::
 ::::
 
+::: {.content-hidden}
+Questions 2 à 6 rédigées par Claude (pas de corrigé).
+
+:::
+
 :::: {.complement}
 ::: {.solution}
-Questions 2 à 6, rédigées par Claude (pas de corrigé ; lectures de courbes approchées) :
+Questions 2 à 6 (lectures de courbes approchées) :
 
 2. Une période doit au moins contenir les retards et les temps de commutation : $T_{min} \approx t_{d(on)} + t_r + t_{d(off)} + t_f = 127$ ns, soit $f_{max} \approx 7{,}9$ MHz. C'est une borne théorique (temps mesurés sur charge résistive avec $R_G = 18\ \Omega$) ; en pratique, les commutations ne doivent occuper qu'une petite fraction de la période (pertes par commutation, [chapitre 5](05-packaging-thermique.qmd#sec-pertes-composants)).
 3. Sur la courbe de charge de grille ($V_{DS} = 28$ V), $V_{GS} = 7{,}5$ V est atteint pour $Q_G \approx 17$ nC (plateau vers 5,5 V jusqu'à environ 12 nC, puis pente d'environ 0,45 V/nC). Courant de grille moyen : $I_G = Q_G/t_{don} \approx 17\ \text{nC}/400\ \text{ns} \approx 43$ mA.
 4. Avec un courant moyen imposé par $R_G$ sous la tension disponible $V_{CC} - V_{GS(TH)}$ : $R_G \approx \frac{V_{CC} - V_{GS(TH)}}{I_G} = \frac{20 - 3{,}7}{0{,}043} \approx 380\ \Omega$. Autre convention possible (tension du plateau, ≈ 5,5 V, au lieu du seuil) : ≈ 340 Ω ; l'ordre de grandeur (quelques centaines d'ohms) est le même.
 5. Deux chemins de grille : $R_{G\,on}$ en série avec une diode pour la charge, $R_{G\,off}$ (plus faible) en parallèle avec une diode inversée pour la décharge ; ou des sorties ON et OFF séparées du *driver* (*push-pull* à contrôles séparés des mises ON et OFF, [chapitre 4](04-commande-convertisseurs-dc-dc.qmd#sec-commande-rapprochee)).
 6. $P_G = f\,V_{CC}\,Q_G$ (@eq-puissance-grille) : avec $Q_G \approx 17$ nC et $V_{CC} = 20$ V, $P_G \approx 0{,}34\ \mu\text{J} \times f$, soit 34 mW à 100 kHz.
+
 :::
 ::::
 
@@ -236,16 +254,23 @@ Questions 2 à 6, rédigées par Claude (pas de corrigé ; lectures de courbes a
 ## Commutation de la diode et du transistor de puissance (TD, exercice 4)
 
 [td, p. 26-28] Hacheur série ($V_E = 20$ V, $I_S = 10$ A, $\alpha = 0{,}5$), MOSFET IRFZ34N, diode BYV29, $\mathrm{d}i_T/\mathrm{d}t = 25$ A/µs, $T_j = 100$ °C. (1) Commentaires sur la commutation ; (2) chronogrammes $i_T$, $i_D$, $v_T$, $v_D$ ; (3) trajectoire dans le plan $I_T = f(V_T)$ ; (4) allure des pertes $p(t)$.
+
+:::
+
+::: {.content-hidden}
+Éléments de réponse rédigés par Claude (pas de corrigé).
+
 :::
 
 :::: {.complement}
 ::: {.solution}
-Éléments de réponse rédigés par Claude (pas de corrigé ; les valeurs de $I_{RM}$ et $t_{rr}$ se lisent sur les annexes du BYV29 à $\mathrm{d}i_F/\mathrm{d}t = 25$ A/µs et $T_j = 100$ °C) :
+Éléments de réponse (les valeurs de $I_{RM}$ et $t_{rr}$ se lisent sur les annexes du BYV29 à $\mathrm{d}i_F/\mathrm{d}t = 25$ A/µs et $T_j = 100$ °C) :
 
 1. Commutation **dure** (sans circuit d'aide) sur charge inductive : à la fermeture du transistor, la diode de roue libre conduit encore $I_S$ ; tant qu'elle ne s'est pas bloquée, $v_T$ reste égal à $V_E$. Le courant de recouvrement de la diode s'ajoute au courant du transistor : $i_T$ passe par $I_S + I_{RM}$.
 2. Mise en conduction : $i_T$ croît à 25 A/µs, donc atteint $I_S = 10$ A en 0,4 µs ($i_D = I_S - i_T$ décroît d'autant), dépasse $I_S$ de $I_{RM}$ pendant le recouvrement, puis $v_T$ chute à $R_{DS(on)} I_S$ et $v_D$ passe à $-V_E$ (avec une éventuelle surtension). Blocage : $v_T$ remonte d'abord jusqu'à $V_E$ à courant constant $I_S$ (la diode ne peut conduire qu'à ce moment), puis $i_T$ décroît et $i_D$ croît.
 3. Trajectoire quasi rectangulaire dans le plan $(V_T, I_T)$ : montée du courant à $V_T = V_E$ (avec dépassement $I_S + I_{RM}$), puis descente de la tension à courant constant ; au blocage, parcours inverse. Elle doit rester dans l'aire de sécurité (@sec-mosfet-statique).
 4. Pertes : pics de $p(t) = v_T i_T$ à chaque commutation (le plus grand à la mise en conduction, aggravé par le recouvrement), faible palier $R_{DS(on)}I_S^2$ pendant la conduction ; dans la diode, pertes de recouvrement $\approx Q_{rr}V_E$ par cycle (@eq-pertes-recouvrement) et palier $V_0 I_S + r_d I_S^2$ en conduction. Le calcul est l'objet du [chapitre 5](05-packaging-thermique.qmd#sec-pertes-composants).
+
 :::
 ::::
 

@@ -16,11 +16,14 @@ sources:
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+::: {.content-hidden}
 **Origine des solutions.** Le corrigé manuscrit [annale-2016-2017] (écriture d'un tiers, sur tablette ; il s'arrête à la question 8) est repris en *Notes externes* sous chaque question ; les solutions détaillées en *Complément* sont rédigées par Claude. À relire avec un œil critique ; signaler toute erreur.
 
-**Ce sujet est l'exercice guidé du cours 8** (« Adaptation d'impédance par dégénérescence inductive », support 2025, p. 6-7), déjà traité dans le [chapitre 3](../cours/03-applications-contre-reaction.qmd#sec-degenerescence-inductive) avec le même corrigé. Seule différence d'énoncé : la question 10 prend ici $R_L = 707{,}1\ \Omega$, le support 2025 $R_L = 700\ \Omega$.
+**Ce sujet est l'exercice guidé du cours 8** (« Adaptation d'impédance par dégénérescence inductive », support 2025, p. 6-7), déjà traité dans le [chapitre 3](../cours/03-applications-contre-reaction.qmd#sec-degenerescence-inductive) avec le même corrigé.
+
 :::
+
+Ce sujet est l'exercice guidé du cours 8 (« Adaptation d'impédance par dégénérescence inductive »), déjà traité dans le [chapitre 3](../cours/03-applications-contre-reaction.qmd#sec-degenerescence-inductive). Seule différence d'énoncé : la question 10 prend ici $R_L = 707{,}1\ \Omega$, le cours $R_L = 700\ \Omega$.
 
 Chapitres du cours : [exercice guidé du chapitre 3](../cours/03-applications-contre-reaction.qmd#sec-degenerescence-inductive), [contre-réaction de courant-série](../cours/02-amplificateurs-contre-reaction.qmd#sec-cr-courant-serie).
 
@@ -36,6 +39,7 @@ Chapitres du cours : [exercice guidé du chapitre 3](../cours/03-applications-co
 
 ::: {.notes-externes}
 [annale-2016-2017, p. 1] : schéma dessiné ; le bloc $A$ (cadre en pointillés) contient $C_{gs}$ entre grille et source (courant $i_e$, tension $v_{gs}$) et la source commandée $g_m v_{gs}$ entre drain et source (courant $i_o$ entrant au drain, tension $V_{out}$) ; sous le bloc $A$, le bloc $\beta_F$ contient l'inductance $L$ entre la source et la masse, parcourue par $i_L$, tension $v_{fb}$ ; $V_{in}$ entre grille et masse.
+
 :::
 
 :::: {.complement}
@@ -47,6 +51,7 @@ Modèle petit signal du MOS saturé, $r_{ds}$ infinie (modulation de longueur de
 - maille d'entrée : $v_{in} = v_{gs} + v_{fb}$ ; maille de sortie : $i_o$ traverse $R_L$ puis $L$.
 
 Voir la [figure du chapitre 3](../cours/03-applications-contre-reaction.qmd#fig-lna-degenerescence) (b), redessinée d'après ce corrigé.
+
 :::
 ::::
 
@@ -54,6 +59,7 @@ Voir la [figure du chapitre 3](../cours/03-applications-contre-reaction.qmd#fig-
 
 ::: {.notes-externes}
 [annale-2016-2017, p. 1] : « On identifie un montage courant série. »
+
 :::
 
 :::: {.complement}
@@ -61,6 +67,7 @@ Voir la [figure du chapitre 3](../cours/03-applications-contre-reaction.qmd#fig-
 $L$ est **en série** dans la maille de sortie (parcourue par le courant de sortie $i_o$) : on **prélève un courant**. La tension $v_{fb}$ qu'elle développe se retranche de $v_{in}$ dans la maille d'entrée ($v_{gs} = v_{in} - v_{fb}$) : réinjection **série**.
 $$\boxed{\text{contre-réaction de courant-série}}$$
 Conséquence attendue ([courant-série](../cours/02-amplificateurs-contre-reaction.qmd#sec-cr-courant-serie)) : impédance d'entrée multipliée par $1 + A\beta_F$, ce qui va permettre de faire apparaître une partie réelle.
+
 :::
 ::::
 
@@ -68,12 +75,14 @@ Conséquence attendue ([courant-série](../cours/02-amplificateurs-contre-reacti
 
 ::: {.notes-externes}
 [annale-2016-2017, p. 1] : $g_m v_{gs} = A\, v_{gs}$, donc $A = g_m$.
+
 :::
 
 :::: {.complement}
 ::: {.solution}
 $A = \frac{i_o}{v_{gs}}$ et $i_o = g_m v_{gs}$ :
 $$\boxed{A = g_m}$$
+
 :::
 ::::
 
@@ -81,6 +90,7 @@ $$\boxed{A = g_m}$$
 
 ::: {.notes-externes}
 [annale-2016-2017, p. 1] : $i_L = i_o + i_e$ ; $v_{gs} = \frac{i_e}{j\omega C_{gs}}$, donc $i_e = j\omega C_{gs}\, v_{gs}$ ; $v_{fb} = jL\omega\, i_o - \omega^2 L C_{gs}\, v_{gs}$, or $\frac{i_o}{v_{gs}} = g_m$, d'où $v_{fb} = i_o\left(jL\omega - \frac{\omega^2 L C_{gs}}{g_m}\right)$.
+
 :::
 
 :::: {.complement}
@@ -90,6 +100,7 @@ $$i_L = i_o + i_e .$$
 Avec $i_e = j\omega C_{gs}\, v_{gs}$ et $v_{gs} = i_o/g_m$ : $i_e = \frac{j\omega C_{gs}}{g_m}\, i_o$. D'où
 $$v_{fb} = jL\omega\, i_L = jL\omega\left(1 + \frac{j\omega C_{gs}}{g_m}\right) i_o \quad\Longrightarrow\quad \boxed{v_{fb} = \left(jL\omega - \frac{L C_{gs}\,\omega^2}{g_m}\right) i_o}$$
 Contrôle d'unités : $\frac{LC_{gs}\omega^2}{g_m}$ est sans dimension divisé par des siemens, donc en ohms, comme $L\omega$.
+
 :::
 ::::
 
@@ -97,12 +108,14 @@ Contrôle d'unités : $\frac{LC_{gs}\omega^2}{g_m}$ est sans dimension divisé p
 
 ::: {.notes-externes}
 [annale-2016-2017, p. 1] : $\beta_F = jL\omega - \frac{\omega^2 L C_{gs}}{g_m}$.
+
 :::
 
 :::: {.complement}
 ::: {.solution}
 $$\boxed{\beta_F = \frac{v_{fb}}{i_o} = jL\omega - \frac{L C_{gs}\,\omega^2}{g_m}}$$
 Une impédance (en Ω), comme il se doit pour une courant-série ; $A\beta_F = jg_m L\omega - LC_{gs}\omega^2$ est bien sans dimension. Le terme réel négatif vient du courant de grille, qui traverse aussi $L$ : $\beta_F$ n'est donc pas « idéal » (il dépend de $A$), ce que la suite exploite.
+
 :::
 ::::
 
@@ -114,20 +127,28 @@ Une impédance (en Ω), comme il se doit pour une courant-série ; $A\beta_F = j
 
 ::: {.notes-externes}
 [annale-2016-2017, p. 2] : $Z_i = (1 + A\beta_F)\, Z_e = \left(1 + jLg_m\omega - \omega^2 LC_{gs}\right)\frac{1}{jC_{gs}\omega} = \left(1 - \omega^2 LC_{gs}\right)\frac{1}{jC_{gs}\omega} + \frac{jLg_m\omega}{jC_{gs}\omega}$, soit $Z_i = \frac{1}{jC_{gs}\omega}\left(1 - \omega^2 LC_{gs}\right) + g_m\frac{L}{C_{gs}}$.
+
 :::
 
 :::: {.complement}
 ::: {.solution}
 Pour une courant-série, $Z_i = Z_e(1 + A\beta_F)$ ([cours](../cours/02-amplificateurs-contre-reaction.qmd#sec-cr-courant-serie)), avec $Z_e = \frac{1}{jC_{gs}\omega}$ :
 $$Z_i = \frac{1 + jg_m L\omega - LC_{gs}\omega^2}{jC_{gs}\omega} \quad\Longrightarrow\quad \boxed{Z_i = \frac{1 - LC_{gs}\omega^2}{jC_{gs}\omega} + g_m\frac{L}{C_{gs}}}$$
-**Vérification directe** (sans la théorie de la contre-réaction) : $v_{in} = v_{gs} + jL\omega\,(i_e + g_m v_{gs})$ avec $v_{gs} = \frac{i_e}{jC_{gs}\omega}$ donne $Z_i = \frac{1}{jC_{gs}\omega} + jL\omega + \frac{g_m L}{C_{gs}}$, même expression (calcul vérifié avec SymPy). On lit : $C_{gs}$ et $L$ **en série**, plus une **résistance** $\frac{g_m L}{C_{gs}} = \omega_T L$ ($\omega_T = g_m/C_{gs}$, pulsation de transition du transistor) qui ne dissipe rien et n'ajoute donc pas de bruit thermique.
+**Vérification directe** (sans la théorie de la contre-réaction) : $v_{in} = v_{gs} + jL\omega\,(i_e + g_m v_{gs})$ avec $v_{gs} = \frac{i_e}{jC_{gs}\omega}$ donne $Z_i = \frac{1}{jC_{gs}\omega} + jL\omega + \frac{g_m L}{C_{gs}}$, même expression. On lit : $C_{gs}$ et $L$ **en série**, plus une **résistance** $\frac{g_m L}{C_{gs}} = \omega_T L$ ($\omega_T = g_m/C_{gs}$, pulsation de transition du transistor) qui ne dissipe rien et n'ajoute donc pas de bruit thermique.
+
 :::
 ::::
+
+::: {.content-hidden}
+Vérification directe de $Z_i$ : calcul vérifié avec SymPy.
+
+:::
 
 ![](sujets/2016-2017-partiel-contre-reaction-ex2-q7.png){fig-alt="Q7 : exprimer la pulsation ω0 à laquelle Zi est purement résistive, en fonction de L et CGS. Encadré : par la suite, le LNA fonctionne précisément à cette pulsation."}
 
 ::: {.notes-externes}
 [annale-2016-2017, p. 2] : lorsque $\omega = \frac{1}{\sqrt{LC_{gs}}}$, $Z_i$ est purement résistive ; dans la suite $Z_i = \frac{g_m L}{C_{gs}}$.
+
 :::
 
 :::: {.complement}
@@ -135,6 +156,7 @@ $$Z_i = \frac{1 + jg_m L\omega - LC_{gs}\omega^2}{jC_{gs}\omega} \quad\Longright
 La partie imaginaire s'annule pour $LC_{gs}\omega^2 = 1$ (résonance série de $L$ et $C_{gs}$) :
 $$\boxed{\omega_0 = \frac{1}{\sqrt{LC_{gs}}}}, \qquad Z_i(\omega_0) = \frac{g_m L}{C_{gs}} .$$
 L'adaptation n'est exacte qu'à $\omega_0$ : le LNA est un circuit **à bande étroite**, centré sur la bande GSM.
+
 :::
 ::::
 
@@ -142,6 +164,7 @@ L'adaptation n'est exacte qu'à $\omega_0$ : le LNA est un circuit **à bande é
 
 ::: {.notes-externes}
 [annale-2016-2017, p. 2] : $\omega = 2\pi f = 900\ \text{MHz} = \frac{1}{\sqrt{LC_{gs}}}$, $\omega^2 = \frac{1}{LC_{gs}}$ ; $Z_i = \frac{g_m L}{C_{gs}}$, d'où $\frac{Z_i}{\omega^2} = g_m L^2$ et $L = \sqrt{\frac{Z}{g_m}}\,\frac{1}{\omega}$. A.N. : $L = 12{,}5$ (unité de lecture ambiguë, voir le bloc ci-dessous).
+
 :::
 
 :::: {.complement}
@@ -149,6 +172,7 @@ L'adaptation n'est exacte qu'à $\omega_0$ : le LNA est un circuit **à bande é
 Deux équations, deux inconnues ($L$, $C_{gs}$) : $\omega_0^2 = \frac{1}{LC_{gs}}$ et $Z_i = \frac{g_m L}{C_{gs}}$. En éliminant $C_{gs}$ : $Z_i = g_m L^2 \omega_0^2$, donc
 $$L = \frac{1}{\omega_0}\sqrt{\frac{Z_i}{g_m}} = \frac{\sqrt{50 / 0{,}01}}{2\pi \times 900 \cdot 10^6} = \frac{70{,}7\ \Omega}{5{,}655 \cdot 10^9\ \text{rad/s}} \quad\Longrightarrow\quad \boxed{L \approx 12{,}5\ \text{nH}}$$
 et $C_{gs} = \frac{1}{L\omega_0^2} \approx 2{,}5$ pF (à obtenir par la taille du transistor). Valeurs réalistes pour une inductance intégrée ou de boîtier. Attention : 900 MHz est la **fréquence** ; $\omega_0 = 2\pi f$.
+
 :::
 ::::
 
@@ -159,7 +183,8 @@ et $C_{gs} = \frac{1}{L\omega_0^2} \approx 2{,}5$ pF (à obtenir par la taille d
 
 **Proposition** : $\omega_0 = 2\pi \times 900$ MHz $\approx 5{,}65 \cdot 10^9$ rad/s, $L \approx 12{,}5$ nH.
 
-**Décision** : même point que le bloc [`av-application-numerique-lna`](../cours/03-applications-contre-reaction.qmd#av-application-numerique-lna) du chapitre 3, tranché le 2026-10-14 (proposition retenue).
+**Décision** : même point que dans [ce bloc](../cours/03-applications-contre-reaction.qmd#av-application-numerique-lna) du chapitre 3, tranché le 2026-10-14 (proposition retenue).
+
 :::
 
 ## Partie 3 : étude de l'amplification à 900 MHz {#sec-ann1617cr-partie3}
@@ -177,6 +202,7 @@ $$1 + A\beta_F = 1 + jg_m L\omega_0 - LC_{gs}\omega_0^2 = jg_m L\omega_0 \quad\L
 Le courant $i_o$ entre dans le drain depuis $R_L$ : $v_o = -R_L\, i_o$. D'où
 $$\boxed{\frac{V_o}{V_i} = -\frac{R_L}{jL\omega_0} = j\,\frac{R_L}{L\omega_0}}$$
 Remarques : le gain ne dépend plus de $g_m$, mais **pas** parce que le gain de boucle serait grand : ici $|A\beta_F| = g_m L\omega_0 \approx 0{,}71$. C'est la résonance qui annule le « 1 » et le terme $-LC_{gs}\omega_0^2$ de $1 + A\beta_F$ ; l'approximation habituelle $\frac{A}{1 + A\beta_F} \approx \frac{1}{\beta_F}$ ne s'applique pas. Le gain est purement imaginaire : déphasage de $+90°$ dû à la résonance de $C_{gs}$.
+
 :::
 ::::
 
@@ -189,5 +215,6 @@ $$\left|\frac{V_o}{V_i}\right| = \frac{R_L}{L\omega_0} = \frac{707{,}1}{70{,}71}
 La valeur $R_L = 707{,}1\ \Omega = 10\sqrt{5000}\ \Omega$ est choisie pour un résultat rond. Avec $R_L = 700\ \Omega$ (support 2025, [chapitre 3](../cours/03-applications-contre-reaction.qmd#sec-degenerescence-inductive)), on trouve 9,9.
 
 Ce gain est celui vu de la grille ($v_i$ est la tension d'entrée du LNA adapté). Vu de la source de l'antenne (f.é.m. $e$, $Z_0 = 50\ \Omega$, adaptée : $v_i = e/2$), le gain est deux fois plus faible.
+
 :::
 ::::

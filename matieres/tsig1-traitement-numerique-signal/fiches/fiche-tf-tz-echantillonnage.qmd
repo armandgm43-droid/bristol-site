@@ -7,8 +7,14 @@ date-modified: 2026-10-21
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+::: {.content-hidden}
 **Fiche de synthèse rédigée par Claude** pour le partiel du 22 octobre 2026. Le texte sans marquage **résume le cours Bristol** (chapitres 1 à 5) : chaque ligne renvoie au passage d'origine, où sa source (notes d'Armand, notes 2023…) est indiquée. Les blocs *Complément* contiennent ce qui **n'est pas dans le cours** mais sert dans les annales : paires et propriétés classiques, méthodes, pièges. Toutes les paires et propriétés de cette page ont été **vérifiées numériquement** (sommes calculées directement et comparées aux formules).
+
+:::
+
+::: {.complement}
+Fiche de synthèse pour le partiel. Le texte sans marquage **résume le cours** (chapitres 1 à 5) : chaque ligne renvoie au passage d'origine. Les blocs *Complément* contiennent ce qui **n'est pas dans le cours** mais sert dans les annales : paires et propriétés classiques, méthodes, pièges.
+
 :::
 
 Notation : $f$ désigne la **fréquence normalisée** ($f = f_\text{Hz}/f_e$, période 1, étudiée sur $[-\frac12, \frac12]$) et $\omega = 2\pi f$ la **pulsation normalisée** ($\omega \in [-\pi, \pi]$), celle des sujets d'annales. Pour passer d'une écriture à l'autre : **remplacer $2\pi f$ par $\omega$**.
@@ -31,6 +37,7 @@ Notation : $f$ désigne la **fréquence normalisée** ($f = f_\text{Hz}/f_e$, p�
 
 ::: {.complement}
 Le passage $X(z) \to X(f)$ est une simple **substitution**, mais la réciproque n'est pas automatique : il faut connaître la zone de convergence. $u[n]$ a une transformée en $z$ ($|z| > 1$) mais **pas de TFSD au sens usuel**, car le cercle unité est exclu de sa zone de convergence.
+
 :::
 
 ## Échantillonnage {#sec-fiche-echantillonnage}
@@ -60,6 +67,7 @@ Exemple ([partiel 2022-2023, ex. 1](../annales/2022-2023-partiel.qmd#sec-ann22-e
 Sans repliement, la chaîne complète équivaut au filtre analogique $H_a(f_\text{Hz}) = H\!\left(\omega = 2\pi \frac{f_\text{Hz}}{f_e}\right)$.
 
 **Piège** : ne jamais calculer $H$ en une pulsation hors de $[-\pi, \pi]$ avec une formule valable seulement sur cet intervalle (par exemple $H(\omega) = j\omega/T$).
+
 :::
 
 ## Paires usuelles {#sec-fiche-paires}
@@ -76,7 +84,7 @@ Paires du cours :
 *Tableau 2 – Paires du cours : [impulsion](../cours/01-echantillonnage-signal-discret.qmd#def-echelon-impulsion), [retard](../cours/03-tfd-interpretation-frequentielle.qmd#thm-retard-tfsd), [exponentielle](../cours/04-implementation-equations-differences.qmd#eq-tz-exponentielle), [moyenne](../cours/03-tfd-interpretation-frequentielle.qmd#eq-h-moyenne-normalisee)*
 
 ::: {.complement}
-Paires classiques, hors cours (vérifiées numériquement) :
+Paires classiques, hors cours :
 
 | $x[n]$ | $X(z)$ | Zone de convergence |
 |---|---|---|
@@ -93,6 +101,12 @@ Paires classiques, hors cours (vérifiées numériquement) :
 - **TFSD de la porte** de $N$ points : $P_N(f) = e^{-j\pi f(N-1)}\, \dfrac{\sin(\pi N f)}{\sin(\pi f)}$. Le module vaut $N$ en $f = 0$ et s'annule en $f = k/N$.
 - **Somme géométrique**, souvent rappelée dans les sujets : $\displaystyle\sum_{n=N_1}^{N_2} \alpha^n = \frac{\alpha^{N_1} - \alpha^{N_2+1}}{1 - \alpha}$.
 - Même $X(z)$, deux signaux différents ($\alpha^n u[n]$ et $-\alpha^n u[-n-1]$) : **c'est la zone de convergence qui tranche**. Sauf mention contraire, on prend le système **causal** (extérieur d'un disque).
+
+:::
+
+::: {.content-hidden}
+Paires classiques : vérifiées numériquement.
+
 :::
 
 ## Propriétés {#sec-fiche-proprietes}
@@ -111,7 +125,7 @@ Propriétés du cours :
 En pulsation : retard $\to e^{-j\omega k}\,X(\omega)$.
 
 ::: {.complement}
-Propriétés classiques, hors cours (vérifiées numériquement) :
+Propriétés classiques, hors cours :
 
 | Opération | Temps | Fourier | $z$ |
 |---|---|---|---|
@@ -135,6 +149,12 @@ Propriétés classiques, hors cours (vérifiées numériquement) :
   - La modulation remplace ensuite $\omega$ par $\omega - \frac{\pi}{2}$, **y compris dans l'exponentielle** : $X_1(\omega) = e^{j2(\omega - \pi/2)}\, X(\omega - \frac{\pi}{2}) = -e^{j2\omega} X(\omega - \frac{\pi}{2})$.
 - **Signes** : retard $x[n-k]$ → exposant **négatif** ($e^{-j\omega k}$, $z^{-k}$) ; avance $x[n+k]$ → exposant **positif**.
 - **Décimation** : plus court en revenant au temps quand c'est possible. Par exemple $(-0{,}8)^{2n} u[2n] = 0{,}64^n u[n]$.
+
+:::
+
+::: {.content-hidden}
+Propriétés classiques : vérifiées numériquement.
+
 :::
 
 ## Équation aux différences, $H(z)$ et $h[n]$ : méthode {#sec-fiche-methode-z}
@@ -161,6 +181,7 @@ Forme générale (causale) : $\displaystyle\sum_k c_k\, y[n-k] = \sum_l d_l\, x[
   - Contrôle : $h[0] = 1$ et $h[1] = -\frac14$ ✓.
 - **Sens inverse ($H(z)$ → équation)** : écrire $H$ en puissances de $z^{-1}$, faire le produit en croix $D(z^{-1})\,Y = N(z^{-1})\,X$, puis traduire chaque $z^{-k}$ en retard de $k$.
 - **Cascade** : $H = H_1 H_2$, et les pôles de la cascade sont ceux de $H_1$ et de $H_2$ (sauf simplification pôle-zéro). Identifier les coefficients avec l'équation donnée ([exercice « Filtre RII et cascade »](../annales/2022-2023-partiel.qmd#sec-ann22-ex3)).
+
 :::
 
 ## TFD (question de cours fréquente) {#sec-fiche-tfd}

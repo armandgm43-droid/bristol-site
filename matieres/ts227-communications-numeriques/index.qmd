@@ -27,15 +27,30 @@ number-sections: false
 
 ## TD corrigés
 
-Énoncé découpé question par question, correction sous chaque question : corrigé officiel du TD (autre version de l'énoncé, correspondance des questions indiquée), solutions et explications de Claude (*Complément*) pour les questions sans corrigé. Les chapitres ne contiennent plus les corrections du TD, seulement un renvoi (31 octobre 2026).
+Énoncé découpé question par question, correction sous chaque question. Les chapitres renvoient au TD pour les exercices.
 
-| TD | Contenu | Corrections disponibles |
-|---|---|---|
-| [TD 1 — Transmissions en bande de base](td/td01-transmissions-bande-de-base.qmd) | 8-PAM et étiquetage de Gray ; cyclostationnarité et DSP (Bennett, 2-PAM, 2-OOK) ; critère de Nyquist et filtrage adapté ; probabilité d'erreur et récepteur optimal ; étude pratique | corrigé officiel partiel (ex. 1 à 4), Claude ; ex. 5, q. 1-9 non traitées |
+::: {.content-hidden}
+Correction sous chaque question : corrigé officiel du TD (autre version de l'énoncé, correspondance des questions indiquée), solutions et explications de Claude (*Complément*) pour les questions sans corrigé. Les chapitres ne contiennent plus les corrections du TD, seulement un renvoi (31 octobre 2026).
+
+:::
+
+| TD | Contenu |
+|---|---|
+| [TD 1 — Transmissions en bande de base](td/td01-transmissions-bande-de-base.qmd) | 8-PAM et étiquetage de Gray ; cyclostationnarité et DSP (Bennett, 2-PAM, 2-OOK) ; critère de Nyquist et filtrage adapté ; probabilité d'erreur et récepteur optimal ; étude pratique |
+
+::: {.content-hidden}
+Corrections disponibles — TD 1 : corrigé officiel partiel (ex. 1 à 4), Claude ; ex. 5, q. 1-9 non traitées.
+
+:::
 
 ## Annales corrigées {#sec-annales-corrigees}
 
-Sujets de partiel des années précédentes, avec des solutions rédigées par Claude (aucun corrigé officiel) ; sources dans `sources/ts227/annales/`.
+Sujets de partiel des années précédentes, avec une solution sous chaque question.
+
+::: {.content-hidden}
+Solutions rédigées par Claude (aucun corrigé officiel) ; sources dans `sources/ts227/annales/`.
+
+:::
 
 | Année | Contenu | Page |
 |---|---|---|
@@ -70,17 +85,20 @@ Le cours Bristol suit les notations **du cours** (poly). Correspondance avec le 
 | Bits, symboles, échantillons vus comme variables aléatoires (ch. 4) | $B_n$, $A_n$, $R_n$, $Z'_n$ | $B_n$, $A_n$, $r_l[n]$, $n'_l[n]$ | $B_n$, $A_n$, $R_n$, $Z_n$ ou $Z'_n$ |
 | Densité du bruit échantillonné (ch. 4) | $f_{Z'}$ (p. 104-106), $f_Z$ (p. 107) ; Bristol : $f_Z$ | — | $f_Z$ |
 | Seuil de décision (ch. 4) | $\gamma$ | $\gamma$ désigne $g_0^2/\sigma^2$ (ex. 4, q. 2) ; Bristol : $\rho$ | $\gamma$ |
-| Filtre adapté causal (ch. 4) | $h_a(t) = h(t - T_h)$ (p. 130, corrigé en $h^*(T_h - t)$, bloc tranché `av-filtre-adapte-causal`) | $g_a(t) = g(T_s - t)$ ; $g_c(t) = g^*(D - t)$ (correction) | $h^*(-t)$ retardé de $D$ |
+| Filtre adapté causal (ch. 4) | $h_a(t) = h(t - T_h)$ (p. 130, corrigé en $h^*(T_h - t)$, chapitre 4) | $g_a(t) = g(T_s - t)$ ; $g_c(t) = g^*(D - t)$ (correction) | $h^*(-t)$ retardé de $D$ |
 | Canal (p. 132) | $H_l(f)$ (ailleurs $h_c(t)$) | $h_l(t)$ | — |
 
 ## Conventions de la matière
 
-- **Transformée de Fourier** : $\TF[x](f) = \int_{-\infty}^{+\infty} x(t)\,e^{-j2\pi ft}\,\mathrm{d}t$, inverse $x(t) = \int_{-\infty}^{+\infty} X(f)\,e^{+j2\pi ft}\,\mathrm{d}f$. C'est la convention du poly (p. 85-87) et des notes ; la p. 40 du poly, qui écrit $e^{+j2\pi ft}$, est traitée comme une coquille (bloc tranché `av-signe-tf-nyquist`, chapitre 2).
+- **Transformée de Fourier** : $\TF[x](f) = \int_{-\infty}^{+\infty} x(t)\,e^{-j2\pi ft}\,\mathrm{d}t$, inverse $x(t) = \int_{-\infty}^{+\infty} X(f)\,e^{+j2\pi ft}\,\mathrm{d}f$. C'est la convention du poly (p. 85-87) et des notes ; la p. 40 du poly, qui écrit $e^{+j2\pi ft}$, est traitée comme une coquille (chapitre 2).
 - **Porte** : $\Pi_T(t)$ désigne la porte de largeur $T$ centrée en 0 (notation des notes de cours).
 - **Sinus cardinal** : $\sinc(x) = \frac{\sin(\pi x)}{\pi x}$, donc $\TF[\Pi_T](f) = T \sinc(fT)$ (correction du TD, p. 8 ; notes, f. 5 v°). Utilisé à partir du chapitre 3.
-- **Autocorrélation** : convention du poly, $R_X(t, \tau) = \E[X(t)\, X^*(t - \tau)]$ et $R_A[m] = \E[A_n A^*_{n-m}]$ ; l'énoncé du TD utilise l'autre convention (décision d'Armand du 2026-10-07, chapitre 3, section des exercices du TD).
+- **Autocorrélation** : convention du poly, $R_X(t, \tau) = \E[X(t)\, X^*(t - \tau)]$ et $R_A[m] = \E[A_n A^*_{n-m}]$ ; l'énoncé du TD utilise l'autre convention (chapitre 3, section des exercices du TD).
 - **Enveloppe complexe** (ch. 5) : $s(t) = \mathrm{Re}\left(s_l(t)\,e^{j2\pi f_c t}\right)$ avec $s_l(t) = p(t) + j\,q(t)$ (voie I : $p$, voie Q : $q$), d'où $s(t) = p(t)\cos(2\pi f_c t) - q(t)\sin(2\pi f_c t)$ ; convention du poly ([chapitre 5](cours/05-transmission-frequence-porteuse.qmd#eq-enveloppe-complexe)).
 - **Numéros de page** cités : pages du PDF.
+
+::: {.content-hidden}
+Conventions : coquille p. 40 = voir la [correction](cours/02-communication-sans-bruit.qmd#av-signe-tf-nyquist) ; convention d'autocorrélation = décision d'Armand du 2026-10-07 ; filtre adapté causal = voir la [correction](cours/04-transmission-presence-bruit.qmd#av-filtre-adapte-causal).
 
 ## Sources
 
@@ -96,6 +114,8 @@ Le cours Bristol suit les notations **du cours** (poly). Correspondance avec le 
 | `notes-2023` | `notes/2023-notes-cours.pdf`, 16 p. | externe | notes manuscrites d'un ancien élève (promotion 2023), reçues le 19 octobre 2026 ; p. 9-13 exploitées au ch. 5 et p. 16 au ch. 6 (21 novembre 2026), p. 1-8 et 14-15 pas encore exploitées |
 | — | `corriges/2023-…pdf` | externe | TD annoté, correction annotée, exercice 1 (ancien élève) |
 | `sujet-2015` … `sujet-2019` | `annales/2015-2016-partiel.pdf`, `2016-2017-partiel.pdf`, `2017-2018-partiel.pdf`, `2018-2019-partiel-p1.jpg` à `-p3.jpg`, `2019-2020-partiel.pdf` | officielle | sujets de partiel (photos ou scans), corrigés dans les [annales corrigées](#sec-annales-corrigees) |
+
+:::
 
 ## Remarques
 

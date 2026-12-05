@@ -20,16 +20,22 @@ sources:
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+::: {.content-hidden}
 Aucun corrigé officiel ni corrigé d'élève pour ce sujet : **toutes les solutions de cette page sont rédigées par Claude**. Le code Matlab a été testé sous GNU Octave et les calculs vérifiés numériquement. À relire avec un œil critique ; signaler toute erreur.
 
 Le PDF réunit **deux sujets** de la même année : groupe 7 (pages 1-2, exercices 1 et 2 ci-dessous) et groupe 5 (pages 3-4, exercices 3 et 4). Les énoncés sont des extraits des photos du sujet [sujet-2017] ; les annotations manuscrites d'un étudiant (formules au crayon et à l'encre bleue, soulignements) ont été effacées des images. Le fichier `parole1.wav` **ne fait pas partie des sources** (le poly fournit un autre fichier, `parole.wav`, échantillonné à 16 kHz) : les résultats sur la parole sont donnés par la méthode et le code, sans valeur numérique.
+
+:::
+
+::: {.complement}
+Ce sujet réunit **deux sujets** de la même année : groupe 7 (exercices 1 et 2 ci-dessous) et groupe 5 (exercices 3 et 4). Le fichier `parole1.wav` **n'est pas disponible** (le poly fournit un autre fichier, `parole.wav`, échantillonné à 16 kHz) : les résultats sur la parole sont donnés par la méthode et le code, sans valeur numérique.
 
 Correspondances :
 
 - l'exercice 1 (groupe 7) reprend le poly de TP, « Effet du fenêtrage » [tp, p. 9], avec une période de 30,5 échantillons au lieu de 32 ;
 - l'exercice 3 (groupe 5) reprend « Effet fréquentiel du filtrage » [tp, p. 14], avec un autre filtre $T_1$ et les fréquences 4, 64, 128/256 au lieu de 4, 32, 124/256 ;
 - les exercices 2 et 4 sont le même exercice « Synthèse bruitée et débruitage » (RSB de 20 dB pour le groupe 7, 15 dB pour le groupe 5), repris du poly [tp, p. 15] ($f_e = 16$ kHz et $f_b = 0{,}2 f_e$ dans le poly) ; le filtre $H_1$ est le filtre (3) du [partiel 2016-2017](2016-2017-partiel.qmd#sec-ann1617-ex2).
+
 :::
 
 ## Exercice 1 (groupe 7) : TFD et fenêtrage (8 points) {#sec-ann1718-ex1}
@@ -51,6 +57,7 @@ $$X_w[k] = X_w\!\left(\tfrac{k}{M}\right) = (X \circledast W)\!\left(\tfrac{k}{M
 De façon équivalente, si $X[k]$ et $W[k]$ sont les TFD sur $M$ points des restrictions de $x$ et $w$ à $[0, M-1]$, la TFD d'un produit est la **convolution circulaire** des TFD divisée par $M$ :
 $$X_w[k] = \frac{1}{M}\sum_{l=0}^{M-1} X[l]\; W\bigl[(k - l) \bmod M\bigr].$$
 Conséquence pratique : ce que montre la TFD n'est pas le spectre de $x$ mais celui de $x$ « vu à travers » la fenêtre ; chaque raie de $X$ est remplacée par une copie de $W$.
+
 :::
 ::::
 
@@ -71,6 +78,7 @@ $$X(f) = \frac12 \sum_{m=-\infty}^{+\infty}\bigl[\delta(f - f_0 - m) + \delta(f 
 Sur $[0, 1[$ : raies en $f_0 \approx 0{,}0328$ et $1 - f_0 \approx 0{,}9672$.
 
 Remarque : $256/30{,}5 \approx 8{,}39$ ; la fenêtre ne contient **pas un nombre entier de périodes**, contrairement au cas du poly (période 32, soit exactement 8 périodes) [tp, p. 9]. C'est ce qui rend la question suivante intéressante.
+
 :::
 ::::
 
@@ -99,6 +107,7 @@ lobe principal de hauteur $M$ et de demi-largeur $1/M$, zéros tous les $1/M$. A
 **$N = M = 256$** (points) : la TFD prend un point tous les $1/256$. Comme $f_0 = 8{,}39/256$ n'est pas sur cette grille, aucun point ne tombe sur le sommet ni sur les zéros du noyau : le pic est partagé entre $k = 8$ ($96{,}3$) et $k = 9$ ($64{,}9$), et **toutes** les autres cases sont non nulles ($26{,}1$ en $k = 7$, $25{,}4$ en $k = 10$…) : c'est la **fuite spectrale**. Si la période avait été 32 échantillons ($f_0 = 8/256$, sur la grille), les points seraient tombés sur le sommet et sur tous les zéros : une seule raie, $X[8] = 128$, et des zéros ailleurs.
 
 ![TFD du cosinus de période 30,5 échantillons observé sur 256 échantillons : sur 2048 points (trait bleu) et sur 256 points (points rouges) ; la fréquence vraie $f_0 = 1/30{,}5$ est en pointillés. Figure calculée.](../figures/ann-2017-tfd-fenetrage.svg){#fig-ann1718-tfd-fenetrage}
+
 :::
 ::::
 
@@ -125,6 +134,7 @@ subplot(2,1,2); plot(f(1:floor(L/2)), X(1:floor(L/2)));
 xlabel('Fréquence (Hz)'); ylabel('|X|');
 ```
 Sur la TFD, le bruit est une raie très étroite et haute en 2400 Hz (et en $f_e - f_b = 5600$ Hz sur l'axe complet), au-dessus du spectre étalé de la parole, concentré surtout sous 1 à 2 kHz.
+
 :::
 ::::
 
@@ -145,6 +155,7 @@ e = G*c;  x = s + e;
 spectrogram(x, 256, 128, 256, fe, 'yaxis');
 ```
 Sur le spectrogramme, le bruit est une **ligne horizontale** à 2400 Hz sur toute la durée, la parole des taches (formants, harmoniques) qui varient dans le temps. **Valeurs de $P_s$ et $G$** : non calculables, `parole1.wav` n'est pas dans les sources (le code a été vérifié sur un signal test : RSB obtenu $20{,}000$ dB).
+
 :::
 ::::
 
@@ -164,6 +175,7 @@ Pour $f_0 = 0{,}3 f_s$ : $h = \{1,\ 0{,}618\,r,\ r^2\}$ ; avec $r = 1$, $h = \{1
 
 - $0{,}9 \leq r < 1$ : zéros (et pôles) strictement dans le cercle unité : **à minimum de phase**.
 - $r = 1$ : zéros **sur** le cercle unité : cas limite, le filtre n'est pas à minimum de phase au sens strict (pas d'inverse stable : $1/H_1$ aurait des pôles sur le cercle). C'est justement ce cas qui annule totalement $f_0$.
+
 :::
 ::::
 
@@ -188,6 +200,7 @@ hold off; xlabel('f/f_e'); ylabel('|H_1| (dB)'); legend('r = 0,9', '0,95', '0,99
 **Effet de $r$** (@fig-ann1718-rejecteur) : plus $r$ est proche de 1, plus l'encoche en $f_0$ est profonde ; à $r = 1$ elle devient infinie (réjection totale). Le reste de la courbe change peu : gain $1 - 2r\cos\theta + r^2$ en $f = 0$ ($2{,}62$, soit $+8{,}4$ dB, pour $r = 1$) et $1 + 2r\cos\theta + r^2$ en $f_e/2$ ($1{,}38$). Le filtre est **peu sélectif** : l'encoche est très large et la bande utile est déformée, d'où l'intérêt de la version à pôles (question 5).
 
 ![Réjecteur $H_1$ pour $f_0/f_s = 0{,}3$ et $r = 0{,}9$ ; $0{,}95$ ; $1$ : module en dB (à gauche) et phase (à droite). Figure calculée.](../figures/ann-2017-rejecteur.svg){#fig-ann1718-rejecteur}
+
 :::
 ::::
 
@@ -199,6 +212,7 @@ hold off; xlabel('f/f_e'); ylabel('|H_1| (dB)'); legend('r = 0,9', '0,95', '0,99
 **Problème** : le sujet ne décrit qu'**une** méthode de filtrage ($H_1$). La phrase vient du poly de TP 2022-2023, où elle suit (dans la numérotation des questions) un débruitage par annulation des raies du bruit sur la TFD et reconstruction par TFD inverse [tp-2022, p. 17-18, q. 7 à 11] ; dans le sujet d'examen, cette première méthode n'est pas demandée.
 
 **Proposition** : comparer le filtrage par $H_1$ ($r = 1$) au débruitage par annulation des cases de la TFD ; ci-dessous on donne aussi le réjecteur à pôles $H_2$ du poly [tp, p. 16], plus sélectif.
+
 :::
 
 :::: {.complement}
@@ -208,7 +222,7 @@ hold off; xlabel('f/f_e'); ylabel('|H_1| (dB)'); legend('r = 0,9', '0,95', '0,99
 th = 2*pi*fb/fe;
 y1 = filter([1 -2*cos(th) 1], 1, x);
 ```
-Le cosinus à $f_b$ est annulé exactement dès le troisième échantillon (vérifié numériquement : résidu de l'ordre de $10^{-13}$). Sur le spectrogramme, la ligne à 2400 Hz disparaît, mais toute la zone autour de 2400 Hz est fortement atténuée et les basses fréquences sont amplifiées ($+8{,}4$ dB) : la parole est colorée.
+Le cosinus à $f_b$ est annulé exactement dès le troisième échantillon. Sur le spectrogramme, la ligne à 2400 Hz disparaît, mais toute la zone autour de 2400 Hz est fortement atténuée et les basses fréquences sont amplifiées ($+8{,}4$ dB) : la parole est colorée.
 
 **Méthode 2 : suppression sur la TFD** (voir la variante plus bas). **Autre possibilité : réjecteur sélectif $H_2$** [tp, p. 16] (zéros de $H_1$ avec $r = 1$, pôles $\rho e^{\pm j\theta}$) :
 ```matlab
@@ -232,8 +246,14 @@ subplot(2,2,3); spectrogram(y3, 256, 128, 256, fe, 'yaxis'); title('cases TFD an
 subplot(2,2,4); spectrogram(y2, 256, 128, 256, fe, 'yaxis'); title('H_2, \rho = 0,98');
 ```
 Toutes suppriment la ligne horizontale à 2400 Hz. La suppression sur la TFD et $H_2$ préservent beaucoup mieux le reste du spectre que le RIF $H_1$ ; la première traite tout le signal d'un bloc (pas de temps réel), $H_2$ a un transitoire un peu plus long (réponse impulsionnelle infinie, décroissance en $\rho^n$).
+
 :::
 ::::
+
+::: {.content-hidden}
+Annulation vérifiée numériquement : résidu de l'ordre de $10^{-13}$.
+
+:::
 
 ## Exercice 3 (groupe 5) : équation aux différences (10 points) {#sec-ann1718-ex3}
 
@@ -250,6 +270,7 @@ M = 256;  n = 0:M-1;
 x = cos(2*pi*4/256*n) + cos(2*pi*64/256*n) + cos(2*pi*128/256*n);
 ```
 Fréquences réduites $\frac{4}{256} \approx 0{,}0156$, $\frac{64}{256} = \frac14$ et $\frac{128}{256} = \frac12$. La troisième est la fréquence de Nyquist : $\cos(\pi n) = (-1)^n$, une alternance $+1, -1$. Les trois fréquences sont des multiples de $1/256$ : il y a un nombre entier de périodes dans les 256 échantillons, donc **pas de fuite** dans la TFD à 256 points.
+
 :::
 ::::
 
@@ -261,6 +282,7 @@ Fréquences réduites $\frac{4}{256} \approx 0{,}0156$, $\frac{64}{256} = \frac1
 **Problème** : le filtre $T_1$ du sujet n'est ni l'un ni l'autre au sens strict : son gain vaut $0{,}615$ en $f = 0$, passe par un minimum $0{,}249$ vers $f \approx 0{,}26$ et remonte à $0{,}421$ en $f = \frac12$ (calcul ci-dessous). La question semble reprise du poly de TP, où le filtre $T_1$ est différent [tp, p. 14].
 
 **Proposition** : répondre « à dominante passe-bas » (gain maximal en $f = 0$, pôle dominant positif), en signalant l'atténuation plus forte de la fréquence moyenne et la remontée en haute fréquence.
+
 :::
 
 :::: {.complement}
@@ -290,6 +312,7 @@ Pôles dans le cercle unité : filtre RII **stable**. Gains aux fréquences de $
 **Interprétation.** Le pôle positif $0{,}643$ (proche de $z = 1$, donc de $f = 0$) relève les basses fréquences, le pôle négatif $-0{,}518$ (proche de $z = -1$) relève un peu les hautes : la composante lente est la mieux conservée, la composante moyenne la plus atténuée ; filtre **à dominante passe-bas**, mais pas un passe-bas franc (voir le bloc *À vérifier*). Le gain est inférieur à 1 partout : $y$ est globalement plus faible que $x$.
 
 **Dans le domaine temporel** : $y$ est une moyenne pondérée de l'entrée et des sorties passées (coefficients positifs pour $y[n-1]$ et $y[n-2]$) : il **lisse** le signal. Sur la courbe, la sinusoïde lente (période 64 échantillons) domine davantage $y$ que $x$ ; l'oscillation de période 4 est fortement atténuée (gain $0{,}25$) ; l'alternance $(-1)^n$ reste visible (gain $0{,}42$). Les premiers échantillons montrent un court régime transitoire (le filtre part du repos).
+
 :::
 ::::
 
@@ -311,6 +334,7 @@ legend('|Y[k]| (filter)', '|X[k] H[k]|');
 **Vérification de $Y = XH$** (@fig-ann1718-filtre-t1) : aux trois fréquences, $|Y[k]|$ vaut $76{,}4$ ; $31{,}7$ ; $107{,}5$ et $|X[k]H[k]|$ vaut $77{,}0$ ; $31{,}9$ ; $107{,}8$. L'accord est très bon mais pas exact (écart maximal $0{,}57$ sur un pic de $107$, soit $0{,}5$ %). Raison : la relation $Y(f) = H(f)X(f)$ est exacte pour les TF de signaux infinis ; la TFD, elle, correspond à une convolution **circulaire**, alors que `filter` fait une convolution linéaire qui démarre du repos (régime transitoire au début de $y$). L'écart vient de ce transitoire et diminuerait avec un signal plus long.
 
 ![Module de la réponse en fréquence de $T_1$ (trait) et rapports $|Y[k]|/|X[k]|$ mesurés aux trois fréquences de $x$ sur les TFD à 256 points (points). Figure calculée.](../figures/ann-2017-filtre-t1.svg){#fig-ann1718-filtre-t1}
+
 :::
 ::::
 
@@ -325,6 +349,7 @@ Même exercice que l'[exercice 2](#sec-ann1718-ex2) (groupe 7), avec un RSB de 1
 :::: {.complement}
 ::: {.solution}
 Identique à l'[exercice 2, question 1](#sec-ann1718-ex2) : $f_b = 2400$ Hz, bruit $c[n] = \cos(2\pi f_b n/f_e)$ ajouté à $s$, raie isolée en 2400 Hz sur la TFD.
+
 :::
 ::::
 
@@ -342,6 +367,7 @@ e = G*c;  x = s + e;
 spectrogram(x, 256, 128, 256, fe, 'yaxis');
 ```
 La ligne à 2400 Hz est plus marquée que pour le groupe 7.
+
 :::
 ::::
 
@@ -350,6 +376,7 @@ La ligne à 2400 Hz est plus marquée que pour le groupe 7.
 :::: {.complement}
 ::: {.solution}
 Voir l'[exercice 2, questions 3 et 4](#sec-ann1718-ex2) : RIF réjecteur (coupe-bande) de réponse impulsionnelle $\{1, -2r\cos\theta, r^2\}$, zéros $r e^{\pm j\theta}$ en face de $f_0$, encoche d'autant plus profonde que $r$ est proche de 1 (gain $(1 - r)\,|1 - r e^{-2j\theta}|$ en $f_0$, nul pour $r = 1$), peu sélectif (@fig-ann1718-rejecteur).
+
 :::
 ::::
 
@@ -358,9 +385,10 @@ Voir l'[exercice 2, questions 3 et 4](#sec-ann1718-ex2) : RIF réjecteur (coupe-
 ::: {.a-verifier #av-ann1718-g5-reconstituer}
 **Source** [sujet-2017, p. 4] : « Filtrer le signal de parole bruité en utilisant le filtre $H_1$ en fixant $r$ à 1, le reconstituer Comparer les spectrogrammes des signaux filtrés en utilisant les deux méthodes. »
 
-**Problème** : la phrase est incomplète (ponctuation manquante après « reconstituer ») ; « le reconstituer » n'est pas défini (reconstruction par TFD inverse ?) ; comme au groupe 7, une seule méthode est décrite (voir `av-ann1718-deux-methodes`). Le poly de TP 2022-2023 contient la même phrase (« le reconstituer puis écouter le résultat ») à la suite d'un débruitage par annulation des raies de la TFD et reconstruction par TFD inverse [tp-2022, p. 17-18, q. 7 à 11].
+**Problème** : la phrase est incomplète (ponctuation manquante après « reconstituer ») ; « le reconstituer » n'est pas défini (reconstruction par TFD inverse ?) ; comme au groupe 7, une seule méthode est décrite (voir la [correction](#av-ann1718-deux-methodes)). Le poly de TP 2022-2023 contient la même phrase (« le reconstituer puis écouter le résultat ») à la suite d'un débruitage par annulation des raies de la TFD et reconstruction par TFD inverse [tp-2022, p. 17-18, q. 7 à 11].
 
 **Proposition** : comprendre « filtrer avec $H_1$ ($r = 1$), puis comparer au signal débruité sur la TFD et reconstitué par TFD inverse ».
+
 :::
 
 :::: {.complement}
@@ -368,5 +396,6 @@ Voir l'[exercice 2, questions 3 et 4](#sec-ann1718-ex2) : RIF réjecteur (coupe-
 **Méthode 1** (filtrage temporel par $H_1$, $r = 1$) et **méthode 2** (annulation des cases du bruit dans la TFD et reconstitution par `real(ifft(...))`) : codes de l'[exercice 2, question 5](#sec-ann1718-ex2).
 
 **Comparaison des spectrogrammes.** Les deux suppriment la ligne à 2400 Hz. $H_1$ atténue aussi largement la bande autour de 2400 Hz et amplifie les basses fréquences (gain $2{,}6$ en $f = 0$, à renormaliser) ; la méthode par TFD n'enlève que quelques cases de largeur $f_e/L$ autour de $f_b$ et laisse la parole quasi intacte, mais elle traite tout le signal d'un bloc (non utilisable en temps réel) et, si $f_b$ ne tombe pas sur la grille, une partie de la fuite du bruit subsiste (élargir la bande annulée).
+
 :::
 ::::

@@ -35,6 +35,7 @@ En automatique, on s'intéresse à la **dynamique** du système, donc au contrô
 ## Système dynamique
 
 Un système dynamique est un système dont le fonctionnement est régi par des **équations différentielles** (systèmes mécaniques, électroniques, biologiques, chimiques…) [cours-v03, p. 2].
+
 :::
 
 Plusieurs classes de systèmes dynamiques se distinguent : monovariable ou multivariable ; continu, discret ou hybride ; linéaire ou non linéaire ; stationnaire ou à paramètres variants.
@@ -52,7 +53,8 @@ Le script de la p. 3 définit le procédé par `NumG = [1]`, `DenG = [1/(16.89*5
 $$
 G(p) = \frac{1}{1 + \dfrac{p}{16{,}89} + \dfrac{p^2}{16{,}89 \times 50}},
 $$
-un second ordre de gain statique 1, de pulsation propre $\omega_n = \sqrt{844{,}5} \approx 29{,}1$ rad/s et de facteur d'amortissement $z = \omega_n/(2 \times 16{,}89) \approx 0{,}86$ (calcul de Claude).
+un second ordre de gain statique 1, de pulsation propre $\omega_n = \sqrt{844{,}5} \approx 29{,}1$ rad/s et de facteur d'amortissement $z = \omega_n/(2 \times 16{,}89) \approx 0{,}86$.
+
 :::
 
 ### Commande en boucle fermée {#sec-commande-bf}
@@ -68,7 +70,7 @@ Le support simule la boucle avec trois signaux d'entrée successifs : un échelo
 
 Sur ces deux simulations, le support repère par des numéros **1 à 6** les six objectifs de la commande (@sec-objectifs-commande) et par les lettres **A** (régulation) et **B** (asservissement) les deux fonctions de la boucle.
 
-![Simulation du principe des p. 6-8 : échelon de consigne à $t = 0$, échelon de $p_u$ à $t = 0{,}4$ s, échelon de $p_s$ à $t = 0{,}8$ s. À gauche, $C(p) = 1$ : erreur statique de 50 % et écart permanent après chaque perturbation. À droite, un régulateur PI (synthèse du [chapitre 3](03-synthese-pidf-temps-continu.qmd#sec-synthese-pi), $\omega_u = 40$ rad/s, $M_\varphi = 45°$, $\omega_i = 18{,}1$ rad/s, $C_0 = 2{,}31$) : erreur nulle, perturbations rejetées, premier dépassement d'environ 20 %, pic de commande $u(0^+) \approx 2{,}3$. Procédé du support (p. 3). Reconstruite : régulateur PI et échelle de temps choisis par Claude (le support ne donne pas son régulateur).](../figures/01-reponses-boucle-fermee.svg){#fig-reponses-boucle-fermee}
+![Simulation du principe des p. 6-8 : échelon de consigne à $t = 0$, échelon de $p_u$ à $t = 0{,}4$ s, échelon de $p_s$ à $t = 0{,}8$ s. À gauche, $C(p) = 1$ : erreur statique de 50 % et écart permanent après chaque perturbation. À droite, un régulateur PI (synthèse du [chapitre 3](03-synthese-pidf-temps-continu.qmd#sec-synthese-pi), $\omega_u = 40$ rad/s, $M_\varphi = 45°$, $\omega_i = 18{,}1$ rad/s, $C_0 = 2{,}31$) : erreur nulle, perturbations rejetées, premier dépassement d'environ 20 %, pic de commande $u(0^+) \approx 2{,}3$. Procédé du support (p. 3). Reconstruite : régulateur PI et échelle de temps choisis pour la figure (le support ne donne pas son régulateur).](../figures/01-reponses-boucle-fermee.svg){#fig-reponses-boucle-fermee}
 
 ## Objectifs de la commande {#sec-objectifs-commande}
 
@@ -85,6 +87,7 @@ Une boucle assure deux fonctions [cours-v03, p. 9] :
 
 - **A — fonction régulation** : faire en sorte que la sortie **ne suive pas** les perturbations ;
 - **B — fonction asservissement** : faire en sorte que la sortie **suive** la consigne.
+
 :::
 
 D'où les **six objectifs** de la commande, qui forment le **cahier des charges** [cours-v03, p. 9] :
@@ -121,7 +124,7 @@ L'objectif du cours est d'apprendre et de maîtriser la **méthodologie de synth
 
 Les parties 2 (Modélisation), 3 (Représentations fréquentielles) et le début de la partie 4 (commande en boucle fermée) du plan officiel renvoient au **cours AU103** de 1re année [cours-v03, p. 11]. La note de cours n'en contient aucun rappel ; les représentations utilisées dans la suite sont les diagrammes de **Bode** (gain en dB et argument en fonction de $\omega$), le lieu de **Nichols** (ou de Black : gain en dB en fonction de l'argument) et le plan **complexe** ([chapitre 2](02-analyse-boucle-fermee.qmd#sec-stabilite)).
 
-L'ancien élève dont Bristol a les notes a recopié dans sa fiche de synthèse les formules du second ordre utilisées en TD [notes-2023-fiche, p. 14] :
+L'ancien élève dont les notes sont reprises ici a recopié dans sa fiche de synthèse les formules du second ordre utilisées en TD [notes-2023-fiche, p. 14] :
 
 ::: {.notes-externes}
 Système du second ordre [notes-2023-fiche, p. 14] :
@@ -134,10 +137,12 @@ $$ {#eq-second-ordre}
 - premier dépassement : $D_1 = \dfrac{\theta_{s\max} - \theta_{s\infty}}{\theta_{s\infty} - \theta_{si}} = e^{-\pi z/\sqrt{1 - z^2}}$, d'où $z = \dfrac{|\ln D_1|}{\sqrt{\pi^2 + \ln^2 D_1}}$ ;
 - pseudo-pulsation : $\omega_p = \dfrac{2\pi}{T_p} = \omega_n\sqrt{1 - z^2}$ ($T_p$ pseudo-période) ; instant du premier dépassement : $t_1 = \dfrac{\pi}{\omega_n\sqrt{1 - z^2}}$ ;
 - facteur de résonance : $Q = \dfrac{|H(j\omega_r)|}{|H(0)|} = \dfrac{1}{2z\sqrt{1 - z^2}}$, à la pulsation de résonance $\omega_r = \omega_n\sqrt{1 - 2z^2}$.
+
 :::
 
 ::: {.complement}
-Conditions d'application (Claude) : les formules de $D_1$, $\omega_p$ et $t_1$ supposent un régime oscillant, $0 < z < 1$ ; celles de $Q$ et $\omega_r$ supposent une résonance, $z < 1/\sqrt{2} \approx 0{,}707$. Elles sont exactes pour le second ordre sans zéro @eq-second-ordre, et ne donnent que des ordres de grandeur pour une boucle fermée quelconque (voir la relation $D_1$ / $M_\varphi$ du [chapitre 2](02-analyse-boucle-fermee.qmd#sec-degre-stabilite)).
+Conditions d'application : les formules de $D_1$, $\omega_p$ et $t_1$ supposent un régime oscillant, $0 < z < 1$ ; celles de $Q$ et $\omega_r$ supposent une résonance, $z < 1/\sqrt{2} \approx 0{,}707$. Elles sont exactes pour le second ordre sans zéro @eq-second-ordre, et ne donnent que des ordres de grandeur pour une boucle fermée quelconque (voir la relation $D_1$ / $M_\varphi$ du [chapitre 2](02-analyse-boucle-fermee.qmd#sec-degre-stabilite)).
+
 :::
 
 ## À retenir {#sec-retenir-introduction}

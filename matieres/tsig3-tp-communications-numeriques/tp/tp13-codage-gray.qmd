@@ -27,18 +27,27 @@ resources:
 {{< include /_macros.qmd >}}
 
 ::: {.complement}
-**Mode d'emploi.** Préparation du TP composite « Codage de Gray » du site du cours [web-gray] (4^e^ TP composite, numéroté `tp13` dans Bristol à la suite des 9 TP unitaires). Même organisation que le [TP racine de cosinus surélevé](tp06-racine-cosinus-sureleve.qmd) : questions résumées en texte normal, réponses et codes de Claude en *Complément*, trames de CR à remplir.
+**Mode d'emploi.** Préparation du TP composite « Codage de Gray » du site du cours [web-gray] (4^e^ TP composite, numéroté `tp13` dans Bristol à la suite des 9 TP unitaires). Même organisation que le [TP racine de cosinus surélevé](tp06-racine-cosinus-sureleve.qmd) : questions résumées en texte normal, réponses et codes en *Complément*, trames de CR à remplir.
 
-**Codes** (exécutés sous GNU Octave 8.4, tracés désactivés) : [`cstl_psk.m`](code/gray/cstl_psk.m) (avec `is_gray`), [`mod_psk.m`](code/gray/mod_psk.m), [`demod_psk.m`](code/gray/demod_psk.m), [`plot_cstl.m`](code/gray/plot_cstl.m), [`canal_awgn.m`](code/gray/canal_awgn.m), script [`tp_gray.m`](code/gray/tp_gray.m) ; **Live Script** [`TP13_gray.mlx`](code/gray/TP13_gray.mlx) (théorie, code, résultats attendus, fonctions locales) et sa version script classique [`TP13_gray_live.m`](code/gray/TP13_gray_live.m) (clic droit › « Ouvrir en tant que script en direct ») ; [tout télécharger](code/gray/tsig3-tp13-gray.zip).
+**Codes** : [`cstl_psk.m`](code/gray/cstl_psk.m) (avec `is_gray`), [`mod_psk.m`](code/gray/mod_psk.m), [`demod_psk.m`](code/gray/demod_psk.m), [`plot_cstl.m`](code/gray/plot_cstl.m), [`canal_awgn.m`](code/gray/canal_awgn.m), script [`tp_gray.m`](code/gray/tp_gray.m) ; **Live Script** [`TP13_gray.mlx`](code/gray/TP13_gray.mlx) (théorie, code, résultats attendus, fonctions locales) et sa version script classique [`TP13_gray_live.m`](code/gray/TP13_gray_live.m) (clic droit › « Ouvrir en tant que script en direct ») ; [tout télécharger](code/gray/tsig3-tp13-gray.zip).
 
 **Prérequis** : modulateur et démodulateur M-PSK à table (TP unitaire M-PSK) et canal AWGN (TP unitaire « Canal à bruit additif blanc gaussien ») [web-awgn] : `y = canal_awgn(x, sigma2)` ajoute un bruit complexe circulaire de **variance totale** $\sigma^2$, soit $\sigma^2/2$ par composante.
 
 **Convention** [web-gray] : la case `k+1` de `constellation` contient le symbole de l'étiquette entière $k$ (bits de poids fort en premier). Mapping naturel : `constellation(k+1)` $= e^{j2\pi k/M}$.
+
 :::
 
+::: {.content-hidden}
+Mode d'emploi, version d'origine : réponses et codes de Claude en *Complément* ; codes exécutés sous GNU Octave 8.4, tracés désactivés.
+
+:::
+
+:::: {.content-hidden}
 ::: {.notes}
 Dans tes travaux [travaux-armand], `mod_psk`, `demod_psk` et `plot_cstl` suivent déjà cette convention : Claude les a relancées avec `tp_gray.m`, **résultats identiques** aux versions ci-dessous. Il te manque **l'argument `is_gray` de `cstl_psk`** (question Q1) et la fonction **`canal_awgn`** (TP unitaire AWGN, pas encore dans ton dossier).
+
 :::
+::::
 
 ## Partie théorique {#sec-tp13-theorie}
 
@@ -46,6 +55,7 @@ Dans tes travaux [travaux-armand], `mod_psk`, `demod_psk` et `plot_cstl` suivent
 
 ::: {.complement}
 1 et $-j$ sont voisins, ainsi que $j$ et −1. 00 → 11 : **2 erreurs binaires** ; 01 → 10 : **2 erreurs binaires**. Une erreur vers un voisin, la plus probable à fort RSB, peut donc coûter 2 bits : le mapping naturel **n'est pas un codage de Gray**.
+
 :::
 
 **T2** Construction par miroir : partir de 0, 1 ; recopier la liste précédée de 0, puis la liste renversée précédée de 1. Listes de 4 et 8 étiquettes.
@@ -54,6 +64,7 @@ Dans tes travaux [travaux-armand], `mod_psk`, `demod_psk` et `plot_cstl` suivent
 $$\{0, 1\} \to \{00, 01, 11, 10\} \to \{000, 001, 011, 010, 110, 111, 101, 100\}.$$
 
 Deux étiquettes consécutives diffèrent d'un seul bit, **y compris la dernière et la première** (100 et 000) : c'est ce qu'il faut pour un cercle de PSK, où le dernier symbole est voisin du premier.
+
 :::
 
 **T3** QPSK de Gray : la $k$-ième étiquette de la liste est portée par $e^{j2\pi k/M}$. Donner `constellation`.
@@ -62,6 +73,7 @@ Deux étiquettes consécutives diffèrent d'un seul bit, **y compris la dernièr
 Étiquettes 0, 1, 3, 2 sur 1, $j$, −1, $-j$ : `constellation(0+1)` = 1, `constellation(1+1)` = $j$, `constellation(3+1)` = −1, `constellation(2+1)` = $-j$, d'où
 
 $$\texttt{constellation} = [1,\ j,\ -j,\ -1].$$
+
 :::
 
 **T4** Formulation entière : $L_i$ est la liste des $2^i$ entiers à l'étape $i$ ; exprimer $L_{i+1}$.
@@ -72,6 +84,7 @@ Préfixer par 1 un mot de $i$ bits revient à ajouter $2^i$ :
 $$L_{i+1} = \left[L_i,\ 2^i + \mathrm{renverse}(L_i)\right], \qquad L_1 = [0, 1].$$ {#eq-tp13-miroir}
 
 $L_2 = [0, 1, 3, 2]$, $L_3 = [0, 1, 3, 2, 6, 7, 5, 4]$. Forme close équivalente (vérifiée en Q5) : $L[k] = k \oplus \lfloor k/2 \rfloor$ (XOR bit à bit).
+
 :::
 
 **T5** TEB d'une M-PSK de Gray en fonction du TES, à fort RSB.
@@ -82,6 +95,7 @@ $L_2 = [0, 1, 3, 2]$, $L_3 = [0, 1, 3, 2, 6, 7, 5, 4]$. Forme close équivalente
 $$\mathrm{TEB} \approx \frac{\mathrm{TES}}{\log_2 M}.$$ {#eq-tp13-teb-tes}
 
 En mapping naturel, deux voisins diffèrent en moyenne de $\bar d_H$ bits : pour la 16-PSK, la somme des distances de Hamming entre $k$ et $k+1 \bmod 16$ vaut 30 (dont 4 bits entre 1111 et 0000), soit $\bar d_H = 30/16 = 1{,}875$ et $\mathrm{TEB} \approx 1{,}875\,\mathrm{TES}/4$ : **1,9 fois** le TEB de Gray.
+
 :::
 
 ### Trame du CR — partie théorique {#sec-tp13-cr-theorie}
@@ -119,6 +133,7 @@ end
 ```
 
 L'indexation `constellation(L + 1) = symboles` est le point clé : on ne range pas les symboles dans l'ordre de la phase, mais **à la case de leur étiquette**. **Résultats** : `1 j -j -1`, `1 j -1 -j`, et `cstl_psk(4)` = mapping naturel.
+
 :::
 
 ### Q2 — Constellations de Gray {#sec-tp13-constellations}
@@ -134,9 +149,15 @@ end
 ```
 
 Le script `tp_gray.m` contrôle aussi automatiquement la propriété : il trie les étiquettes dans l'ordre de la phase et calcule la distance de Hamming entre voisins (`bitxor`, `dec2bin`) : **1 pour les trois valeurs de $M$** (@fig-tp13-constellations).
+
 :::
 
-![Constellations M-PSK étiquetées en Gray (construction par miroir, convention `constellation(k+1)` = symbole de l'étiquette $k$) : deux symboles voisins, y compris de part et d'autre de l'axe réel positif, ont des étiquettes qui ne diffèrent que d'un bit. Calcul de Claude (Complément).](../figures/tp13-constellations-gray.svg){#fig-tp13-constellations}
+![Constellations M-PSK étiquetées en Gray (construction par miroir, convention `constellation(k+1)` = symbole de l'étiquette $k$) : deux symboles voisins, y compris de part et d'autre de l'axe réel positif, ont des étiquettes qui ne diffèrent que d'un bit.](../figures/tp13-constellations-gray.svg){#fig-tp13-constellations}
+
+::: {.content-hidden}
+Figure : calcul de Claude (Complément).
+
+:::
 
 ### Q3 — TEB naturel et Gray en 16-PSK {#sec-tp13-teb}
 
@@ -163,6 +184,7 @@ $$\mathrm{TEB}_{Gray} \approx \frac{0{,}051}{4} = 0{,}013, \qquad \mathrm{TEB}_{
 **Simulations (Octave, 4 tirages)** : TES de 0,047 à 0,056 ; TEB Gray de 0,0117 à 0,0140 (égal à TES/4 à chaque fois : toutes les erreurs se font vers un voisin) ; TEB naturel de 0,023 à 0,026 ; rapport de **1,7 à 2,0**.
 
 **Pourquoi le même bruit** : avec deux tirages différents, l'écart entre les TEB mélangerait l'effet du mapping et la variabilité du bruit.
+
 :::
 
 ### Q4 — Nuages de points étiquetés {#sec-tp13-nuages}
@@ -180,9 +202,15 @@ plot_cstl(c2); hold off; title('Gray');
 **Ordre des appels.** Avec un handle en dernier argument, `scatterplot` n'accepte qu'une figure **déjà créée par `scatterplot`** : `plot_cstl(c1); scatterplot(y1, 1, 0, '.', gcf)` échoue (« Figure is not an existing scatter plot ») si `plot_cstl` trace avec `plot`, ce qui est le cas ici et dans tes travaux. On trace donc d'abord le nuage avec `scatterplot`, puis on superpose la constellation étiquetée (`hold on` ; `plot_cstl` trace dans les axes courants). L'indication de l'énoncé suppose un `plot_cstl` qui crée sa figure avec `scatterplot`.
 
 Les nuages ont la même forme : mêmes positions possibles, même bruit (@fig-tp13-nuages). Ce qui change, c'est **ce que coûte** une erreur vers un voisin : 1 bit en Gray ; de 1 à 4 bits en naturel (4 bits entre 0111 et 1000, et entre 1111 et 0000).
+
 :::
 
-![16-PSK bruitée ($\sigma^2 = 0{,}02$, 2 000 symboles, même bruit) avec l'étiquetage naturel (gauche) et de Gray (droite). Calcul de Claude (Complément).](../figures/tp13-nuages-16psk.svg){#fig-tp13-nuages}
+![16-PSK bruitée ($\sigma^2 = 0{,}02$, 2 000 symboles, même bruit) avec l'étiquetage naturel (gauche) et de Gray (droite).](../figures/tp13-nuages-16psk.svg){#fig-tp13-nuages}
+
+::: {.content-hidden}
+Figure @fig-tp13-nuages : calcul de Claude (Complément).
+
+:::
 
 ### Q5 — Pour aller plus loin {#sec-tp13-xor}
 
@@ -199,6 +227,7 @@ end
 ```
 
 **Résultat** : `1` pour les trois valeurs. `floor(k/2)` décale $k$ d'un bit vers la droite : chaque bit de Gray est le XOR de deux bits voisins de $k$.
+
 :::
 
 ### Trame du CR — partie pratique {#sec-tp13-cr-pratique}
@@ -220,4 +249,5 @@ end
 - Le codage de Gray place des étiquettes à **un bit d'écart** sur deux symboles voisins ; sur un cercle de PSK, la construction par miroir garantit aussi le voisinage entre le dernier et le premier symbole.
 - À fort RSB, $\mathrm{TEB} \approx \mathrm{TES}/\log_2 M$ ; le mapping naturel multiplie le TEB par la distance de Hamming moyenne entre voisins (1,875 en 16-PSK).
 - Le codage ne change ni les symboles émis, ni le bruit, ni le TES : il ne fait que **réduire le coût binaire** de chaque erreur symbole.
+
 :::

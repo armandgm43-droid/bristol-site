@@ -12,8 +12,14 @@ sources:
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+::: {.content-hidden}
 Aucun corrigé officiel : **toutes les solutions de cette page sont rédigées par Claude**, d'après les notes de 2023 (`notes-2023`) et les définitions usuelles. Les énoncés sont des extraits du scan du sujet [sujet-2025] (contraste renforcé) ; les traits manuscrits visibles sur le scan (accolade de l'exercice 1, ellipse de l'exercice 2, soulignement de l'exercice 4) ne font pas partie du sujet. À relire avec un œil critique ; signaler toute erreur.
+
+:::
+
+::: {.complement}
+Les traits manuscrits visibles sur les images (accolade de l'exercice 1, ellipse de l'exercice 2, soulignement de l'exercice 4) ne font pas partie du sujet.
+
 :::
 
 Rappels fournis avec le sujet : $\delta(n-k) \overset{z}{\longleftrightarrow} z^{-k}$ et $a^n u(n) \overset{z}{\longleftrightarrow} \dfrac{1}{1 - a z^{-1}}$ avec $|a| < 1$.
@@ -26,6 +32,7 @@ Chapitre du cours : [Convolution discrète](../cours/02-systemes-discrets-convol
 
 ::: {.complement}
 **Idée.** Convoluer avec $\delta[n-k]$ revient à retarder de $k$. Les trois résultats sont tracés sur @fig-ann25-convolution (question 3).
+
 :::
 
 ![](sujets/2025-2026-partiel-ex1-q1.png){fig-alt="Exercice 1, q. 1 : y1[n] = x[n] * h[n]."}
@@ -43,6 +50,7 @@ Avec $x = \{1,\ 2,\ 0,\ -1\}$ pour $n = 0, \dots, 3$ :
 | $y_1[n]$ | **2** | **4** | **2** | **2** | **0** | **$-2$** |
 
 Contrôle : support $[0 + (-1),\ 3 + 1] = [-1, 4]$ ; somme des valeurs $= (\sum x)(\sum h) = 2 \times 4 = 8$ ✓.
+
 :::
 ::::
 
@@ -51,6 +59,7 @@ Contrôle : support $[0 + (-1),\ 3 + 1] = [-1, 4]$ ; somme des valeurs $= (\sum 
 :::: {.complement}
 ::: {.solution}
 Avancer l'entrée de 2 avance la sortie de 2 (invariance) : $y_2[n] = y_1[n+2]$, soit les mêmes valeurs $\{2, 4, 2, 2, 0, -2\}$ sur $n = -3, \dots, 2$.
+
 :::
 ::::
 
@@ -61,6 +70,7 @@ Avancer l'entrée de 2 avance la sortie de 2 (invariance) : $y_2[n] = y_1[n+2]$,
 La convolution est commutative : avancer $h$ de 2 avance aussi la sortie de 2. $y_3[n] = y_1[n+2] = y_2[n]$, mêmes valeurs sur $n = -3, \dots, 2$ (vérifié par le calcul direct des trois convolutions).
 
 ![Résultats de l'exercice 1.](../figures/ann-2025-convolution.svg){#fig-ann25-convolution}
+
 :::
 ::::
 
@@ -82,6 +92,7 @@ Chapitre du cours : [Réponse à une sinusoïde](../cours/03-tfd-interpretation-
 $$y[n] = 2\sqrt2\, \sin\left(\frac{\pi n}{4} + \frac{\pi}{4}\right)$$
 
 Contrôle numérique : en simulant l'équation $y[n] + \frac12 y[n-4] = x[n] - x[n-2]$ jusqu'au régime permanent, on retrouve exactement cette sinusoïde.
+
 :::
 ::::
 
@@ -96,6 +107,7 @@ Chapitre du cours : [Exemple complet de RII](../cours/04-implementation-equation
 :::: {.complement}
 ::: {.solution}
 **Équation aux différences** : $y[n] + 0{,}8\, y[n-1] + 0{,}64\, y[n-2] = x[n]$.
+
 :::
 ::::
 
@@ -104,6 +116,7 @@ Chapitre du cours : [Exemple complet de RII](../cours/04-implementation-equation
 :::: {.complement}
 ::: {.solution}
 **RII** : la sortie dépend des sorties passées (filtre récursif) ; la réponse impulsionnelle ne s'annule jamais.
+
 :::
 ::::
 
@@ -112,6 +125,7 @@ Chapitre du cours : [Exemple complet de RII](../cours/04-implementation-equation
 :::: {.complement}
 ::: {.solution}
 **Causal** : $y[n]$ n'utilise que l'entrée présente et des sorties passées.
+
 :::
 ::::
 
@@ -121,6 +135,7 @@ Chapitre du cours : [Exemple complet de RII](../cours/04-implementation-equation
 ::: {.solution}
 Transformée en $z$ (théorème du retard) :
 $$H(z) = \frac{1}{1 + 0{,}8 z^{-1} + 0{,}64 z^{-2}} = \frac{z^2}{z^2 + 0{,}8 z + 0{,}64}$$
+
 :::
 ::::
 
@@ -129,6 +144,7 @@ $$H(z) = \frac{1}{1 + 0{,}8 z^{-1} + 0{,}64 z^{-2}} = \frac{z^2}{z^2 + 0{,}8 z +
 :::: {.complement}
 ::: {.solution}
 **Stable** : pôles de module $0{,}8 < 1$ (question 6) et système causal.
+
 :::
 ::::
 
@@ -137,6 +153,7 @@ $$H(z) = \frac{1}{1 + 0{,}8 z^{-1} + 0{,}64 z^{-2}} = \frac{z^2}{z^2 + 0{,}8 z +
 :::: {.complement}
 ::: {.solution}
 $\Delta = 0{,}64 - 2{,}56 = -1{,}92$ : pôles $p_{1,2} = -0{,}4 \pm j\,0{,}693 = 0{,}8\, e^{\pm j 2\pi/3}$ (car $\cos\theta = -0{,}4/0{,}8 = -\frac12$). Zéro **double en $z = 0$**.
+
 :::
 ::::
 
@@ -145,6 +162,7 @@ $\Delta = 0{,}64 - 2{,}56 = -1{,}92$ : pôles $p_{1,2} = -0{,}4 \pm j\,0{,}693 =
 :::: {.complement}
 ::: {.solution}
 **Passe-bande** centré sur l'argument des pôles : $\omega = 2\pi/3$, soit $f = 1/3$. Contrôle numérique : $|H| = 0{,}41$ en $f = 0$, $\approx 3{,}2$ en $f = 1/3$, $1{,}19$ en $f = 1/2$.
+
 :::
 ::::
 
@@ -159,6 +177,7 @@ Chapitre du cours : [Filtres à minimum de phase](../cours/05-representation-en-
 :::: {.complement}
 ::: {.solution}
 Pôles : $z^2 = -0{,}81$, soit $z = \pm j\,0{,}9$, de module $0{,}9 < 1$ : **stable** (système causal).
+
 :::
 ::::
 
@@ -172,6 +191,7 @@ On remplace les zéros $\pm 3$ par leurs inverses $\pm \frac13$, en gardant le m
 $$H_{min}(z) = \frac{(1 + 0{,}2 z^{-1})(9 - z^{-2})}{1 + 0{,}81 z^{-2}}, \qquad H_{pt}(z) = \frac{1 - 9 z^{-2}}{9 - z^{-2}}$$
 
 Vérification du passe-tout : en $z = e^{j\omega}$, $1 - 9e^{-2j\omega} = -e^{-2j\omega}\left(9 - e^{2j\omega}\right)$, de même module que $9 - e^{-2j\omega}$ (conjugué) : $|H_{pt}| = 1$. Ses pôles $\pm\frac13$ sont dans le cercle : il est stable. Contrôle numérique : $|H_{pt}| = 1$ sur tout l'axe des fréquences, $H_{min} H_{pt} = H$, zéros de $H_{min}$ : $-0{,}2$ et $\pm\frac13$.
+
 :::
 ::::
 
@@ -193,6 +213,7 @@ Règle : sur le cercle unité, $z = 1$ correspond à $f = 0$ et $z = -1$ à $f =
 | d | zéros conjugués sur le cercle, pôles juste à côté | **réjection** (*notch*) : creux étroit à la fréquence des zéros |
 
 Lecture faite sur la figure du sujet (position des zéros) ; à vérifier sur l'original si une position paraît douteuse. Contrôle numérique avec les positions lues (pôles de a, b, c vers $-0{,}2 \pm 0{,}47j$ ; pour d, zéros $e^{\pm j0{,}27\pi}$ et pôles de module $\approx 0{,}7$ au même angle) : $|H|$ normalisé à son maximum vaut, en $f = 0$ puis $f = \frac12$ : $0$ puis $0{,}9$ pour a (maximum vers $f \approx 0{,}35$) ; $0$ puis $0$ pour b (maximum vers $f \approx 0{,}3$) ; $0{,}72$ puis $0$ pour c (maximum vers $f \approx 0{,}25$, bosse due aux pôles) ; pour d, il s'annule à la fréquence des zéros ($f \approx 0{,}14$) et reste entre $0{,}8$ et $1$ loin de ce creux.
+
 :::
 ::::
 
@@ -208,6 +229,7 @@ Chapitre du cours : [Transformée de Fourier discrète](../cours/03-tfd-interpre
 ::: {.solution}
 Transformée de Fourier à temps discret, en fréquence normalisée :
 $$X(e^{j2\pi f}) = \sum_{n=-\infty}^{+\infty} x[n]\, e^{-j2\pi f n}, \quad \text{périodique de période } 1,\ f \in \left[-\tfrac12, \tfrac12\right]$$
+
 :::
 ::::
 
@@ -218,5 +240,6 @@ $$X(e^{j2\pi f}) = \sum_{n=-\infty}^{+\infty} x[n]\, e^{-j2\pi f n}, \quad \text
 Transformée de Fourier discrète sur $N$ points :
 $$X[k] = \sum_{n=0}^{N-1} x[n]\, e^{-j2\pi \frac{kn}{N}}, \quad k = 0, \dots, N-1$$
 (inverse : $x[n] = \frac1N \sum_{k=0}^{N-1} X[k]\, e^{j2\pi kn/N}$).
+
 :::
 ::::

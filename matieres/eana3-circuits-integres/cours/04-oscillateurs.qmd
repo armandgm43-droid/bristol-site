@@ -66,12 +66,14 @@ Ce chapitre ouvre la partie *Oscillateurs et références de tension* de Yann De
 
 Les TD associés sont le TD 4 « Oscillateur à résistance négative », le TD 6 « Oscillateur sinusoïdal à base d'amplificateur opérationnel » et le TD additionnel « Oscillateur en anneau » [support, p. 2] ; Bristol y ajoute l'oscillateur à déphasage du recueil distribué comme TD 4 en 2026 [td04-2026, p. 1-4]. Ces TD sont corrigés question par question dans des pages à part (@sec-exercices-td-ch04).
 
-::: {.notes-externes}
+::: {.content-hidden}
 Le support ne contient aucun cours rédigé. Le cours ci-dessous vient des notes manuscrites d'un étudiant en 2023 [notes-2023-c03-05], [notes-2023-c07] et [notes-2023-c09] ; elles ne sont pas celles d'Armand. Les corrigés de TD, repris dans les pages de TD, sont aussi externes [corr-2023-td04], [corr-2025-td04], [corr-2023-td05-anneau].
+
 :::
 
 ::: {.complement}
 **Lien avec la contre-réaction.** Un oscillateur est un système bouclé **instable à dessein** : au [chapitre 1](01-generalites-contre-reaction.qmd#sec-stabilite), on cherchait à éloigner le gain de boucle de $-1$ (marges de gain et de phase) ; ici on le place exactement sur ce point, à une seule fréquence.
+
 :::
 
 ## Oscillateurs sinusoïdaux {#sec-oscillateurs-sinusoidaux}
@@ -88,6 +90,7 @@ $$
 $$
 
 Si $H(j\omega_1) = -1$, le dénominateur s'annule : la sortie existe sans entrée, le circuit oscille à $\omega_1$. Le signal est **sinusoïdal** parce que la condition est écrite pour $s = j\omega$, c'est-à-dire en régime sinusoïdal, à une seule pulsation.
+
 :::
 
 ### Critère de Barkhausen {#sec-barkhausen}
@@ -100,6 +103,7 @@ Pour la boucle de la @fig-boucle-barkhausen (amplificateur $A$, retour $\beta$),
 
 - **condition de fréquence** (de phase) : $\arg(A\beta)\big|_{\omega = \omega_1} = 0$, en incluant le signe du soustracteur ;
 - **condition d'entretien** (d'amplitude) : $|A\beta| \geqslant 1$.
+
 :::
 ::::
 
@@ -107,6 +111,7 @@ Pour la boucle de la @fig-boucle-barkhausen (amplificateur $A$, retour $\beta$),
 **Convention de signe.** Avec le soustracteur de la @fig-boucle-barkhausen, l'oscillation correspond à $1 + A\beta = 0$, soit $A\beta = -1$ (même condition que $H(j\omega_1) = -1$). « Inclure le soustracteur » revient à compter son inversion dans le tour de boucle : le gain de boucle complet $-A\beta$ doit valoir $+1$, de phase nulle modulo 360°. Sans soustracteur (réaction directe, comme dans la plupart des schémas d'oscillateurs), la condition s'écrit directement $A\beta = 1$.
 
 **Pourquoi $|A\beta| \geqslant 1$ et non $= 1$.** Au démarrage, il faut $|A\beta| > 1$ pour que le bruit soit amplifié à chaque tour et que l'oscillation croisse ; l'amplitude se stabilise ensuite parce que le gain de l'amplificateur baisse aux fortes amplitudes (non-linéarités, ou correcteur d'amplitude), jusqu'à $|A\beta| = 1$ en moyenne.
+
 :::
 
 ### Topologies : Colpitts et Hartley {#sec-colpitts-hartley}
@@ -124,6 +129,7 @@ A_v = -g_m r_{ds} ,
 $$ {#eq-gain-intrinseque}
 
 le **gain intrinsèque** du transistor, gain maximal d'un étage à un transistor [notes-2023-c03-05, p. 2].
+
 :::
 
 ### Oscillateur Colpitts à source commune {#sec-colpitts}
@@ -159,22 +165,31 @@ $$
   $$
   g_m r_{ds} = |A_v| = \frac{C_2'}{C_1'} \simeq \frac{C_2}{C_1} .
   $$ {#eq-entretien-colpitts}
+
 ::::
 
 ::: {.complement}
-**Vérification.** En développant les deux mailles, l'équation caractéristique vaut $1 + g_m r_{ds} + r_{ds}(C_1' + C_2')\,p + LC_2'\,p^2 + LC_1'C_2' r_{ds}\,p^3 = 0$ (calcul refait par Claude) ; c'est exactement l'équation des notes, regroupée autrement : ses termes réels valent $1 + g_m r_{ds} + LC_2'p^2$ et les termes imaginaires $r_{ds}(C_1' + C_2')\,p\,(1 + LC_{eq}p^2)$. Les notes écrivent une fois $C_1 C_2'$ (sans prime) dans le terme imaginaire ; c'est $C_1' C_2'$, comme à la ligne suivante.
+**Vérification.** En développant les deux mailles, l'équation caractéristique vaut $1 + g_m r_{ds} + r_{ds}(C_1' + C_2')\,p + LC_2'\,p^2 + LC_1'C_2' r_{ds}\,p^3 = 0$ ; c'est exactement l'équation des notes, regroupée autrement : ses termes réels valent $1 + g_m r_{ds} + LC_2'p^2$ et les termes imaginaires $r_{ds}(C_1' + C_2')\,p\,(1 + LC_{eq}p^2)$. Les notes écrivent une fois $C_1 C_2'$ (sans prime) dans le terme imaginaire ; c'est $C_1' C_2'$, comme à la ligne suivante.
 
 **Lecture physique.** À $\omega_0$, $L$ résonne avec la mise en série de $C_1'$ et $C_2'$ ; le pont capacitif $C_1'$, $C_2'$ renvoie sur la grille une fraction $-C_1'/C_2'$ de la tension de drain (inversion de 180° qui compense celle de l'étage source commune). Le gain de boucle vaut alors $g_m r_{ds} \cdot C_1'/C_2'$, d'où @eq-entretien-colpitts (en pratique on prend $g_m r_{ds}$ un peu supérieur pour garantir le démarrage).
+
+:::
+
+::: {.content-hidden}
+Vérification de l'équation caractéristique : calcul refait par Claude.
+
 :::
 
 ### Rendre la fréquence réglable : la capacité variable {#sec-capacite-variable}
 
 ::: {.notes-externes}
 Dans un NMOS, la jonction entre le caisson N+ de drain et le substrat P forme une diode. **Une diode bloquée se comporte comme une capacité variable**, contrôlable par sa tension inverse [notes-2023-c03-05, p. 3] : c'est le moyen de régler $\omega_0$ dans @eq-frequence-colpitts.
+
 :::
 
 ::: {.complement}
 La capacité d'une jonction polarisée en inverse diminue quand la tension inverse augmente (la zone de charge d'espace s'élargit). Un composant dédié à cet usage s'appelle une **varicap** (ou varactor) ; associé au résonateur, il donne un oscillateur commandé en tension (VCO).
+
 :::
 
 ### Oscillateur à résistance négative {#sec-resistance-negative}
@@ -189,10 +204,12 @@ $$ {#eq-resistance-paire-croisee}
 Le signe « − » vient de la réaction (schéma équivalent, voir [TD 4](../td/td04-oscillateur-resistance-negative.qmd#sec-td-resistance-negative)). Pour faire varier $R_{eq}$, on fait varier le courant (donc $g_m$).
 
 **Schéma complet** : un résonateur $LC$ parallèle est branché entre les deux drains ; la prise médiane de $L$ est reliée à $V_{DD}$ ; la paire croisée, en dessous, apporte $-R_{eq}$. Les deux sorties sont des sinusoïdes en opposition de phase, de valeur moyenne nulle en différentiel [notes-2023-c03-05, p. 6].
+
 :::
 
 ::: {.complement}
 **Pourquoi « négative ».** Un résonateur $LC$ réel a des pertes, représentées par une résistance $R_p$ en parallèle : seul, il produit une oscillation amortie. Une résistance négative $-R$ en parallèle fournit de l'énergie au lieu d'en dissiper. Les deux résistances en parallèle donnent $\frac{R_p \cdot (-R)}{R_p - R}$ : si $R = R_p$, la résistance totale est infinie, le résonateur est sans pertes et oscille à $\omega_0 = 1/\sqrt{LC}$ ; si $R < R_p$, la résistance totale est négative et l'oscillation croît (démarrage), jusqu'à ce que les non-linéarités limitent l'amplitude. C'est la même condition que Barkhausen, écrite en impédance plutôt qu'en gain de boucle.
+
 :::
 
 ### Classes A, B et C {#sec-classes-abc}
@@ -203,13 +220,14 @@ Le plan du cours 5 mentionne les classes A, B et C [support, p. 2]. **Aucune not
 
 ::: {.notes-externes}
 Un amplificateur inverseur $A$ est rebouclé sur lui-même par trois cellules $RC$ en cascade (résistance série, condensateur vers la masse) [notes-2023-c03-05, p. 6]. Les notes indiquent seulement « faire les calculs (3ᵉ ordre) » : le calcul complet est l'objet du sujet de 2021 ([recueil de sujets de Y. Deval, exercice 1](../td/td04-2026-recueil-sujets-deval.qmd#sec-td-dephasage)).
+
 :::
 
 ## Oscillateurs non sinusoïdaux {#sec-oscillateurs-non-sinusoidaux}
 
 ### Astables {#sec-astables}
 
-![Astable à charge et décharge d'une capacité à courant constant : tension $V_C(t)$ triangulaire entre les seuils $V_b$ et $V_h$ du comparateur à hystérésis ; état de l'interrupteur (en gris, ajout Bristol). D'après les notes externes [notes-2023-c07, p. 1], redessinée ; valeurs arbitraires.](../figures/04-astable.svg){#fig-astable}
+![Astable à charge et décharge d'une capacité à courant constant : tension $V_C(t)$ triangulaire entre les seuils $V_b$ et $V_h$ du comparateur à hystérésis ; état de l'interrupteur (en gris, ajouté). D'après les notes externes [notes-2023-c07, p. 1], redessinée ; valeurs arbitraires.](../figures/04-astable.svg){#fig-astable}
 
 ::: {.notes-externes}
 Un condensateur $C$ est chargé par une source de courant $I$ reliée à l'alimentation, puis déchargé par une source de courant $I$ reliée à la masse ; un interrupteur choisit l'une ou l'autre. La tension $V_C$ attaque un **comparateur à hystérésis** de seuils $V_b$ (bas) et $V_h$ (haut), dont la sortie commande l'interrupteur [notes-2023-c07, p. 1]. Le comparateur n'est pas réalisé avec un amplificateur opérationnel.
@@ -221,14 +239,17 @@ F = \frac{1}{2\Delta t} = \frac{I}{2\,\Delta V\, C} .
 $$ {#eq-frequence-astable}
 
 À très haute fréquence, le temps de propagation du comparateur devient gênant [notes-2023-c07, p. 1].
+
 :::
 
 ::: {.notes-externes}
 **Multivibrateur à paire croisée** [notes-2023-c07, p. 2] (non redessiné) : deux NMOS $M_1$, $M_2$ chargés chacun par une résistance $R$ vers $V_{DD}$, drains et grilles croisés, chaque source polarisée par sa propre source de courant $I_{bias}$, et un condensateur $C$ entre les deux sources. Les sorties sont prises sur les drains.
+
 :::
 
 ::: {.complement}
 Fonctionnement du multivibrateur (les notes ne le décrivent pas) : la paire croisée a deux états stables (un transistor conduit, l'autre est bloqué). Dans un état, le courant d'une des sources $I_{bias}$ traverse $C$ et le charge linéairement, jusqu'à ce que la tension de source du transistor passant monte assez pour le faire basculer ; l'état s'inverse et $C$ se charge dans l'autre sens. C'est le même principe que l'astable de la @fig-astable : charge à courant constant entre deux seuils, avec une fréquence proportionnelle à $I_{bias}/C$.
+
 :::
 
 ### Oscillateurs en anneau {#sec-anneau}
@@ -245,6 +266,7 @@ T = 6\,\Delta t, \qquad F = \frac{1}{6\,\Delta t} .
 $$
 
 Pour faire varier $F$, on fait varier $\Delta t$, de deux façons : une diode bloquée en inverse (capacité variable), ou la variation du courant [notes-2023-c07, p. 2].
+
 :::
 
 ::: {.a-verifier .tranche #av-frequence-anneau}
@@ -258,15 +280,18 @@ T = 2N\,\Delta t, \qquad F = \frac{1}{2N\,\Delta t} ,
 $$ {#eq-frequence-anneau}
 cohérent avec $T = 6\Delta t$ pour $N = 3$ et avec le corrigé externe du TD, $f_{osc} = \frac{1}{2Mt_p}$ [corr-2023-td05-anneau, p. 1].
 
-**Décision** : proposition retenue (Armand a délégué la décision ; calcul vérifié par Claude), 2026-10-14.
+**Décision** : proposition retenue[ (Armand a délégué la décision ; calcul vérifié par Claude), 2026-10-14]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 Le temps de propagation d'un inverseur est le temps de charge de sa capacité de sortie : $\Delta t \approx \frac{C\,\Delta V}{I}$ (excursion $\Delta V$, courant $I$). On retrouve les deux leviers des notes : agir sur $C$ (capacité variable) ou sur $I$ (courant). L'énoncé du TD additionnel part exactement de cette expression ([TD additionnel](../td/td-add-oscillateur-anneau.qmd#sec-td-anneau)).
+
 :::
 
 ::: {.notes-externes}
 **Anneau différentiel** [notes-2023-c07, p. 3] (non redessiné) : quatre étages différentiels (paires différentielles) en cascade, chaque sortie différentielle attaquant l'entrée de l'étage suivant ; la sortie du quatrième étage est rebouclée **croisée** sur l'entrée du premier. Les notes portent les phases 0°, 90°, 180° et 270° le long de la chaîne.
+
 :::
 
 ::: {.a-verifier .tranche #av-phases-anneau-differentiel}
@@ -276,11 +301,13 @@ Le temps de propagation d'un inverseur est le temps de charge de sa capacité de
 
 **Proposition** : 45° de retard par étage ; deux étages séparés d'un étage intermédiaire sont **en quadrature** (90°), et les sorties complémentaires donnent huit phases espacées de 45°. Les phases 0°, 90°, 180° et 270° s'obtiennent donc, par exemple, sur les sorties directe et complémentaire des étages 1 et 3. C'est l'intérêt de cette structure : produire des signaux en quadrature (I/Q).
 
-**Décision** : proposition retenue (Armand a délégué la décision ; calcul vérifié par Claude), 2026-10-14.
+**Décision** : proposition retenue[ (Armand a délégué la décision ; calcul vérifié par Claude), 2026-10-14]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 Avec des étages différentiels, un nombre **pair** d'étages peut osciller : il suffit de croiser les deux fils du rebouclage, ce qui inverse le signal sans étage supplémentaire.
+
 :::
 
 ## Bruit de phase des oscillateurs {#sec-bruit-phase}
@@ -307,9 +334,10 @@ $$
 $$ {#eq-leeson-close-in}
 
 On augmente le coefficient de qualité $Q$ du résonateur pour diminuer $\frac{f_0}{2Q}$ et réduire la zone bruitée.
+
 :::
 
-![Allure du bruit de phase selon Leeson : −30 dB/décade, −20 dB/décade (bruit de proximité), puis plancher de bruit blanc au-delà de $\omega_0/(2Q)$. Le coin $\omega_c$ et la courbe exacte (gris et bleu) sont des ajouts Bristol. D'après les notes externes [notes-2023-c09, p. 2], redessinée ; échelles arbitraires.](../figures/04-leeson.svg){#fig-leeson}
+![Allure du bruit de phase selon Leeson : −30 dB/décade, −20 dB/décade (bruit de proximité), puis plancher de bruit blanc au-delà de $\omega_0/(2Q)$. Le coin $\omega_c$ et la courbe exacte (gris et bleu) sont ajoutées. D'après les notes externes [notes-2023-c09, p. 2], redessinée ; échelles arbitraires.](../figures/04-leeson.svg){#fig-leeson}
 
 ::: {.a-verifier .tranche #av-leeson-prefacteur}
 **Source** [notes-2023-c09, p. 1-2] : $\mathcal{L}(\Delta\omega) = 10\log\left(\frac{FAkT}{P_{sig}}\right)$ en p. 1, puis $10\log\left(\frac{FAkT}{2P_{sig}}\right)$ en p. 2 ; le facteur « $A$ » n'est pas défini (l'auteur note « j'ai pas tout compris là »).
@@ -318,7 +346,8 @@ On augmente le coefficient de qualité $Q$ du résonateur pour diminuer $\frac{f
 
 **Proposition** : garder la forme du cours en attendant la version de l'enseignant ; ce qui compte pour l'examen est la dépendance en $\left(\frac{\omega_0}{2Q\,\Delta\omega}\right)^2$ (pente −20 dB/décade), l'effet de $Q$ et de $P_{sig}$ et l'origine du −30 dB/décade. Les notes écrivent la cassure $\frac{f_0}{2Q}$ sur le graphe et $\frac{\omega_0}{2Q}$ dans la formule : ce sont la même demi-largeur de bande du résonateur, en fréquence et en pulsation.
 
-**Décision** : proposition retenue (Armand a délégué la décision ; calcul vérifié par Claude), 2026-10-14.
+**Décision** : proposition retenue[ (Armand a délégué la décision ; calcul vérifié par Claude), 2026-10-14]{.content-hidden}.
+
 :::
 
 ::: {.complement}
@@ -327,6 +356,7 @@ On augmente le coefficient de qualité $Q$ du résonateur pour diminuer $\frac{f
 - Le **plancher** (bruit blanc) est le bruit thermique de l'amplificateur rapporté à la puissance du signal : augmenter $P_{sig}$ le baisse.
 - Entre $\omega_c$ et $\frac{\omega_0}{2Q}$, le résonateur filtre le bruit : un bruit à $\Delta\omega$ de la porteuse n'est presque pas atténué par la boucle, d'où la remontée en $1/\Delta\omega^2$ (−20 dB/décade). Le terme $\left(\frac{\omega_0}{2Q}\right)^2$ montre qu'un grand $Q$ repousse cette zone vers la porteuse.
 - En dessous de $\omega_c$, le bruit en $1/f$ des transistors, converti autour de la porteuse, ajoute une pente : $1/\Delta\omega^3$, soit −30 dB/décade.
+
 :::
 
 ### Théorie de Hajimiri {#sec-hajimiri}
@@ -348,10 +378,12 @@ $$ {#eq-reponse-impulsionnelle-phase}
 où $\Gamma$ est la **fonction de sensibilité impulsionnelle** (ISF, *Impulse Sensitivity Function*), $\tau$ l'instant d'injection, $q_{max}$ la charge maximale du nœud et $u$ l'échelon unité.
 
 Pour l'oscillateur $LC$, $\Gamma$ a une forme cosinusoïdale : nulle aux extremums de $v_s$, extrémale aux passages par zéro. Pour l'anneau, $\Gamma$ est faite de triangles, positifs sur les fronts montants et négatifs sur les fronts descendants, nulle sur les paliers (@fig-isf).
+
 :::
 
 ::: {.complement}
 **Conséquences.** Comme $h_\phi$ est un échelon, le bruit intégré au fil du temps fait **dériver** la phase sans rappel (alors que l'amplitude est ramenée par la non-linéarité). Le bruit de phase est d'autant plus faible que $\Gamma$ est petite là où le bruit est injecté : l'idéal est de n'injecter du courant (par exemple de commuter les transistors) qu'aux instants où $\Gamma \approx 0$, c'est-à-dire aux sommets de la sinusoïde pour un oscillateur $LC$. Pour l'anneau, les fronts lents (notes : « très mauvaise transition entre le 0 et le 1 ») élargissent les zones où $\Gamma \neq 0$, d'où un bruit de phase plus élevé que celui d'un $LC$. La normalisation par $q_{max}$ traduit qu'un même courant perturbe moins un nœud qui porte une grande charge (grande amplitude, grande capacité).
+
 :::
 
 ## Exercices du TD {#sec-exercices-td-ch04}
@@ -360,7 +392,7 @@ Les TD rattachés à ce chapitre sont corrigés question par question dans leurs
 
 - [TD 4 : oscillateur à résistance négative](../td/td04-oscillateur-resistance-negative.qmd#sec-td-resistance-negative) (paires croisées PMOS et NPN, $R_{OSC} = -\frac{2}{g_{mMOS} + g_{mBJT}}$, réglage par $I_{bias}$) ;
 - [TD 6 : oscillateur sinusoïdal à base d'amplificateur opérationnel](../td/td06-oscillateur-aop.qmd#sec-td-oscillateur-aop) (pont réactif : $Z_{in} = -R_f$, oscillation entretenue pour $R_f = R_p$) ;
-- [TD additionnel : oscillateur en anneau](../td/td-add-oscillateur-anneau.qmd#sec-td-anneau) (anneau de $M$ inverseurs, $f_{osc} = \frac{1}{2Mt_p}$ ; inverseur CML BiCMOS à retard commandé par $V_{ctrl}$ ; bloc tranché `av-anneau-dimensionnement`) ;
+- [TD additionnel : oscillateur en anneau](../td/td-add-oscillateur-anneau.qmd#sec-td-anneau) (anneau de $M$ inverseurs, $f_{osc} = \frac{1}{2Mt_p}$ ; inverseur CML BiCMOS à retard commandé par $V_{ctrl}$ ; voir la [correction](../td/td-add-oscillateur-anneau.qmd#av-anneau-dimensionnement)) ;
 - [Recueil de sujets de Y. Deval (TD 4 en 2026), exercices 1 et 2 : oscillateur à déphasage](../td/td04-2026-recueil-sujets-deval.qmd#sec-td-dephasage) (sujets de 2021 et 2022 : $\omega_0 = \frac{\sqrt{6}}{RC}$, atténuation $-\frac{1}{29}$, $|A_v| \geqslant 29$).
 
 ## À retenir {#sec-retenir-oscillateurs}
@@ -371,6 +403,6 @@ Les TD rattachés à ce chapitre sont corrigés question par question dans leurs
 - **Résistance négative** : paire croisée, $R_{eq} = -\frac{2}{g_m}$ (@eq-resistance-paire-croisee), réglée par le courant ; elle compense les pertes $R$ du résonateur : oscillation pour $R_{osc} = -R$ (TD 4 : $R_{OSC} = -\frac{2}{g_{mMOS} + g_{mBJT}}$, [TD 4](../td/td04-oscillateur-resistance-negative.qmd#eq-r-osc)) *(notes et corrigés externes)* ; même idée avec un AOP : $Z_{in} = -R_f$, $R_f = R_p$ (TD 6, [TD 6](../td/td06-oscillateur-aop.qmd#eq-impedance-pont-reactif)) *(complément)*.
 - **Oscillateur à déphasage** : trois cellules $RC$ (une cellule ne fait 90° qu'à l'infini) ; $\omega_0 = \frac{\sqrt{6}}{RC}$, atténuation $-\frac{1}{29}$, il faut $|A_v| \geqslant 29$ *(complément, sujet de 2021)*.
 - **Astable** : charge et décharge de $C$ à courant $I$ entre deux seuils, $F = \frac{I}{2\,\Delta V\, C}$ (@eq-frequence-astable) *(notes externes)*.
-- **Anneau** : nombre impair d'inverseurs, $T = 2N\Delta t$, $F = \frac{1}{2N\Delta t}$ (@eq-frequence-anneau ; bloc `av-frequence-anneau`) ; accord par le courant ou une capacité variable ; anneau différentiel : nombre pair d'étages possible, sorties en quadrature (bloc `av-phases-anneau-differentiel`) *(notes et corrigé externes)*.
-- **Leeson** : plancher de bruit blanc, puis −20 dB/décade (bruit de proximité, en $\left(\frac{\omega_0}{2Q\Delta\omega}\right)^2$, @eq-leeson-close-in) en dessous de $\frac{\omega_0}{2Q}$, puis −30 dB/décade (bruit en $1/f$) ; augmenter $Q$ et $P_{sig}$ *(notes externes ; préfacteur : bloc `av-leeson-prefacteur`)*.
+- **Anneau** : nombre impair d'inverseurs, $T = 2N\Delta t$, $F = \frac{1}{2N\Delta t}$ (@eq-frequence-anneau ; voir la [correction](#av-frequence-anneau)) ; accord par le courant ou une capacité variable ; anneau différentiel : nombre pair d'étages possible, sorties en quadrature (voir la [correction](#av-phases-anneau-differentiel)) *(notes et corrigé externes)*.
+- **Leeson** : plancher de bruit blanc, puis −20 dB/décade (bruit de proximité, en $\left(\frac{\omega_0}{2Q\Delta\omega}\right)^2$, @eq-leeson-close-in) en dessous de $\frac{\omega_0}{2Q}$, puis −30 dB/décade (bruit en $1/f$) ; augmenter $Q$ et $P_{sig}$ *(notes externes ; préfacteur : voir la [correction](#av-leeson-prefacteur))*.
 - **Hajimiri** : une impulsion de courant produit un décalage de phase permanent, pondéré par l'ISF $\Gamma(\omega_0\tau)$ (@eq-reponse-impulsionnelle-phase) ; $LC$ : $\Gamma$ nulle aux sommets, maximale aux passages par zéro ; anneau : $\Gamma$ non nulle seulement sur les fronts *(notes externes)*.

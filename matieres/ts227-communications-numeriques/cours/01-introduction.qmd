@@ -36,6 +36,7 @@ L'introduction présente quatre points : une définition, un historique, le mod�
 
 ::: {.complement}
 Ce premier chapitre fixe le vocabulaire et situe le cours : les chapitres suivants étudient la **couche physique** (@sec-modele-osi), c'est-à-dire la manière de transmettre une suite de bits sous forme de signal, de l'émetteur au récepteur du modèle de Shannon et Weaver (@sec-shannon-weaver). Le chapitre 2 détaille cette chaîne en bande de base, en l'absence de bruit ; le chapitre 4 y ajoute le bruit, source des erreurs de transmission annoncées en @sec-recepteur.
+
 :::
 
 ## Définitions {#sec-definitions-telecom}
@@ -44,16 +45,19 @@ Ce premier chapitre fixe le vocabulaire et situe le cours : les chapitres suivan
 ## Télécommunication
 
 **Télécommunication** : transmission, émission ou réception d'informations par fil, radioélectricité, optique ou d'autres systèmes électromagnétiques (définition du Larousse, citée par le support [poly, p. 5]).
+
 :::
 
 ::: {#def-communications-numeriques}
 ## Communications numériques
 
 **Communications numériques** : synonyme ; le mot **numérique** fait référence au contenu transmis : un signal échantillonné et quantifié, pouvant donc être envisagé comme une suite de symboles (dont le bit est l'unité) [poly, p. 5].
+
 :::
 
 ::: {.complement}
 Échantillonner discrétise le temps, quantifier discrétise les valeurs : le message devient une suite finie d'éléments pris dans un alphabet fini, que l'on peut coder en bits. C'est cette suite de bits $b_k$ qui entre dans la chaîne de transmission du chapitre 2 ([chaîne en bande de base](02-communication-sans-bruit.qmd#sec-chaine-bande-de-base)).
+
 :::
 
 ## Historique {#sec-historique}
@@ -78,6 +82,7 @@ D'après le support [poly, p. 7] :
 
 ::: {.complement}
 Repères pour la suite du cours : les travaux de Nyquist (1924, puis 1928) sont à l'origine du **critère de Nyquist** et de la bande minimale $\frac{1}{2\Ts}$ du chapitre 2 ([critère de Nyquist](02-communication-sans-bruit.qmd#sec-critere-nyquist)). Le modèle de 1948 est celui de l'article de Claude Shannon, *A Mathematical Theory of Communication*, repris en 1949 dans un livre cosigné avec Warren Weaver (@sec-shannon-weaver). Le support ne précise pas le sens de « génération » : il s'agit des générations de la téléphonie mobile (1G à 5G).
+
 :::
 
 ## Modèle OSI {#sec-modele-osi}
@@ -87,8 +92,8 @@ Le modèle OSI décompose une communication en sept couches [poly, p. 9] :
 | N° | Couche | Rôle (d'après le support) |
 |---|---|---|
 | 7 | Application | Point d'accès aux services réseau |
-| 6 | Présentation | Représentation et format des données : codage, compression, chiffrement *(corrigé, bloc `av-osi-couches-identiques`)* |
-| 5 | Session | Ouverture, gestion et fermeture des échanges (sessions) entre applications *(corrigé, bloc `av-osi-couches-identiques`)* |
+| 6 | Présentation | Représentation et format des données : codage, compression, chiffrement *(corrigé, voir la [correction](#av-osi-couches-identiques))* |
+| 5 | Session | Ouverture, gestion et fermeture des échanges (sessions) entre applications *(corrigé, voir la [correction](#av-osi-couches-identiques))* |
 | 4 | Transport | Connexion bout à bout, connectabilité et contrôle de flux |
 | 3 | Réseau | Détermine le parcours des données et l'adressage logique (adresse IP) |
 | 2 | Liaison | Adressage physique (adresse MAC) |
@@ -109,11 +114,13 @@ Les couches se regroupent ainsi [poly, p. 9] :
 
 **Proposition** : rôles usuels du modèle OSI (connaissances générales, non tirées des sources) : couche 6, **Présentation** : représentation et format des données (codage, compression, chiffrement) ; couche 5, **Session** : ouverture, gestion et fermeture des échanges (sessions) entre applications ; couche 7 inchangée.
 
-**Décision** : proposition retenue : rôles usuels des couches 6 (Présentation) et 5 (Session) (Armand a laissé le choix à Claude, 2026-10-07).
+**Décision** : proposition retenue : rôles usuels des couches 6 (Présentation) et 5 (Session)[ (Armand a laissé le choix à Claude, 2026-10-07)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 Ce cours se place à la **couche 1** (couche physique, ou PHY) : transformer des bits en signal adapté au support de transmission, et retrouver les bits à partir du signal reçu. Le support emploie l'expression « couche PHY » à partir du chapitre 3.
+
 :::
 
 ## Modèle de Shannon et Weaver {#sec-shannon-weaver}
@@ -128,6 +135,7 @@ L'**émetteur** convertit les messages délivrés par la source d'information en
 
 ::: {.complement}
 La diapositive de la p. 12 est intitulée « Source d'information » (bloc de la source mis en évidence sur le schéma), mais son texte décrit l'émetteur. La **source d'information** est l'élément qui produit le message à transmettre (voix, image, fichier…) ; en communications numériques, ce message est représenté par une suite de bits (@def-communications-numeriques).
+
 :::
 
 ### Le canal {#sec-canal}
@@ -142,11 +150,12 @@ Ces signaux peuvent être portés par des ondes électromagnétiques, des ondes 
 
 ::: {.complement}
 Les deux premiers exemples sont des supports **filaires**, le troisième un support **sans fil** : ils correspondent aux deux familles de transmissions du chapitre 2, en bande de base (privilégiée dans les transmissions filaires) et en bande transposée (privilégiée dans les transmissions sans fil) ([définitions](02-communication-sans-bruit.qmd#sec-bande-base-transposee)). Dans la chaîne du chapitre 2, le canal est modélisé par un filtre $h_c(t)$ suivi de l'ajout d'un bruit $z_l(t)$.
+
 :::
 
 ### Le récepteur {#sec-recepteur}
 
-Le **récepteur** convertit un signal reçu en message compréhensible par la destination [poly, p. 14] (texte corrigé : le support écrit « par la sources », bloc `av-recepteur-destination`).
+Le **récepteur** convertit un signal reçu en message compréhensible par la destination [poly, p. 14] (texte corrigé : le support écrit « par la sources », voir la [correction](#av-recepteur-destination)).
 
 **Attention** : des erreurs de transmission peuvent intervenir ici [poly, p. 14].
 
@@ -157,11 +166,13 @@ Le **récepteur** convertit un signal reçu en message compréhensible par la de
 
 **Proposition** : « Le récepteur convertit un signal reçu en message compréhensible par la destination. »
 
-**Décision** : proposition retenue : « compréhensible par la destination » (Armand a laissé le choix à Claude, 2026-10-07).
+**Décision** : proposition retenue : « compréhensible par la destination »[ (Armand a laissé le choix à Claude, 2026-10-07)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 Les erreurs de transmission viennent des perturbations subies par le signal dans le canal, en particulier du **bruit** : le récepteur doit décider quels symboles ont été émis, et peut se tromper. Le chapitre 4 quantifie ces erreurs (probabilités d'erreur) et cherche le récepteur qui les minimise.
+
 :::
 
 ## À retenir {#sec-retenir-introduction}

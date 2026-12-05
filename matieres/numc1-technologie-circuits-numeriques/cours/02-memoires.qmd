@@ -33,6 +33,7 @@ Le support distingue trois familles [memoires, p. 1] :
 
 ::: {.complement}
 « Volatile » signifie que l'information est perdue à la mise hors tension. Le classement « ROM ou NVRAM » de la dernière famille est celui du support ; la NVRAM est décrite plus loin comme une combinaison RAM/ROM (@sec-nvm-familles).
+
 :::
 
 ## Architecture d'un circuit mémoire {#sec-architecture-memoire}
@@ -46,6 +47,7 @@ Les cellules mémoire (1 bit chacune) sont rangées en matrice [memoires, p. 2] 
 - les **lignes de bit** (*bit lines*, B) transportent les données ; le **décodeur colonne**, qui reçoit $N$ bits d'adresse, et les **amplificateurs** de lecture sélectionnent la colonne lue ou écrite (Données In, Données Out).
 
 Une telle matrice forme une mémoire de $2^{M+N}$ bits. Une mémoire de $2^{M+N}$ mots de $X$ bits est faite de **$X$ circuits mémoire de $2^{M+N}$ bits** [memoires, p. 2].
+
 :::
 
 Selon le mode d'accès [memoires, p. 2] :
@@ -60,12 +62,14 @@ Lecture d'une cellule [memoires, p. 3] :
 
 ::: {.complement}
 Avec des lignes différentielles, l'amplificateur de lecture n'a pas besoin d'attendre que la ligne de bit atteigne un niveau logique franc : une faible différence entre B et $\overline{B}$ suffit à décider, et un bruit commun aux deux lignes s'annule dans la différence.
+
 :::
 
 Le support montre aussi un **chronogramme de lecture** d'une mémoire volatile synchrone [memoires, p. 3] : horloge différentielle (CLK, $\overline{\text{CLK}}$), commande *Active* puis *Read*, signaux $\overline{\text{RAS}}$, $\overline{\text{CAS}}$, $\overline{\text{WE}}$, adresse A0-An présentée en deux temps (*Row* puis *Col*), puis données DQ accompagnées de l'horloge de données DQS ; les délais notés sont $t_{RCD} = 2$ et $CL = 2$ (en périodes d'horloge).
 
 ::: {.complement}
 Lecture du chronogramme (interprétation usuelle des DRAM synchrones, non détaillée par le support) : l'adresse de rangée est validée par $\overline{\text{RAS}}$ (*Row Address Strobe*, commande *Active*), l'adresse de colonne par $\overline{\text{CAS}}$ (*Column Address Strobe*, commande *Read*) ; $t_{RCD}$ (*RAS to CAS delay*) est l'attente entre les deux, et $CL$ (*CAS latency*) le nombre de périodes entre la commande de lecture et l'arrivée des données sur DQ. Les données sortent sur les deux fronts de DQS (double débit, DDR). Le multiplexage de l'adresse (rangée puis colonne sur les mêmes broches) divise par deux le nombre de broches d'adresse.
+
 :::
 
 ## Mémoires volatiles {#sec-memoires-volatiles}
@@ -76,12 +80,14 @@ Lecture du chronogramme (interprétation usuelle des DRAM synchrones, non détai
 ## Cellule SRAM 6T
 
 Cellule de 1 bit inspirée de la logique CMOS [memoires, p. 4] : deux inverseurs CMOS rebouclés ($M_1$-$M_2$ et $M_3$-$M_4$) mémorisent le bit sur les nœuds $Q$ et $\overline{Q}$ ; deux transistors d'accès $M_5$ et $M_6$, commandés par la ligne de mot WL, relient ces nœuds aux lignes de bit BL et $\overline{\text{BL}}$.
+
 :::
 
 Ordre de grandeur : **1 bit ≈ 1 µm²** en technologie 65 nm [memoires, p. 4]. Il existe de multiples déclinaisons (une résistance à la place de $M_2$/$M_4$, amélioration des interrupteurs $M_5$/$M_6$, lecture par WL différentiel…), qui visent à minimiser la surface, les courants de fuite et le temps d'écriture.
 
 ::: {.complement}
 Les deux inverseurs rebouclés forment un élément **bistable** : tant qu'il est alimenté, il conserve son état sans rafraîchissement. Pour lire, on active WL et l'amplificateur compare BL et $\overline{\text{BL}}$ ; pour écrire, on force BL et $\overline{\text{BL}}$ aux valeurs voulues, plus fortement que les inverseurs de la cellule.
+
 :::
 
 ### Cellule DRAM {#sec-dram}
@@ -90,6 +96,7 @@ Les deux inverseurs rebouclés forment un élément **bistable** : tant qu'il es
 ## Cellule DRAM 1T
 
 Cellule de 1 bit **capacitive** [memoires, p. 4] : un transistor d'accès (*transfer gate*, commandé par la ligne de mot) relie la ligne de bit à un **condensateur de stockage** (*storage node*, *plate*). Le bit est la charge du condensateur.
+
 :::
 
 Le support montre l'évolution de la structure du condensateur avec la densité (source IEDM) [memoires, p. 4] : condensateur plan (*planar*, 4K-1M), empilé (*stack*, 1M-4M), à ailettes (*multi-fins*, 4M-64M), cylindrique (*cylinder*, 64M-1G) ; et condensateur en tranchée (*trench*, 1M-16M) puis *substrate-plate* (64M-1G).
@@ -110,6 +117,7 @@ Le support montre l'évolution de la structure du condensateur avec la densité 
 
 ::: {.complement}
 Pourquoi la DRAM doit être rafraîchie : la charge du condensateur fuit (courants de fuite du transistor d'accès et de la jonction), il faut donc la relire et la réécrire périodiquement. La lecture est destructive parce que la charge du petit condensateur est partagée avec la capacité, bien plus grande, de la ligne de bit : la cellule doit être réécrite après chaque lecture.
+
 :::
 
 ## Mémoires non volatiles à base de MOS {#sec-memoires-non-volatiles}
@@ -120,6 +128,7 @@ Pourquoi la DRAM doit être rafraîchie : la charge du condensateur fuit (couran
 ## Transistor à grille flottante
 
 Cœur de la cellule mémoire non volatile [memoires, p. 5] : un MOS dont la grille de contrôle (GC) est doublée d'une **grille flottante** (GF), isolée. Les charges piégées sur GF contrôlent le $V_T$ du transistor lors de la lecture, activée par la grille de contrôle.
+
 :::
 
 **Programmation** [memoires, p. 5] :
@@ -129,6 +138,7 @@ Cœur de la cellule mémoire non volatile [memoires, p. 5] : un MOS dont la gril
 
 ::: {.complement}
 HEI (*Hot Electron Injection*, injection d'électrons chauds) : des électrons accélérés par un fort champ drain-source franchissent l'oxyde et se piègent sur la grille flottante. L'effet tunnel (Fowler-Nordheim) fait traverser l'oxyde mince sous l'effet d'un fort champ grille-canal ; il sert à charger comme à décharger GF. Une charge négative sur GF élève le $V_T$ vu de GC (au-delà des tensions de lecture), une charge positive l'abaisse (en dessous de 0), d'où les deux comportements ci-dessus. Isolée de toutes parts, la grille flottante garde sa charge hors tension : la mémoire est **non volatile**.
+
 :::
 
 ### Flash NOR et flash NAND {#sec-flash-nor-nand}
@@ -147,6 +157,7 @@ Il est possible de stocker plusieurs bits par cellule (**MLC**, *multi-level cel
 
 ::: {.complement}
 Les noms viennent de la structure des colonnes : en NOR, la ligne de bit est tirée à 0 dès qu'**un** transistor de la colonne conduit (comme le réseau pull-down d'une porte NOR) ; en NAND, il faut que **tous** les transistors de la chaîne conduisent (comme le pull-down d'une porte NAND). La chaîne série de la NAND n'a qu'un contact de ligne de bit pour plusieurs cellules, d'où sa densité ; en contrepartie, une cellule ne peut pas être adressée isolément aussi simplement qu'en NOR. Les deux principes sont construits dans les exercices du TD (@exr-td-eeprom-colonnes).
+
 :::
 
 ### Familles de mémoires non volatiles {#sec-nvm-familles}
@@ -181,7 +192,8 @@ Le disque dur est un empilement de 1k à 10k disques magnétisés, en rotation �
 
 **Proposition** : retenir l'ordre de grandeur de $10^4$ à $10^5$ cycles d'écriture par cellule (deux diapositives sur trois) ; la valeur ~1M de la diapositive SSD est citée telle quelle, sans être généralisée.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 La bande magnétique reste pourtant compétitive pour l'archivage : IBM commercialise depuis fin 2022 des cassettes de 18 To, environ 18 fois plus qu'un disque dur courant ; l'armoire Diamondback offre 27 000 To pour une durée garantie de trente ans, avec une meilleure pérennité, une consommation plus faible et plus de sécurité (sauvegarde « froide », non connectée en permanence) [memoires, p. 8].
@@ -194,6 +206,7 @@ La bande magnétique reste pourtant compétitive pour l'archivage : IBM commerci
 
 ::: {.complement}
 Un *memristor* est, selon la définition du support, un composant dont la résistance dépend de la quantité de charge qui l'a traversé [memoires, p. 9]. Les trois technologies stockent l'information sous forme de **résistance** (et non de charge) : leur lecture est non destructive et elles sont non volatiles.
+
 :::
 
 ## Bilan {#sec-bilan-memoires}
@@ -224,16 +237,23 @@ Le TD « Les mémoires numériques non volatiles » [td-eeprom, p. 1-2] a pour o
 
 1. **Flash NAND** : avec des transistors à grille flottante dont la grille est programmable **positivement**, construire une colonne de 3 cellules stockant les bits 1 - 0 - 1.
 2. **Flash NOR** : avec des transistors à grille flottante dont la grille est programmable **négativement**, construire une colonne de 3 cellules stockant les bits 0 - 1 - 0.
+
+:::
+
+::: {.content-hidden}
+Aucun corrigé n'est disponible ; solution rédigée par Claude.
+
 :::
 
 :::: {.complement}
 ::: {.solution}
-Aucun corrigé n'est disponible ; solution rédigée par Claude. Convention du TD : on ne dessine que les transistors **non programmés** (@fig-colonnes-nand-nor).
+Convention du TD : on ne dessine que les transistors **non programmés** (@fig-colonnes-nand-nor).
 
 - **NAND** : les cellules sont en série entre la ligne de bit (tirée vers $V_{DD}$ par une charge) et la masse. Une cellule programmée positivement est toujours passante : elle se comporte comme un fil. Pour lire la cellule $i$, on met $\text{WL}_i = 0$ et toutes les autres lignes à 1 (les transistors non programmés des autres rangées conduisent). Si la cellule $i$ est non programmée, elle est bloquée : la chaîne est ouverte et B reste à 1 ; si elle est programmée, la chaîne conduit et B passe à 0. Un transistor **non programmé** code donc un **1** : pour 1 - 0 - 1, transistors aux rangées 0 et 2, fil à la rangée 1.
 - **NOR** : les cellules sont en parallèle entre la ligne de bit et la masse. Une cellule programmée négativement est toujours bloquée : elle est absente du schéma. Pour lire la cellule $i$, on met $\text{WL}_i = 1$ et les autres à 0. Si la cellule $i$ est non programmée, elle conduit et B passe à 0 ; si elle est programmée, B reste à 1. Un transistor **non programmé** code donc un **0** : pour 0 - 1 - 0, transistors aux rangées 0 et 2, rien à la rangée 1.
 
 ![Colonnes de trois cellules flash NAND (bits 1 - 0 - 1) et NOR (bits 0 - 1 - 0) ; seuls les transistors non programmés sont dessinés. Solution du TD [td-eeprom, p. 1], reconstruite.](../figures/02-colonnes-nand-nor.svg){#fig-colonnes-nand-nor}
+
 :::
 ::::
 
@@ -252,6 +272,7 @@ Aucun corrigé n'est disponible ; solution rédigée par Claude. Convention du T
 a) Dessiner le schéma de la matrice NAND des cellules mémoire (par convention, on ne dessine que les transistors non programmés).
 
 b) Dessiner le schéma de la matrice NOR du décodeur d'adresses et expliquer comment les sorties du décodeur peuvent contrôler la lecture de la matrice NAND (même convention).
+
 :::
 
 ::: {.a-verifier .tranche #av-td-eeprom-taille}
@@ -261,13 +282,17 @@ b) Dessiner le schéma de la matrice NOR du décodeur d'adresses et expliquer co
 
 **Proposition** : travailler sur le circuit de 12 bits de la question 3 (table de l'énoncé) ; la mention « 24 bits » est vraisemblablement un reste d'une version antérieure du TD.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
+:::
+
+::: {.content-hidden}
+Aucun corrigé n'est disponible ; solution rédigée par Claude.
+
 :::
 
 :::: {.complement}
 ::: {.solution}
-Aucun corrigé n'est disponible ; solution rédigée par Claude.
-
 **a) Matrice NAND.** Une colonne (ligne de bit) par bit de donnée D2, D1, D0, chacune formée d'une chaîne de 4 cellules en série (une par adresse). D'après @exr-td-eeprom-colonnes, un transistor non programmé code un 1 : on dessine un transistor là où le bit vaut 1, un fil ailleurs (cellule programmée, toujours passante) :
 
 - D2 : transistor à la rangée 2 seulement ;
@@ -281,6 +306,7 @@ Aucun corrigé n'est disponible ; solution rédigée par Claude.
 La matrice NAND se lit avec la rangée choisie à 0 et les autres à 1 (@exr-td-eeprom-colonnes) : ses lignes de mot reçoivent donc les **compléments** $\overline{W_i}$ des sorties du décodeur (un inverseur par ligne, ou un décodeur réalisant directement les fonctions OU $\overline{W_i}$). Pour l'adresse $i$, seule la rangée $i$ est à 0 ; les autres rangées conduisent, et chaque colonne D$k$ lit l'état de la cellule $(i, k)$.
 
 Le même type de matrice NAND est demandé dans l'annale [2016-2017](../annales/2016-2017-partiel.qmd#sec-ann1617-ex1).
+
 :::
 ::::
 

@@ -40,6 +40,7 @@ Le VHDL est un langage **verbeux**, qui force à structurer les descriptions pou
 ## Entité
 
 L'entité définit la **liste des entrées-sorties** du module et leur **type** [vhdl, p. 7]. Pour chaque E/S, il faut définir le **sens** du port (`IN`, `OUT`) et le **type** des données. Définir une entité revient à déclarer un composant dans sa « bibliothèque ».
+
 :::
 
 ```vhdl
@@ -68,6 +69,7 @@ L'architecture définit le **comportement interne** d'un module dont l'entité a
 
 - entre `ARCHITECTURE` et `BEGIN` : la **déclaration** des signaux internes et des composants (sous-modules) utilisés ;
 - entre `BEGIN` et `END` : la **description du comportement**, par des processus implicites, des processus explicites et des instanciations de sous-modules.
+
 :::
 
 ```vhdl
@@ -106,6 +108,7 @@ END PROCESS;
 
 ::: {.complement}
 Dans le second exemple, quand A change, le processus s'exécute une fois : `O` est calculé avec l'**ancienne** valeur de `T`, car `T` ne prend sa nouvelle valeur qu'à la fin du processus ; et comme `T` n'est pas dans la liste de sensibilité, le processus n'est pas relancé. Le synthétiseur, lui, produit le circuit combinatoire attendu : simulation et circuit ne concordent plus. Corrections possibles : ajouter `T` à la liste, ou faire de `T` une **variable** (affectée par `:=` et mise à jour immédiatement).
+
 :::
 
 ### Équivalences : multiplexeur {#sec-vhdl-equivalences}
@@ -140,7 +143,8 @@ La structure `WHEN … ELSE` décrit implicitement des multiplexeurs : les proce
 
 **Proposition** : `E0 WHEN "00"`, `E1 WHEN "01"`, `E2 WHEN "10"`, `E3` sinon (code ci-dessus).
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ### Description hiérarchique {#sec-vhdl-hierarchique}
@@ -168,6 +172,7 @@ Le support déclare cinq signaux internes (T1 à T5) ; seuls quatre sont utilis�
 ## Processus synchrone
 
 Les modules synchrones utilisent **toujours des processus** explicites [vhdl, p. 19]. Exemple : registre 8 bits à remise à zéro asynchrone.
+
 :::
 
 ```vhdl
@@ -195,11 +200,13 @@ Il existe plusieurs façons de détecter le front d'horloge (`CLK'EVENT AND CLK 
 
 **Proposition** : un seul nom (`CLOCK` dans le code ci-dessus).
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 Ici le *reset* est **asynchrone** : il est testé avant le front d'horloge, et `RESET` figure dans la liste de sensibilité. Dans la machine à états du TD (@sec-fsm-vhdl), le *reset* est **synchrone** : il est testé à l'intérieur du test de front, et seule l'horloge figure dans la liste de sensibilité.
+
 :::
 
 ## Types de données {#sec-vhdl-types}
@@ -225,6 +232,7 @@ On peut extraire des sous-ensembles de bits, agréger des bits par **concaténat
 
 ::: {.complement}
 Contrôle des tailles (c'est visiblement le but de l'animation) : `C` (16 bits) ← `A(23 DOWNTO 8)` (16 bits) : correct ; `E` (32) ← `C & C` (32) : correct ; `F` ← 4 bits : il faut `F(3 DOWNTO 0)`, comme sur la page corrigée ; `G` : `A(31 DOWNTO 15)` compte **17** bits, il faudrait `A(31 DOWNTO 16)` ; `H` : une comparaison `/=` donne un `BOOLEAN`, pas un `STD_LOGIC` (il faudrait par exemple `'1' WHEN … ELSE '0'` dans une affectation concurrente).
+
 :::
 
 ### SIGNED et UNSIGNED {#sec-vhdl-signed-unsigned}
@@ -243,7 +251,8 @@ SIGNAL CPT : SIGNED(10 DOWNTO 0)   := TO_SIGNED( 0, 11 );
 
 **Proposition** : avec $n = \text{msb} + 1$ bits, `UNSIGNED` couvre $[0,\ 2^n - 1]$ et `SIGNED` couvre $[-2^{n-1},\ 2^{n-1} - 1]$.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 **Conversions** [vhdl, p. 33-34, 50-51] : un `STD_LOGIC_VECTOR` n'a pas de valeur numérique ; on le **convertit** (simple changement de type, sans changer les bits) en `UNSIGNED(…)` ou `SIGNED(…)` pour calculer, puis on reconvertit le résultat avec `STD_LOGIC_VECTOR(…)`. Vers ou depuis `INTEGER`, il faut une vraie conversion : `TO_INTEGER(UNSIGNED(x))`, `TO_INTEGER(SIGNED(x))`, et dans l'autre sens `TO_UNSIGNED(i, n)`, `TO_SIGNED(i, n)` (le nombre de bits $n$ est obligatoire).
@@ -264,7 +273,8 @@ VARIABLE DEST1 : STD_LOGIC_VECTOR(7 DOWNTO 0) := STD_LOGIC_VECTOR( UNS );  -- "1
 
 **Proposition** : UNS = INT1 = **129** ; SIG = INT2 = **−127**.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ### INTEGER {#sec-vhdl-integer}
@@ -301,7 +311,8 @@ Avec `NUMERIC_STD`, une addition donne un résultat de la taille du plus grand o
 
 **Proposition** : résultat sur **$P + Q$ bits**.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ## Généricité, paquetages et fonctions {#sec-vhdl-genericite}
@@ -341,6 +352,7 @@ end process;
 
 ::: {.complement}
 Le VHDL non synthétisable reste indispensable : c'est celui des **bancs de test** (@sec-testbench), qui ne sont que simulés.
+
 :::
 
 ::: {.a-verifier .tranche #av-vhdl-coquilles-code}
@@ -350,7 +362,8 @@ Le VHDL non synthétisable reste indispensable : c'est celui des **bancs de test
 
 **Proposition** : `VARIABLE D : unsigned(7 downto 0);` ; `SIGNAL la_data : INTEGER := 73;` ; `VARIABLE DEST1 : STD_LOGIC_VECTOR(7 DOWNTO 0) := …` (forme utilisée dans les extraits de ce chapitre).
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ## Machine à états finie {#sec-fsm-vhdl}
@@ -362,6 +375,7 @@ Une machine à états finie comporte un **registre d'état**, un bloc combinatoi
 
 - **machine de Moore** : les sorties ne dépendent que de l'**état** ;
 - **machine de Mealy** : les sorties dépendent de l'état **et des entrées**.
+
 :::
 
 ::: {#exr-td1-fsm}
@@ -387,12 +401,14 @@ Une machine à états finie comporte un **registre d'état**, un bloc combinatoi
 3. Décrire une seconde architecture avec **un seul processus** pour le contrôle des états, et des **instructions concurrentes** (processus implicites) pour les sorties.
 4. Dessiner les chronogrammes de fonctionnement de sorte que **tous les états soient activés au moins une fois** ; en déduire les chronogrammes des entrées.
 5. À partir de ces chronogrammes, avec une horloge à 100 MHz, écrire un **testbench** VHDL qui valide le fonctionnement du circuit.
+
 :::
 
 ![Diagramme d'états de la machine du TD 1 ; chaque transition est notée par sa condition, prise en compte au front d'horloge. D'après l'énoncé [td1, p. 1], redessiné.](../figures/06-fsm-diagramme.svg){#fig-fsm-td1}
 
 ::: {.complement}
 Les sorties VOLUME_UP et VOLUME_DW recopient les entrées B_UP et B_DOWN dans les états play_fwd et play_bwd : elles dépendent des **entrées**, c'est donc une machine de **Mealy** (les autres sorties ne dépendent que de l'état). Dans l'état pause, si plusieurs boutons sont pressés en même temps, la correction donne la priorité à B_LEFT, puis B_RIGHT, puis B_CENTER (ordre des `IF … ELSIF`).
+
 :::
 
 ### Question 1 : entité {#sec-td1-entite}
@@ -497,6 +513,7 @@ END Behavioral;
 
 ::: {.complement}
 Points de vigilance : les listes de sensibilité des deux processus combinatoires contiennent **tous** les signaux lus (@sec-vhdl-processus) ; chaque branche du `CASE` des sorties affecte **toutes** les sorties, sinon la synthèse infère des *latches* (mémorisation de l'ancienne valeur). Le VHDL ne distingue pas les majuscules des minuscules : `INIT` et `init` désignent le même état.
+
 :::
 
 ### Question 3 : un seul processus {#sec-td1-un-processus}
@@ -535,6 +552,7 @@ FORWARD    <= '1'    WHEN (state = PLAY_FWD) ELSE '0';
 
 ::: {.complement}
 Les deux architectures décrivent le même circuit : un registre d'état et de la logique combinatoire. La version à un processus est plus compacte ; la version à trois processus sépare plus nettement les trois blocs de la machine (@def-moore-mealy). Les affectations concurrentes des sorties s'écrivent en regroupant les états où chaque sortie vaut 1.
+
 :::
 
 ### Question 4 : chronogrammes {#sec-td1-chronogrammes}
@@ -548,11 +566,13 @@ La correction donne un chronogramme des entrées CLOCK, RESET, B_CENTER, B_LEFT,
 
 **Proposition** : séquence INIT → PLAY_FWD (B_CENTER) → PAUSE (B_CENTER) → PLAY_BWD (B_LEFT) → PAUSE (B_CENTER) → STOP (B_CENTER) → PLAY_FWD (B_CENTER) → PAUSE (B_CENTER) → PLAY_FWD (B_RIGHT), qui visite tous les états et toutes les transitions (@fig-chronogramme-td1, *testbench* complété ci-dessous).
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 ![Chronogramme proposé pour le TD 1 : impulsions d'une période d'horloge sur les boutons, état mis à jour au front montant suivant. Reconstruit (séquence complétée de l'état STOP), d'après [td1-correction, p. 11].](../figures/06-chronogramme-testbench.svg){#fig-chronogramme-td1}
+
 :::
 
 ### Question 5 : banc de test {#sec-testbench}
@@ -561,6 +581,7 @@ La correction donne un chronogramme des entrées CLOCK, RESET, B_CENTER, B_LEFT,
 ## Banc de test (*testbench*)
 
 Entité **sans port**, qui instancie le module à tester (*unit under test*, `uut`), génère ses entrées (horloge et stimuli) par des processus, et permet d'observer ou d'analyser ses sorties [td1-correction, p. 12-16]. Il n'est que simulé : il peut utiliser du VHDL non synthétisable (`wait for`).
+
 :::
 
 La correction signale qu'un squelette de *testbench* peut être généré automatiquement (outil en ligne de Doulos) [td1-correction, p. 13]. Le *testbench* de la correction [td1-correction, p. 14-16] :
@@ -626,7 +647,13 @@ end;
 
 **Proposition** : déclarer et instancier le même nom, celui de l'entité à tester (`fsm`, code ci-dessus).
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
+:::
+
+::: {.content-hidden}
+Proposition d'assertions rédigée par Claude.
+
 :::
 
 :::: {.complement}
@@ -660,7 +687,8 @@ begin
 end process;
 ```
 
-Pour **valider** automatiquement (et pas seulement observer les chronogrammes), on peut ajouter après chaque étape des assertions, par exemple `assert RESTART = '1' report "STOP : RESTART attendu à 1" severity error;`. Proposition rédigée par Claude.
+Pour **valider** automatiquement (et pas seulement observer les chronogrammes), on peut ajouter après chaque étape des assertions, par exemple `assert RESTART = '1' report "STOP : RESTART attendu à 1" severity error;`.
+
 :::
 ::::
 

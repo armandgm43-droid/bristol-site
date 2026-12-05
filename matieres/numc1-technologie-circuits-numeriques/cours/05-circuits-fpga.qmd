@@ -65,13 +65,15 @@ Les circuits programmables **ne sont pas vraiment des ASIC** [fpga, p. 9] : ils 
 
 **Proposition** : les deux affirmations ne portent pas sur la même chose. L'antifusible est un élément de connexion très petit ([chapitre 3](03-conception-circuits-integres.qmd#tbl-programmation-interconnexions)) ; la « densité faible » du tableau de B. Le Gal porte vraisemblablement sur la capacité des circuits disponibles dans cette technologie, à fabrication plus complexe que le CMOS. Retenir les deux, chacune avec son sens.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ::: {#def-pal}
 ## PAL
 
 [fpga, p. 11] Un PAL comporte un ensemble d'opérateurs **ET** sur lesquels se connectent les variables d'entrée et leurs compléments, un ensemble d'opérateurs **OU** qui reçoivent les sorties des ET, et une éventuelle structure de sortie (inverseurs, logique trois états, registres…). Les interconnexions de ces matrices sont **programmables** (fusibles).
+
 :::
 
 - **CPLD** [fpga, p. 12] : un ensemble de fonctions de type PAL (blocs logiques) reliées par une **matrice de connexion** centrale, entourées de blocs d'entrée-sortie. Intérêt : circuits numériques de faible complexité (5 000 à 100 000 portes). Exemples : Altera MAX II (240 à 2 200 éléments logiques), Xilinx CoolRunner-II (32 à 512 *macrocells*).
@@ -79,6 +81,7 @@ Les circuits programmables **ne sont pas vraiment des ASIC** [fpga, p. 9] : ils 
 
 ::: {.complement}
 La différence entre CPLD et FPGA est donc l'organisation du routage : une matrice centrale unique dans le CPLD (temps de propagation prévisibles, mais taille limitée), un réseau maillé réparti entre les blocs dans le FPGA (grande capacité, mais délais qui dépendent du placement et du routage).
+
 :::
 
 | Caractéristique | FPGA SRAM | CPLD | ASIC *standard cell* | ASIC *full custom* |
@@ -114,7 +117,8 @@ Le support illustre ensuite l'évolution des technologies et des coûts de produ
 
 **Proposition** : retenir pour Xilinx l'organisation **matricielle en îlots** (cohérente avec les CLB et le « tableau de matrices de connexion » de la p. 37), le caractère hiérarchique portant sur le **réseau de routage** (ressources de routage hiérarchiques, p. 37) ; retenir l'architecture hiérarchique pour Altera et Lattice.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ## L'élément logique de base {#sec-element-logique}
@@ -123,6 +127,7 @@ Le support illustre ensuite l'évolution des technologies et des coûts de produ
 ## LUT (*Look-Up Table*)
 
 Une LUT à $n$ entrées est une **mémoire de $2^n$ bits** adressée par les entrées : elle réalise **n'importe quelle** fonction logique de $n$ variables, dont la table de vérité est précalculée et chargée dans la mémoire [fpga, p. 27, 29]. Une LUT4 est une mémoire de 16 bits.
+
 :::
 
 La **cellule de base** étudiée par le support est composée d'une **LUT à 4 entrées** et d'une **bascule D** (*flip-flop*), pour la logique séquentielle [fpga, p. 27] ; les cellules réelles sont un peu plus complexes.
@@ -157,11 +162,13 @@ END ArcTop;
 
 **Proposition** : pour l'équation annoncée, $O = 1$ pour 0011, 0101, 0111, 1010, 1011, 1101, 1110, 1111, soit `INIT => x"ECA8"` (bits 15 à 12 : 1110 = E ; 11 à 8 : 1100 = C ; 7 à 4 : 1010 = A ; 3 à 0 : 1000 = 8).
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 **Méthode** pour calculer `INIT` : écrire la table de vérité dans l'ordre des entrées croissantes ($I_3 I_2 I_1 I_0$ de 0000 à 1111) ; le bit $k$ de `INIT` est la sortie pour l'entrée de valeur $k$. On lit les sorties de bas en haut par paquets de 4 (entrées 15 à 12, puis 11 à 8, etc.), chaque paquet donnant un chiffre hexadécimal, du poids fort au poids faible.
+
 :::
 
 **Ce que permet une LUT4** [fpga, p. 33] : un additionneur 1 bit, une mémoire de 16 bits, un registre à décalage, toutes les équations logiques à 4 entrées… Limite : une équation à $n > 4$ entrées demande **plusieurs LUT4 interconnectées**.
@@ -185,6 +192,7 @@ En théorie, toutes les fonctions numériques peuvent être intégrées avec des
 ## CLB (*Configurable Logic Block*)
 
 Élément logique configurable de base chez Xilinx, construit à partir de **cellules élémentaires** (2 à 4 en règle générale) [fpga, p. 39]. Chaque cellule élémentaire comprend un **générateur de fonction LUT**, une **chaîne de propagation rapide de la retenue** et une **bascule D**.
+
 :::
 
 Dans la terminologie Xilinx (série 7), un CLB contient des *slices* ; une *slice* compte 4 LUT6 (chacune avec deux sorties O6 et O5) et 8 registres ; certaines *slices* peuvent servir de mémoire et sont placées près des colonnes de blocs DSP [fpga, p. 40].
@@ -193,6 +201,7 @@ Chez **Altera**, la cellule de base est plus complexe [fpga, p. 48-53] : l'**ALM
 
 ::: {.complement}
 Le support illustre aussi la synthèse d'un premier TP (gestion d'un bouton rotatif et allumage de LED) : vue RTL et vue technologique après synthèse, puis résultat du placement-routage (39 bascules et 53 LUT4 utilisées sur 9 312, soit 1 %) [fpga, p. 42-46].
+
 :::
 
 ## Les blocs dédiés {#sec-blocs-dedies}
@@ -224,6 +233,7 @@ Le fichier de configuration (*bitstream*) est chargé dans le FPGA, en **série*
 
 ::: {.complement}
 Les trois modes répondent au même problème : un FPGA à SRAM est volatile ([chapitre 3](03-conception-circuits-integres.qmd#tbl-programmation-interconnexions)) et perd sa configuration à chaque coupure d'alimentation. En TP, le câble de programmation passe par le bus JTAG ([chapitre 4](04-test-testabilite.qmd#sec-scan-design)).
+
 :::
 
 ### Types de configuration {#sec-types-configuration}
@@ -265,7 +275,8 @@ Historique des FPGA Xilinx [fpga, p. 82] :
 
 **Proposition** : la seconde mention concerne vraisemblablement la famille **Spartan-6** de la même génération (présentée p. 84) ; retenir 0,040 µm et 11 niveaux pour le Virtex-6.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 Le support présente ensuite des extraits de documentation : Spartan-3E, Spartan-6, Virtex-6, Zynq UltraScale+, et chez Altera (Intel) les Stratix [fpga, p. 83-90].
@@ -276,6 +287,7 @@ Le support présente ensuite des extraits de documentation : Spartan-3E, Spartan
 ## VHDL
 
 *VHSIC (Very High Speed Integrated Circuit) Hardware Description Language* : langage de **description de structures électroniques numériques** [fpga, p. 92].
+
 :::
 
 Historique [fpga, p. 92] : défini au milieu des années 1980 par le Département de la Défense américain (même période que le langage ADA) ; standardisé en 1987 (IEEE 1076-1987), révisé en 1993 (IEEE 1076-1993), étendu à l'analogique (VHDL-AMS, 1999) et aux types numériques (IEEE 1076-2008).
@@ -287,7 +299,8 @@ Historique [fpga, p. 92] : défini au milieu des années 1980 par le Départemen
 
 **Proposition** : VHDL-AMS = IEEE 1076.1-1999.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 Un modèle VHDL peut être [fpga, p. 93] :
@@ -353,11 +366,17 @@ END Behavioral;
 4. *Placement* des trois éléments logiques et des broches d'E/S sur le FPGA fictif fourni.
 5. *Routage, 1re phase* : tracer en lignes droites les connexions.
 6. *Routage, 2e phase* : montrer à main levée à quoi pourrait ressembler le routage.
+
+:::
+
+::: {.content-hidden}
+Solution rédigée par Claude.
+
 :::
 
 :::: {.complement}
 ::: {.solution}
-Solution rédigée par Claude (questions 1 à 3 ; les questions 4 à 6 se font sur les feuilles fournies, sans réponse unique).
+Questions 1 à 3 ; les questions 4 à 6 se font sur les feuilles fournies, sans réponse unique.
 
 1. Le processus est sensible à RESET et à H : deux **bascules D** déclenchées sur le front montant de H, avec une **remise à zéro asynchrone active à 0** (RESET = '0') :
    - $S_0$ : entrée $D = \overline{AB + C}$, forcée à 0 par RESET ;
@@ -371,6 +390,7 @@ Solution rédigée par Claude (questions 1 à 3 ; les questions 4 à 6 se font s
 3. Trois éléments logiques : LE 1 = LUT 1 + bascule ($S_0$, aclr ← RESET) ; LE 2 = LUT 2 + bascule ($S_2$, mise à 1 par RESET, par exemple via l'entrée aload) ; LE 3 = LUT 3 en sortie combinatoire (bascule inutilisée), qui reçoit $S_0$ par le routage. L'horloge H arrive sur l'entrée clock des LE 1 et 2.
 
 Hypothèses : la polarité active des entrées aclr et aload des éléments logiques fournis n'est pas précisée par l'énoncé ; un inverseur sur RESET peut être nécessaire.
+
 :::
 ::::
 
@@ -383,12 +403,16 @@ Hypothèses : la polarité active des entrées aclr et aload des éléments logi
 2. Additionneur complet à base de LUT2 : (2-1) tableaux de Karnaugh et formes réduites ; (2-2) additionneur complet à partir de deux demi-additionneurs et d'un bloc $g$ ; (2-3) schéma en mode arithmétique ; (2-4) table de vérité de chaque LUT ; (2-5) capacité mémoire équivalente.
 3. Additionneur/soustracteur : (3-1) synoptique d'un additionneur $n$ bits ; (3-2) additionneur/soustracteur 4 bits en complément à 2 (commande SOUSTRAC : 0 = addition, 1 = soustraction ; $A - B = A + \overline{B} + 1$) ; (3-3) nombre minimal de LUT4 et capacité mémoire pour des mots de 48 bits ; (3-4) même question en LUT2 ; (3-5) alternative offerte par les FPGA.
 4. Débordement : équation du bit OV (*overflow*) en arithmétique signée, en fonction des retenues $C_{n-1}$ et $C_{n-2}$.
+
+:::
+
+::: {.content-hidden}
+Solution rédigée par Claude.
+
 :::
 
 :::: {.complement}
 ::: {.solution}
-Solution rédigée par Claude.
-
 **1.** $S_k = A_k \oplus B_k \oplus C_{k-1}$ ; $C_k = A_kB_k + C_{k-1}(A_k \oplus B_k) = A_kB_k + A_kC_{k-1} + B_kC_{k-1}$ (majorité). En mode normal : **2 LUT4** (une pour $S_k$, une pour $C_k$, chacune à 3 entrées utilisées), donc 2 LE. Capacité : $2 \times 16 = 32$ bits $=$ **4 octets**.
 
 **2.** (2-2) Premier demi-additionneur sur $A_k$, $B_k$ (somme $A_k \oplus B_k$, retenue $A_kB_k$), second sur ($A_k \oplus B_k$, $C_{k-1}$) ; $S_k$ est la somme du second ; $g$ est un **OU** des deux retenues : $C_k = A_kB_k + (A_k \oplus B_k)C_{k-1}$. (2-3, 2-4) En mode arithmétique, $C_{k-1}$ commande les deux multiplexeurs (@fig-additionneur-arithmetique) :
@@ -403,11 +427,13 @@ En effet, si $C_{k-1} = 0$ : $S_k = A \oplus B$, $C_k = AB$ ; si $C_{k-1} = 1$ :
 **3.** (3-1) Additionneur à **propagation de retenue** : $n$ additionneurs complets en chaîne, $C_{k-1}$ de l'étage $k$ venant de l'étage $k-1$, $C_{-1} = 0$. (3-2) Chaque $B_k$ passe par un OU exclusif avec SOUSTRAC ($B_k \oplus 1 = \overline{B_k}$), et la retenue entrante du premier étage vaut SOUSTRAC (le « +1 »). (3-3) En mode normal, chaque bit a 4 entrées ($A_k$, $B_k$, SOUSTRAC, $C_{k-1}$) : le OU exclusif est absorbé dans les deux LUT4 du bit ; $48 \times 2 = $ **96 LUT4**, soit $96 \times 16 = 1\,536$ bits $=$ **192 octets**. (3-4) En mode arithmétique, les LUT2 n'ont que deux entrées ($A_k$ et l'entrée B) : il faut calculer $B_k \oplus \text{SOUSTRAC}$ à part, soit une LUT2 de plus par bit : $48 \times 5 = $ **240 LUT2**, soit $240 \times 4 = 960$ bits $=$ **120 octets** (hypothèse : la LUT2 du OU exclusif est comptée seule). (3-5) Utiliser les ressources dédiées : chaînes de retenue rapides et blocs **DSP** (@sec-blocs-dsp).
 
 **4.** En complément à 2, il y a débordement quand la retenue entrant dans le bit de poids fort diffère de la retenue sortante : $OV = C_{n-1} \oplus C_{n-2}$.
+
 :::
 ::::
 
 :::: {.notes-externes}
 Le corrigé externe [corrige-2023-td4, p. 1-3] trouve aussi 2 LUT4 et **4 octets** (question 1-3), $S_k = C_{k-1} \oplus A_k \oplus B_k$ et $C_k = A_kB_k + C_{k-1}(A_k \oplus B_k)$ (question 2-1), **2 octets** en mode arithmétique (question 2-5), et propose pour la question 3 un additionneur 4 bits à propagation de retenue avec OU exclusif sur B commandé par SOUSTRAC, en marquant le chemin critique (chaîne des retenues).
+
 ::::
 
 ## À retenir {#sec-retenir-fpga}

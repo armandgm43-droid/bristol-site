@@ -46,7 +46,8 @@ D'après le support [tcpip-1, p. 62-64] :
 
 **Proposition** : retenir les dates du texte dans la chronologie (@fig-frise-internet) et citer les dates de la frise du support comme repères complémentaires : 1989 correspond à la proposition initiale du Web au CERN, et 1985 à une date d'usage généralisé de TCP/IP plutôt qu'à son adoption.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-21).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-21)]{.content-hidden}.
+
 :::
 
 ### Les époques {#sec-epoques-internet}
@@ -70,6 +71,7 @@ Réseau conçu pour être **extensible** [tcpip-1, p. 67] :
 - décentralisé et redondant ;
 - où l'information circule sous forme de **paquets** (*packet switching*) ;
 - où ces paquets sont acheminés par **stockage et retransmission** (*store and forward*).
+
 :::
 
 Le support illustre ce principe par un schéma [tcpip-1, p. 68] : un processus émetteur (*sending process*) sur un hôte émetteur envoie un paquet à travers un sous-réseau de routeurs A à E ; chaque routeur choisit le suivant (« le routeur C choisit de transmettre les paquets à E et non à D ») jusqu'à l'hôte récepteur.
@@ -80,6 +82,7 @@ Le support illustre ce principe par un schéma [tcpip-1, p. 68] : un processus �
 ## RFC
 
 Les **RFC** (*Request For Comments*) débutent en avril 1969 (Crocker). Une RFC est une présentation ouverte et accessible d'un problème technique, d'une solution ou d'une norme technique. Le nom est resté : les RFC rassemblent toujours les décisions techniques prises au cours du développement d'Internet [tcpip-1, p. 69].
+
 :::
 
 Les premiers protocoles (1969) sont le transfert de fichiers *File Transfer Protocol* (ftp) et Telnet ; le courrier électronique apparaît en 1972 (Tomlinson) [tcpip-1, p. 69].
@@ -106,6 +109,7 @@ Usages d'Internet [tcpip-1, p. 74] : consultation de pages Web et recherche d'in
 ## Internet embarqué, objet connecté
 
 Connecter à Internet un système électronique embarqué, appelé **objet**, suppose qu'il **embarque Internet** : chaque objet connecté embarque une **pile TCP/UDP/IP** et possède une **adresse IP** (publique ou privée). L'Internet embarqué permet ainsi de connecter à Internet tout type d'objets (chaudière, réfrigérateur, caméra…) ; ces objets forment l'**Internet des objets** [tcpip-1, p. 76].
+
 :::
 
 Le support cite une définition de l'Internet des objets [tcpip-1, p. 77] : « des objets ayant des identités et des personnalités virtuelles, opérant dans des espaces intelligents et utilisant des interfaces intelligentes pour se connecter et communiquer au sein de contextes d'usages variés ».
@@ -132,7 +136,7 @@ L'API *sockets* est vue en langage C sous \*NIX, mais existe sous Java, Python�
 ## À retenir {#sec-retenir-internet}
 
 - ARPANET (DoD, 1969) : réseau décentralisé et redondant, à commutation de paquets et *store and forward* (@def-arpanet).
-- TCP/IP mis au point en 1973, adopté en 1980 ; MILNET séparé en 1983 ; NSFNET en 1985-86 ; Internet = NSFNET + ARPANET en 1990 ; Web proposé par le CERN en 1992 (dates du texte du support, voir `av-dates-frise-historique`).
+- TCP/IP mis au point en 1973, adopté en 1980 ; MILNET séparé en 1983 ; NSFNET en 1985-86 ; Internet = NSFNET + ARPANET en 1990 ; Web proposé par le CERN en 1992 (dates du texte du support, voir la [correction](#av-dates-frise-historique)).
 - RFC : documents ouverts qui rassemblent les décisions techniques d'Internet depuis 1969 (@def-rfc) ; premiers protocoles ftp et Telnet, courrier électronique en 1972.
 - SSL (Netscape, 1994) : échanges sécurisés par chiffrement pour le paiement électronique.
 - Objet connecté : système embarqué qui intègre une pile TCP/UDP/IP et une adresse IP (@def-internet-embarque) ; champs d'application : domotique et M2M ; éléments clés : box ADSL et smartphone.

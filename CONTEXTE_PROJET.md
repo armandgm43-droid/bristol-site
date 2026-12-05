@@ -353,6 +353,8 @@ Chaque matière a une page `index.qmd` contenant :
 - liste des sources disponibles ;
 - remarques générales (erreurs connues des supports, particularités).
 
+Depuis le 4 décembre 2026, la liste des sources et les remarques internes restent dans `index.qmd` mais sont **masquées sur le site** (`::: {.content-hidden}`, `conventions.md` § 5.4).
+
 ---
 
 ## 7. Distinction des sources : les quatre catégories
@@ -847,7 +849,7 @@ Chapitres 5 et 6 : 23 et 27 cartes (validation déléguée, 21 novembre 2026).
 7. **Conserver des identifiants stables** : fichiers, labels, flashcards.
 8. **Privilégier la maintenabilité** à la rapidité.
 9. **Signaler les incertitudes**, toujours.
-10. **Rendre visible l'origine** de chaque contenu (quatre catégories).
+10. **Rendre visible l'origine** de chaque contenu (quatre catégories). Les catégories suffisent : les détails de fabrication (citations `[id, p. N]`, scans, « solutions de Claude », absence de corrigé…) restent dans les fichiers mais ne sont pas affichés (`conventions.md` § 5.4, 4 décembre 2026).
 
 ---
 
@@ -966,6 +968,7 @@ Tous ont été générés **avant** la méthode Bristol. Ils sont à considérer
 | 2026-10-31 | Synchronisation de la progression entre appareils par **Supabase** (connexion par lien e-mail, table `bristol_paquets` protégée par RLS, fusion carte par carte, `revision/sync-config.js`) ; `localStorage` reste la copie de travail ; inactive dans la version claude.ai | Choix d'Armand (question 8) : réviser sur PC et téléphone avec la même progression ; Supabase plutôt qu'un Gist pour que la promo puisse aussi s'en servir (`architecture.md` § 6.1) |
 | 2026-10-28 | Refonte complète de l'interface (DA « Bristol 2026 », accueil généré par `scripts/catalogue.ts`, page Annales, contexte et « Pour continuer » sur les chapitres, application de révision en mode concentration) ; quatre catégories et contenus inchangés | Demande d'Armand : rendre Bristol moderne et agréable à utiliser tous les jours (`conventions.md` § 13) |
 | 2026-12-01 | Git : **Claude Code** peut lire (`status`, `diff`, `log`) et commiter avec l'accord d'Armand (message proposé avant) ; ni push ni opération destructrice sans son accord explicite. **Cowork / claude.ai** : aucune commande Git (§ 15.1) | Choix d'Armand : Claude Code tourne directement sur Windows ; la connexion de Cowork ne peut pas supprimer les fichiers `.lock` de Git |
+| 2026-12-04 | **Pas de coulisses sur le site** : citations `[id, p. N]` masquées au rendu (`assets/citations.lua`), détails de fabrication (scans, annotations effacées, « solutions de Claude », absence de corrigé, sources et remarques internes des fiches matières) gardés dans les fichiers mais cachés (`::: {.content-hidden}`) ; l'origine reste visible par les quatre catégories (`conventions.md` § 5.4) | Demande d'Armand : ces détails gênent les lecteurs |
 
 ---
 

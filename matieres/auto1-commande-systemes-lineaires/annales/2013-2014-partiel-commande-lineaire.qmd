@@ -20,14 +20,18 @@ sources:
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+::: {.content-hidden}
 Aucun corrigé officiel ni corrigé d'élève pour ce sujet : **toutes les solutions de cette page sont rédigées par Claude**, et chaque résultat numérique a été vérifié par le calcul (Python, bibliothèque `control`). À relire avec un œil critique ; signaler toute erreur.
-
-Le sujet vient de l'ancien module AU201 « Commande linéaire et approches linéarisantes », antérieur à la note de cours actuelle de P. Melchior. Le vocabulaire diffère un peu : le sujet appelle « fréquence » une **pulsation** (en rad/s) et « sensibilité de l'entrée » ce que la note de cours appelle **fonction de sensibilité relative à la consigne** $U(p)/E(p)$ (l'entrée du procédé est la commande $u$). La correction reprend les notations de la note de cours [cours-v03, p. 17] : procédé $G$, régulateur $C$, boucle ouverte $\beta(p) = C(p)\,G(p)$, consigne $E$, sortie $S$, commande $U$, écart $\varepsilon = E - S$, pulsation au gain unité $\omega_u$, marge de phase $M_\varphi$.
 
 L'image de la question B-1 s'arrête sur « Argumenter » : la fin de la phrase est coupée en bas du scan. Le sujet de 2014-2015, identique sur ce point, porte « Argumenter votre réponse. ».
 
+:::
+
+::: {.complement}
+Le sujet vient de l'ancien module AU201 « Commande linéaire et approches linéarisantes », antérieur à la note de cours actuelle de P. Melchior. Le vocabulaire diffère un peu : le sujet appelle « fréquence » une **pulsation** (en rad/s) et « sensibilité de l'entrée » ce que la note de cours appelle **fonction de sensibilité relative à la consigne** $U(p)/E(p)$ (l'entrée du procédé est la commande $u$). La correction reprend les notations de la note de cours [cours-v03, p. 17] : procédé $G$, régulateur $C$, boucle ouverte $\beta(p) = C(p)\,G(p)$, consigne $E$, sortie $S$, commande $U$, écart $\varepsilon = E - S$, pulsation au gain unité $\omega_u$, marge de phase $M_\varphi$.
+
 **Le même procédé revient au partiel de 2014-2015** [sujet-1415-cl] ([corrigé](2014-2015-partiel-commande-lineaire.qmd)) : énoncé général, partie A et question B-1 identiques ; la question B-2 y demande un simple correcteur à avance de phase (marge de 54°) ; la question B-3 ci-dessous y devient la question B-4, et la question B-4 ci-dessous y devient la question B-3 (gain statique et erreur de position).
+
 :::
 
 ## Énoncé commun {#sec-ann1314cl-enonce}
@@ -36,6 +40,7 @@ L'image de la question B-1 s'arrête sur « Argumenter » : la fin de la phrase 
 
 :::: {.complement}
 **Lecture du modèle.** Avec le signe $-mgr\sin q$, le couple de pesanteur **éloigne** la masselotte de $q = 0$ : la position de référence est la verticale **haute** (équilibre instable, comme un pendule inversé). Autour de $q = 0$, $\sin q \approx q$ et le modèle linéarisé tangent $(J+I)\ddot q + f\dot q - mgr\, q = \Gamma$ a un pôle positif. La partie A évite cette linéarisation approchée en compensant exactement le terme non linéaire.
+
 ::::
 
 ## Partie A : linéarisation du procédé {#sec-ann1314cl-a}
@@ -62,6 +67,7 @@ $\omega_0$ est l'inverse de la constante de temps mécanique ($\mathrm{rad/s}$) 
 **Variante.** Si l'on veut imposer des valeurs de $\omega_0$ et $\omega_0'$ indépendantes des paramètres physiques, le précorrecteur s'écrit plus généralement
 $$\Gamma = (J+I)\,\omega_0\omega_0'\,\Gamma' + \big(f - (J+I)\,\omega_0\big)\,\dot q - mgr\sin q,$$
 qui redonne bien $\ddot q + \omega_0\dot q = \omega_0\omega_0'\Gamma'$ ; il faut alors mesurer aussi la vitesse $\dot q$. Le sujet demandant d'« exprimer analytiquement » $\omega_0$ et $\omega_0'$, la forme minimale ci-dessus est la réponse attendue la plus probable.
+
 :::
 ::::
 
@@ -72,6 +78,7 @@ qui redonne bien $\ddot q + \omega_0\dot q = \omega_0\omega_0'\Gamma'$ ; il faut
 :::: {.complement}
 **Boucle élémentaire.** $K_1 = K_2 = 1$ : pas de préfiltre ni de gain dans la chaîne de retour, la boucle est à retour unitaire, de boucle ouverte $\beta(p) = C(p)\,G'(p)$ avec
 $$G'(p) = \frac{100}{p\,(1 + p/10)}.$$
+
 ::::
 
 ![](sujets/2013-2014-partiel-commande-lineaire-ex2-q1.png){fig-alt="B-1 : sans correction de phase, avec un régulateur proportionnel, déterminer la marge de phase à la pulsation omega_u = 10 omega0 ; la valeur est-elle convenable ? Argumenter (fin de phrase coupée sur le scan)."}
@@ -84,6 +91,7 @@ $$\boxed{M_\varphi = 180° + \arg\beta(j\omega_u) = \arctan\frac{\omega_0}{\omeg
 Le gain $C_0$ qui place effectivement la pulsation au gain unité en $\omega_u$ vaut $C_0 = 1/|G'(j\omega_u)| = \sqrt{101} \approx 10{,}05$ ($|G'(j\omega_u)| = 1/\sqrt{101}$, soit $-20{,}0$ dB).
 
 **Ce n'est pas convenable.** La boucle est stable (la phase de $\beta$ n'atteint $-180°$ qu'à l'infini) mais à la limite : le lieu de $\beta$ frôle le point critique. En boucle fermée, $H(p) = \dfrac{1005}{0{,}1\,p^2 + p + 1005}$ : $\omega_n \approx 100$ rad/s et $\xi \approx 0{,}05$, d'où un premier dépassement $D_1 = e^{-\pi\xi/\sqrt{1-\xi^2}} \approx 85\,\%$ et une réponse très oscillante. On vise couramment $M_\varphi \approx 45°$ à $60°$ (relation dépassement / marge de phase du cours [cours-v03, p. 28]) : il faut une **action à avance de phase** autour de $\omega_u$, ce qu'un proportionnel ne peut pas apporter (il ne règle que $\omega_u$, donc la rapidité [cours-v03, p. 29]).
+
 :::
 ::::
 
@@ -117,6 +125,7 @@ $$\boxed{C(p) \approx 470{,}5\;\frac{\left(1 + \dfrac{p}{0{,}936}\right)\left(1 
 ![Diagramme de Bode de la boucle ouverte avec le régulateur proportionnel de la question 1 (pointillés) et le régulateur à avance-retard de la question 2 (trait plein). Figure calculée.](../figures/ann-2013-cl-bode.svg){#fig-ann1314cl-bode}
 
 Sur la phase, on voit le creux du retard de phase vers $0{,}1$ rad/s (jusqu'à $-170°$) : il est sans danger, car le gain y est très grand (plus de 100 dB) et la phase ne coupe jamais $-180°$.
+
 :::
 ::::
 
@@ -132,6 +141,7 @@ $$\boxed{\left.\frac{U}{E}\right|_{HF} \approx 470{,}5 \times \frac{4{,}562}{100
 (valeur confirmée numériquement : $|U/E| = 21{,}46$ dès $10^3$ rad/s). C'est aussi le **pic de commande** à $t = 0^+$ pour un échelon de consigne d'amplitude $e_0$ : $u(0^+) = e_0 \lim_{p\to\infty} C(p) \approx 21{,}5\,e_0$ [cours-v03, p. 31]. Le bruit haute fréquence présent sur la consigne (et, au signe près, sur la mesure) est transmis à la commande avec ce gain, sans atténuation, ce qui sollicite l'actionneur et peut le saturer.
 
 **Amélioration.** Rendre le régulateur strictement propre en lui ajoutant un **filtrage** (un ou plusieurs pôles) au-delà de $\omega_2'$, par exemple $\dfrac{1}{1 + p/\omega_f}$ avec $\omega_f \gg \omega_2'$ : $|U/E|$ décroît alors de 20 dB par décade au-delà de $\omega_f$ et $u(0^+) = 0$. Prix à payer : un retard de phase $\arctan(\omega_u/\omega_f)$ en $\omega_u$, qu'il faut compenser en augmentant un peu l'avance (rapport $a$). On peut aussi limiter l'avance de phase elle-même (marge un peu plus faible) ou réduire $\omega_u$ : le gain haute fréquence de $C$ en diminue d'autant.
+
 :::
 ::::
 
@@ -149,5 +159,6 @@ $$\varepsilon_p = \lim_{p\to 0} p\,\frac{e_0/p}{1 + \beta_0/p} = \lim_{p\to 0}\f
 $$\varepsilon_v = \lim_{p\to 0} p\,\frac{v_0/p^2}{1 + \beta_0/p} = \frac{v_0}{\beta_0} = \boxed{\frac{v_0}{C_0\,\omega_0'} \approx 2{,}1\cdot 10^{-5}\,v_0}$$
 
 L'erreur de position est nulle grâce à l'intégration du procédé (système de classe 1). L'erreur de traînage est finie et très faible : c'est le rôle du retard de phase, qui multiplie le gain basse fréquence par $\omega_1/\omega_2 = 100$ par rapport au gain autour de $\omega_u$. Sans lui (avance de phase seule, même $\omega_u$ et même marge), on aurait $C_0 \approx 4{,}7$ et une erreur de traînage cent fois plus grande. Ces résultats supposent une consigne appliquée directement à la boucle à retour unitaire et la boucle stable (vérifié à la question 2).
+
 :::
 ::::

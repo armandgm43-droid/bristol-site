@@ -12,10 +12,14 @@ sources:
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+::: {.content-hidden}
 **Origine des solutions.** `2024-2025-corrige-examen.pdf` [corr-2425] est le sujet de l'épreuve (PDF net) dans lequel le **corrigé manuscrit officiel** est écrit dans les cadres de réponse et sur la figure 2. Les images de l'énoncé sont rendues **sans** ces annotations. Le corrigé officiel est transcrit fidèlement (texte normal, précédé de « Corrigé officiel ») ; les explications, les étapes manquantes et les applications numériques ajoutées sont de Claude (blocs *Complément*), vérifiées par le calcul (numpy, sympy). À relire avec un œil critique ; signaler toute erreur.
 
+:::
+
+::: {.complement}
 **Correspondances.** L'exercice 1 reprend le modèle exponentiel linéarisé par le logarithme vu au [chapitre 2](../cours/02-conditions-optimalite-moindres-carres.qmd) et la démarche $f_0 = E^TE$ → équations normales → convexité des annales [2021-2022](2021-2022-partiel.qmd) et [2022-2023](2022-2023-partiel.qmd). L'exercice 2 (maximisation d'une fonction concave, puis contraintes linéaires et KKT avec les deux contraintes actives) a la même structure que l'exercice 2 du [test 2023-2024](2023-2024-test.qmd). Méthode KKT : [chapitre 4](../cours/04-optimisation-sous-contraintes.qmd).
+
 :::
 
 ## Exercice 1 : moindres carrés (8 points) {#sec-ann2425-ex1}
@@ -29,6 +33,7 @@ $$\ln\big(y_{max} - y(t)\big) = \ln\big(y_{max} - y_{max} + y_{max}\,e^{rt}\big)
 
 ::: {.complement}
 Il faut $y(t) < y_{max}$ pour que le logarithme existe ; c'est le cas pour le modèle (car $e^{rt} > 0$), pas forcément pour les mesures (voir la question 3). Le modèle sature vers $y_{max}$ seulement si $r < 0$ : on attend donc une valeur **négative** de $r$. En divisant par $y_{max}$, $\ln\frac{y_{max} - y(t)}{y_{max}} = rt$ : droite passant par l'origine, de pente $r$ ; c'est cette forme qu'utilise la question 2.
+
 :::
 
 ![](sujets/2024-2025-examen-ex1-q2.png){fig-alt="Q2 : le paramètre r est solution du problème des moindres carrés min sur r de f0(r) = somme sur t de (ln((y(t) − y_max)/y_max) − r t)², t = 1, 20, 40, ..., 120 ; exprimer f0(r) sous la forme quadratique f0(r) = EᵀE ; donner E en fonction de r et des vecteurs/matrices de données."}
@@ -39,6 +44,7 @@ Il faut $y(t) < y_{max}$ pour que le logarithme existe ; c'est le cas pour le mo
 **Problème** : pour $0 < y(t) < y_{max}$, $\frac{y(t) - y_{max}}{y_{max}} < 0$ et le logarithme n'est pas défini. La question 1 fait apparaître $\ln(y_{max} - y(t))$, d'où $\ln\frac{y_{max} - y(t)}{y_{max}} = rt$.
 
 **Proposition** : $f_0(r) = \sum_t \left( \ln\frac{y_{max} - y(t)}{y_{max}} - rt \right)^2$. Ci-dessous, $Y$ est écrit avec cette forme.
+
 :::
 
 Corrigé officiel [corr-2425, p. 2] : « Soit $E^T = \left[ \ln\left(\frac{y(1) - y_{max}}{y_{max}}\right) - r, \dots, \ln\left(\frac{y(120) - y_{max}}{y_{max}}\right) - 120r \right]$. Alors $f_0(r) = E^TE$. On peut écrire
@@ -49,6 +55,7 @@ On obtient : $f_0(r) = (Y - \Phi r)^T(Y - \Phi r) = Y^TY - Y^T\Phi r - r^T\Phi^T
 Ici le paramètre est un **scalaire** : $\Phi \in \mathbb{R}^{7\times 1}$ est un vecteur colonne, $Y \in \mathbb{R}^{7}$, et $r^T = r$. Les deux termes croisés sont égaux (scalaires transposés l'un de l'autre), d'où la forme compacte
 $$f_0(r) = Y^TY - 2r\,\Phi^TY + r^2\,\Phi^T\Phi.$$
 Une catégorie d'arbres = un problème de moindres carrés (son $Y$ et son $y_{max}$) ; $\Phi$ est le même pour les trois.
+
 :::
 
 ![](sujets/2024-2025-examen-ex1-q3.png){fig-alt="Q3 : en utilisant la condition d'optimalité d'ordre 1, donner l'expression de l'optimum du critère f0(r), sans passer au calcul numérique des valeurs r."}
@@ -68,6 +75,7 @@ $$r^* = \frac{\Phi^TY}{\Phi^T\Phi} = \frac{\sum_t t\,\ln\frac{y_{max} - y(t)}{y_
 | Dominés | 36,00 cm | non calculable avec les 7 points (voir ci-dessous) ; $\approx -0{,}0499\ \text{an}^{-1}$ sans le point $t = 100$ |
 
 Les trois valeurs sont négatives, comme attendu pour une saturation.
+
 :::
 
 ::: {.a-verifier #av-ann2425-domines-t100}
@@ -76,6 +84,7 @@ Les trois valeurs sont négatives, comme attendu pour une saturation.
 **Problème** : $y(100) > y_{max}$, donc $\ln\frac{y_{max} - y(100)}{y_{max}}$ n'existe pas : le critère n'est pas calculable pour cette catégorie avec toutes les mesures. De plus, $y(120) = 35{,}93$ cm est très proche de $y_{max}$ ($\ln$ de $0{,}0019 \approx -6{,}3$), ce qui donne à ce point un poids énorme. L'énoncé demande une expression sans application numérique, donc cela ne change pas les réponses attendues.
 
 **Proposition** : garder la réponse littérale ; pour une application numérique, écarter le point $t = 100$ (valeur donnée plus haut) ou prendre un $y_{max}$ un peu supérieur au maximum mesuré.
+
 :::
 
 ![](sujets/2024-2025-examen-ex1-q4.png){fig-alt="Q4 : montrer que f0(r) est strictement convexe."}
@@ -84,6 +93,7 @@ Corrigé officiel [corr-2425, p. 3] : « On calcule $\nabla^2 f_0(r) = 2\Phi^T\P
 
 ::: {.complement}
 La dérivée seconde vaut $2 \times 36\,401 = 72\,802 > 0$ pour tout $r$ : $f_0$ est une parabole tournée vers le haut, strictement convexe ; le point critique $r^*$ de la question 3 est donc **le minimum global unique**. Argument général : $\Phi^T\Phi > 0$ dès que $\Phi \neq 0$ (colonne non nulle).
+
 :::
 
 ## Exercice 2 : optimisation non linéaire (4 + 8 points) {#sec-ann2425-ex2}
@@ -96,6 +106,7 @@ Corrigé officiel [corr-2425, p. 5] : « On calcule le gradient : $\nabla f_0 = 
 
 ::: {.complement}
 La hessienne est constante, de valeurs propres $-6 < 0$ et $-14 < 0$ : **définie négative partout**. Conclusion demandée (absente du corrigé) : $f_0$ est quadratique strictement concave, donc $f_0 \to -\infty$ à l'infini ; un **maximum** existe, il est **unique** (stricte concavité), et c'est le point critique. Il n'y a pas de minimum.
+
 :::
 
 ![](sujets/2024-2025-examen-ex2-q6.png){fig-alt="Q6 : trouver le maximum de f0."}
@@ -104,6 +115,7 @@ Corrigé officiel [corr-2425, p. 5] : « Point critique : $\nabla f_0(x^*, y^*) 
 
 ::: {.complement}
 Contrôle : $f_0(-3, 1) = -27 + 54 - 7 + 14 - 31 = 3$. Forme canonique : $f_0(x, y) = -3(x + 3)^2 - 7(y - 1)^2 + 3$, qui donne directement le maximum ; c'est le centre des ellipses de la figure 2 (courbe de niveau 2 la plus intérieure).
+
 :::
 
 ![](sujets/2024-2025-examen-ex2-contraintes.png){fig-alt="Optimisation avec contrainte – 8 points : on considère à présent le problème (1) sous les contraintes (2) : y ≥ −1 − x et y ≥ x + 5."}
@@ -114,6 +126,7 @@ Corrigé officiel [corr-2425, p. 4] : sur la figure 2, les deux droites $y = -1 
 
 ::: {.complement}
 Chaque contrainte $y \geq \dots$ garde le demi-plan **au-dessus** de sa droite ; l'intersection est le cône au-dessus du point de croisement, obtenu par $-1 - x = x + 5 \iff x = -3$, $y = 2$. Le maximum libre $(-3, 1)$ est **sous** ce point : il n'est pas admissible ($1 \geq 2$ est faux), les contraintes changent la solution.
+
 :::
 
 ![](sujets/2024-2025-examen-ex2-q8.png){fig-alt="Q8 : indiquer sur la figure 2 l'emplacement de l'optimum contraint ainsi que la valeur approximative du critère à cet optimum."}
@@ -122,6 +135,7 @@ Corrigé officiel [corr-2425, p. 4] : point marqué au sommet du « V », « Opt
 
 ::: {.complement}
 Lecture graphique : la région admissible ne contient que des points où $y \geq 2$ ; la courbe de niveau la plus haute qui la touche passe par le sommet $(-3, 2)$, entre les niveaux $-2$ et $-6$. Valeur exacte : $f_0(-3, 2) = -27 + 54 - 28 + 28 - 31 = -4$.
+
 :::
 
 ![](sujets/2024-2025-examen-ex2-q9.png){fig-alt="Q9 : quelle(s) contrainte(s) est (sont) active(s) à l'optimum ?"}
@@ -140,6 +154,7 @@ Points de méthode :
 - **format standard** : maximiser $f_0$ revient à minimiser $-f_0$, et chaque contrainte s'écrit $f_i \leq 0$ ($y \geq -1 - x \iff -1 - x - y \leq 0$) ;
 - les conditions KKT générales sont : stationnarité $\nabla_{(x,y)}\mathcal{L} = 0$ ; admissibilité $f_i \leq 0$ ; $\mu_i \geq 0$ ; complémentarité $\mu_i f_i = 0$. Le corrigé écrit directement le cas des **deux contraintes actives** (question 9) : $f_1 = f_2 = 0$, et alors on vérifie $\mu_i \geq 0$ (ici même $> 0$) ;
 - le gradient est pris par rapport à **$(x, y)$** (le corrigé écrit $\nabla_x$).
+
 :::
 
 ![](sujets/2024-2025-examen-ex2-q11.png){fig-alt="Q11 : en déduire la solution du problème contraint."}
@@ -152,4 +167,5 @@ Corrigé officiel [corr-2425, p. 6] : « $\nabla_x \mathcal{L} = \begin{bmatrix}
 Pourquoi c'est bien l'optimum global : le problème standard ($\min -f_0$, contraintes affines) est **convexe** ($-f_0$ strictement convexe, domaine admissible convexe) ; les conditions KKT y sont **suffisantes**. Un point KKT avec $\mu_i \geq 0$ est donc le minimum global de $-f_0$, unique par stricte convexité.
 
 Réflexe d'examen : si l'on trouve un $\mu_i < 0$ en supposant une contrainte active, l'hypothèse est fausse ; il faut alors essayer une autre combinaison de contraintes actives (exemple dans l'[examen 2025-2026](2025-2026-examen.qmd#sec-ann2526-ex3)).
+
 :::

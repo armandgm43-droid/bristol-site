@@ -46,12 +46,16 @@ Ce chapitre est le chapitre 2 de la partie *Oscillateurs et références de tens
 
 Le TD associé est le TD 5 « Référence de tension stable en température » [support, p. 2]. Bristol y ajoute deux sujets du recueil distribué comme TD 4 en 2026 : la partie Deval du sujet du 24 octobre 2025 sur le bandgap de Brokaw et le sujet du 2 avril 2026 « Générateur de courant suppresseur de variations » [td04-2026, p. 5-10]. Ces TD sont corrigés question par question dans des pages à part (@sec-exercices-td-ch05).
 
-::: {.notes-externes}
+::: {.content-hidden}
 Le support ne contient aucun cours rédigé. Le cours ci-dessous vient des notes manuscrites d'un étudiant en 2023 [notes-2023-c10] (elles ne sont pas celles d'Armand), qui couvrent la référence bipolaire et la référence MOS. Le corrigé externe [corr-2023-ref-cmos] porte sur une **autre version** du TD 5 (référence à double tension de seuil) : il est repris dans le cours (@sec-reference-dual-vth), pas comme corrigé du TD 5.
+
 :::
+
+Une autre version du TD 5 (référence à double tension de seuil) est traitée dans le cours (@sec-reference-dual-vth).
 
 ::: {.complement}
 **Le problème.** Un circuit intégré a besoin de tensions et de courants de polarisation qui ne dépendent ni de la température, ni de la tension d'alimentation, ni des dispersions de fabrication. L'idée commune à tout le chapitre : **additionner une grandeur qui décroît avec la température (TC−) et une grandeur qui croît (TC+)**, dans la bonne proportion, pour obtenir un coefficient de température nul (TC0) [notes-2023-c10, p. 1]. Le bandgap de Widlar a déjà été étudié comme exemple de contre-réaction au [chapitre 3](03-applications-contre-reaction.qmd#sec-bandgap-widlar).
+
 :::
 
 ## Référence de tension bipolaire {#sec-reference-bipolaire}
@@ -72,10 +76,12 @@ V_{BG} = V_{BG_0} + (\gamma - \alpha)\, U_T \simeq 1{,}26\ \mathrm{V} \text{ à 
 $$
 
 Comme $V_{BE} \approx 0{,}6$ V est inférieure à $V_{BG}$, la dérivée est **négative** : $V_{BE}$ est une grandeur **TC−**.
+
 ::::
 
 ::: {.complement}
 $\gamma$ et $\alpha$ sont des exposants du modèle du courant de saturation $I_S \propto T^{\gamma}\exp\left(-\frac{qV_{BG_0}}{kT}\right)$ et du courant de collecteur ($I_C \propto T^{\alpha}$) ; les notes ne les définissent pas. $V_{BG_0} \approx 1{,}2$ V est la bande interdite extrapolée à 0 K. Les sujets de 2025 donnent la même relation en annexe, avec $V_{BG} = 1{,}26$ V et $U_T = 26$ mV à 300 K [td04-2026, p. 6].
+
 :::
 
 ### Une tension PTAT : le miroir de Widlar {#sec-ptat}
@@ -96,6 +102,7 @@ $$
 $$
 
 $\Delta V_{BE}$ est **TC+**, et même **PTAT** (*Proportional To Absolute Temperature*). On note aussi que $g_m = \frac{I}{U_T} \approx 40\, I$ (avec $U_T \approx 25$ mV) [notes-2023-c10, p. 2].
+
 :::
 
 ### Bandgap de Widlar {#sec-bandgap-widlar-deval}
@@ -114,16 +121,19 @@ $$
 $$ {#eq-derivee-vref-bandgap}
 
 La référence est stable en température (TC0) lorsque $V_{ref} = V_{BG}$, soit environ 1,25 V à 300 K.
+
 :::
 
 ![Allure de la tension de sortie d'une référence bandgap en fonction de la température. D'après les notes externes [notes-2023-c10, p. 3], redessinée ; courbe calculée avec un modèle usuel de $V_{BE}(T)$, valeurs choisies pour la figure.](../figures/05-vref-temperature.svg){#fig-vref-temperature}
 
 ::: {.notes-externes}
 Le coefficient n'est nul qu'à une température : $V_{ref}(T)$ présente un sommet plat à 300 K (TC0), avec un TC+ dominant en dessous et un TC− dominant au-dessus (@fig-vref-temperature) [notes-2023-c10, p. 3].
+
 :::
 
 ::: {.complement}
 **1,25 ou 1,26 V ?** Les notes écrivent 1,26 V (p. 1) puis 1,25 V (p. 2), et prennent $U_T$ égal à 26 mV (p. 1) puis 25 mV (p. 2). Ce sont des arrondis : $U_T = 25{,}9$ mV à 300 K, et la valeur exacte de $V_{BG}$ dépend du modèle ($V_{BG_0} \approx 1{,}2$ V plus quelques $U_T$). Les sujets d'examen utilisent 1,26 V et 26 mV [td04-2026, p. 6-7]. La courbure de la @fig-vref-temperature vient du terme en $T\ln T$ de $V_{BE}$, que la compensation linéaire ne supprime pas.
+
 :::
 
 ### Bandgap à miroir PNP et sortie fractionnaire {#sec-bandgap-fractionnaire-notes}
@@ -144,6 +154,7 @@ V_{ref} = \frac{R_2R_1}{R(R_1 + R_2)}\,\Delta V_{BE} + \frac{R_1}{R_1 + R_2}\,V_
 $$ {#eq-derivee-vref-fractionnaire}
 
 La référence est TC0 pour $V_{ref} = \frac{R_1}{R_1 + R_2}\,V_{BG}$ : une **fraction** de la tension de bande interdite.
+
 :::
 
 ::: {.a-verifier .tranche #av-vref-bandgap-pnp-facteur}
@@ -157,11 +168,13 @@ V_{ref} = \frac{R_1R_2}{4R(R_1 + R_2)}\,\Delta V_{BE} + \frac{R_1}{R_1 + R_2}\,V
 $$
 La conclusion @eq-derivee-vref-fractionnaire est inchangée (elle vaut pour tout coefficient du terme PTAT) : seul le dimensionnement de $R$ en dépend.
 
-**Décision** : proposition retenue (Armand a délégué la décision ; calcul vérifié par Claude), 2026-10-14.
+**Décision** : proposition retenue[ (Armand a délégué la décision ; calcul vérifié par Claude), 2026-10-14]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 **Intérêt.** Le bandgap classique impose $V_{ref} \approx 1{,}25$ V, donc une alimentation nettement supérieure. Le pont $R_1$, $R_2$ donne une tension de référence stable **inférieure** à $V_{BG}$, utilisable sous faible alimentation. Le plan du support place un « bandgap fractionnaire » au cours 13, sans notes : il s'agit probablement de ce principe (à confirmer, @sec-bandgap-fractionnaire).
+
 :::
 
 ## Référence de tension MOS {#sec-reference-mos}
@@ -170,19 +183,22 @@ La conclusion @eq-derivee-vref-fractionnaire est inchangée (elle vaut pour tout
 
 ::: {.notes-externes}
 La photographie du tableau [notes-2023-c10, p. 4] montre les coupes d'un NMOS (caissons N+ dans le substrat P, diode N+/substrat) et d'un PMOS dans un caisson N ; dans le PMOS, la diffusion P+, le caisson N et le substrat P forment un **PNP vertical parasite** (émetteur P+, base caisson N, collecteur substrat). Un diagramme de bandes d'une jonction PN l'accompagne.
+
 :::
 
-![Référence bandgap en technologie CMOS : miroir PMOS commandé par un amplificateur opérationnel, PNP parasites $Q_1$ ($\times N$) et $Q_2$, bases et collecteurs à la masse. D'après les notes externes [notes-2023-c10, p. 4], redessinée ; polarités des entrées de l'amplificateur choisies par Bristol.](../figures/05-bandgap-aop.svg){#fig-bandgap-aop}
+![Référence bandgap en technologie CMOS : miroir PMOS commandé par un amplificateur opérationnel, PNP parasites $Q_1$ ($\times N$) et $Q_2$, bases et collecteurs à la masse. D'après les notes externes [notes-2023-c10, p. 4], redessinée ; polarités des entrées de l'amplificateur choisies pour la figure.](../figures/05-bandgap-aop.svg){#fig-bandgap-aop}
 
 ::: {.notes-externes}
 Dans le schéma de la @fig-bandgap-aop, l'amplificateur égalise les potentiels des deux branches : le nœud au-dessus de $R$ est au potentiel $V_{BE2}$, la tension aux bornes de $R$ vaut $\Delta V_{BE} = U_T\ln N$, et la sortie vaut [notes-2023-c10, p. 4]
 $$
 V_{out} = V_{BE2} + \frac{R_1}{R}\,\Delta V_{BE} .
 $$
+
 :::
 
 ::: {.complement}
 Le PNP parasite a son collecteur imposé au substrat, donc à la masse : c'est pourquoi les collecteurs de $Q_1$ et $Q_2$ sont à la masse dans la @fig-bandgap-aop. Les deux branches portent le même courant $I = \frac{U_T\ln N}{R}$ (miroir PMOS) ; $V_{out}$ a la forme de @eq-derivee-vref-bandgap : TC0 pour $V_{out} = V_{BG}$, en choisissant $\frac{R_1}{R}\ln N$. Polarités : si la sortie de l'amplificateur monte, les PMOS conduisent moins et le nœud de $R$ (terme linéaire en $I$) baisse plus que le nœud de $Q_2$ (terme logarithmique) ; pour une contre-réaction, ce nœud attaque l'entrée $+$.
+
 :::
 
 ### Référence « full CMOS » à double tension de seuil {#sec-reference-dual-vth}
@@ -195,6 +211,7 @@ V_{th}(T) = V_{th_0} + \alpha\,(T - T_0), \qquad T_0 = 300\ \mathrm{K},
 $$ {#eq-vth-temperature}
 
 avec $\alpha < 0$, lié au gap du matériau et à la tension de bandes plates $V_{FB}$, d'ordre de grandeur 1 à 10 mV.
+
 ::::
 
 ::: {.a-verifier .tranche #av-unite-alpha-vth}
@@ -204,7 +221,8 @@ avec $\alpha < 0$, lié au gap du matériau et à la tension de bandes plates $V
 
 **Proposition** : $\alpha$ de l'ordre de −1 à −10 mV/K (des valeurs de −1 à −3 mV/K sont courantes).
 
-**Décision** : proposition retenue (Armand a délégué la décision ; calcul vérifié par Claude), 2026-10-14.
+**Décision** : proposition retenue[ (Armand a délégué la décision ; calcul vérifié par Claude), 2026-10-14]{.content-hidden}.
+
 :::
 
 ![Référence de tension MOS à double tension de seuil : miroir PMOS, $M_1$ monté en diode, $M_2$ (seuil plus faible) dégénéré par $R_\Delta$. D'après les notes externes [notes-2023-c10, p. 5] et le corrigé externe [corr-2023-ref-cmos, p. 1-2], redessinée.](../figures/05-reference-dual-vth.svg){#fig-reference-dual-vth}
@@ -228,14 +246,17 @@ Le corrigé externe d'une version du TD 5 [corr-2023-ref-cmos, p. 1-2] fait le c
    $$ {#eq-dimensionnement-dual-vth}
 
 Le corrigé donne ensuite $\frac{R_\Delta}{R} \simeq \frac{3}{2}$ et une valeur numérique de $V_{ref}$ (417 ou 917 mV, premier chiffre ambigu), à partir de données absentes de nos sources : elles ne sont pas reprises.
+
 :::
 
 ::: {.notes-externes}
 **Variante avec amplificateur** [notes-2023-c10, p. 6] (non redessinée) : miroir PMOS dont les grilles sont commandées par un amplificateur opérationnel qui compare les deux branches ; $M_2$ dans la branche gauche ; dans la branche droite, une résistance (tension $\Delta V_{th}$) puis $M_1$ ; la grille de $M_2$ est reliée au bas de la résistance (drain de $M_1$), la grille de $M_1$ au haut de la résistance.
+
 :::
 
 ::: {.complement}
 **Même logique que le bandgap.** $V_{th1}$ joue le rôle de $V_{BE}$ (TC−) et $\Delta V_{th}$ celui de $\Delta V_{BE}$ (TC+) ; le rapport $R/R_\Delta$ dose la compensation (@eq-dimensionnement-dual-vth), comme $R/R_E$ dans le bandgap de Widlar. Si $\alpha_1 = \alpha_2$, $\Delta V_{th}$ ne dépend plus de la température : c'est le principe du TD 5 ([TD 5](../td/td05-reference-tension-cmos.qmd#sec-td-reference-cmos)).
+
 :::
 
 ## Bandgap fractionnaire {#sec-bandgap-fractionnaire}
@@ -256,7 +277,7 @@ Les TD rattachés à ce chapitre sont corrigés question par question dans leurs
 - **TC−** : $\frac{\mathrm{d}V_{BE}}{\mathrm{d}T} = \frac{V_{BE} - V_{BG}}{T} \approx -2$ mV/°C, $V_{BG} \approx 1{,}26$ V (@eq-derivee-vbe) *(notes externes)*.
 - **TC+ (PTAT)** : deux bipolaires de surfaces dans le rapport $N$ au même courant, $\Delta V_{BE} = U_T\ln N$, $\frac{\mathrm{d}\Delta V_{BE}}{\mathrm{d}T} = \frac{k}{q}\ln N$ (@eq-delta-vbe-ptat) *(notes externes)*.
 - **Bandgap** : $V_{ref} = V_{BE} + K\,U_T\ln N$, $\frac{\mathrm{d}V_{ref}}{\mathrm{d}T} = \frac{V_{ref} - V_{BG}}{T}$ : TC0 pour $V_{ref} = V_{BG}$ (@eq-derivee-vref-bandgap) ; courbe en cloche, TC0 en un seul point *(notes externes)*. Brokaw : $I_1 = I_2$ par l'amplificateur, $V_{ptat} = 2\frac{R}{R_\Delta}U_T\ln N$, $V_{Ref} = V_{BE1} + V_{ptat}$ *(complément)*.
-- **Sortie fractionnaire** : un pont $R_1$, $R_2$ donne TC0 pour $V_{ref} = \frac{R_1}{R_1 + R_2}V_{BG}$ (@eq-derivee-vref-fractionnaire) *(notes externes ; facteur 1/4 : bloc `av-vref-bandgap-pnp-facteur`)*.
+- **Sortie fractionnaire** : un pont $R_1$, $R_2$ donne TC0 pour $V_{ref} = \frac{R_1}{R_1 + R_2}V_{BG}$ (@eq-derivee-vref-fractionnaire) *(notes externes ; facteur 1/4 : voir la [correction](#av-vref-bandgap-pnp-facteur))*.
 - **CMOS** : PNP verticaux parasites (collecteur au substrat) ; bandgap à amplificateur, $V_{out} = V_{BE2} + \frac{R_1}{R}U_T\ln N$ *(notes externes)*.
 - **Full CMOS** : $V_{th}(T) = V_{th_0} + \alpha(T - T_0)$, $\alpha < 0$ (@eq-vth-temperature) ; dual-$V_{th}$ : $V_{ref} = \frac{R}{R_\Delta}\Delta V_{th} + V_{th1}$ (@eq-vref-dual-vth), TC0 pour $\frac{R}{R_\Delta} = -\frac{\alpha_1}{\alpha_1 - \alpha_2}$ (@eq-dimensionnement-dual-vth) *(notes et corrigé externes)*. TD 5 (SOI) : $V_{Ref} = V_{th0} - V_{th1}$, TC0 et indépendante de $V_{DD}$ *(complément)*.
 - **Courant sous le seuil** : $I_{out} = I_{bias}e^{-R_\Delta I_{bias}/(\eta U_t)}$ ([recueil de sujets de Y. Deval, exercice 4](../td/td04-2026-recueil-sujets-deval.qmd#eq-iout-suppresseur)), maximal et insensible aux variations pour $V_\Delta = \eta U_t$ ; rebouclé par un miroir de rapport $e$, il s'auto-polarise indépendamment de l'alimentation *(complément)*.

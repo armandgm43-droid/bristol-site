@@ -42,6 +42,7 @@ Un convertisseur statique ne fonctionne qu'avec sa commande. Ce chapitre décrit
 
 ::: {.complement}
 Le *push-pull* est formé de deux suiveurs d'émetteur complémentaires (NPN côté $V_{CC}$, PNP côté masse) : il fournit et absorbe les forts courants de grille impulsionnels ($\pm V_{CC}/R_G$) que la logique de commande ne peut pas délivrer. Séparer les chemins ON et OFF permet de régler indépendamment les vitesses de fermeture et d'ouverture ([chapitre 3, exercice du TD](03-composants-semiconducteur-puissance.qmd#exr-commande-transistor), question 5). Le fonctionnement détaillé (et l'interdiction d'inverser NPN et PNP) est corrigé dans le [partiel 2016-2017, exercice 3](../annales/2016-2017-partiel.qmd#sec-ann1617-ex3).
+
 :::
 
 ### Drivers à décalage de niveau (*high side*) {#sec-driver-high-side}
@@ -59,6 +60,7 @@ Quand la source du MOSFET n'est pas à la masse (transistor du haut d'un bras), 
 
 ::: {.complement}
 Pourquoi des butées de rapport cyclique : $C_B$ ne se recharge que lorsque le point milieu est à la masse, c'est-à-dire quand le transistor du bas conduit ; si le transistor du haut restait fermé en permanence ($\alpha = 1$), $C_B$ se déchargerait et la commande *high side* cesserait de fonctionner. La pompe de charge lève cette limite.
+
 :::
 
 ## Modulation de largeur d'impulsion {#sec-mli}
@@ -74,6 +76,7 @@ Pourquoi des butées de rapport cyclique : $C_B$ ne se recharge que lorsque le p
 
 ::: {.complement}
 Avec une dent de scie d'amplitude $V_P$ (de 0 à $V_P$), $\delta = U_c/V_P$ : le modulateur est un gain $1/V_P$, qui apparaît dans le schéma-bloc de la boucle (@sec-boucle-fermee).
+
 :::
 
 **Variantes de la MLI** [cours, p. 83] :
@@ -121,11 +124,13 @@ $$ {#eq-gain-boucle-buck}
 
 **Proposition** : $\frac{1/LC}{s^2 + s/(RC) + 1/(LC)}$.
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ::: {.complement}
 Le filtre LC chargé par $R$ est un second ordre de pulsation propre $\omega_0 = 1/\sqrt{LC}$ : sa phase tend vers −180° au-delà de $\omega_0$, d'où la nécessité d'un correcteur qui remonte la phase (deux zéros) pour stabiliser la boucle en mode tension (« filtre LC à 2 pôles, compensateur plus complexe », p. 87). Le support note aussi $F_1(s) = 0$, $F_2(s) = K(s)/V_P$, $Q_1(s) = 0$ (fonctions de transfert intermédiaires du modèle).
+
 :::
 
 ## Circuits de compensation {#sec-correcteurs}
@@ -140,10 +145,11 @@ Autour de l'amplificateur d'erreur [cours, p. 89] : la référence continue et l
 
 Avec $R_2$ infinie, le correcteur 3 devient un **intégrateur** : correction proportionnelle intégrale (PI) selon le support, $K(s) = \frac{1}{R_1C_2s}$ [cours, p. 89].
 
-![Diagrammes de Bode asymptotiques et réels des trois correcteurs du support, pour des valeurs illustratives. D'après le support [cours, p. 89], recalculés (valeurs des composants choisies par Claude).](../figures/04-correcteurs-bode.svg){#fig-correcteurs-bode}
+![Diagrammes de Bode asymptotiques et réels des trois correcteurs du support, pour des valeurs illustratives. D'après le support [cours, p. 89], recalculés (valeurs des composants choisies pour l'illustration).](../figures/04-correcteurs-bode.svg){#fig-correcteurs-bode}
 
 ::: {.complement}
 Le correcteur 1 (deux zéros et un intégrateur) est le compensateur adapté au mode tension : son intégrateur annule l'erreur statique, ses deux zéros compensent le retard de phase du filtre LC. Pour $R_2 \to \infty$, le correcteur 3 est un intégrateur pur ; un vrai PI ($K = \frac{1 + R_2C_2s}{R_1C_2s}$) s'obtient avec $R_2$ et $C_2$ **en série** dans la contre-réaction.
+
 :::
 
 ## Exercices du TD {#sec-exercices-td-ch04}

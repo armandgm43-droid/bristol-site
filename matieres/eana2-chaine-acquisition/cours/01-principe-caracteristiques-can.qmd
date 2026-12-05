@@ -28,6 +28,7 @@ Le support annonce trois parties pour la matière [can, p. 2] :
 
 ::: {.complement}
 Aucun support n'est disponible pour la première partie (conditionnement analogique) : elle n'est pas traitée dans Bristol tant qu'aucune source n'est fournie.
+
 :::
 
 Quatre questions guident la partie conversion [can, p. 3] :
@@ -61,6 +62,7 @@ $$
 - On choisit $R$ égale à la valeur de $R_R$ au **milieu de la plage** d'éclairement visée.
 - Le montage est bon marché et consomme peu.
 - Sa constante de temps est $t_{RC} = (R + R_R)\,C_l$, avec typiquement $R \sim 50$-$200\ \mathrm{k\Omega}$ et $C \sim 20\ \mathrm{pF}$.
+
 :::
 
 ::: {.a-verifier .tranche #av-photocellule-constante-temps}
@@ -70,7 +72,8 @@ $$
 
 **Proposition** : $t_{RC} \approx 2$-$8\ \mu\mathrm{s}$ et $f_{RC} \approx 20$-$80\ \mathrm{kHz}$ (ordre de grandeur : quelques dizaines de kilohertz, ce que la diapositive voulait montrer).
 
-**Décision** : proposition retenue, validation déléguée par Armand (2026-11-19).
+**Décision** : proposition retenue[, validation déléguée par Armand (2026-11-19)]{.content-hidden}.
+
 :::
 
 ### De l'analogique au numérique {#sec-analogique-numerique}
@@ -88,6 +91,7 @@ $$
 - Un **convertisseur numérique-analogique** (CNA, *DAC*) reçoit un nombre numérique et produit un **signal analogique** correspondant (le plus souvent une tension).
 
 Ils existent sous forme de modules, de circuits intégrés, ou intégrés dans d'autres composants, par exemple les microcontrôleurs [can, p. 15].
+
 :::
 
 ### Repères historiques {#sec-historique-can}
@@ -113,6 +117,7 @@ Un signal analogique est continu **en temps** et **en tension** [can, p. 22]. Le
 Un CAN comporte un **échantillonneur-bloqueur** (*Sample and Hold*), cadencé à la fréquence d'échantillonnage $f_{sampling} = 1/\Ts$, qui discrétise le temps, suivi d'un **quantificateur** de quantum $q$, qui discrétise l'amplitude [can, p. 28].
 
 Dans la suite du cours, l'entrée analogique est une **tension** (elle pourrait être un courant) et elle peut être **positive ou négative** (convertisseur signé).
+
 :::
 
 ### Choisir $\Ts$ et $q$ {#sec-choix-ts-q}
@@ -139,6 +144,7 @@ Si un signal à temps continu $f(x)$ **ne contient aucune fréquence supérieure
 $$
 f_{sampling} > 2\,f_{max}.
 $$ {#eq-shannon}
+
 :::
 
 **Exemple** : l'oreille humaine traite les sons de 20 Hz à 20 kHz ; les CD audio sont échantillonnés à **44,1 kHz** ($> 2 \times 20$ kHz) [can, p. 31].
@@ -147,10 +153,11 @@ $$ {#eq-shannon}
 
 Une fréquence d'échantillonnage trop faible (**sous-échantillonnage**) peut conduire au **repliement** (*aliasing*) : la fréquence du signal reconstruit est **trop basse** [can, p. 53]. Le **critère de Nyquist** impose que $f_{samp}$ soit **plus de deux fois** supérieure à la plus haute composante fréquentielle $f_{in}$ du signal d'entrée : $f_{samp} > 2 f_{in}$.
 
-![Repliement : une sinusoïde de fréquence $f_{in}$ échantillonnée à $f_{samp} = 1{,}2\,f_{in}$ (moins de $2 f_{in}$) donne des échantillons qui décrivent une sinusoïde de fréquence $f_{samp} - f_{in} = 0{,}2\,f_{in}$. D'après le support [can, p. 53], recalculée (fréquences choisies par Claude).](../figures/01-repliement.svg){#fig-repliement}
+![Repliement : une sinusoïde de fréquence $f_{in}$ échantillonnée à $f_{samp} = 1{,}2\,f_{in}$ (moins de $2 f_{in}$) donne des échantillons qui décrivent une sinusoïde de fréquence $f_{samp} - f_{in} = 0{,}2\,f_{in}$. D'après le support [can, p. 53], recalculée (fréquences choisies pour l'illustration).](../figures/01-repliement.svg){#fig-repliement}
 
 ::: {.complement}
 Le spectre d'un signal échantillonné est périodique, de période $f_{samp}$ : une composante à $f_{in}$ réapparaît en $|f_{in} - k f_{samp}|$ pour tout entier $k$. Si $f_{in} > f_{samp}/2$, l'une de ces images tombe dans $[0, f_{samp}/2]$ et ne peut plus être distinguée d'un vrai signal à cette fréquence. C'est pourquoi on place en pratique un **filtre anti-repliement** (passe-bas) avant l'échantillonneur. Les simulations du support [can, p. 49-50] montrent ce phénomène : une raie « *Aliasing* » apparaît près de $f_{sampling}$, image de la sinusoïde à 0,25 GHz échantillonnée à 2 GHz.
+
 :::
 
 ## Quantification et grandeurs d'un CAN idéal {#sec-quantification}
@@ -167,6 +174,7 @@ Le spectre d'un signal échantillonné est périodique, de période $f_{samp}$ :
 $$
 q = \frac{DR}{2^N}.
 $$ {#eq-quantum}
+
 :::
 
 Exemples : 8 bits donnent $2^8 = 256$ niveaux de quantification ; 10 bits, $2^{10} = 1024$ niveaux [can, p. 32].
@@ -190,6 +198,7 @@ $$ {#eq-vlsb}
 
 - **$\Delta V$** : différence de tension entre deux niveaux logiques consécutifs (largeur d'une marche) ; dans le cas idéal, tous les $\Delta V$ valent $V_{LSB}$.
 - **$V_{FSR}$** (*Full Scale Range*) : différence entre la plus haute et la plus basse tension mesurables.
+
 :::
 
 ::: {#exm-vin-011}
@@ -199,10 +208,12 @@ $N = 3$, $V_{ref} = 1$ V, $D_{out} = 011$ [can, p. 33-34] :
 
 - avec @eq-vin-vref : $V_{in} = 1\ \mathrm{V} \times (2^{-2} + 2^{-3}) = 0{,}25 + 0{,}125 = 0{,}375$ V ;
 - avec @eq-vlsb : $V_{LSB} = 1/2^3 = 0{,}125$ V et $V_{in} = 0{,}125 \times (2^1 + 2^0) = 0{,}125 \times 3 = 0{,}375$ V.
+
 :::
 
 ::: {.complement}
 @eq-quantum et @eq-vlsb coïncident lorsque la plage de conversion va de $0$ à $V_{ref}$ ($DR = V_{ref}$, convertisseur unipolaire). Pour un convertisseur signé, la plage $[V_-, V_+]$ remplace $[0, V_{ref}]$.
+
 :::
 
 ### Caractéristique de transfert idéale {#sec-caracteristique-ideale}
@@ -260,6 +271,7 @@ $$ {#eq-enob}
 $$
 SFDR = \frac{P_{signal}}{P_{largest\ spur}}.
 $$ {#eq-sfdr}
+
 :::
 
 ::: {.complement}
@@ -276,23 +288,31 @@ SNR_{idéal} = \frac{2^{2N} q^2/8}{q^2/12} = \frac32\, 2^{2N}, \qquad SNR_{idéa
 $$ {#eq-snr-ideal}
 
 @eq-enob inverse cette relation : l'ENOB est le nombre de bits d'un CAN idéal qui aurait le même SNDR que le CAN réel. Chaque bit supplémentaire apporte 6,02 dB. Exemples : 8 bits, 49,9 dB ; 10 bits, 62,0 dB ; 12 bits, 74,0 dB.
+
 :::
 
-![Spectre d'une sinusoïde pleine échelle quantifiée par un CAN idéal 6 bits (FFT de 4096 points, 131 périodes, composante continue retirée) : le SNDR mesuré (37,7 dB) redonne un ENOB d'environ 6 bits ; la plus grande raie parasite fixe le SFDR. Simulation de Claude (Complément), illustrant les définitions du support [can, p. 52].](../figures/01-spectre-quantifie.svg){#fig-spectre-quantifie}
+![Spectre d'une sinusoïde pleine échelle quantifiée par un CAN idéal 6 bits (FFT de 4096 points, 131 périodes, composante continue retirée) : le SNDR mesuré (37,7 dB) redonne un ENOB d'environ 6 bits ; la plus grande raie parasite fixe le SFDR. Simulation illustrant les définitions du support [can, p. 52].](../figures/01-spectre-quantifie.svg){#fig-spectre-quantifie}
 
 ## Exemples d'application {#sec-exemples-principe-can}
 
+Trois exercices d'entraînement sur les formules du chapitre.
+
+::: {.content-hidden}
 Le support ne comporte pas d'exercices sur cette partie (pas de TD de conversion). Les trois exercices ci-dessous, énoncés et solutions, sont proposés par Claude pour s'entraîner sur les formules du chapitre.
+
+:::
 
 :::: {.complement}
 ::: {#exr-quantum-10-bits}
 ## Quantum et nombre de niveaux
 
 Un CAN 10 bits a une tension de référence $V_{ref} = 5$ V. Combien de niveaux de quantification compte-t-il ? Que vaut son $V_{LSB}$ ? Quelle tension correspond au mot $1000000000$ ?
+
 :::
 
 ::: {.solution}
 $2^{10} = 1024$ niveaux ; $V_{LSB} = 5/1024 \approx 4{,}9$ mV (valeur reprise par le support [can, p. 148]) ; le mot $1000000000$ ($D_0 = 1$, autres bits nuls) donne $V_{in} = V_{ref}\,2^{-1} = 2{,}5$ V d'après @eq-vin-vref.
+
 :::
 ::::
 
@@ -301,10 +321,12 @@ $2^{10} = 1024$ niveaux ; $V_{LSB} = 5/1024 \approx 4{,}9$ mV (valeur reprise pa
 ## ENOB
 
 Un CAN 12 bits présente un SNDR mesuré de 62 dB. Que vaut son ENOB ? Combien de bits « perd »-il par rapport à un CAN idéal ?
+
 :::
 
 ::: {.solution}
 $ENOB = (62 - 1{,}76)/6{,}02 \approx 10{,}0$ bits (@eq-enob) : le convertisseur se comporte comme un CAN idéal de 10 bits ; bruit et distorsions lui font perdre environ 2 bits (un CAN 12 bits idéal aurait $SNDR = 74{,}0$ dB, @eq-snr-ideal).
+
 :::
 ::::
 
@@ -313,10 +335,12 @@ $ENOB = (62 - 1{,}76)/6{,}02 \approx 10{,}0$ bits (@eq-enob) : le convertisseur 
 ## Fréquence d'échantillonnage minimale
 
 Un signal utile occupe la bande 0-20 kHz. Quelle fréquence d'échantillonnage minimale faut-il ? Que se passe-t-il pour une composante parasite à 30 kHz si l'on échantillonne à 44,1 kHz sans filtre anti-repliement ?
+
 :::
 
 ::: {.solution}
 Il faut $f_{sampling} > 40$ kHz (@eq-shannon) ; 44,1 kHz convient (CD audio). La composante à 30 kHz dépasse $f_{sampling}/2 = 22{,}05$ kHz : elle se replie en $44{,}1 - 30 = 14{,}1$ kHz, en pleine bande utile, où elle ne peut plus être séparée du signal. D'où le filtre anti-repliement placé avant le CAN.
+
 :::
 ::::
 

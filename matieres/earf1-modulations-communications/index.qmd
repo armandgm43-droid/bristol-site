@@ -21,7 +21,7 @@ number-sections: false
 
 ## Chapitres
 
-Plan tiré des sommaires des deux supports (validé le 29 octobre 2026). Matière distincte de TS227 (confirmé par Armand le 18 octobre 2026) : les modulations numériques y sont vues côté circuits ; TS227 les approfondit (codage, bruit).
+Plan tiré des sommaires des deux supports. Matière distincte de TS227 : les modulations numériques y sont vues côté circuits ; TS227 les approfondit (codage, bruit).
 
 | N° | Chapitre | Contenu | Statut |
 |---|---|---|---|
@@ -30,17 +30,32 @@ Plan tiré des sommaires des deux supports (validé le 29 octobre 2026). Matièr
 | 3 | [Modulations angulaires](cours/03-modulations-angulaires.qmd) | FM (indice, Bessel, Carson, Armstrong, discriminateur), PM, bilan ; TD 1 (III), TD 2 (ex. 1), TD 3 (ex. 2) | [Flashcards générées]{.statut .flashcards} |
 | 4 | [Introduction aux modulations numériques](cours/04-modulations-numeriques.qmd) | ASK, PSK, FSK, constellation IQ, OOK, BPSK, QPSK, MPSK, QAM, MSK, GMSK ; TD 1 (II, IV), TD 2 (ex. 2-3) | [Flashcards générées]{.statut .flashcards} |
 
+::: {.content-hidden}
+Plan validé le 29 octobre 2026 ; matière distincte de TS227 confirmée par Armand le 18 octobre 2026.
+
 Les quatre chapitres ont été rédigés, vérifiés et validés le 29 octobre 2026 (validation déléguée par Armand) : 11 blocs *À vérifier*, tous tranchés (corrections de coquilles du support). Aucune note d'Armand : les notes et corrigés d'un ancien élève (2023) sont en *Notes externes*. Les solutions des TD sans corrigé sont rédigées par Claude (*Complément*). **74 flashcards** générées le 29 octobre 2026 (17, 18, 21 et 18 par chapitre), dans le paquet « EARF1 » de l'application de révision.
+
+:::
 
 ## TD corrigés
 
+Énoncés découpés question par question, correction sous chaque question. Les chapitres renvoient aux TD pour les exercices.
+
+::: {.content-hidden}
 Énoncés découpés question par question, correction sous chaque question : notes d'Armand (*Notes de cours*), corrigé d'un ancien élève (*Notes externes*), explications de Claude (*Complément*). Les chapitres ne contiennent plus les corrections de TD, seulement un renvoi (31 octobre 2026).
 
-| TD | Contenu | Corrections disponibles |
-|---|---|---|
-| [TD 1 — Modulations sous GNU Radio](td/td01-gnuradio-modulations.qmd) | AM, ASK, FM, FSK ; ancienne version de 2023 | Claude ; corrigé 2023 (autre énoncé) |
-| [TD 2 — Modulateurs](td/td02-modulateurs.qmd) | modulateur FM à varicap, FSK et OOK à oscillateur LC | Armand (9 octobre 2026), corrigé 2023, Claude |
-| [TD 3 — Démodulateurs](td/td03-demodulateurs.qmd) | détecteur d'enveloppe, démodulateur OOK, démodulateur FM | Armand, corrigé 2023, Claude |
+:::
+
+| TD | Contenu |
+|---|---|
+| [TD 1 — Modulations sous GNU Radio](td/td01-gnuradio-modulations.qmd) | AM, ASK, FM, FSK ; ancienne version de 2023 |
+| [TD 2 — Modulateurs](td/td02-modulateurs.qmd) | modulateur FM à varicap, FSK et OOK à oscillateur LC |
+| [TD 3 — Démodulateurs](td/td03-demodulateurs.qmd) | détecteur d'enveloppe, démodulateur OOK, démodulateur FM |
+
+::: {.content-hidden}
+Corrections disponibles : TD 1 : Claude ; corrigé 2023 (autre énoncé). TD 2 : Armand (9 octobre 2026), corrigé 2023, Claude. TD 3 : Armand, corrigé 2023, Claude.
+
+:::
 
 ## Table des notations
 
@@ -67,9 +82,12 @@ Les quatre chapitres ont été rédigés, vérifiés et validés le 29 octobre 2
 ## Conventions de la matière
 
 - **Numéros de page** cités : pages du PDF.
-- **Transformée de Fourier** : $X(f) = \int x(t)\,e^{-j2\pi f t}\,\mathrm{d}t$, unité imaginaire $j$ (forme de mod-ana p. 14 ; la p. 11 mélange $f$ et $\omega$ et note $i$ : bloc tranché `av-tf-pulsation-frequence`).
+- **Transformée de Fourier** : $X(f) = \int x(t)\,e^{-j2\pi f t}\,\mathrm{d}t$, unité imaginaire $j$ (forme de mod-ana p. 14 ; la p. 11 mélange $f$ et $\omega$ et note $i$ : coquille corrigée au [chapitre 1](cours/01-introduction-signaux-outils.qmd)).
 - **Spectres d'amplitude** : unilatéraux (fréquences positives), comme dans le support ; une raie $A\cos(2\pi f t)$ a pour hauteur $A$ et pour puissance $A^2/2$.
-- **Vitesse de transmission** (*symbol rate*) en bauds (le support écrit « Bits/s » : bloc tranché `av-unite-symbol-rate`).
+- **Vitesse de transmission** (*symbol rate*) en bauds (le support écrit « Bits/s » : coquille corrigée au [chapitre 4](cours/04-modulations-numeriques.qmd)).
+
+::: {.content-hidden}
+Conventions : voir la [correction](cours/01-introduction-signaux-outils.qmd#av-tf-pulsation-frequence) (chapitre 1) et [correction](cours/04-modulations-numeriques.qmd#av-unite-symbol-rate) (chapitre 4).
 
 ## Sources
 
@@ -86,3 +104,5 @@ Inventaire complet : `analyses/inventaire-sources.md` (non publié). Sources bru
 | `corrige-2023-td01` à `-td03` | `corriges/2023-…pdf` | externe | corrigés manuscrits (2023) ; celui du TD 1 suit une ancienne version papier dont l'énoncé manque |
 
 La nature `externe` désigne des documents qui ne viennent ni des enseignants ni d'Armand. Dans les chapitres, leur contenu est en bloc *Notes externes* (`conventions.md` § 5.1).
+
+:::

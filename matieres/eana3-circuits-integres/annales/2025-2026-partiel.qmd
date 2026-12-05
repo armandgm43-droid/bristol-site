@@ -12,8 +12,10 @@ sources:
 
 {{< include /_macros.qmd >}}
 
-::: {.complement}
+::: {.content-hidden}
 Aucun corrigé officiel : **toutes les solutions de cette page sont rédigées par Claude**. Les énoncés sont des extraits du scan du sujet [sujet-2025] ; les annotations manuscrites d'un étudiant (« vbe2 », « vbe1 » au crayon sur la figure 1 de Y. Deval, cercles autour des questions 9 et 10, une ligne en haut de la page de F. Rivet) ont été effacées ou laissées hors des images.
+
+:::
 
 Le sujet réunit deux épreuves sur le même circuit, le **bandgap de Brokaw** : stabilité en température (Y. Deval, exercice 1) et lecture en contre-réaction (F. Rivet, exercice 2). Les deux parties ont été redistribuées en TD en 2026 et sont **déjà résolues dans le cours** :
 
@@ -21,7 +23,6 @@ Le sujet réunit deux épreuves sur le même circuit, le **bandgap de Brokaw** :
 - exercice 2 : [sujet 2025, partie F. Rivet](../td/td03-2026-bandgap-brokaw.qmd#sec-td-brokaw).
 
 Cette page donne donc, sous chaque question, une solution courte et renvoie au cours pour le détail.
-:::
 
 ## Exercice 1 : référence de tension bipolaire stable en température (Y. Deval) {#sec-ann2526-ex1}
 
@@ -36,6 +37,7 @@ TD corrigé : [recueil de sujets de Y. Deval, exercice 3](../td/td04-2026-recuei
 :::: {.complement}
 ::: {.solution}
 Gain infini et sortie finie : $V_+ - V_- = 0$, donc $\boxed{V_{C1} = V_{C2}}$. Détail : [TD corrigé](../td/td04-2026-recueil-sujets-deval.qmd#sec-td-brokaw-deval).
+
 :::
 ::::
 
@@ -44,6 +46,7 @@ Gain infini et sortie finie : $V_+ - V_- = 0$, donc $\boxed{V_{C1} = V_{C2}}$. D
 :::: {.complement}
 ::: {.solution}
 $V_{C1} = V_{DD} - R_0 I_1$ et $V_{C2} = V_{DD} - R_0 I_2$, d'où $\boxed{I_1 = I_2}$ : c'est ce qu'imposerait un **miroir de courant** (PNP ou PMOS) en charge des deux collecteurs.
+
 :::
 ::::
 
@@ -52,6 +55,7 @@ $V_{C1} = V_{DD} - R_0 I_1$ et $V_{C2} = V_{DD} - R_0 I_2$, d'où $\boxed{I_1 = 
 :::: {.complement}
 ::: {.solution}
 Les deux courants d'émetteur se rejoignent dans $R$ (courants de base négligés) : $\boxed{I_{ptat} = I_1 + I_2 = 2I_2}$.
+
 :::
 ::::
 
@@ -60,6 +64,7 @@ Les deux courants d'émetteur se rejoignent dans $R$ (courants de base négligé
 :::: {.complement}
 ::: {.solution}
 Bases communes ; l'émetteur de $Q_2$ rejoint celui de $Q_1$ à travers $R_\Delta$ : $V_{BE1} = V_{BE2} + R_\Delta I_2$, soit $\boxed{\Delta V_{BE} = V_{BE1} - V_{BE2} = R_\Delta I_2}$ (positive : $Q_2$, $N$ fois plus grand, conduit le même courant sous une $V_{BE}$ plus faible).
+
 :::
 ::::
 
@@ -70,6 +75,7 @@ Bases communes ; l'émetteur de $Q_2$ rejoint celui de $Q_1$ à travers $R_\Delt
 $V_{BE1} = U_T\ln\frac{I_1}{I_S}$, $V_{BE2} = U_T\ln\frac{I_2}{N I_S}$ et $I_1 = I_2$ :
 $$\boxed{\Delta V_{BE} = U_T \ln N}$$
 Par exemple, pour $N = 8$ : $26 \times 2{,}08 \approx 54$ mV à 300 K.
+
 :::
 ::::
 
@@ -78,6 +84,7 @@ Par exemple, pour $N = 8$ : $26 \times 2{,}08 \approx 54$ mV à 300 K.
 :::: {.complement}
 ::: {.solution}
 $U_T = kT/q$ : $\boxed{\frac{\mathrm{d}(\Delta V_{BE})}{\mathrm{d}T} = \frac{k}{q}\ln N}$, constante, positive pour $N > 1$ ($\approx 0{,}18$ mV/K pour $N = 8$). $\Delta V_{BE}$ est proportionnelle à $T$ : PTAT.
+
 :::
 ::::
 
@@ -87,6 +94,7 @@ $U_T = kT/q$ : $\boxed{\frac{\mathrm{d}(\Delta V_{BE})}{\mathrm{d}T} = \frac{k}{
 ::: {.solution}
 $I_2 = \frac{\Delta V_{BE}}{R_\Delta} = \frac{U_T\ln N}{R_\Delta}$ et $I_{ptat} = 2I_2$ :
 $$\boxed{V_{ptat} = R\, I_{ptat} = 2\,\frac{R}{R_\Delta}\, U_T \ln N}$$
+
 :::
 ::::
 
@@ -95,6 +103,7 @@ $$\boxed{V_{ptat} = R\, I_{ptat} = 2\,\frac{R}{R_\Delta}\, U_T \ln N}$$
 :::: {.complement}
 ::: {.solution}
 La base de $Q_1$ est à $V_{Ref}$ et son émetteur au haut de $R$ : $\boxed{V_{Ref} = V_{BE1} + V_{ptat}}$, somme d'un terme TC− ($V_{BE1}$) et d'un terme TC+ ($V_{ptat}$).
+
 :::
 ::::
 
@@ -105,6 +114,7 @@ La base de $Q_1$ est à $V_{Ref}$ et son émetteur au haut de $R$ : $\boxed{V_{R
 $V_{ptat}$ est proportionnelle à $T$, donc $\frac{\mathrm{d}V_{ptat}}{\mathrm{d}T} = \frac{V_{ptat}}{T}$ ; avec l'annexe :
 $$\frac{\mathrm{d}V_{Ref}}{\mathrm{d}T} = \frac{V_{BE1} - V_{BG}}{T} + \frac{V_{ptat}}{T} = \boxed{\frac{V_{Ref} - V_{BG}}{T}}$$
 nulle si et seulement si $V_{Ref} = V_{BG} = 1{,}26$ V. On règle $R/R_\Delta$ pour atteindre cette valeur ; le TC0 n'est obtenu qu'à une température (ici 300 K). Détail : [TD corrigé](../td/td04-2026-recueil-sujets-deval.qmd#sec-td-brokaw-deval).
+
 :::
 ::::
 
@@ -113,6 +123,7 @@ nulle si et seulement si $V_{Ref} = V_{BG} = 1{,}26$ V. On règle $R/R_\Delta$ p
 :::: {.complement}
 ::: {.solution}
 $I_{ptat} = \frac{2U_T\ln N}{R_\Delta}$ : c'est **$R_\Delta$** (avec le rapport $N$) qui fixe le courant ; $R$ ne fait que doser $V_{ptat}$. Le circuit fournit donc aussi un courant PTAT de polarisation, indépendant de $V_{DD}$.
+
 :::
 ::::
 
@@ -124,8 +135,9 @@ $I_{ptat} = \frac{2U_T\ln N}{R_\Delta}$ : c'est **$R_\Delta$** (avec le rapport 
 
 TD corrigé : [sujet 2025, partie F. Rivet](../td/td03-2026-bandgap-brokaw.qmd#sec-td-brokaw) ; méthode : [contre-réaction tension-parallèle](../cours/02-amplificateurs-contre-reaction.qmd#sec-cr-tension-parallele).
 
-::: {.complement}
+::: {.content-hidden}
 **Écart avec l'énoncé recopié au chapitre 3.** L'énoncé du chapitre 3 (issu du TD 3 de 2026, identique à ce sujet) écrit « $i_F = \beta_F\, v_{ref}$ » à la question 1, « $A_v$ très grand ($> 10^3$) » et « $Z_{sortie}$ » avant la question 7 ; le sujet et le TD portent « $i_1 = \beta_F . v_{ref}$ », « $> 10^5$ » et « $Z_{ampli}$ ». Ces écarts sont des erreurs de recopie dans Bristol, sans effet sur les solutions ; ils sont signalés pour correction du chapitre 3.
+
 :::
 
 ![](sujets/2025-2026-partiel-ex2-q1.png){fig-alt="Q1 : quel type de contre-réaction est mis en œuvre ? D'après le cours, βF est obtenu suivant i1 = βF · vref ; on va identifier βF."}
@@ -133,6 +145,7 @@ TD corrigé : [sujet 2025, partie F. Rivet](../td/td03-2026-bandgap-brokaw.qmd#s
 :::: {.complement}
 ::: {.solution}
 On prélève la **tension** $v_{ref}$ (bases de $Q_1$, $Q_2$ reliées à la sortie) et on réinjecte des **courants** (collecteurs) aux nœuds d'entrée de « $A$ » : contre-réaction **tension-parallèle**. $A$ est une transimpédance, $\beta_F$ une conductance. Détail : [TD corrigé](../td/td03-2026-bandgap-brokaw.qmd#sec-td-brokaw).
+
 :::
 ::::
 
@@ -141,6 +154,7 @@ On prélève la **tension** $v_{ref}$ (bases de $Q_1$, $Q_2$ reliées à la sort
 :::: {.complement}
 ::: {.solution}
 Chaque transistor est remplacé par $r_{be}$ (base-émetteur) et $g_m v_{be}$ (collecteur-émetteur). Les deux bases sont à $v_{ref}$ ; l'émetteur de $Q_1$ est au nœud commun, celui de $Q_2$ y est relié par $R_2$ ; $R_1$ relie le nœud commun à la masse et porte $i_1 + i_2$ (courants de base négligés) ; les collecteurs fournissent $i_1 = g_m v_{be_1}$ et $i_2 = g_m v_{be_2}$, renvoyés vers les entrées de « $A$ ».
+
 :::
 ::::
 
@@ -149,6 +163,7 @@ Chaque transistor est remplacé par $r_{be}$ (base-émetteur) et $g_m v_{be}$ (c
 :::: {.complement}
 ::: {.solution}
 $R_2$ est parcourue par le courant d'émetteur de $Q_2$, égal à $i_2$ : $\boxed{\Delta v_{be} = R_2\, i_2}$.
+
 :::
 ::::
 
@@ -158,6 +173,7 @@ $R_2$ est parcourue par le courant d'émetteur de $Q_2$, égal à $i_2$ : $\boxe
 ::: {.solution}
 Bases communes : $\Delta v_{be} = v_{be_1} - v_{be_2}$, d'où $v_{be_1} = v_{be_2} + R_2\, i_2$, et avec $i_2 = g_m v_{be_2}$ :
 $$\boxed{v_{be_1} = v_{be_2}\left(1 + g_m R_2\right)}$$
+
 :::
 ::::
 
@@ -167,6 +183,7 @@ $$\boxed{v_{be_1} = v_{be_2}\left(1 + g_m R_2\right)}$$
 ::: {.solution}
 $v_{ref} = v_{be_1} + R_1(i_1 + i_2)$, avec $i_1 = g_m v_{be_1}$ et $i_2 = \frac{g_m v_{be_1}}{1 + g_m R_2}$ :
 $$v_{ref} = v_{be_1}\left[1 + g_m R_1\left(1 + \frac{1}{1 + g_m R_2}\right)\right] \approx g_m R_1\left(1 + \frac{1}{1 + g_m R_2}\right) v_{be_1} \quad (g_m R_1 \gg 1).$$
+
 :::
 ::::
 
@@ -176,6 +193,7 @@ $$v_{ref} = v_{be_1}\left[1 + g_m R_1\left(1 + \frac{1}{1 + g_m R_2}\right)\righ
 ::: {.solution}
 $$\beta_F = \frac{g_m v_{be_1}}{v_{ref}} \approx \frac{1}{R_1\left(1 + \frac{1}{1 + g_m R_2}\right)} \;\approx\; \boxed{\frac{1}{R_1}}$$
 la dernière forme supposant $g_m R_2 \gg 1$. Le corrigé du TD signale que cette hypothèse est discutable : au repos, $g_m R_2 = \frac{\Delta V_{BE}}{V_T} = \ln 8 \approx 2{,}1$, et le facteur correctif vaut environ 1,3 ([TD corrigé](../td/td03-2026-bandgap-brokaw.qmd#sec-td-brokaw)).
+
 :::
 ::::
 
@@ -186,6 +204,7 @@ la dernière forme supposant $g_m R_2 \gg 1$. Le corrigé du TD signale que cett
 Contre-réaction tension-parallèle : l'impédance de sortie est divisée par $1 + A\beta_F$,
 $$Z_{out} = \frac{Z_{ampli}}{1 + A\beta_F} \approx \frac{Z_{ampli}}{A_v / R_1} ,$$
 en écrivant, comme le demande l'énoncé, $A\beta_F \approx A_v/R_1$ (le cours précise que $A$ est en réalité une transimpédance, de l'ordre de $A_v$ fois la résistance $R_c$ qui convertit les courants en $\varepsilon$, pour que $A\beta_F$ soit sans dimension). Avec $A_v > 10^5$, $Z_{out}$ est **très faible** : c'est ce qu'on attend d'une **référence de tension**, dont la valeur ne doit pas dépendre du courant débité.
+
 :::
 ::::
 
@@ -195,6 +214,7 @@ en écrivant, comme le demande l'énoncé, $A\beta_F \approx A_v/R_1$ (le cours 
 ::: {.solution}
 $$\frac{v_{ref}}{i_i} = \frac{A}{1 + A\beta_F} \approx \frac{1}{\beta_F} \approx \boxed{R_1}$$
 ([formule de la contre-réaction tension-parallèle](../cours/02-amplificateurs-contre-reaction.qmd#eq-ft-tension-parallele)).
+
 :::
 ::::
 
@@ -203,6 +223,7 @@ $$\frac{v_{ref}}{i_i} = \frac{A}{1 + A\beta_F} \approx \frac{1}{\beta_F} \approx
 :::: {.complement}
 ::: {.solution}
 Un courant parasite $i_i$ produit une variation $v_{ref} \approx R_1\, i_i$, fixée par le réseau de contre-réaction et **indépendante du gain** $A_v$ : augmenter le gain de l'amplificateur ne réduit pas cette perturbation.
+
 :::
 ::::
 
@@ -211,5 +232,6 @@ Un courant parasite $i_i$ produit une variation $v_{ref} \approx R_1\, i_i$, fix
 :::: {.complement}
 ::: {.solution}
 Choisir $R_1$ **faible**. Contrepartie : $R_1$ fixe aussi, avec $R_2$, le courant de polarisation et la valeur de $V_{ref}$ (exercice 1 : $V_{ptat} = 2\frac{R}{R_\Delta}U_T\ln N$, avec $R = R_1$ et $R_\Delta = R_2$) ; à $V_{ref} = V_{BG}$ imposée, réduire $R_1$ impose de réduire $R_2$ dans le même rapport, donc d'augmenter les courants et la consommation. C'est un compromis bruit-consommation.
+
 :::
 ::::
