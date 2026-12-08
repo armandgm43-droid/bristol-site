@@ -1,0 +1,285 @@
+---
+title: "TP 3 — Mise en œuvre d'une chaîne d'assemblage FESTO"
+subtitle: "AUTO2, série 2 · Grafcet sur papier puis Ladder sous FST (automate FESTO FEC 640/660) : station de contrôle, et station de distribution"
+matiere: auto2
+date-modified: 2026-12-05
+sources:
+  - id: poly
+    fichier: tp/tp-automatique-2.pdf
+    nature: officielle
+    version: "2026-2027"
+    pages: "7-13"
+  - id: annexe-fst
+    fichier: tp/annexes-logiciel-fst.pdf
+    nature: officielle
+    pages: "1-3"
+  - id: annexe-grafcet
+    fichier: tp/annexes-grafcet-ladder.pdf
+    nature: officielle
+    pages: "1-6"
+  - id: projet-fst
+    fichier: tp/fichiers/fichiers-fst-festo.zip
+    nature: officielle
+    pages: "—"
+  - id: seance-festo
+    fichier: travaux/tp-festo-station-controle/grafcet-festo-controle.pdf
+    nature: personnelle
+    seance: inconnue
+    pages: "1-8"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.content-hidden}
+Traçabilité. Grafcet et réseaux Ladder de la station de contrôle tirés du document préparé pour la séance [seance-festo] (`.tex`, `ladder-*.tex`, `ladder.py` ; fichiers datés du 25 novembre 2026) : aucun résultat d'essai n'y figure, rien n'est donc présenté comme vérifié sur la station. Informations sur les temporisations et les entrées tirées des listes d'affectation des projets FST fournis (`CONTROLE.zip`, `DISTRIBUTION.zip` dans `fichiers-fst-festo.zip` : `AllocList.txt`, `C.bel`). Aucun compte rendu d'ancien élève ni corrigé officiel pour ce TP. Grafcet de la station de distribution : solution proposée en *Complément*. Rapport d'analyse : `analyses/tp03-festo-chaine-assemblage.md`.
+
+:::
+
+**Objectif** [poly, p. 8] : mettre en œuvre les compétences acquises en Grafcet et en Ladder. Il s'agit d'établir **sur papier** un Grafcet décrivant le bon fonctionnement d'une station du banc FESTO, puis de le **traduire en langage à contact** et de le programmer avec le logiciel **FST**.
+
+**Matériel** : la station du banc FESTO à programmer, un automate programmable par station (FESTO FEC 640/660), un ordinateur équipé du logiciel FST.
+
+**Compte rendu** : manuscrit, par binôme ou trinôme, rendu à l'encadrant à la fin de la séance ; rappel du cahier des charges, programmes commentés (en indiquant à quoi correspond chaque variable), commentaire du fonctionnement obtenu ; il doit contenir le **Grafcet papier** et des **captures d'écran** de la traduction sous FST [poly, p. 8 et 11].
+
+C'est le second TP d'automatismes après l'[ascenseur du TP 1](tp01-ascenseur-grafcet.qmd) : mêmes outils (Grafcet, Ladder), autre logiciel et autre manière de coder le Grafcet.
+
+## Le banc FESTO {#sec-tp03-banc}
+
+Le banc reproduit, à petite échelle, une usine d'assemblage d'amortisseurs ; sept stations coopèrent [poly, p. 8-9] :
+
+1. **distribution** : achemine les pièces cylindriques depuis un magasin vers la station de contrôle ;
+2. **contrôle** : mesure la hauteur des pièces ; une pièce non conforme est écartée, une pièce conforme part vers la manipulation sur un chariot convoyeur ;
+3. **manipulation** : porte la pièce du chariot à la station d'usinage, puis la remet sur le chariot pour l'assemblage ;
+4. **usinage** : plateau rotatif présentant la pièce à plusieurs outils ;
+5. **assemblage** : un bras robotisé prend la pièce sur le chariot, y ajoute piston, ressort et capot, puis remet l'amortisseur sur le chariot ;
+6. **stockage** : une pince articulée range l'amortisseur à un emplacement libre ;
+7. **convoyage** : fait circuler et arrête les chariots entre les stations.
+
+Le TP porte sur **une seule station, distribution ou contrôle**, au choix de l'encadrant, qui peut en présenter le fonctionnement en début de séance [poly, p. 11].
+
+## Déroulement et lancement {#sec-tp03-deroulement}
+
+Trois étapes [poly, p. 11] : (1) Grafcet sur papier, à faire figurer dans le compte rendu ; (2) traduction en langage à contact sous FST, captures d'écran dans le compte rendu ; (3) test sur la station.
+
+**Lancement** [poly, p. 11] : sur Moodle (section « Série 2 », dossier « Fichiers FST manipulation FESTO »), télécharger l'archive de la station (DISTRIBUTION ou CONTROLE) et la placer sur le bureau ; lancer FST 4.21 et choisir le bureau comme répertoire de travail ; *Project → Restore…* sur l'archive ; ouvrir le programme **P3**.
+
+**Sauvegarde** : Ctrl+S **ne suffit pas**. *Project → Backup…* écrit une archive complète du projet ; on la restaure par *Project → Restore…*.
+
+## Programmer un Grafcet sous FST {#sec-tp03-fst}
+
+FST ne dessine pas de Grafcet : on le code **en Ladder**, chaque étape étant un bit mis à 1 (set) ou à 0 (reset). Règles de l'annexe [annexe-fst, p. 2-3] :
+
+- les **activations d'étapes** et les **actions** sont codées **séparément**, sur des lignes différentes ;
+- l'activation (set) de chaque étape est définie sur **une seule ligne** ; de même, chaque action n'est commandée que par **une seule ligne** ;
+- exemple : étape 1 (actions o0, o1), transition I1, étape 2 (action o1) donne la ligne `step1 · I1` → R `step1`, S `step2`, puis les lignes d'actions `step1` → `o0` et `step1 + step2` → `o1` (les deux étapes en parallèle) ;
+- **rebouclage** (étape 2 atteinte depuis 1 par I1 ou depuis 3 par I4) : une seule ligne `step1·I1 + step3·I4` → R `step1`, R `step3`, S `step2` ;
+- **temporisation** : elle se déclare avec le set de l'étape qui **précède** la transition où elle est testée (bloc *timer* avec sa durée, par exemple 2 s, sur la ligne qui active l'étape) ; pour vérifier qu'elle est écoulée, FST **exige de tester son complément** : la transition s'écrit `step2 · /T1`.
+
+**Test** [annexe-fst, p. 3] : *Build Project* (vérifier l'absence d'erreur dans la console), puis *Download Project* ; le voyant du bouton **RESET** de la station s'allume : un appui place le Grafcet dans son étape initiale et allume le voyant **START** ; un appui sur START quitte l'étape initiale. Le **mode online** de FST montre en temps réel les étapes actives (revenir en mode édition pour modifier le code).
+
+::: {.complement}
+**Méthode générale.** Pour chaque transition entre une étape amont $X_n$ et une étape aval $X_{n+1}$ de réceptivité $r$ : une ligne $X_n \cdot r$ → R $X_n$, S $X_{n+1}$. Une étape atteinte par plusieurs transitions (convergence en OU, rebouclage) a **une seule** ligne d'activation, avec une branche parallèle par transition. Puis une ligne par sortie, avec en parallèle toutes les étapes qui la commandent.
+
+**Pourquoi le complément de la temporisation.** Dans FST, le bit d'une temporisation vaut 1 **pendant** le comptage et retombe à 0 quand la durée est écoulée : « temporisation écoulée » se teste donc par un contact négé. C'est l'inverse de la convention d'Automgen (`t0` vrai une fois la durée écoulée, [TP 1](tp01-ascenseur-grafcet.qmd#sec-tp01-outils)).
+
+**Pourquoi des sorties sur des lignes séparées.** Écrire une sortie à la fois dans la ligne d'activation d'une étape et ailleurs violerait la règle d'affectation unique (même piège qu'au [TP 1](tp01-ascenseur-grafcet.qmd#sec-tp01-moteurs)) ; une sortie commandée dans la seule ligne d'activation ne durerait d'ailleurs que le cycle du franchissement.
+
+:::
+
+## Station de contrôle {#sec-tp03-controle}
+
+### Description et cahier des charges {#sec-tp03-controle-description}
+
+La station mesure la hauteur des pièces avec un **capteur analogique** placé au sommet de l'axe d'un ascenseur à pièce [poly, p. 10 et 12]. Selon le résultat, un vérin éjecte la pièce sur l'un de deux rails : **rail supérieur** vers un chariot convoyeur si elle est conforme, **rail inférieur** sinon. Les pièces **métalliques et rouges** ont la même hauteur et sont conformes ; les pièces **noires**, un peu plus basses, ne le sont pas. Le vérin d'éjection, le coussin d'air et la demande d'arrêt d'un chariot sont **monostables**.
+
+Fonctionnement demandé [poly, p. 12] :
+
+1. à l'état initial, l'ascenseur est en position basse et attend qu'une pièce soit déposée ;
+2. quand une pièce est présente, l'ascenseur monte jusqu'au capteur de hauteur (en butée haute) **à l'aide d'une temporisation** ;
+    a. **pièce conforme** : demande d'arrêt d'un chariot convoyeur ; quand le chariot est arrêté, l'ascenseur se place face au rail d'éjection supérieur (**position haute**) ; la pièce est éjectée vers le chariot, ses frottements sur le rail étant réduits par le **coussin d'air** ; après une temporisation suffisante, le chariot est libéré et l'ascenseur redescend attendre une nouvelle pièce ;
+    b. **pièce non conforme** : l'ascenseur redescend en position basse, la pièce est éjectée sur le rail des pièces non conformes, puis, après une temporisation suffisante, la station attend une nouvelle pièce.
+
+La station se déclare **occupée** (sortie O0.7) dès qu'elle contrôle et manipule une pièce, **libre** en l'absence de pièce. L'**occupation de la zone de levage** doit être vérifiée avant chaque mise en mouvement de l'ascenseur [poly, p. 12].
+
+Trois temporisations T0, T1 et T2 pallient l'absence de capteurs [poly, p. 12-13] : pas de capteur de l'ascenseur en position de mesure (la « position haute », face au rail vers le chariot, est différente de la position du capteur de hauteur) ; pas de capteur d'arrivée de la pièce sur le chariot ; pas de capteur d'arrivée sur le rail des pièces non conformes.
+
+| Entrée | Détection | Sortie | Action |
+|---|---|---|---|
+| I0.0 | pièce présente pour être contrôlée | O0.0 | faire descendre l'ascenseur |
+| I0.2 | zone de levage occupée | O0.1 | faire monter l'ascenseur |
+| I0.3 | hauteur de pièce conforme | O0.2 | sortir le vérin d'éjection |
+| I0.4 | ascenseur en position haute | O0.3 | activer le coussin d'air |
+| I0.5 | ascenseur en position basse | O0.7 | station de contrôle occupée |
+| I1.7 | chariot convoyeur arrêté | O1.7 | arrêter un chariot convoyeur |
+| F_START | appui sur le bouton START détecté | | |
+
+: Entrées et sorties de la station de contrôle (tableau 1.2 du poly). {#tbl-tp03-es-controle}
+
+L'étape initiale existe déjà dans P3 et se nomme **StartP3** ; l'appui sur START (`F_START`) est la transition entre StartP3 et l'étape 1 [poly, p. 13].
+
+### Préparation : Grafcet de la station de contrôle {#sec-tp03-grafcet-controle}
+
+::: {.notes}
+**Grafcet préparé pour la séance** [seance-festo, p. 2-3] (@fig-tp03-grafcet-controle) :
+
+| Étape | Rôle | Actions | Réceptivité de sortie |
+|---|---|---|---|
+| 1 | attente, ascenseur en bas, station libre | — | $\mathrm{I0.0}\cdot\overline{\mathrm{I0.2}}$ (pièce présente, zone libre) |
+| 2 | montée vers le capteur de hauteur | O0.1, O0.7, lancer T0 | $\overline{\mathrm{T0}}$ (T0 écoulée) |
+| 3 | mesure, ascenseur à l'arrêt | O0.7 | divergence en OU : I0.3 → 4 ; $\overline{\mathrm{I0.3}}\cdot\overline{\mathrm{I0.2}}$ → 8 |
+| 4 | demande d'arrêt d'un chariot | O1.7, O0.7 | $\mathrm{I1.7}\cdot\overline{\mathrm{I0.2}}$ (chariot arrêté, zone libre) |
+| 5 | montée en position haute | O0.1, O1.7, O0.7 | I0.4 |
+| 6 | éjection vers le chariot | O0.2, O0.3, O1.7, O0.7, lancer T1 | $\overline{\mathrm{T1}}\cdot\overline{\mathrm{I0.2}}$ |
+| 7 | chariot libéré, descente | O0.0, O0.7 | I0.5 → retour à 1 |
+| 8 | descente (non conforme) | O0.0, O0.7 | I0.5 |
+| 9 | éjection sur le rail inférieur | O0.2, O0.7, lancer T2 | $\overline{\mathrm{T2}}$ → retour à 1 |
+
+Choix de conception :
+
+- **zone de levage** : $\overline{\mathrm{I0.2}}$ est testée dans chaque transition qui précède une mise en mouvement de l'ascenseur (vers les étapes 2, 5, 7 et 8) ;
+- **station occupée** : O0.7 est active de l'étape 2 à l'étape 9 ; la station de distribution ne dépose donc pas de nouvelle pièce pendant un cycle ;
+- **actionneurs monostables** : vérin d'éjection, coussin d'air et demande d'arrêt du chariot retombent d'eux-mêmes en quittant les étapes qui les commandent ; le chariot est libéré en quittant l'étape 6 (O1.7 inactive à l'étape 7) ;
+- les deux transitions de la divergence en OU sous l'étape 3 sont **exclusives** (I0.3 et $\overline{\mathrm{I0.3}}$) ; les deux branches convergent en OU vers l'étape 1.
+
+:::
+
+![Grafcet de la station de contrôle. Étape initiale StartP3 d'après le poly ; étapes 1 à 9 d'après le Grafcet préparé pour la séance, redessiné. Un contact négé sur une temporisation signifie « temporisation écoulée » (convention FST).](../figures/tp03-festo-grafcet-controle.svg){#fig-tp03-grafcet-controle}
+
+::: {.notes}
+**Points à vérifier en séance**, relevés dans la préparation [seance-festo, p. 3] :
+
+- **retour du vérin d'éjection** : le tableau du poly ne donne pas de capteur « vérin rentré » ; T1 et T2 doivent donc être assez longues pour que le vérin soit revenu avant que l'ascenseur bouge. La station dispose d'un tel capteur (I0.6 dans le projet FST) : l'ajouter aux transitions 6 → 7 et 9 → 1 seulement si l'encadrant l'autorise ;
+- **sens de I0.2** : vérifier en mode online qu'une pièce simplement posée sur l'ascenseur ne coupe pas la barrière de sécurité ; sinon, l'ascenseur ne démarrerait jamais ;
+- **durées de T0, T1, T2** : à régler sur la station (point de départ : environ 1 s chacune), en observant la position d'arrêt et l'arrivée des pièces ;
+- **noms des temporisations** : T0, T1 et T2 de l'automate sont déjà utilisées par le projet fourni (`Timer1` pour l'initialisation de la station, `T_Blink1` et `T_Blink2` pour le clignotement d'un voyant). Utiliser plutôt les temporisations déclarées et libres dans P3 : `TMESUR` (T11) pour la montée, `TEJECT` (T9) pour l'éjection vers le chariot, `TCOLOR` (T8) pour l'éjection des pièces non conformes.
+
+:::
+
+::: {.a-verifier #av-tp03-sens-i02}
+**Source** [poly, p. 13] : « I0.2 — Zone de levage occupée ». La liste d'affectation du projet FST fourni désigne la même entrée par « *Safety light barrier* » (barrière lumineuse de sécurité) [projet-fst].
+
+**Problème** : le poly ne précise pas la polarité. Une barrière lumineuse de sécurité donne souvent 1 quand le faisceau est **libre** ; si c'est le cas ici, I0.2 vaut 1 quand la zone est libre et les conditions $\overline{\mathrm{I0.2}}$ du Grafcet bloquent l'ascenseur.
+
+**Proposition** : observer I0.2 en mode online, zone dégagée puis main dans la zone, avant de câbler les transitions ; remplacer $\overline{\mathrm{I0.2}}$ par I0.2 si l'entrée vaut 1 zone libre.
+
+:::
+
+::: {.complement}
+**Lecture de la mesure.** La transition sous l'étape 3 lit I0.3 dès l'arrêt de l'ascenseur. Si la mesure hésite (pièce encore en mouvement, signal du capteur pas établi), ajouter une courte temporisation de stabilisation à l'étape 3 avant la divergence.
+
+**Pourquoi tester la zone de levage dans la transition, et pas en permanence.** Le poly demande de vérifier l'occupation **avant chaque mise en mouvement** : c'est une condition de départ (comme les portes fermées de l'ascenseur du TP 1), pas un arrêt d'urgence. Une intrusion pendant le mouvement n'est pas traitée par ce Grafcet.
+
+:::
+
+### Traduction en Ladder sous FST {#sec-tp03-ladder-controle}
+
+::: {.notes}
+**Réseaux préparés pour la séance** [seance-festo, p. 4-7], selon les règles de l'annexe FST (étapes `Step1` à `Step9` déjà déclarées dans P3 ; « /X » note un contact négé ; T0, T1, T2 à remplacer par les temporisations libres si besoin) :
+
+| Réseau | Contacts (branches en parallèle séparées par « + ») | Bobines |
+|---|---|---|
+| 1 | `StartP3·F_START` + `Step7·I0.5` + `Step9·/T2` | R `StartP3`, R `Step7`, R `Step9`, S `Step1` |
+| 2 | `Step1·I0.0·/I0.2` | R `Step1`, S `Step2`, lancer T0 ($t_0$) |
+| 3 | `Step2·/T0` | R `Step2`, S `Step3` |
+| 4 | `Step3·I0.3` | R `Step3`, S `Step4` |
+| 5 | `Step3·/I0.3·/I0.2` | R `Step3`, S `Step8` |
+| 6 | `Step4·I1.7·/I0.2` | R `Step4`, S `Step5` |
+| 7 | `Step5·I0.4` | R `Step5`, S `Step6`, lancer T1 ($t_1$) |
+| 8 | `Step6·/T1·/I0.2` | R `Step6`, S `Step7` |
+| 9 | `Step8·I0.5` | R `Step8`, S `Step9`, lancer T2 ($t_2$) |
+| 10 | `Step7` + `Step8` | O0.0 (descendre) |
+| 11 | `Step2` + `Step5` | O0.1 (monter) |
+| 12 | `Step6` + `Step9` | O0.2 (éjecter) |
+| 13 | `Step6` | O0.3 (coussin d'air) |
+| 14 | `Step4` + `Step5` + `Step6` | O1.7 (arrêter un chariot) |
+| 15 | `Step2` + … + `Step9` | O0.7 (station occupée) |
+
+L'étape 1, atteinte par trois transitions (démarrage et fin des deux branches), n'a qu'**une** ligne d'activation, à trois branches parallèles, comme le rebouclage de l'annexe.
+
+:::
+
+### Manipulation : trame d'essais {#sec-tp03-essais-controle}
+
+Procédure [annexe-fst, p. 3 ; seance-festo, p. 7-8] : *Build Project*, *Download Project*, RESET puis START, mode online pour suivre les étapes ; régler $t_0$ pour que l'ascenseur s'arrête au niveau du capteur de hauteur, puis $t_1$ et $t_2$ pour que la pièce quitte l'ascenseur et que le vérin soit revenu ; sauvegarder par *Project → Backup…*. Le compte rendu donne les captures des réseaux, les durées retenues et le comportement observé pour chaque type de pièce.
+
+| Essai | Comportement attendu | Observé |
+|---|---|---|
+| Pièce métallique | branche conforme (étapes 4 à 7), pièce sur le chariot, chariot libéré | |
+| Pièce rouge | idem | |
+| Pièce noire | branche non conforme (étapes 8 et 9), pièce sur le rail inférieur | |
+| Obstacle dans la zone de levage, pièce posée | l'ascenseur ne démarre pas | |
+| O0.7 pendant un cycle | station déclarée occupée de la montée à la fin de l'éjection | |
+
+| Temporisation | Rôle | Point de départ | Valeur retenue |
+|---|---|---|---|
+| T0 | montée jusqu'au capteur de hauteur | ≈ 1 s | |
+| T1 | arrivée de la pièce sur le chariot | ≈ 1 s | |
+| T2 | arrivée de la pièce sur le rail inférieur | ≈ 1 s | |
+
+## Station de distribution {#sec-tp03-distribution}
+
+### Description et cahier des charges {#sec-tp03-distribution-description}
+
+La station achemine une à une les pièces du magasin (huit au plus, empilées) vers la station de contrôle [poly, p. 9-10]. Un **vérin à double effet** éjecte les pièces une à une (vérin expulseur, **monostable**) ; un **bras rotatif** saisit chaque pièce éjectée avec une **ventouse** et la porte au point de transfert de la station de contrôle.
+
+Fonctionnement demandé [poly, p. 11]. À l'état initial, le bras est en position magasin et le magasin contient au moins une pièce. Ensuite :
+
+1. tant que le magasin contient au moins une pièce : (a) le bras passe en position contrôle ; (b) une pièce est poussée hors du magasin ; (c) le bras passe en position magasin ; (d) la pièce est aspirée par la ventouse ; (e) le bras mène la pièce en position contrôle ; (f) la pièce est relâchée sur l'ascenseur de la station de contrôle ; (g) s'il reste une pièce, on reprend en (1.b), sinon on passe en (2) ;
+2. magasin vide : (a) le bras passe en position magasin ; (b) dès qu'il y a de nouveau une pièce, retour en (1).
+
+L'**état d'occupation de la station de contrôle** doit être vérifié avant de déplacer le bras vers celle-ci.
+
+| Entrée | Détection | Sortie | Action |
+|---|---|---|---|
+| I0.1 | vérin expulseur rentré | O0.0 | sortir le vérin expulseur |
+| I0.2 | vérin expulseur sorti | O0.1 | aspirer avec la ventouse |
+| I0.3 | pièce accrochée à la ventouse | O0.2 | expirer avec la ventouse |
+| I0.4 | bras en position magasin | O0.3 | envoyer le bras en position magasin |
+| I0.5 | bras en position station de contrôle | O0.4 | envoyer le bras en position station de contrôle |
+| I0.6 | magasin vide | | |
+| I0.7 | station de contrôle libre | | |
+| F_START | appui sur le bouton START détecté | | |
+
+: Entrées et sorties de la station de distribution (tableau 1.1 du poly). {#tbl-tp03-es-distribution}
+
+L'étape initiale existe déjà et se nomme **start_P3** ; `F_START` est la transition vers l'étape 1 [poly, p. 12].
+
+### Préparation : un Grafcet possible {#sec-tp03-grafcet-distribution}
+
+::: {.complement}
+Grafcet qui suit pas à pas la description du poly (à valider sur la station) :
+
+| Étape | Rôle (poly) | Actions | Réceptivité de sortie |
+|---|---|---|---|
+| 1 | attente, bras en position magasin | — | $\overline{\mathrm{I0.6}}\cdot\mathrm{I0.7}$ (magasin non vide, contrôle libre) |
+| 2 | (1.a) bras vers le contrôle | O0.4 | I0.5 |
+| 3 | (1.b) pousser une pièce | O0.0 | I0.2 (vérin sorti) |
+| 4 | (1.c) bras vers le magasin | O0.0, O0.3 | I0.4 |
+| 5 | (1.d) aspirer la pièce | O0.0, O0.1 | $\mathrm{I0.3}\cdot\mathrm{I0.7}$ (pièce accrochée, contrôle libre) |
+| 6 | (1.e) bras vers le contrôle, vérin rentré | O0.1, O0.4 | I0.5 |
+| 7 | (1.f) relâcher la pièce | O0.2 | divergence en OU : $\overline{\mathrm{I0.3}}\cdot\overline{\mathrm{I0.6}}\cdot\mathrm{I0.1}$ → 3 ; $\overline{\mathrm{I0.3}}\cdot\mathrm{I0.6}$ → 8 |
+| 8 | (2.a) magasin vide : bras vers le magasin | O0.3 | I0.4 → retour à 1 |
+
+Justifications et choix :
+
+- le bras part d'abord **en position contrôle** (étape 2) pour dégager la sortie du magasin pendant que le vérin pousse la pièce ;
+- le vérin reste sorti (O0.0 aux étapes 3 à 5) jusqu'à ce que la pièce soit tenue par la ventouse, puis rentre (vérin monostable) pendant le transfert ; avant de repousser une pièce (7 → 3), on vérifie qu'il est bien **rentré** (I0.1) ;
+- la station de contrôle est testée libre (I0.7) **avant chaque mouvement du bras vers elle** (transitions 1 → 2 et 5 → 6), comme l'exige le poly ;
+- le rebouclage 7 → 3 correspond au retour en (1.b) : le bras est déjà en position contrôle ;
+- les deux réceptivités sous l'étape 7 sont exclusives (I0.6 et $\overline{\mathrm{I0.6}}$) ;
+- le bras a deux commandes séparées (O0.3, O0.4 ; distributeur à deux bobines d'après le projet FST) : il garde sa position sans ordre, d'où l'absence de commande du bras aux étapes 3 et 7.
+
+**Traduction sous FST** : étapes `Step01` à `Step08` (déjà déclarées dans le projet de la station de distribution). L'étape 1 (atteinte depuis `start_P3` et depuis l'étape 8) et l'étape 3 (atteinte depuis 2 et depuis 7) ont chacune **une seule** ligne d'activation à deux branches parallèles, par exemple `Step02·I0.5 + Step07·/I0.3·/I0.6·I0.1` → R `Step02`, R `Step07`, S `Step03`. Lignes d'actions : `Step03 + Step04 + Step05` → O0.0 ; `Step05 + Step06` → O0.1 ; `Step07` → O0.2 ; `Step04 + Step08` → O0.3 ; `Step02 + Step06` → O0.4.
+
+:::
+
+## Points à savoir {#sec-tp03-points}
+
+- Démarche : **cahier des charges → Grafcet papier → Ladder** (une ligne d'activation par étape, une ligne par sortie) → test et réglage des temporisations.
+- Traduire une transition en Ladder : $X_n \cdot r$ → R $X_n$, S $X_{n+1}$ ; étape atteinte par plusieurs transitions (convergence en OU, rebouclage) : **une seule** ligne à branches parallèles.
+- Une sortie commandée par plusieurs étapes : étapes **en parallèle** sur une seule ligne (affectation unique).
+- Temporisation sous FST : lancée avec le set de l'étape qui précède la transition, testée par son **complément** (bit à 1 pendant le comptage) ; temporisations utilisées pour remplacer des **capteurs absents**.
+- Divergence en OU à réceptivités **exclusives** (pièce conforme ou non : I0.3 / $\overline{\mathrm{I0.3}}$ ; magasin vide ou non).
+- Conditions de sécurité dans les transitions : zone de levage libre avant chaque mouvement de l'ascenseur, station de contrôle libre avant chaque mouvement du bras vers elle ; signal « station occupée » pour la coordination entre stations.
+- **Actionneurs monostables** : l'action ne dure que l'activité des étapes qui la commandent, aucune remise à zéro n'est à programmer (vérin, coussin d'air, arrêt du chariot) ; un distributeur à deux bobines (bras rotatif) garde sa position.
+- Pièges pratiques : sauvegarder par *Backup* (Ctrl+S ne suffit pas) ; vérifier la polarité des entrées en mode online ; ne pas réutiliser des temporisations déjà employées par le projet fourni.

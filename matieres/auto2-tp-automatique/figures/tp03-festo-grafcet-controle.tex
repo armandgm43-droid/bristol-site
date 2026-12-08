@@ -1,0 +1,80 @@
+% Figure — Grafcet de la station de contrôle du banc FESTO (AUTO2, TP 3).
+% Étape initiale StartP3 et transition F_START : d'après le poly [poly, p. 13], redessiné.
+% Étapes 1 à 9 : d'après le Grafcet préparé pour la séance [seance-festo, p. 2-3], redessiné.
+% Rendu SVG :
+%   latex -output-directory=<dossier temporaire> tp03-festo-grafcet-controle.tex
+%   dvisvgm --no-fonts --exact-bbox -o tp03-festo-grafcet-controle.svg <dossier temporaire>/tp03-festo-grafcet-controle.dvi
+\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{sansmath}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\newcommand{\nt}[1]{\overline{\mathrm{#1}}}
+\begin{document}
+\sansmath
+\begin{tikzpicture}[font=\small,
+  etape/.style={draw,thick,minimum size=8mm,inner sep=0pt,fill=white},
+  init/.style={draw,thick,double,double distance=1.3pt,minimum height=8mm,minimum width=15mm,inner sep=1pt,fill=white},
+  action/.style={draw,anchor=west,align=left,minimum height=7mm,inner sep=3pt,fill=white,font=\footnotesize}]
+  \newcommand{\tr}[3]{%
+    \draw[very thick] (#1-0.3,#2) -- (#1+0.3,#2);
+    \node[anchor=west,inner sep=2pt] at (#1+0.33,#2) {#3};}
+  \newcommand{\act}[2]{%
+    \node[action] (a#1) at ($(#1.east)+(0.5,0)$) {#2};
+    \draw (#1.east) -- (a#1.west);}
+  % ---- tronc commun ----
+  \node[init] (S0) at (0,0) {StartP3};
+  \node[etape] (S1) at (0,-1.8) {1};
+  \node[etape] (S2) at (0,-3.6) {2};
+  \node[etape] (S3) at (0,-5.4) {3};
+  \draw (S0.south) -- (S1.north);
+  \draw (S1.south) -- (S2.north);
+  \draw (S2.south) -- (S3.north);
+  \draw (S3.south) -- (0,-6.3);
+  \tr{0}{-0.9}{F\_START}
+  \tr{0}{-2.7}{$\mathrm{I0.0}\cdot\nt{I0.2}$}
+  \tr{0}{-4.5}{$\nt{T0}$ (écoulée)}
+  \node[anchor=west,font=\footnotesize\itshape] at ($(S1.east)+(0.5,0)$) {attente, station libre};
+  \act{S2}{O0.1 (monter)\\O0.7 (occupée)\\lancer T0}
+  \act{S3}{O0.7}
+  % ---- divergence en OU ----
+  \draw (0,-6.3) -- (7,-6.3);
+  \draw (0,-6.3) -- (0,-7.6);
+  \draw (7,-6.3) -- (7,-7.6);
+  % branche conforme
+  \tr{0}{-6.95}{I0.3}
+  \node[etape] (S4) at (0,-8.0) {4};
+  \tr{0}{-9.0}{$\mathrm{I1.7}\cdot\nt{I0.2}$}
+  \node[etape] (S5) at (0,-10.0) {5};
+  \tr{0}{-11.0}{I0.4}
+  \node[etape] (S6) at (0,-12.0) {6};
+  \tr{0}{-13.2}{$\nt{T1}\cdot\nt{I0.2}$}
+  \node[etape] (S7) at (0,-14.4) {7};
+  \tr{0}{-15.4}{I0.5}
+  \draw (S4.south) -- (S5.north);
+  \draw (S5.south) -- (S6.north);
+  \draw (S6.south) -- (S7.north);
+  \draw (S7.south) -- (0,-16.0);
+  \act{S4}{O1.7 (arrêt chariot), O0.7}
+  \act{S5}{O0.1, O1.7, O0.7}
+  \act{S6}{O0.2 (éjecter), O0.3 (coussin d'air)\\O1.7, O0.7, lancer T1}
+  \act{S7}{O0.0 (descendre), O0.7}
+  % branche non conforme
+  \tr{7}{-6.95}{$\nt{I0.3}\cdot\nt{I0.2}$}
+  \node[etape] (S8) at (7,-8.0) {8};
+  \tr{7}{-9.0}{I0.5}
+  \node[etape] (S9) at (7,-10.0) {9};
+  \tr{7}{-11.0}{$\nt{T2}$}
+  \draw (S8.south) -- (S9.north);
+  \draw (S9.south) -- (7,-16.0);
+  \act{S8}{O0.0, O0.7}
+  \act{S9}{O0.2, O0.7\\lancer T2}
+  % ---- convergence en OU et rebouclage vers l'étape 1 ----
+  \draw (0,-16.0) -- (7,-16.0);
+  \draw (3.5,-16.0) -- (3.5,-16.5) -- (-1.6,-16.5) -- (-1.6,-1.25) -- (0,-1.25);
+  \draw[-{Stealth[length=2.6mm]}] (-1.6,-9.2) -- (-1.6,-8.6);
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,195 @@
+---
+title: "TP 5 — Introduction à la commande numérique : synthèse fréquentielle et implantation d'un régulateur numérique"
+subtitle: "AUTO2, série 2 · moteur Parvex asservi en vitesse : PI continu, discrétisation directe en Δ pour trois périodes d'échantillonnage, synthèse en W avec le bloqueur d'ordre zéro"
+matiere: auto2
+date-modified: 2026-12-06
+sources:
+  - id: poly2
+    fichier: tp/tp-automatique-2.pdf
+    nature: officielle
+    version: "Travaux pratiques d'automatique, 2e série, 2026-2027"
+    pages: "21-25"
+  - id: script-parvex
+    fichier: tp/fichiers/tp-labview-moteur-parvex.zip
+    nature: officielle
+    version: "script Implantation_commande_numerique.m (2024-04-29)"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.content-hidden}
+Aucun compte rendu (ni personnel ni de 2023) pour ce TP. Toutes les réponses et prévisions sont des calculs complémentaires (Python : boucle discrète exacte K(z)·G0(z)). Remarques sur l'énoncé (non reprises sur la page) : la description parle du « banc d'essai thermique » (copie du TP 4) ; le N.B. renvoie à « la question 1 de la partie 2 » pour la ligne Kz (c'est la partie 3.2) ; l'objectif cite la transformation de Tustin, non utilisée dans les questions.
+
+:::
+
+Dans le poly de la 2e série, ce TP est numéroté « Travail pratique 3 » (sections 3.1 à 3.4) ; c'est la 5e manipulation du programme [poly2, p. 3].
+
+**Objectif** [poly2, p. 22] : se familiariser avec les méthodes usuelles de synthèse fréquentielle d'un régulateur numérique (approximation en $\Delta$, transformation bilinéaire en W, transformation de Tustin), qui étendent aux systèmes discrets les méthodes de synthèse des systèmes continus, et les appliquer à la commande en vitesse d'un moteur à courant continu de type robotique. Trois parties : simulation d'un régulateur continu ; discrétisation directe en $\Delta$ et sa limite de validité ; synthèse d'un régulateur discret par la transformation en W.
+
+**Matériel** [poly2, p. 22] : banc moteur Parvex RX 120L ; hacheur Parvex ; PC avec LabVIEW et MATLAB ; système de commande temps réel CompactRIO.
+
+::: {.complement}
+Cours associé : [AUTO1, chapitre 5 — commande à temps discret](../../auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.qmd) : [bloqueur d'ordre zéro et $G_0(z)$](../../auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.qmd#eq-g0z), [transformation en $\Delta$](../../auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.qmd#def-transformation-delta), [transformation en W](../../auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.qmd#def-transformation-w) et sa [méthodologie](../../auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.qmd#sec-methodologie-w) ; choix de la période d'échantillonnage : [chapitre 4](../../auto1-commande-systemes-lineaires/cours/04-signaux-echantillonnes-transformee-z.qmd#sec-choix-te) ; synthèse du PI : [chapitre 3](../../auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.qmd#prp-synthese-pi).
+
+:::
+
+## Le banc et son modèle {#sec-tp05-banc}
+
+Le moteur entraîne un disque (inertie) couplé à un second moteur, non commandé, qui se comporte comme une inertie ; les deux bancs n'ont pas le même disque. Boucle [poly2, p. 22] : $E = R - Y$, $U = K(p)E$, perturbation d'entrée $D_u$ ajoutée à la commande et perturbation de sortie $D_y$ ajoutée à la vitesse. En basses fréquences, le procédé se comporte comme un **intégrateur** :
+
+| Banc | Modèle |
+|---|---|
+| Faible inertie (petit disque) | $G(p) = \dfrac{15}{p}$ |
+| Grande inertie (grand disque) | $G(p) = \dfrac{4{,}5}{p}$ |
+
+**Mise en œuvre** [poly2, p. 22-23] : projet LabVIEW fourni, interface « Commande_toutTP ». Les simulations se font dans la fenêtre MathScript avec le script `Implantation_commande_numerique` (à compléter : `G`, puis le régulateur ; la ligne `Kz = 0;` évite les erreurs d'exécution tant que le régulateur discret n'est pas défini). Pour implanter : compiler et exécuter « DataTransfer2Commande_toutTP », exécuter le script, réexécuter « DataTransfer2Commande_toutTP », puis lancer « Commande_toutTP » ; la période d'échantillonnage se règle dans `sampling_time`.
+
+## Synthèse d'un régulateur continu {#sec-tp05-continu}
+
+Cahier des charges [poly2, p. 23] : rejeter en régime permanent les perturbations d'entrée $D_u$ et de sortie $D_y$ en échelon ; marge de phase $M_\varphi = 45°$ pour $\omega_u = 3$ rad/s. Énoncé : (1) régulateur continu le plus simple qui convienne ; (2) ses paramètres ; (3) le coder (variable `K`) et vérifier $\omega_u$ et $M_\varphi$ avec `margin` ; (4) coder $T(p) = Y(p)/R(p)$ et simuler sa réponse indicielle (`step`) ; (5) relever le premier dépassement réduit.
+
+::: {.complement}
+**1. Choix.** L'intégrateur du procédé rejette $D_y$ (il est dans la boucle) mais **pas** $D_u$, appliquée avant lui : il faut une intégration **dans le régulateur** ([AUTO1, rejet d'une perturbation](../../auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.qmd#prp-rejet-perturbation)). Le plus simple est un **PI** :
+
+$$
+K(p) = K_0\,\frac{1 + \frac{p}{\omega_i}}{\frac{p}{\omega_i}}.
+$$ {#eq-tp05-pi}
+
+Une intégration pure $K_0/p$ ne convient pas : avec $G = k/p$, la boucle aurait $-180°$ à toutes les pulsations (marge nulle).
+
+**2. Paramètres** ([3e méthode du cours](../../auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.qmd#prp-synthese-pi)) : $\operatorname{Arg}G(j\omega) = -90°$, donc il faut $\operatorname{Arg}K(j\omega_u) = -135° + 90° = -45° = -90° + \arctan(\omega_u/\omega_i)$, soit $\omega_i = \omega_u = 3$ rad/s. Puis $K_0\sqrt{2}\,\dfrac{k}{\omega_u} = 1$ :
+
+$$
+\omega_i = 3\ \mathrm{rad/s}, \qquad K_0 = \frac{\omega_u}{\sqrt2\,k} = 0{,}1414 \ (\text{petit disque}), \quad 0{,}4714 \ (\text{grand disque}).
+$$
+
+**4. Boucle fermée.** $K_0 k = 3/\sqrt2 = 2{,}121$ pour les deux disques :
+
+$$
+T(p) = \frac{K(p)G(p)}{1 + K(p)G(p)} = \frac{2{,}121\,(p + 3)}{p^2 + 2{,}121\,p + 6{,}364}, \qquad \omega_n = 2{,}52\ \mathrm{rad/s},\quad \zeta = 0{,}42.
+$$ {#eq-tp05-bf}
+
+Les deux bancs ont donc la **même** réponse en boucle fermée : le PI compense exactement la différence d'inertie.
+
+**5. Dépassement.** Un second ordre de $\zeta = 0{,}42$ dépasserait de 23 % ; le zéro en $p = -3$ (celui du PI) accélère la montée et porte le premier dépassement réduit à **$D_1 \approx 35\ \%$** (simulation, maximum vers 1 s).
+
+:::
+
+| Grandeur | Prévision | Relevé (simulation MATLAB) |
+|---|---|---|
+| $\omega_i$ ; $K_0$ (disque …) | 3 rad/s ; 0,1414 ou 0,4714 | |
+| $\omega_u$ ; $M_\varphi$ (`margin`) | 3 rad/s ; 45° | |
+| $D_1$ (`step`) | ≈ 35 % | |
+
+## Discrétisation directe en $\Delta$ {#sec-tp05-delta}
+
+On approxime directement le régulateur continu par la transformation en $\Delta$ : $p \to \dfrac{z - 1}{T_e z}$ [poly2, p. 23-24]. Énoncé : (1) $T_e = 10$ ms : déterminer $K_\Delta(z)$ sur papier, vérifier avec `Kz = c2d(K,Te,'backward')` ; (2) régler `sampling_time` à 10 ms, implanter, échelon de consigne de 1 V à 2 V, mesurer $D_1$ et commenter ; (3) idem pour $T_e = 50$ ms et 300 ms ; (4) à quelle condition la discrétisation directe est-elle acceptable ?
+
+::: {.complement}
+**Régulateur discret.** $\dfrac{\omega_i}{p} \to \dfrac{\omega_i T_e z}{z - 1}$, d'où
+
+$$
+K_\Delta(z) = K_0\left(1 + \frac{\omega_i T_e\,z}{z - 1}\right) = K_0\,\frac{(1 + \omega_i T_e)\,z - 1}{z - 1}, \qquad u_k = u_{k-1} + K_0(1 + \omega_i T_e)\,\varepsilon_k - K_0\,\varepsilon_{k-1}
+$$ {#eq-tp05-k-delta}
+
+([équation récurrente](../../auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.qmd#eq-equation-recurrente)).
+
+| $T_e$ | $K_\Delta(z)$, petit disque | $K_\Delta(z)$, grand disque |
+|---|---|---|
+| 10 ms | $\dfrac{0{,}1457\,z - 0{,}1414}{z - 1}$ | $\dfrac{0{,}4855\,z - 0{,}4714}{z - 1}$ |
+| 50 ms | $\dfrac{0{,}1626\,z - 0{,}1414}{z - 1}$ | $\dfrac{0{,}5421\,z - 0{,}4714}{z - 1}$ |
+| 300 ms | $\dfrac{0{,}2687\,z - 0{,}1414}{z - 1}$ | $\dfrac{0{,}8957\,z - 0{,}4714}{z - 1}$ |
+
+**Prévisions** (boucle discrète exacte $K_\Delta(z)\,G_0(z)$, avec $G_0(z) = kT_e/(z - 1)$, @fig-tp05-discretisation à gauche) : $D_1 \approx 35\ \%$ (10 ms), 36 % (50 ms), **53 %** (300 ms). À 10 ms et 50 ms, la réponse est celle du régulateur continu ; à 300 ms, elle est nettement plus oscillante : le régulateur a été calculé sans tenir compte de l'échantillonnage et du bloqueur.
+
+**4. Condition.** La discrétisation directe est acceptable si la période d'échantillonnage est **petite devant les constantes de temps de la boucle**, c'est-à-dire si le retard d'environ $T_e/2$ introduit par l'échantillonneur et le bloqueur ne déphase presque pas à $\omega_u$ (voir la [conclusion](#sec-tp05-conclusion)). Avec la [règle du cours](../../auto1-commande-systemes-lineaires/cours/04-signaux-echantillonnes-transformee-z.qmd#eq-choix-fe) appliquée à $f_u = \omega_u/2\pi = 0{,}48$ Hz : $48\ \mathrm{Hz} \leq f_e \leq 480\ \mathrm{Hz}$, soit $T_e$ entre 2 et 21 ms : 10 ms convient, 50 ms est à la limite, 300 ms en est très loin.
+
+:::
+
+| $T_e$ | $D_1$ prévu (simulation) | $D_1$ mesuré (échelon 1 V → 2 V) | Commentaire |
+|---|---|---|---|
+| 10 ms | ≈ 35 % | | |
+| 50 ms | ≈ 36 % | | |
+| 300 ms | ≈ 53 % | | |
+
+## Synthèse dans le domaine pseudo-continu (transformation en W) {#sec-tp05-w}
+
+Pour réduire la charge de calcul, on garde $T_e = 300$ ms, et on synthétise le régulateur en tenant compte des interfaces : bloqueur d'ordre zéro $B_0(p) = \dfrac{1 - e^{-T_e p}}{p}$ et échantillonneur [poly2, p. 24]. Démarche : (a) $G_0(z) = \mathcal{Z}\{B_0(p)G(p)\}$ ; (b) $G_0(w)$ avec $z = \dfrac{1 + w}{1 - w}$, $w = j\nu$, $\nu = \tan\left(\dfrac{T_e}{2}\omega\right)$ (pseudo-pulsation, sans unité) ; (c) $K_w(w)$ par les méthodes continues ; (d) $K_z(z)$ avec $w = \dfrac{z - 1}{z + 1}$. Donnés : $G_0(z) = \dfrac{z - 1}{z}\,\mathcal{Z}\left\{\dfrac{G(p)}{p}\right\}$ et $\mathcal{Z}\left\{\dfrac{1}{p^2}\right\} = \dfrac{T_e z}{(z - 1)^2}$.
+
+Énoncé [poly2, p. 24-25] : (1) $G_0(z)$ sur papier, vérifier avec `G0z = c2d(G,Te,'zoh')` ; (2) $G_0(w)$, vérifier avec `d2c(..., 'tustin')` sur $G_0(z)$ recodée avec une période de 2 ; (3) pseudo-pulsation au gain unité $\nu_u$ (variable `vu`) ; (4) gain et phase de $G_0(j\nu_u)$ (`bode(G0w,vu)`) ; (5) $K_w(w)$ assurant $M_\varphi$ et $\nu_u$ (variable `Kw`, écrite avec $p$) ; (6) vérifier avec `margin` ; (7) $K_z(z)$ sur papier, vérifier avec `c2d(Kw,2,'tustin')` ; (8) implanter, échelon de 1 V à 2 V, mesurer $D_1$ et comparer aux parties précédentes.
+
+::: {.complement}
+**1. Procédé vu du calculateur** :
+
+$$
+G_0(z) = \frac{z - 1}{z}\cdot k\,\frac{T_e z}{(z - 1)^2} = \frac{k T_e}{z - 1} = \frac{4{,}5}{z - 1} \ (\text{petit disque}), \quad \frac{1{,}35}{z - 1} \ (\text{grand disque}).
+$$ {#eq-tp05-g0z}
+
+**2. Domaine pseudo-continu** : $z - 1 = \dfrac{2w}{1 - w}$, donc
+
+$$
+G_0(w) = \frac{k T_e}{2}\cdot\frac{1 - w}{w} = 2{,}25\,\frac{1 - w}{w} \ (\text{petit}), \quad 0{,}675\,\frac{1 - w}{w} \ (\text{grand}).
+$$ {#eq-tp05-g0w}
+
+On retrouve un intégrateur ($kT_e/2 \cdot 1/w$) **et un zéro instable en $w = 1$**, signature du bloqueur, qui déphase de $-\arctan\nu$ ([AUTO1](../../auto1-commande-systemes-lineaires/cours/05-commande-temps-discret-synthese.qmd#sec-stabilite-pseudo-continu)).
+
+**3.** $\nu_u = \tan\left(\dfrac{0{,}3 \times 3}{2}\right) = \tan 0{,}45 = 0{,}483$.
+
+**4.** $|G_0(j\nu)| = \dfrac{kT_e}{2}\,\dfrac{\sqrt{1 + \nu^2}}{\nu}$, $\operatorname{Arg}G_0(j\nu) = -90° - \arctan\nu$ : à $\nu_u$, $\operatorname{Arg} = -115{,}8°$ ; $|G_0| = 5{,}17$ (14,3 dB, petit disque) ou $1{,}55$ (3,8 dB, grand disque).
+
+**5. PI pseudo-continu** $K_w(w) = K_0\,\dfrac{1 + w/\nu_i}{w/\nu_i}$ : il faut $\operatorname{Arg}K_w(j\nu_u) = -135° + 115{,}8° = -19{,}2°$, soit $\arctan(\nu_u/\nu_i) = 70{,}8°$, $\nu_u/\nu_i = 2{,}87$, $\nu_i = 0{,}168$ ; puis $K_0 \times 1{,}059 \times |G_0(j\nu_u)| = 1$ : $K_0 = 0{,}1825$ (petit disque) ou $0{,}6085$ (grand disque). Le bloqueur a coûté 25,8° de phase, que le PI rattrape en plaçant son intégration plus bas ($\nu_i \ll \nu_u$).
+
+**7. Régulateur discret** : avec $w = \dfrac{z - 1}{z + 1}$, $K_w = K_0\,\dfrac{\nu_i + w}{w}$ devient
+
+$$
+K_z(z) = K_0\,\frac{(1 + \nu_i)\,z - (1 - \nu_i)}{z - 1} = \frac{0{,}2133\,z - 0{,}1518}{z - 1} \ (\text{petit}), \quad \frac{0{,}7109\,z - 0{,}5060}{z - 1} \ (\text{grand}),
+$$ {#eq-tp05-kz}
+
+soit $u_k = u_{k-1} + 0{,}2133\,\varepsilon_k - 0{,}1518\,\varepsilon_{k-1}$ (petit disque).
+
+**8. Prévision** : $D_1 \approx 30\ \%$ aux instants d'échantillonnage (@fig-tp05-discretisation à droite), du même ordre que le régulateur continu (35 %) et bien meilleur que la discrétisation directe à la même période (53 %). La synthèse tient compte du retard du bloqueur dès le départ : la marge de 45° est réellement obtenue malgré $T_e = 300$ ms.
+
+:::
+
+| Grandeur (disque …) | Prévision | Relevé / mesure |
+|---|---|---|
+| $G_0(z)$ | $kT_e/(z - 1)$ | |
+| $G_0(w)$ | $\frac{kT_e}{2}\,\frac{1 - w}{w}$ | |
+| $\nu_u$ | 0,483 | |
+| $|G_0(j\nu_u)|$ ; $\operatorname{Arg}$ | 5,17 ou 1,55 ; −115,8° | |
+| $\nu_i$ ; $K_0$ | 0,168 ; 0,1825 ou 0,6085 | |
+| $\nu_u$ ; $M_\varphi$ (`margin`) | 0,483 ; 45° | |
+| $K_z(z)$ | @eq-tp05-kz | |
+| $D_1$ (échelon 1 V → 2 V) | ≈ 30 % | |
+
+![Réponses indicielles simulées de l'asservissement de vitesse (identiques pour les deux disques). À gauche : PI continu et discrétisation directe en $\Delta$ pour $T_e = 10$, 50 et 300 ms. À droite : PI continu, discrétisation en $\Delta$ et synthèse en W, toutes deux à $T_e = 300$ ms. Échantillons reliés par des segments (sortie d'un intégrateur attaqué par un bloqueur d'ordre zéro). Calcul complémentaire.](../figures/tp05-discretisation.svg){#fig-tp05-discretisation}
+
+## Conclusion : le retard dû à l'échantillonnage {#sec-tp05-conclusion}
+
+Énoncé [poly2, p. 25] : (1) la cascade bloqueur d'ordre zéro → $G(p)$ → échantillonneur s'approxime par $e^{-\frac{T_e}{2}p}G(p)$ : déterminer le retard (déphasage) apporté à $\omega_u = 3$ rad/s pour $T_e = 0{,}01$ s, $0{,}05$ s et $0{,}3$ s ; (2) expliquer les variations du premier dépassement avec la période ; (3) conclure sur la condition de la discrétisation directe et sur l'intérêt de tenir compte des interfaces sinon.
+
+::: {.complement}
+**1.** Déphasage $\omega_u T_e/2$, et marge de phase restante si le régulateur a été calculé en continu :
+
+| $T_e$ | retard $T_e/2$ | déphasage à $\omega_u$ | $M_\varphi$ effective (approx.) | $D_1$ (simulation) |
+|---|---|---|---|---|
+| 10 ms | 5 ms | 0,9° | ≈ 44° | 35 % |
+| 50 ms | 25 ms | 4,3° | ≈ 41° | 36 % |
+| 300 ms | 150 ms | 25,8° | ≈ 19° | 53 % |
+
+(Le calcul exact sur la boucle discrète donne 44,7°, 43,5° et 31,7°, la pulsation de coupure se déplaçant à 3,6 rad/s pour 300 ms ; la conclusion est la même.)
+
+**2.** Plus $T_e$ est grande, plus le retard équivalent mange de marge de phase, donc plus le dépassement augmente : négligeable à 10 ms, sensible à 300 ms.
+
+**3.** La discrétisation directe d'un régulateur continu n'est acceptable que si $\omega_u T_e/2$ reste de quelques degrés (période petite devant $1/\omega_u$, voir la [règle du cours](../../auto1-commande-systemes-lineaires/cours/04-signaux-echantillonnes-transformee-z.qmd#eq-choix-fe)). Sinon, il faut faire la synthèse **sur le procédé vu du calculateur** $G_0(z)$, qui contient le bloqueur, par exemple en W : on peut alors travailler à grande période (moins de calculs) sans perdre le degré de stabilité.
+
+:::
+
+## Points à savoir {#sec-tp05-points}
+
+- Perturbation d'entrée en échelon : intégration nécessaire **dans le régulateur** (celle du procédé ne suffit pas) ; procédé intégrateur + $M_\varphi = 45°$ : PI avec $\omega_i = \omega_u$, $K_0 = \omega_u/(\sqrt2\,k)$.
+- Le zéro du PI augmente le dépassement : 35 % pour $\zeta = 0{,}42$.
+- $\Delta$ : $p \to \frac{z - 1}{T_e z}$ ; $K_\Delta(z) = K_0\frac{(1 + \omega_i T_e)z - 1}{z - 1}$ ; valable seulement si $T_e$ est petite (`c2d(K,Te,'backward')`).
+- Bloqueur d'ordre zéro : $G_0(z) = \frac{z - 1}{z}\mathcal{Z}\{G(p)/p\}$ ; pour $G = k/p$ : $G_0(z) = kT_e/(z - 1)$ (@eq-tp05-g0z).
+- W : $z = \frac{1 + w}{1 - w}$, $\nu = \tan(\omega T_e/2)$ ; $G_0(w) = \frac{kT_e}{2}\frac{1 - w}{w}$ (zéro instable en $w = 1$, $-\arctan\nu$ de phase) ; synthèse continue à $\nu_u$, puis $w = \frac{z - 1}{z + 1}$ (@eq-tp05-kz).
+- La cascade bloqueur + échantillonneur ≈ retard $T_e/2$ : déphasage $\omega_u T_e/2$ (0,9°, 4,3°, 25,8° pour 10, 50, 300 ms) ; c'est lui qui explique la hausse du dépassement en discrétisation directe.

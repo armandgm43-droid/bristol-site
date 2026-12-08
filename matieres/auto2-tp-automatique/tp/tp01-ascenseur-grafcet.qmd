@@ -1,0 +1,347 @@
+---
+title: "TP 1 — Commande d'un ascenseur par automate programmable"
+subtitle: "AUTO2, série 1 · Grafcet et Ladder sous Automgen (automate TSX 47-20) : mémorisation des appels, priorité cabine, arrêt d'urgence, voyants et afficheur BCD"
+matiere: auto2
+date-modified: 2026-12-05
+sources:
+  - id: poly
+    fichier: tp/tp-automatique-1.pdf
+    nature: officielle
+    version: "2026-2027"
+    pages: "7-11"
+  - id: annexe-grafcet
+    fichier: tp/annexes-grafcet-ladder.pdf
+    nature: officielle
+    pages: "1-6"
+  - id: annexe-automgen
+    fichier: tp/annexes-logiciel-automgen.pdf
+    nature: officielle
+    pages: "1-4"
+  - id: cr-seance
+    fichier: travaux/cr-tp1-ascenseur-grafcet/CR_TP1_Ascenseur_Grafcet.pdf
+    nature: personnelle
+    seance: 2026-09-23
+    pages: "1-17"
+  - id: cr-2023-tp1
+    fichier: corriges/2023-tp01-ascenseur-grafcet-cr.pdf
+    nature: externe
+    pages: "1-8"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.content-hidden}
+Traçabilité. Solution complète (équations, Ladder, Grafcet d'arrêt d'urgence, protocole d'essais) tirée du compte rendu de séance [cr-seance] (source `.tex` et PDF de 17 pages) : la colonne « Observé » de son protocole d'essais est vide et l'analyse des essais est en commentaire dans le `.tex` ; rien n'est donc présenté ici comme vérifié sur la maquette. Compte rendu manuscrit d'un binôme de 2023 [cr-2023-tp1] (8 pages, captures Automgen en annexe) repris en *Notes externes*. Pas de corrigé officiel. Rapport d'analyse : `analyses/tp01-ascenseur-grafcet.md`.
+
+:::
+
+**Objectif** [poly, p. 8] : mettre en œuvre la modélisation **Grafcet** et le langage **Ladder** (schéma à contacts) sur une maquette d'ascenseur.
+
+**Matériel** : un automate programmable TSX 47-20 ; un banc d'essais ascenseur à 5 niveaux ; un ordinateur équipé du logiciel **Automgen** pour coder en Grafcet et en Ladder.
+
+**Compte rendu** : manuscrit, par binôme ou trinôme, rendu à l'encadrant **à la fin de la séance**. Il comporte un rappel du cahier des charges, les programmes réalisés **commentés** (en indiquant à quoi correspond chaque variable utilisée) et un commentaire du fonctionnement obtenu. La note du module est la moyenne des notes de TP ; une absence injustifiée de compte rendu vaut 0 au TP.
+
+## Banc d'essais et entrées-sorties {#sec-tp01-banc}
+
+La maquette [poly, p. 8-9] comporte une cabine qui dessert cinq étages. À chaque étage : un capteur de présence de la cabine, un capteur de fermeture de la porte, un voyant et un ou deux boutons d'appel palier. La boîte à boutons de la cabine porte cinq boutons d'étage, l'arrêt d'urgence et un afficheur 7 segments.
+
+| Entrée | Détection | Sortie | Action |
+|---|---|---|---|
+| i2 à i6 | présence de la cabine à l'étage 1 à 5 | o0 | faire monter la cabine |
+| i13 à i17 | boutons cabine : demande étage 1 à 5 | o1 | faire descendre la cabine |
+| i23 | bouton palier : demande étage 1 | o2 à o6 | voyant cabine à l'étage 1 à 5 |
+| i8, i28 | boutons palier : demande étage 2 | o12 | bit afficheur $2^0$ |
+| i9, i29 | boutons palier : demande étage 3 | o13 | bit afficheur $2^1$ |
+| i10, i30 | boutons palier : demande étage 4 | o14 | bit afficheur $2^2$ |
+| i11 | bouton palier : demande étage 5 | o15 | bit afficheur $2^3$ |
+| i18 à i22 | porte bien fermée à l'étage 1 à 5 | | |
+| i12 | arrêt d'urgence activé | | |
+| i32, i33 | interrupteurs de déplacement manuel (emplacement à demander à l'enseignant) | | |
+
+: Entrées et sorties de l'automate (tableau 1.1 du poly ; i32 et i33 sont décrits au § 1.3.3). {#tbl-tp01-es}
+
+Tous les actionneurs sont **monostables** : ils ne restent en position de travail que tant que l'ordre est présent et reviennent seuls au repos quand il disparaît. Au repos, voyants éteints, bits de l'afficheur à 0, montée et descente inactives [poly, p. 9].
+
+::: {.complement}
+Conséquence directe : **la cabine s'arrête dès que o0 et o1 retombent à 0**. Pour immobiliser la cabine, il suffit donc que le programme cesse de commander le moteur (étape sans action) ; aucune action « arrêter » n'existe.
+
+:::
+
+## Cahier des charges {#sec-tp01-cahier}
+
+D'après le poly [poly, p. 9] :
+
+- la demande d'étage se fait par les boutons de cabine ou les boutons de palier ; **après chaque arrêt de la cabine, les boutons de cabine sont prioritaires pendant 4 s** ;
+- **une seule demande** peut être enregistrée et traitée à la fois : une nouvelle demande n'est possible qu'une fois la demande en cours traitée ;
+- l'ascenseur ne peut démarrer que si **toutes les portes sont fermées** ;
+- **arrêt d'urgence** : enclenché, la cabine s'immobilise immédiatement ; remis à sa position initiale, la cabine reprend son mouvement de montée ou de descente mais **s'arrête au premier étage rencontré**, indépendamment de la demande faite avant l'arrêt d'urgence ;
+- **voyants** : quand une demande est en cours, le voyant de l'étage demandé s'allume ; quand la cabine est arrêtée à un étage, le voyant de cet étage reste allumé ;
+- **afficheur 7 segments** : numéro du dernier étage par lequel est passée la cabine, ou de l'étage où elle est arrêtée.
+
+## Outils : Grafcet, Ladder et Automgen {#sec-tp01-outils}
+
+Résumé des annexes [annexe-grafcet, p. 2-6 ; annexe-automgen, p. 2-4] :
+
+- **Grafcet** (*GRAphe Fonctionnel de Commande des Étapes et Transitions*) : des **étapes** (carrés numérotés, étape initiale en double carré) auxquelles sont associées des **actions** (rectangles à droite), et des **transitions** (traits perpendiculaires aux liaisons) associées à des **réceptivités**. Un jeton marque l'étape active ; il descend d'étape en étape (une flèche indique une liaison qui remonte). Jamais deux transitions ni deux étapes successives sans l'élément intermédiaire.
+- **Divergence en OU** : l'étape amont active et l'une des transitions valide → passage dans la branche correspondante ; **convergence en OU** : l'une des branches suffit. **Divergence en ET** : une transition active plusieurs branches à la fois (un jeton par branche), qui se rejoignent par une **convergence en ET**. Un rebouclage utilise une divergence en OU et une convergence en OU.
+- **Temporisation** : déclenchée dans un rectangle d'actions par son nom et sa durée, `t0(4s)` ; testée dans une transition par son nom seul, `t0` (vraie quand la durée est écoulée).
+- **Ladder** : se lit de gauche à droite ; contacts **en série = ET**, **en parallèle = OU** ; les bobines (à droite) affectent un booléen. Plusieurs bobines commandées par le même test se placent en parallèle, jamais en série, et **un booléen n'est modifié que par une seule bobine**.
+- **Syntaxe Automgen** : ET `.`, OU `+`, NON `/` (`/i1`) ; étape active : `x5` ; plusieurs actions dans un rectangle séparées par des virgules (`o2, o5`) ; variables utilisateur `uX` avec 99 < X < 1000. Une variable écrite dans un rectangle d'actions ne vaut 1 que pendant l'activité de l'étape ; pour la garder en mémoire : **set** `su100` ou **reset** `ru101` (dans un rectangle d'actions ou une bobine). Plusieurs Grafcets placés sur la même feuille s'exécutent en parallèle.
+- **Compilation et chargement** : bouton « Go ! » (si la première tentative échoue faute de connexion avec l'automate, recommencer) ; Automgen passe alors en **visualisation dynamique**, qui montre en temps réel l'état des Grafcets et des schémas à contacts.
+
+::: {.notes}
+**Exécution cyclique de l'automate** [cr-seance, p. 3]. À chaque cycle (scrutation), l'automate lit et fige l'état des entrées, exécute le programme (barreaux Ladder de haut en bas, chaque bobine mise à jour aussitôt en mémoire ; évolution du Grafcet), puis recopie l'image des sorties vers les actionneurs. Conséquence : **l'ordre des barreaux compte** ; une variable calculée dans un barreau est disponible avec sa nouvelle valeur pour tous les barreaux situés en dessous, dans le même cycle.
+
+:::
+
+## Architecture proposée : un Grafcet à trois étapes {#sec-tp01-grafcet-base}
+
+Un Grafcet seul suffirait, mais il serait volumineux. Le poly propose de partir d'un **Grafcet très simple** (figure 1.2 du poly, sans gestion de l'arrêt d'urgence) et de coder ses réceptivités en Ladder [poly, p. 10] :
+
+- étape 0 (initiale, action `t0(4s)`) : la cabine ne bouge pas, une demande d'étage est attendue ;
+- étape 1 : la cabine monte ; étape 2 : la cabine descend ;
+- de l'étape 0 partent deux transitions en divergence en OU, **u110** (monter, vers 1) et **u120** (descendre, vers 2) ; sous les étapes 1 et 2, la transition **u130** (arrêter) ramène à l'étape 0.
+
+Les réceptivités u110, u120 et u130 sont des variables utilisateur codées en Ladder, à partir des entrées et de variables intermédiaires (par exemple u101 à u105, qui retiennent l'étage demandé). Questions à se poser [poly, p. 10] : quel est l'étage demandé ? la cabine est-elle au-dessus ou au-dessous ? à quelles conditions doit-elle s'arrêter ?
+
+**Déplacement manuel en cas de blocage** [poly, p. 11] : si la cabine est bloquée en butée ou entre deux étages, les interrupteurs i32 (monter) et i33 (descendre) permettent de la repositionner. Ils sont pris en compte avec le test du jeton dans l'étape 1 ou 2, par les barreaux de la figure 1.3 du poly : o0 = x1 + i32 et o1 = x2 + i33.
+
+::: {.complement}
+Cette architecture sépare la **partie séquentielle** (Grafcet : arrêt, montée, descente) de la **partie combinatoire et mémoire** (Ladder : mémorisation de l'appel, calcul des réceptivités, commande des sorties). La figure 1.3 du poly indique aussi un choix structurant : **les sorties o0 et o1 sont écrites en Ladder** à partir des variables d'étape x1 et x2, et non dans les rectangles d'actions du Grafcet (voir les [pièges sur l'affectation des sorties](#sec-tp01-moteurs)).
+
+:::
+
+## Préparation : les trois questions du poly {#sec-tp01-preparation}
+
+### Quel est l'étage demandé ? Mémorisation de l'appel {#sec-tp01-memorisation}
+
+::: {.notes}
+**Solution du compte rendu** [cr-seance, p. 6-7]. Un bouton poussoir ne donne l'information que pendant l'appui : la demande doit être **mémorisée**. Une variable par étage, $u_{10k}$ ($k = 1 \dots 5$), mise à 1 par une bobine S et remise à 0 par une bobine R.
+
+- **Une seule demande à la fois** : $u_{150} = \overline{u_{101}}\cdot\overline{u_{102}}\cdot\overline{u_{103}}\cdot\overline{u_{104}}\cdot\overline{u_{105}}$ vaut 1 si et seulement si **aucune** demande n'est en mémoire ; placée en série dans chaque condition de mise à 1, elle bloque tout nouvel appel pendant le traitement d'une demande.
+- **Priorité cabine** : $t_0$ est relancée à chaque activation de l'étape 0, donc à chaque arrêt, et passe à 1 au bout de 4 s. Placée en série **avec les seuls boutons de palier**, elle les rend inopérants pendant les 4 s qui suivent l'arrêt, alors que les boutons de cabine sont pris en compte tout de suite.
+
+$$S(u_{101}) = (i_{13} + t_0\, i_{23})\,u_{150}, \qquad S(u_{102}) = \big(i_{14} + t_0\,(i_8 + i_{28})\big)\,u_{150},$$
+
+$$S(u_{103}) = \big(i_{15} + t_0\,(i_9 + i_{29})\big)\,u_{150}, \qquad S(u_{104}) = \big(i_{16} + t_0\,(i_{10} + i_{30})\big)\,u_{150}, \qquad S(u_{105}) = (i_{17} + t_0\, i_{11})\,u_{150},$$
+
+$$R(u_{10k}) = u_{130} + i_{12} \qquad (k = 1 \dots 5).$$ {#eq-tp01-reset}
+
+Le barreau de remise à 0 est placé **après** ceux de mise à 1 : l'effacement est prioritaire, chaque mémoire est une bascule à effacement prioritaire, $u_{10k}^{+} = \big(S(u_{10k}) + u_{10k}\big)\,\overline{R(u_{10k})}$.
+
+:::
+
+::: {.notes-externes}
+2023 [cr-2023-tp1, p. 3 et 6] : même structure (mise à 1 par `i14 + t0.(i8+i28)` en série avec `u150`, bobines `su101` à `su105`, barreau `/u101./u102./u103./u104./u105` → `u150`) et même effacement, `u130 + i12` sur des bobines `ru101` à `ru105` [cr-2023-tp1, p. 8].
+
+:::
+
+::: {.a-verifier #av-tp01-u150-2023}
+**Source** [cr-2023-tp1, p. 3] : « Nous créons la variable U150 qui vaudra 1 si au moins un des étages est demandé afin d'éviter des conflits. »
+
+**Problème** : le barreau Ladder du même compte rendu [cr-2023-tp1, p. 6] code $u_{150} = \overline{u_{101}}\cdots\overline{u_{105}}$, qui vaut 1 quand **aucun** étage n'est demandé ; c'est d'ailleurs la seule définition compatible avec la mise en série de $u_{150}$ dans les conditions de mise à 1.
+
+**Proposition** : $u_{150} = 1$ si et seulement si aucune demande n'est en mémoire.
+
+:::
+
+::: {.complement}
+**Pourquoi un set/reset et non une simple bobine.** Une bobine normale $u_{102} = i_{14} + \dots$ retomberait dès le relâchement du bouton ; une variable déclarée dans un rectangle d'actions ne vivrait que pendant l'activité de l'étape. Seuls le set et le reset gardent l'information jusqu'à l'arrivée.
+
+**Lecture de $t_0$.** La temporisation est déclarée à l'étape 0 : elle ne compte que pendant l'activité de cette étape et vaut 0 pendant les déplacements. Les boutons de palier sont donc ignorés pendant les 4 s suivant l'arrêt **et** pendant tout déplacement ; pendant le déplacement, c'est de toute façon $u_{150} = 0$ qui bloque tout nouvel appel.
+
+:::
+
+### Monter ou descendre ? Réceptivités u110 et u120 {#sec-tp01-sens}
+
+::: {.notes}
+**Solution du compte rendu** [cr-seance, p. 7-8]. La cabine monte si elle est à l'étage $k$ et que l'étage demandé est strictement supérieur, descend s'il est strictement inférieur ; départ autorisé seulement portes fermées, $P = i_{18}\, i_{19}\, i_{20}\, i_{21}\, i_{22}$ :
+
+$$u_{110} = \big[i_2(u_{102} + u_{103} + u_{104} + u_{105}) + i_3(u_{103} + u_{104} + u_{105}) + i_4(u_{104} + u_{105}) + i_5\,u_{105}\big]\cdot P\cdot\overline{i_{12}},$$ {#eq-tp01-u110}
+
+$$u_{120} = \big[i_6(u_{104} + u_{103} + u_{102} + u_{101}) + i_5(u_{103} + u_{102} + u_{101}) + i_4(u_{102} + u_{101}) + i_3\,u_{101}\big]\cdot P\cdot\overline{i_{12}}\cdot\overline{u_{110}}.$$ {#eq-tp01-u120}
+
+Deux termes de sécurité sont ajoutés aux équations de base : $\overline{i_{12}}$ (aucun départ tant que l'arrêt d'urgence est enclenché) et $\overline{u_{110}}$ dans $u_{120}$, qui rend **exclusives** les deux réceptivités issues de l'étape 0. Entre deux étages, aucun capteur de présence n'est actif : $u_{110} = u_{120} = 0$, sans conséquence puisque les étapes 1 et 2 ne dépendent plus que de $u_{130}$.
+
+:::
+
+::: {.notes-externes}
+2023 [cr-2023-tp1, p. 3-4 et 8] : mêmes sommes de produits, en série avec le produit des capteurs de porte `i22.i21.i20.i19.i18`, sans les termes $\overline{i_{12}}$ et $\overline{u_{110}}$.
+
+:::
+
+::: {.complement}
+**Le piège de la divergence en OU.** Si deux transitions issues de la même étape ont des réceptivités vraies en même temps, elles sont **franchies simultanément** : les étapes 1 et 2 deviennent actives ensemble, d'où o0 = o1 = 1. Avec une seule demande mémorisée, $u_{110}$ et $u_{120}$ ne peuvent pas être vraies ensemble ; le terme $\overline{u_{110}}$ protège du cas limite où deux boutons sont mémorisés dans le même cycle (voir les [limites](#sec-tp01-limites)). À l'examen, savoir énoncer cette règle d'évolution et le remède (réceptivités exclusives).
+
+**Construction systématique.** $u_{110} = \sum_k i_{k+1} \sum_{j > k} u_{10j}$ (cabine à l'étage $k$, demande au-dessus) ; $u_{120}$ s'obtient en remplaçant $j > k$ par $j < k$.
+
+:::
+
+### Quand s'arrêter ? Réceptivité u130 {#sec-tp01-arret}
+
+::: {.notes}
+**Solution du compte rendu** [cr-seance, p. 8]. La cabine s'arrête quand elle est face à l'étage enregistré :
+
+$$u_{130} = i_2\,u_{101} + i_3\,u_{102} + i_4\,u_{103} + i_5\,u_{104} + i_6\,u_{105}.$$ {#eq-tp01-u130}
+
+Au franchissement de $u_{130}$, l'étape 0 redevient active, ce qui relance $t_0$. La demande est ensuite **effacée** par le terme $u_{130}$ de @eq-tp01-reset ; l'ordre des barreaux est essentiel : $u_{130}$ est calculé **avant** le barreau d'effacement, et sa bobine garde la valeur 1 jusqu'à son recalcul au cycle suivant, le temps que le Grafcet franchisse la transition.
+
+**Appel de l'étage courant** : $u_{130}$ passe à 1 dans le même cycle et la demande est effacée aussitôt ; la cabine ne bouge pas. Sans cet effacement, la demande resterait bloquée (ni $u_{110}$ ni $u_{120}$ vraies) et interdirait tout nouvel appel.
+
+:::
+
+::: {.notes-externes}
+2023 [cr-2023-tp1, p. 4 et 8] : même équation de $u_{130}$, et même barreau d'effacement des demandes après un arrêt ou un arrêt d'urgence.
+
+:::
+
+::: {.complement}
+**À vérifier en visualisation dynamique.** Le bon franchissement de la transition d'arrivée suppose que le Grafcet « voie » $u_{130} = 1$ avant que l'effacement ne le ramène à 0 au cycle suivant. Si la cabine ne s'arrête pas (ou repart), c'est le premier point à examiner : ordre des barreaux et moment où le Grafcet est évalué dans le cycle.
+
+:::
+
+### Commande du moteur et affectation unique des sorties {#sec-tp01-moteurs}
+
+::: {.notes}
+**Solution du compte rendu** [cr-seance, p. 8], en intégrant les étapes de reprise après arrêt d'urgence ([plus bas](#sec-tp01-arret-urgence)) et les interrupteurs manuels :
+
+$$o_0 = x_1 + x_{12}\,\overline{i_{12}} + i_{32}, \qquad o_1 = \big(x_2 + x_{22}\,\overline{i_{12}} + i_{33}\big)\,\overline{o_0}.$$ {#eq-tp01-moteur}
+
+Chaque sortie n'est affectée qu'**à un seul endroit** du programme. Si o0 était à la fois une action d'étape du Grafcet et une bobine Ladder, les deux affectations entreraient en conflit et l'une des commandes risquerait d'être ignorée : les actions des étapes 1, 2, 12 et 22 ne sont donc pas écrites dans le Grafcet Automgen, seulement en Ladder. Le terme $\overline{o_0}$ interdit de commander les deux sens à la fois.
+
+:::
+
+::: {.notes-externes}
+2023 [cr-2023-tp1, p. 5] : o0 et o1 sont écrits dans les rectangles d'actions des étapes 1 et 12 (o0), 2 et 22 (o1).
+
+:::
+
+## Arrêt d'urgence {#sec-tp01-arret-urgence}
+
+Le traitement de l'arrêt d'urgence se fait en modifiant, **aussi simplement que possible**, le Grafcet de base [poly, p. 11].
+
+::: {.notes}
+**Analyse du compte rendu** [cr-seance, p. 9-10] :
+
+- **immobilisation immédiate** : à l'enclenchement ($i_{12} = 1$), on quitte l'étape de déplacement pour une étape **sans action** ; les actionneurs étant monostables, la cabine s'arrête aussitôt ;
+- **reprise dans le même sens** : le sens doit être mémorisé ; le plus simple est de le faire par la **structure du Grafcet**, avec une séquence d'arrêt d'urgence par sens (étapes 11-12 en montée, 21-22 en descente) ;
+- **arrêt au premier étage rencontré** : l'étape de reprise est quittée dès qu'un capteur de présence quelconque est actif, réceptivité $i_2 + i_3 + i_4 + i_5 + i_6$ ;
+- **indépendance vis-à-vis de la demande initiale** : la demande est effacée par $i_{12}$ (@eq-tp01-reset) ; la cabine revient à l'étape 0 sans demande et attend un nouvel appel.
+
+Justification des réceptivités :
+
+- sous les étapes 1 et 2, divergence en OU entre l'arrivée et l'arrêt d'urgence ; la transition d'arrivée est écrite $u_{130}\cdot\overline{i_{12}}$ pour la rendre **exclusive** de $i_{12}$ (sinon, arrêt d'urgence pile à l'arrivée → étapes 0 et 11 actives ensemble) ;
+- arrêt d'urgence alors que la cabine est encore face à son étage de départ : la reprise ramène tout de suite à l'étape 0 (capteur actif) ; la cabine s'arrête à l'étage « rencontré » ;
+- arrêt d'urgence **réenclenché pendant la reprise** : l'action des étapes 12 et 22 est conditionnée par $\overline{i_{12}}$ (@eq-tp01-moteur) ; le moteur est coupé tant que l'arrêt d'urgence est enclenché, et la reprise continue au relâchement ;
+- à l'étape 0, l'arrêt d'urgence ne modifie pas le Grafcet mais efface toute demande et bloque les départs (terme $\overline{i_{12}}$ de $u_{110}$ et $u_{120}$).
+
+:::
+
+![Grafcet de l'ascenseur avec gestion de l'arrêt d'urgence. Les actions entre crochets sont écrites en Ladder (affectation unique des sorties) ; celles des étapes 12 et 22 sont conditionnées par $\overline{i_{12}}$. Étapes 0, 1 et 2 d'après le Grafcet proposé par le poly ; séquences d'arrêt d'urgence d'après les notes de séance, redessiné.](../figures/tp01-ascenseur-grafcet-arret-urgence.svg){#fig-tp01-grafcet}
+
+::: {.notes-externes}
+2023 [cr-2023-tp1, p. 4-5] : même structure (étapes 11-12 et 21-22, transitions `i12`, `/i12`, puis `i2+i3+i4+i5+i6`), avec deux différences : la transition d'arrivée est `u130` seul (non exclusive de `i12`), et l'action `o0` (ou `o1`) de l'étape 12 (ou 22) n'est pas conditionnée par $\overline{i_{12}}$.
+
+:::
+
+::: {.complement}
+**Conséquence de ces deux différences.** Avec l'action non conditionnée, un second appui sur l'arrêt d'urgence **pendant la reprise** ne stoppe plus la cabine : le cahier des charges (« la cabine s'immobilise immédiatement ») n'est pas respecté. Deux remèdes : conditionner l'action de reprise par $\overline{i_{12}}$ (solution ci-dessus), ou ajouter une transition $i_{12}$ de l'étape 12 vers l'étape 11 (et de 22 vers 21).
+
+**Pourquoi deux séquences et non une.** Une seule étape « arrêt d'urgence » perdrait le sens du déplacement ; il faudrait alors le mémoriser dans une variable (set/reset). Dupliquer la séquence par sens utilise le Grafcet lui-même comme mémoire : c'est la modification la plus simple demandée par le poly.
+
+:::
+
+## Signalisation {#sec-tp01-signalisation}
+
+### Voyants d'étage {#sec-tp01-voyants}
+
+::: {.notes}
+**Solution du compte rendu** [cr-seance, p. 10] : voyant allumé si une demande est en cours pour l'étage, ou si la cabine y est arrêtée (étape 0 active) :
+
+$$o_{k+1} = u_{10k} + x_0\, i_{k+1} \qquad (k = 1 \dots 5).$$
+
+À l'arrivée, $u_{10k}$ est effacée mais $x_0\, i_{k+1}$ prend le relais sans interruption ; le voyant s'éteint au départ de la cabine.
+
+:::
+
+### Afficheur 7 segments (BCD) {#sec-tp01-afficheur}
+
+L'afficheur est commandé en **code BCD** par les bits o12 à o15 ; par exemple, o12 ($2^0$) et o13 ($2^1$) à 1 affichent 3 [poly, p. 11].
+
+::: {.notes}
+**Solution du compte rendu** [cr-seance, p. 10-11]. Étages 1 à 5 : le BCD se confond avec le binaire naturel et o15 reste à 0.
+
+| Étage | Capteur | o14 ($2^2$) | o13 ($2^1$) | o12 ($2^0$) |
+|---|---|---|---|---|
+| 1 | i2 | 0 | 0 | 1 |
+| 2 | i3 | 0 | 1 | 0 |
+| 3 | i4 | 0 | 1 | 1 |
+| 4 | i5 | 1 | 0 | 0 |
+| 5 | i6 | 1 | 0 | 1 |
+
+Une commande combinatoire ($o_{12} = i_2 + i_4 + i_6$) ne convient pas : entre deux étages, aucun capteur n'est actif et l'afficheur s'éteindrait. Les bits sont **mémorisés** : mis à 1 au passage devant un étage dont le code contient le bit, remis à 0 devant un étage dont le code ne le contient pas :
+
+$$S(o_{12}) = i_2 + i_4 + i_6,\ R(o_{12}) = i_3 + i_5 ; \quad S(o_{13}) = i_3 + i_4,\ R(o_{13}) = i_2 + i_5 + i_6 ; \quad S(o_{14}) = i_5 + i_6,\ R(o_{14}) = i_2 + i_3 + i_4.$$
+
+Les capteurs de présence étant mutuellement exclusifs, une mise à 1 et une remise à 0 d'un même bit ne sont jamais demandées ensemble ; entre deux étages, l'afficheur garde le dernier étage franchi.
+
+:::
+
+::: {.notes-externes}
+2023 [cr-2023-tp1, p. 6] : afficheur commandé à partir des capteurs de présence ; au test, les numéros ne s'affichaient que cabine arrêtée à l'étage ou passant devant, point noté « à améliorer » : c'est exactement le défaut de la commande combinatoire.
+
+:::
+
+## Manipulation et essais {#sec-tp01-essais}
+
+**Lancement** [poly, p. 9] : télécharger le fichier Automgen « ConfigAscenseur » (Moodle, section « Série 1 »), le placer sur le bureau et l'ouvrir par double-clic ; en cas d'erreur, lancer Automgen par l'une des icônes « automgen8_5009 » ou « automgen8_5010 », puis « Ouvrir un projet existant ». Compiler et charger avec « Go ! », tester sur la maquette, suivre l'évolution en visualisation dynamique (bouton à feuille et lunettes pour revenir en édition) [annexe-automgen, p. 4].
+
+::: {.notes}
+**Protocole d'essais du compte rendu** [cr-seance, p. 11-12] : un essai par point du cahier des charges. La colonne « Observé » est à remplir en séance.
+
+| N° | Essai | Comportement attendu | Observé |
+|---|---|---|---|
+| 1 | Mise en marche, cabine à un étage, portes fermées | Cabine immobile, voyant de l'étage allumé | |
+| 2 | Appel cabine vers un étage supérieur | Voyant de l'étage demandé allumé, montée, arrêt à l'étage, voyant maintenu | |
+| 3 | Appel cabine vers un étage inférieur | Descente et arrêt à l'étage demandé | |
+| 4 | Appel de l'étage où se trouve la cabine | Aucun mouvement, demande effacée | |
+| 5 | Appel palier moins de 4 s après un arrêt, puis plus de 4 s après | Appel ignoré, puis pris en compte | |
+| 6 | Nouvel appel (cabine ou palier) pendant un déplacement | Appel ignoré, la demande en cours se termine | |
+| 7 | Appel avec une porte ouverte, puis fermeture | Pas de départ porte ouverte, départ à la fermeture | |
+| 8 | Arrêt d'urgence pendant une montée, puis relâchement | Arrêt immédiat ; reprise en montée, arrêt au premier étage ; demande annulée | |
+| 9 | Arrêt d'urgence pendant une descente, puis relâchement | Idem en descente | |
+| 10 | Arrêt d'urgence réenclenché pendant la reprise | Arrêt immédiat, reprise au relâchement jusqu'au premier étage | |
+| 11 | Appel pendant que l'arrêt d'urgence est enclenché (cabine arrêtée) | Appel non enregistré, aucun départ | |
+| 12 | Afficheur pendant un déplacement | Dernier étage franchi, maintenu entre deux étages | |
+| 13 | Interrupteurs manuels i32 et i33 | Montée (descente) tant que l'interrupteur est actionné | |
+
+:::
+
+::: {.notes-externes}
+Essais de 2023 [cr-2023-tp1, p. 6] : bouton cabine → la cabine va à l'étage demandé ; bouton palier pris en compte après un appel cabine ; porte ouverte → pas de départ ; arrêt normal correct, nouvel appel possible ensuite ; arrêt d'urgence fonctionnel ; afficheur à améliorer (voir plus haut).
+
+:::
+
+### Limites de la solution {#sec-tp01-limites}
+
+::: {.notes}
+D'après le compte rendu [cr-seance, p. 11-13] :
+
+- **appels simultanés** : $u_{150}$ n'est recalculée qu'une fois par cycle ; deux boutons pressés dans le même cycle (quelques millisecondes) peuvent être mémorisés ensemble. $\overline{u_{110}}$ dans $u_{120}$ empêche alors de commander les deux sens ; la cabine monte vers la demande la plus haute et l'effacement commun supprime l'autre à l'arrivée. Pour l'éviter, recalculer $u_{150}$ après chaque barreau de mise à 1 ;
+- **une seule demande** : conformément au cahier des charges, pas de file d'attente (un ascenseur réel mémorise plusieurs appels et les dessert dans le sens de marche) ;
+- **déplacement manuel** : i32 et i33 agissent directement sur les sorties, sans condition sur l'arrêt d'urgence ni sur les portes (réservés à la remise en position) ;
+- **afficheur à la mise sous tension** : cabine entre deux étages → afficheur à 0 jusqu'au premier étage franchi.
+
+:::
+
+## Points à savoir {#sec-tp01-points}
+
+- Différence entre **automatique** (dynamique des systèmes, régimes transitoires) et **automatisme** (actionneurs en tout ou rien, sans dynamique) [annexe-grafcet, p. 2].
+- Éléments d'un Grafcet : étape, étape initiale, action, transition, réceptivité, jeton ; divergences et convergences en OU et en ET ; temporisation déclarée dans une action (`t0(4s)`), testée dans une transition (`t0`).
+- Ladder : série = ET, parallèle = OU, une seule bobine par booléen ; mémoire par **set/reset**, à effacement prioritaire si le reset est placé après le set ; **ordre des barreaux** et exécution cyclique.
+- Mémoriser un appel donné par un bouton poussoir (set/reset), n'accepter qu'**une demande à la fois** ($u_{150}$), donner la **priorité** aux boutons de cabine (temporisation en série avec les seuls boutons de palier).
+- Écrire les réceptivités monter, descendre, arrêter (@eq-tp01-u110, @eq-tp01-u120, @eq-tp01-u130) et justifier le terme de portes fermées.
+- **Réceptivités exclusives** en divergence en OU : sinon deux étapes deviennent actives à la fois (o0 et o1 commandés ensemble).
+- **Affectation unique des sorties** : o0 et o1 écrits en Ladder à partir de $x_1$, $x_2$ (et des interrupteurs manuels), pas aussi dans le Grafcet.
+- Arrêt d'urgence (@fig-tp01-grafcet) : étape sans action (actionneurs monostables), une séquence par sens pour retenir la direction, sortie au premier capteur de présence, effacement de la demande par $i_{12}$, protection contre un réenclenchement pendant la reprise.
+- Afficheur BCD : coder un étage en binaire, et **mémoriser** les bits pour afficher le dernier étage franchi entre deux étages.

@@ -1,0 +1,228 @@
+---
+title: "TP 4 — Commande PIDF en boucle fermée d'une enceinte thermique à retard"
+subtitle: "AUTO2, série 2 · modèle à retard, synthèse de deux PIDF (rapide et lent), marges de gain et de module, pic de résonance, essai sur le banc"
+matiere: auto2
+date-modified: 2026-12-06
+sources:
+  - id: poly2
+    fichier: tp/tp-automatique-2.pdf
+    nature: officielle
+    version: "Travaux pratiques d'automatique, 2e série, 2026-2027"
+    pages: "15-20"
+  - id: script-thermique
+    fichier: tp/fichiers/tp-labview-thermique-retard.zip
+    nature: officielle
+    version: "scripts Simulation_enceinte_thermique.m et Implantation_enceinte_thermique.m (2026-01-06)"
+  - id: cr-2023-tp4
+    fichier: corriges/2023-tp04-pid-systeme-retard-cr.pdf
+    nature: externe
+    pages: "1-5"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.content-hidden}
+Pas de compte rendu personnel pour ce TP. Le compte rendu de 2023 [cr-2023-tp4] suit une version antérieure de l'énoncé et s'arrête à la préparation (modules du banc 1, étude théorique de la boucle). Toutes les valeurs de synthèse, marges et réponses sont recalculées (Python, formules du script fourni, retard simulé exactement, sans saturation).
+
+:::
+
+Dans le poly de la 2e série, ce TP est numéroté « Travail pratique 2 » (sections 2.1 à 2.3) ; c'est la 4e manipulation du programme [poly2, p. 3].
+
+**Objectif** [poly2, p. 16] : asservir la température d'une enceinte dont le modèle présente un **retard**, et montrer les limites de performance qu'impose un tel système, en particulier le **compromis rapidité/degré de stabilité** lié au retard.
+
+**Matériel** [poly2, p. 16] : enceinte thermique équipée de sondes PT100 (résistances de platine) à faible constante de temps ; hacheur ; PC avec LabVIEW et MATLAB ; système de commande temps réel CompactRIO.
+
+::: {.complement}
+Cours associé : [AUTO1, chapitre 3 — synthèse d'un PIDF](../../auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.qmd#sec-methodologie-pidf) ; marges et lecture dans Black-Nichols : [chapitre 2](../../auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.qmd#sec-marges) et [TD 2, lieux de Black avec et sans retard pur](../../auto1-commande-systemes-lineaires/td/td02-abaque-nichols.qmd#sec-td2-black). La même structure de PIDF est utilisée au [TP 2](tp02-commande-pid-moteur.qmd#sec-tp02-pidf).
+
+:::
+
+## Le procédé et son modèle {#sec-tp04-modele}
+
+Un radiateur soufflant chauffe l'enceinte par une extrémité ; l'autre extrémité est une porte qui **reste grande ouverte** pendant toute la séance. Trois sondes mesurent la température en trois endroits ; on en asservit une. Alimenté en 200 V, le hacheur module la puissance moyenne du radiateur (0 à 100 %) proportionnellement à la commande $u(t) \in [0 ; 7\ \mathrm{V}]$. La mesure $y(t) \in [0 ; 10\ \mathrm{V}]$ vaut la température divisée par 10 ; la température ambiante $t_\mathrm{amb}$ (supposée constante) agit donc sur la mesure avec un gain de 0,1 V/°C [poly2, p. 16] :
+
+$$
+Y(p) = G(p)\,U(p) + \frac{T_\mathrm{amb}(p)}{10}, \qquad G(p) = \left.\frac{Y(p)}{U(p)}\right|_{T_\mathrm{amb} = 0}.
+$$
+
+Pour s'affranchir de la température ambiante et des incertitudes du modèle, on asservit la température par une boucle fermée à régulateur PIDF $K(p)$ ($E = R - Y$, $U = K E$) [poly2, p. 16-17].
+
+**Identification** [poly2, p. 17-18] : une réponse indicielle (commande de 1 V à 6 V, `FF0 = 1`, `K0 = 0`, générateur en mode « Constant ») a été ajustée, par minimisation de l'écart quadratique, sur le modèle
+
+$$
+G(p) = \frac{G_0\,e^{-rp}\left(\frac{p}{\omega_z} + 1\right)}{\left(\frac{p}{\omega_{p1}} + 1\right)\left(\frac{p}{\omega_{p2}} + 1\right)\left(\frac{p}{\omega_{p3}} + 1\right)}.
+$$ {#eq-tp04-modele}
+
+| | $G_0$ | $r$ (s) | $\omega_z$ (rad/s) | $\omega_{p1}$ (rad/s) | $\omega_{p2}$ (rad/s) | $\omega_{p3}$ (rad/s) |
+|---|---|---|---|---|---|---|
+| Banc 1 | 0,96 | 1,1 | 0,0142 | 0,004 62 | 0,0677 | 3,66 |
+| Banc 2 | 0,805 | 1,02 | 0,0125 | 0,0076 | 0,1374 | 0,927 |
+
+: Paramètres optimisés du modèle de chaque banc (tableau 2.1 du poly). Le banc 1 est le plus proche du tableau blanc. {#tbl-tp04-parametres}
+
+Interprétation du poly : $G_0$, sans unité, traduit une conversion de watts en degrés Celsius ; le retard $r$ est le temps que met l'air chauffé à atteindre la sonde ; $1/\omega_{p1}$, $1/\omega_{p2}$, $1/\omega_{p3}$ sont les constantes de temps de chauffage (ou de refroidissement) des **parois** (forte inertie), de l'**air** (faible inertie) et du **radiateur** [poly2, p. 17]. Les réponses des modèles suivent bien les relevés (figure 2.3 du poly).
+
+## Préparation : réponse fréquentielle du modèle {#sec-tp04-frequentiel}
+
+Énoncé [poly2, p. 18] : (1) expressions analytiques de $|G(j\omega)|$ et $\operatorname{Arg}G(j\omega)$ pour le banc retenu ; (2) valeurs (dB et degrés) en $\omega = 0{,}3/r$, $0{,}6/r$ et $2/r$ ; (4) avec le script `Simulation_enceinte_thermique.m` (variable `numBanc`), tracer le Bode, vérifier ces valeurs, **observer et expliquer le comportement particulier de la phase**.
+
+::: {.complement}
+**1.** Le retard ne change pas le module ($|e^{-jr\omega}| = 1$) et retranche $r\omega$ (en radians) à l'argument :
+
+$$
+|G(j\omega)| = \frac{G_0\sqrt{1 + (\omega/\omega_z)^2}}{\sqrt{1 + (\omega/\omega_{p1})^2}\sqrt{1 + (\omega/\omega_{p2})^2}\sqrt{1 + (\omega/\omega_{p3})^2}},
+$$
+
+$$
+\operatorname{Arg}G(j\omega) = -r\omega + \arctan\frac{\omega}{\omega_z} - \arctan\frac{\omega}{\omega_{p1}} - \arctan\frac{\omega}{\omega_{p2}} - \arctan\frac{\omega}{\omega_{p3}} \quad (\text{rad}).
+$$ {#eq-tp04-argument}
+
+**2.** Valeurs (le terme $-r\omega$ vaut $-17{,}2°$, $-34{,}4°$ et $-114{,}6°$ aux trois pulsations, pour les deux bancs) :
+
+| Banc | $\omega$ | $\omega$ (rad/s) | $|G(j\omega)|$ | $|G(j\omega)|_\mathrm{dB}$ | $\operatorname{Arg}G(j\omega)$ |
+|---|---|---|---|---|---|
+| 1 | $0{,}3/r$ | 0,273 | 0,0751 | −22,5 dB | −99,5° |
+| 1 | $0{,}6/r$ | 0,545 | 0,0381 | −28,4 dB | −126,8° |
+| 1 | $2/r$ | 1,82 | 0,0104 | −39,7 dB | −229,2° |
+| 2 | $0{,}3/r$ | 0,294 | 0,198 | −14,1 dB | −100,7° |
+| 2 | $0{,}6/r$ | 0,588 | 0,0940 | −20,5 dB | −144,1° |
+| 2 | $2/r$ | 1,96 | 0,0146 | −36,7 dB | −265,4° |
+
+**4. Comportement de la phase** (@fig-tp04-retard, à gauche) : sans retard, l'argument tendrait vers $-180°$ en hautes fréquences (un zéro et trois pôles : $+90° - 3 \times 90°$) ; avec le retard, il **décroît sans limite**, linéairement en $\omega$ ($-r\omega$), ce qui apparaît comme une chute de plus en plus raide en échelle logarithmique. Le module, lui, est celui du modèle sans retard. Conséquence : au-delà de $\omega \approx 1/r$, chaque gain de rapidité coûte beaucoup de phase ; le retard **borne la pulsation au gain unité** accessible.
+
+:::
+
+::: {.notes-externes}
+Compte rendu de 2023, banc 1 [cr-2023-tp4, p. 2-3] : mêmes expressions du module et de l'argument ; $|G(j\omega)| = 0{,}075$ en $0{,}3/r$, $0{,}038$ en $0{,}6/r$, $0{,}01$ en $2/r$ (arguments non calculés). Accord avec les valeurs ci-dessus.
+
+:::
+
+| Banc n° … | $|G|_\mathrm{dB}$ à $0{,}3/r$ | Arg à $0{,}3/r$ | $|G|_\mathrm{dB}$ à $0{,}6/r$ | Arg à $0{,}6/r$ | $|G|_\mathrm{dB}$ à $2/r$ | Arg à $2/r$ |
+|---|---|---|---|---|---|---|
+| Calcul (préparation) | | | | | | |
+| Lecture sur le Bode MATLAB | | | | | | |
+
+## Synthèse de deux régulateurs PIDF {#sec-tp04-synthese}
+
+Régulateur [poly2, p. 18] :
+
+$$
+K(p) = K_0\cdot\frac{\frac{p}{\omega_i} + 1}{\frac{p}{\omega_i}}\cdot\frac{\frac{p}{\omega_1} + 1}{\frac{p}{\omega_2} + 1}\cdot\frac{1}{\frac{p}{\omega_f} + 1},
+$$ {#eq-tp04-pidf}
+
+avec $\omega_i = \omega_u/5$ (action intégrale efficace), $\omega_f = 5\,\omega_u$ (filtrage efficace), $\omega_1 = \omega_u/\sqrt{a}$ et $\omega_2 = \omega_u\sqrt{a}$ pour apporter la phase nécessaire à $\omega_u$ (marge $M_\varphi$ donnée), et $K_0$ pour un gain unité à $\omega_u$. Le procédé ayant un retard, $\omega_u$ est choisie **relativement au retard** ; on compare deux bandes passantes.
+
+Énoncé [poly2, p. 18-19] : (1) calculer le PIDF « rapide » $K_1$ : $\omega_u = 0{,}6/r$, $M_\varphi = 50°$ ; (2) vérifier avec la partie « Définition du régulateur PIDF rapide » du script ; (3) calculer avec le script le PIDF « lent » $K_2$ : $\omega_u = 0{,}3/r$, $M_\varphi = 50°$.
+
+::: {.complement}
+Méthode du [cours](../../auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.qmd#sec-methodologie-pidf) (identique au [TP 2](tp02-commande-pid-moteur.qmd#sec-tp02-pidf)) : I et F retardent chacune la phase de 11,3° à $\omega_u$ et leurs modules s'y compensent, d'où
+
+$$
+\phi_m = -130° - \big(\operatorname{Arg}G(j\omega_u) - 22{,}6°\big), \qquad a = \frac{1 + \sin\phi_m}{1 - \sin\phi_m} = \tan^2\!\left(45° + \frac{\phi_m}{2}\right), \qquad K_0 = \frac{1}{\sqrt{a}\,|G(j\omega_u)|}.
+$$
+
+**Banc 1, $K_1$** ($\omega_u = 0{,}545$ rad/s) : $\phi_m = -130° + 126{,}8° + 22{,}6° = 19{,}4°$ ; $a = 2{,}00$ ; $K_0 = 1/(1{,}412 \times 0{,}0381) = 18{,}6$.
+
+| Banc | Régulateur | $\omega_u$ | $\phi_m$ | $a$ | $K_0$ | $\omega_i$ ; $\omega_1$ ; $\omega_2$ ; $\omega_f$ (rad/s) |
+|---|---|---|---|---|---|---|
+| 1 | $K_1$ (rapide) | 0,545 | 19,4° | 2,00 | 18,6 | 0,109 ; 0,386 ; 0,770 ; 2,73 |
+| 1 | $K_2$ (lent) | 0,273 | −7,9° | 0,759 | 15,3 | 0,0545 ; 0,313 ; 0,238 ; 1,36 |
+| 2 | $K_1$ (rapide) | 0,588 | 36,7° | 3,97 | 5,34 | 0,118 ; 0,295 ; 1,17 ; 2,94 |
+| 2 | $K_2$ (lent) | 0,294 | −6,7° | 0,792 | 5,69 | 0,0588 ; 0,331 ; 0,262 ; 1,47 |
+
+**Cas de $K_2$** : à $\omega_u = 0{,}3/r$, le procédé ne déphase que d'environ −100° ; avec I et F, la boucle aurait déjà plus de 50° de marge. $\phi_m$ est **négatif** : la formule donne $a < 1$, donc $\omega_1 > \omega_2$, et la « cellule dérivée » devient un **retard de phase** ([AUTO1](../../auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.qmd#sec-methodologie-pidf) : si $\phi'_m \leq 0$, pas d'action D). Le script calcule $a$ sans test et garde donc cette cellule ; elle sert ici à **retirer** les quelques degrés de marge en trop pour tenir exactement 50°. On pourrait aussi la supprimer et rapprocher $\omega_i$ de $\omega_u$.
+
+:::
+
+| Régulateur (banc n° …) | $\omega_u$ | $a$ | $K_0$ | $M_\varphi$ vérifiée |
+|---|---|---|---|---|
+| $K_1$ (calcul) | | | | 50° |
+| $K_1$ (script) | | | | |
+| $K_2$ (script) | | | | |
+
+## Comparaison en simulation {#sec-tp04-comparaison}
+
+Énoncé [poly2, p. 19] : (4) comparer les réponses indicielles de $T(p)$ et de $K S(p)$ (commande) pour les deux régulateurs ; (5) mesurer le dépassement réduit $D_{1r}$ de chaque boucle fermée, en déduire le facteur d'amortissement $\zeta$ ; ces degrés de stabilité sont-ils logiques vis-à-vis de la marge de phase imposée ? (6) déterminer la **marge de gain** $M_G$ (lieux de Nichols) et la **marge de module** $M_m = 1/\max_\omega|S(j\omega)|$, $S = 1/(1 + KG)$ ; sont-elles cohérentes avec les dépassements ? (7) relever les **pics de résonance** de $T = 1 - S = KG/(1 + KG)$, vérifier qu'ils correspondent aux iso-amplitudes de plus petit rayon tangentées par les lieux dans Nichols, en déduire $\zeta$ et comparer ; pourquoi vaut-il mieux relever (ou régler) $M_m$ ou le pic de résonance plutôt que $M_\varphi$ ? (8) proposer une règle générale pour gérer le dilemme rapidité/degré de stabilité avec un système à retard.
+
+::: {.complement}
+**Résultats de simulation** (modèle @eq-tp04-modele, retard exact, sans saturation ; @fig-tp04-retard à droite pour le banc 1) :
+
+| | Banc 1, $K_1$ | Banc 1, $K_2$ | Banc 2, $K_1$ | Banc 2, $K_2$ |
+|---|---|---|---|---|
+| $M_\varphi$ | 50° | 50° | 50° | 50° |
+| $D_{1r}$ | 31 % | 18 % | 25 % | 16 % |
+| $\zeta$ déduit de $D_{1r}$ | 0,35 | 0,48 | 0,41 | 0,51 |
+| Instant du 1er maximum | 4,7 s | 9,6 s | 4,7 s | 9,1 s |
+| $M_G$ | 4,8 dB (× 1,73) à 1,05 rad/s | 10,4 dB (× 3,31) à 0,73 rad/s | 4,1 dB à 1,00 rad/s | 8,1 dB à 0,61 rad/s |
+| $\max|S|$ ; $M_m$ | 8,2 dB ; 0,39 | 4,6 dB ; 0,59 | 9,2 dB ; 0,35 | 5,9 dB ; 0,51 |
+| Pic de $|T|$ ($Q$) | 4,5 dB à 0,88 rad/s | 1,5 dB à 0,28 rad/s | 6,0 dB à 0,88 rad/s | 2,2 dB à 0,38 rad/s |
+| $\zeta$ déduit de $Q$ | 0,31 | 0,48 | 0,26 | 0,43 |
+
+Formules du second ordre ([AUTO1, chapitre 1](../../auto1-commande-systemes-lineaires/cours/01-introduction-modelisation.qmd#eq-second-ordre)) : $\zeta = \dfrac{|\ln D_1|}{\sqrt{\pi^2 + \ln^2 D_1}}$ et $Q = \dfrac{1}{2\zeta\sqrt{1 - \zeta^2}}$.
+
+**5. Logique vis-à-vis de $M_\varphi$ ?** Pour une même marge de 50°, on attendrait $\zeta \approx 0{,}5$ et $D_1 \approx 16$-$20\ \%$ ([relation dépassement/marge](../../auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.qmd#prp-depassement-marge)). C'est le cas de $K_2$, **pas** de $K_1$ : la marge de phase ne suffit pas à décrire le degré de stabilité d'un système à retard.
+
+**6. Marges de gain et de module.** Avec $K_1$, la phase chute si vite après $\omega_u$ (retard) que le lieu passe près du point critique juste au-dessus de $\omega_u$ : $M_G$ de 4 à 5 dB seulement et $M_m \approx 0{,}35$-$0{,}39$ (valeurs usuelles visées : $M_G \geq 6$ dB, $M_m \geq 0{,}5$). Avec $K_2$, $M_G \approx 8$-$10$ dB et $M_m \geq 0{,}5$ : cohérent avec un dépassement plus faible.
+
+**7. Pic de résonance et Nichols.** Le maximum de $|T|$ est la plus petite iso-amplitude (contour de $|T|$ constant de l'abaque de Black-Nichols) tangentée par le lieu de $KG$ ; $\zeta$ déduit de $Q$ est proche de celui déduit de $D_1$ (exactement si la boucle fermée était un second ordre). $M_m$ est la **plus petite distance** entre le lieu de Nyquist de $KG$ et le point $-1$, sur **toutes** les pulsations ; $M_\varphi$ ne regarde qu'**une** pulsation ($\omega_u$), $M_G$ une autre. Le dépassement dépend de la proximité globale du point critique : $M_m$ et $Q$ le traduisent directement, d'où l'intérêt de les relever ou de les régler.
+
+**8. Règle proposée** : choisir $\omega_u$ assez petite devant $1/r$ pour que le retard ne coûte que peu de phase à $\omega_u$ : ici $\omega_u \approx 0{,}3/r$ ($r\omega_u \approx 17°$) convient, $\omega_u = 0{,}6/r$ ($34°$) non. Puis vérifier le degré de stabilité sur $M_m$ (≥ 0,5) ou sur le pic de résonance (≤ 2 à 3 dB), pas seulement sur $M_\varphi$. On accepte une boucle plus lente (premier maximum vers 9-10 s au lieu de 4,7 s).
+
+:::
+
+![À gauche : argument du modèle du banc 1 avec et sans le retard $r = 1{,}1$ s, pulsations $0{,}3/r$, $0{,}6/r$ et $2/r$ repérées. À droite : réponses indicielles simulées de la boucle fermée avec les régulateurs $K_1$ ($\omega_u = 0{,}6/r$) et $K_2$ ($\omega_u = 0{,}3/r$), $M_\varphi = 50°$ dans les deux cas. Calcul complémentaire.](../figures/tp04-retard-pidf.svg){#fig-tp04-retard}
+
+| Banc n° … | $D_{1r}$ | $\zeta$ ($D_{1r}$) | $M_G$ (dB) | $M_m$ | Pic de $|T|$ (dB) | $\zeta$ ($Q$) |
+|---|---|---|---|---|---|---|
+| $K_1$ (relevé MATLAB) | | | | | | |
+| $K_2$ (relevé MATLAB) | | | | | | |
+
+## Essai sur le banc du régulateur lent {#sec-tp04-essai}
+
+On implante le régulateur au meilleur degré de stabilité, $K_2$ [poly2, p. 19-20] :
+
+1. Ouvrir le projet LabVIEW et l'interface « Commande_toutTP » ; `Stop_time = 120` ; consigne en mode « Step » : valeur initiale 4 V, durée 60 s, valeur finale 5 V (soit 40 °C puis 50 °C).
+2. Dans la fenêtre MathScript, ouvrir `Implantation_enceinte_thermique.m` et y reporter $\omega_u$, $a$ et $K_0$ du régulateur $K_2$ donnés par MATLAB (la variable du régulateur doit s'appeler `K`) ; exécuter.
+3. Compiler et exécuter « DataTransfer2Commande_toutTP », choisir l'onglet « Controller K », lancer l'essai.
+
+Question [poly2, p. 20] : comparer les performances à celles de la simulation ; donner la cause principale des écarts.
+
+| Grandeur (échelon 4 V → 5 V) | Prévision (simulation, banc n° …) | Mesure |
+|---|---|---|
+| Dépassement réduit $D_{1r}$ | 18 % (banc 1) ; 16 % (banc 2) | |
+| Instant du 1er maximum | ≈ 9,6 s (banc 1) ; ≈ 9,1 s (banc 2) | |
+| Erreur statique | 0 | |
+| Commande $u$ (min, max) | | |
+
+::: {.complement}
+**Causes probables des écarts.**
+
+- **Saturation de la commande** : la commande est bornée à $[0 ; 7\ \mathrm{V}]$, et le radiateur ne peut que chauffer (le refroidissement est passif). Pendant le retard, la boucle ne voit encore aucun effet : avec $K_2$ du banc 1, la commande monte d'environ 9,8 V pour 1 V d'écart (gain du régulateur sur son palier HF $K_0 a \approx 11{,}6$) ; partant de quelques volts, elle **sature** à 7 V. Avec le banc 2 ($K_0 a \approx 4{,}5$), la marge est plus confortable. La saturation ralentit la montée et, avec l'intégrateur qui continue d'intégrer, peut augmenter le dépassement.
+- **Écart modèle/réalité** : modèle identifié sur un seul essai (de 1 V à 6 V), non linéarités thermiques, porte ouverte (courants d'air), variation de la température ambiante, bruit de mesure amplifié par les gains élevés du régulateur ($K_0 \approx 15$).
+
+La simulation, linéaire, ne connaît ni la saturation ni ces perturbations : c'est la première cause à vérifier sur le relevé de $u$.
+
+:::
+
+::: {.notes-externes}
+Le compte rendu de 2023 suit une version antérieure de l'énoncé, qui comportait une étude théorique de la boucle avec la perturbation $D(p) = T_\mathrm{amb}(p)/10$ [cr-2023-tp4, p. 3-4] : $\varepsilon(p) = \dfrac{R - D}{1 + KG}$, $U = K\varepsilon$, $\varepsilon_\infty = \dfrac{r_0 - t_\mathrm{amb0}/10}{1 + G_\mathrm{bf}K_\mathrm{bf}}$, $T_0 = \dfrac{K_\mathrm{bf}G_\mathrm{bf}}{1 + K_\mathrm{bf}G_\mathrm{bf}}$ et $\Delta u_0 = K_\mathrm{bf}\,\dfrac{r_0 - t_\mathrm{amb0}/10}{1 + G_\mathrm{bf}K_\mathrm{bf}}$ (voir la [correction](#av-tp04-delta-u0)). La partie synthèse est restée vierge.
+
+:::
+
+::: {.a-verifier #av-tp04-delta-u0}
+**Source** [cr-2023-tp4, p. 4] : « $\Delta u_{c0} = \lim_{t\to0}|u_{c0}(t)| = \lim_{p\to\infty} p\,|U_{c0}(p)| = K_\mathrm{bf}\,\dfrac{y_\mathrm{ref0} - t_\mathrm{amb0}/10}{1 + G_\mathrm{bf}K_\mathrm{bf}}$ ».
+
+**Problème** : quand $p \to \infty$, $G \to 0$ : le dénominateur $1 + KG$ tend vers 1 et c'est le gain **HF** du régulateur qui intervient, pas $K_\mathrm{bf}$ (même erreur qu'au [TP 2](tp02-commande-pid-moteur.qmd#av-tp02-delta-u0)).
+
+**Proposition** : $\Delta u_0 = K_\mathrm{hf}\,(r_0 - t_\mathrm{amb0}/10)$ pour des échelons simultanés ; avec le PIDF (strictement propre à cause du filtre), $K_\mathrm{hf} = 0$ et $\Delta u_0 = 0$, la commande montant juste après.
+
+:::
+
+## Points à savoir {#sec-tp04-points}
+
+- Un retard pur $e^{-rp}$ ne change pas le module et retranche $r\omega$ (rad) à l'argument : la phase décroît sans limite, ce qui borne la rapidité accessible (@eq-tp04-argument).
+- Synthèse PIDF à $\omega_u$ : $\omega_i = \omega_u/5$ et $\omega_f = 5\omega_u$ coûtent 22,6° et leurs modules se compensent ; $\phi_m = -180° + M_\varphi - (\operatorname{Arg}G - 22{,}6°)$ ; $a = \tan^2(45° + \phi_m/2)$ ; $K_0 = 1/(\sqrt{a}\,|G(j\omega_u)|)$. Si $\phi_m < 0$, $a < 1$ : la cellule devient un retard de phase (ou on la supprime).
+- Avec un retard, une même $M_\varphi$ ne garantit pas le même dépassement : $\omega_u = 0{,}6/r$ donne 25-31 % pour 50° de marge, $\omega_u = 0{,}3/r$ donne 16-18 %.
+- $M_m = 1/\max|S| = \min_\omega|1 + KG(j\omega)|$ (distance minimale au point critique) et le pic de résonance de $T$ (iso-amplitude tangentée dans Nichols) décrivent mieux le degré de stabilité que $M_\varphi$ ; $\zeta$ s'en déduit par les formules du second ordre.
+- Règle : $\omega_u$ petite devant $1/r$ (ici $\approx 0{,}3/r$), et vérification de $M_m \geq 0{,}5$ ou d'un pic de résonance faible.
+- À l'essai, surveiller la commande : saturation (0-7 V, chauffage seulement) et erreurs de modèle expliquent les écarts avec la simulation.

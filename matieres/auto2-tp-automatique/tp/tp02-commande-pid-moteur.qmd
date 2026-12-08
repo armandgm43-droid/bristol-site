@@ -1,0 +1,405 @@
+---
+title: "TP 2 — Commande PID en boucle fermée d'un moteur à courant continu asservi en vitesse"
+subtitle: "AUTO2, série 1 · mesure de G(jωu), effets des actions P, I, D et F à pulsation au gain unité imposée, synthèse d'un PIDF (banc Leroy-Somer, LabVIEW)"
+matiere: auto2
+date-modified: 2026-12-06
+sources:
+  - id: poly1
+    fichier: tp/tp-automatique-1.pdf
+    nature: officielle
+    version: "Travaux pratiques d'automatique, 1re série, 2026-2027"
+    pages: "13-19"
+  - id: script-ls
+    fichier: tp/fichiers/tp-labview-moteur-ls.zip
+    nature: officielle
+    version: "script MathScript TP_automatique.m (2025-09-24)"
+  - id: cr-2023-tp2
+    fichier: corriges/2023-tp02-commande-pid-boucle-fermee-cr.pdf
+    nature: externe
+    pages: "1-7"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.content-hidden}
+Pas de compte rendu personnel pour ce TP. Mesures de séance : compte rendu manuscrit d'un binôme de 2023 [cr-2023-tp2] (banc 2), en *Notes externes* ; il s'arrête à l'action intégrale (p. 7). Toutes les valeurs théoriques et les simulations sont recalculées (Python : modèles de la figure 2.2 du poly, sans frottement sec ni saturation).
+
+:::
+
+**Objectif** [poly1, p. 14] : contrôler la vitesse de rotation d'un moteur commandé en couple. Un simple régulateur proportionnel ayant montré ses limites, on étudie l'intérêt des effets **intégral**, **dérivé** et **filtrant**, puis on synthétise et on applique un régulateur PID filtré (PIDF). Tous les régulateurs comparés assurent **la même pulsation au gain unité** $\omega_u$, donc à peu près la même rapidité.
+
+**Matériel** [poly1, p. 14] : banc moteur Leroy-Somer 300 W avec génératrice, charge et dynamo tachymétrique ; variateur/hacheur Leroy-Somer VE-RG ; PC avec LabVIEW et MATLAB ; système de commande temps réel CompactRIO.
+
+::: {.complement}
+Cours associé : [AUTO1, chapitre 3 — synthèse d'un PIDF en temps continu](../../auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.qmd) (structure produit, synthèse à $\omega_u$), et [chapitre 2](../../auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.qmd) pour l'erreur statique, le rejet des perturbations et le pic de commande. Le TP applique exactement la [méthodologie PIDF](../../auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.qmd#sec-methodologie-pidf) du cours, action par action.
+
+:::
+
+## Le banc et son modèle {#sec-tp02-banc}
+
+L'entrée du procédé est une tension $u \in [-10\ \mathrm{V} ; 10\ \mathrm{V}]$ appliquée au variateur, image du courant d'induit donc du **couple** moteur (commande en couple ou en courant). La sortie $y$ est la tension filtrée d'une dynamo tachymétrique solidaire de l'arbre, image de la **vitesse**, elle aussi dans $[-10\ \mathrm{V} ; 10\ \mathrm{V}]$ [poly1, p. 14]. Le schéma fonctionnel détaillé de $G(p)$ (variateur à boucle de courant, moteur, génératrice débitant dans la charge $R_\mathrm{ch}$, dynamo et filtre) est donné à la figure 2.3 du poly [poly1, p. 19].
+
+Schéma synoptique de la boucle [poly1, p. 14] : $E = R - Y$, $U = K(p)\,E$, puis
+
+$$
+Y(p) = G(p)\,\big[U(p) + F_s(p)\big] + P(p)\,D(p),
+$$ {#eq-tp02-synoptique}
+
+où
+
+- $G(p)$ : procédé continu (variateur + moteur + génératrice + charge + dynamo + chaîne de mesure) ;
+- $F_s(p)$ : perturbation équivalente au **frottement sec**, ramenée **en entrée** du procédé, $f_s(t) = -f_0\,\operatorname{signe}(y(t))$, avec $f_0 \approx 0{,}17$ V (bancs 1, 2 et 3) ou $0{,}7$ V (banc 4) ;
+- $D(p)$, $P(p)$ : perturbation due à la variation de la résistance de charge $R_\mathrm{ch}$, $D$ allant de 0 ($R_\mathrm{ch}$ minimale) à 1 ($R_\mathrm{ch}$ maximale) ;
+- $K(p)$ : régulateur *feedback* ; $R(p)$ : consigne.
+
+Modèles des quatre bancs, selon leur place dans la salle [poly1, p. 15] :
+
+| Banc | $G(p)$ | $P(p)$ | $\omega_u$ imposée |
+|---|---|---|---|
+| 1 | $\dfrac{7}{(0{,}89p + 1)(0{,}17p + 1)(0{,}001p + 1)}$ | $\dfrac{1{,}18}{1{,}2p + 1}$ | 10 rad/s |
+| 2 | $\dfrac{6{,}5}{(0{,}75p + 1)(0{,}16p + 1)(0{,}001p + 1)}$ | $\dfrac{1{,}44}{1{,}4p + 1}$ | 10 rad/s |
+| 3 | $\dfrac{4{,}8}{(0{,}66p + 1)(0{,}35p + 1)(0{,}14p + 1)}$ | $\dfrac{0{,}57}{p + 1}$ | 4 rad/s |
+| 4 | $\dfrac{1{,}55}{(0{,}13p + 1)^3}$ | $\dfrac{0{,}42}{0{,}5p + 1}$ | 10 rad/s |
+
+: Modèles des bancs (figure 2.2 du poly) et pulsation au gain unité à assurer (§ 2.2). {#tbl-tp02-bancs}
+
+**Mise en œuvre** [poly1, p. 15-17] : projet LabVIEW fourni, interface « Commande_toutTP » (essai lancé par *Play*, arrêté à *Final time* ou par *Stop*). Sur les bancs 3 et 4, appuyer sur *Start* du variateur avant chaque essai (et *Stop* à la fin). Le régulateur $K(p)$ est écrit **en temps continu** dans un script MathScript ; sa forme discrète est calculée automatiquement et transmise par l'interface « DataTransfer 2 Commande_toutTP » (voyant vert si la discrétisation s'est bien passée), puis on choisit l'onglet « Controller K » au lieu de « K0 ». Si les coefficients ne se mettent pas à jour, décompiler puis recompiler l'interface.
+
+::: {.complement}
+Le script fourni [script-ls] contient déjà la structure de chaque régulateur ; il faut y entrer `wu`, le module `mGwu` (linéaire, pas en dB) et la phase `phGwu` (en degrés, **négative**) de $G(j\omega_u)$ mesurés au § [Mesure de $G(j\omega_u)$](#sec-tp02-mesure-g), puis `wi` pour l'action intégrale ; les parties PD, PF et PIDF sont à décommenter au fur et à mesure.
+
+:::
+
+## Préparation : performances théoriques de la boucle fermée {#sec-tp02-theorie}
+
+Énoncé [poly1, p. 15-16] : (1) exprimer $E(p)$, $U(p)$, $Y(p)$ en fonction de $K$, $G$, $P$ et de $R$, $F_s$, $D$ ; (2) avec $G_\mathrm{bf} = \lim_{\omega\to0}|G(j\omega)|$, $G_\mathrm{hf} = \lim_{\omega\to\infty}|G(j\omega)| = 0$, de même $K_\mathrm{bf}$, $K_\mathrm{hf}$, $P_\mathrm{bf}$, $P_\mathrm{hf} = 0$, et des échelons $R(p) = r_0/p$, $F_s(p) = -f_0/p$, $D(p) = d_0/p$, déterminer l'**erreur statique** $\varepsilon_\infty = \lim_{t\to\infty}\varepsilon(t)$ et la **variation instantanée de commande** $\Delta u_0 = \lim_{t\to0}u(t)$ ; (3) déterminer le gain statique $T_0 = \lim_{\omega\to0}|T(j\omega)|$ de $T(p) = Y(p)/R(p)$ pour $D = F_s = 0$.
+
+::: {.complement}
+**1. Transformées.** De $E = R - Y$ et de @eq-tp02-synoptique, $E(1 + KG) = R - G F_s - P D$ :
+
+$$
+E(p) = \frac{R - G F_s - P D}{1 + KG}, \qquad U(p) = K(p)\,E(p), \qquad Y(p) = \frac{KG\,R + G F_s + P D}{1 + KG}.
+$$ {#eq-tp02-transformees}
+
+**2. Erreur statique** (théorème de la valeur finale, boucle fermée stable) : $\varepsilon_\infty = \lim_{p\to0} p\,E(p)$, avec $p R = r_0$, $p F_s = -f_0$, $p D = d_0$ :
+
+$$
+\varepsilon_\infty = \frac{r_0 + G_\mathrm{bf}\,f_0 - P_\mathrm{bf}\,d_0}{1 + K_\mathrm{bf}\,G_\mathrm{bf}}.
+$$ {#eq-tp02-erreur-statique}
+
+- Régulateur **sans intégration** ($K_\mathrm{bf} = K_0$ fini) : erreur non nulle ; le frottement sec l'**augmente** (pour $y > 0$, $f_s = -f_0$ freine), l'augmentation de $R_\mathrm{ch}$ la **diminue** (la génératrice débite moins, donc freine moins : la vitesse monte).
+- Régulateur **avec intégration** ($K_\mathrm{bf} \to \infty$) : $\varepsilon_\infty = 0$, quelles que soient la consigne, la charge et le frottement. Le frottement sec est une perturbation **d'entrée** : seule une intégration **dans le régulateur** la rejette ([AUTO1, rejet d'une perturbation indicielle](../../auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.qmd#prp-rejet-perturbation)).
+
+**Variation instantanée de commande** (théorème de la valeur initiale) : $\Delta u_0 = \lim_{p\to\infty} p\,U(p)$. Comme $G_\mathrm{hf} = P_\mathrm{hf} = 0$, seuls restent $K\,R$ au numérateur et 1 au dénominateur :
+
+$$
+\Delta u_0 = K_\mathrm{hf}\,r_0 .
+$$ {#eq-tp02-delta-u0}
+
+C'est le [pic de commande](../../auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.qmd#prp-pic-commande) du cours : amplitude de l'échelon de consigne × gain HF du régulateur. P : $K_0\,r_0$ ; PI : $K_0\,r_0$ ; PD : $K'_0\,a\,r_0$ ; régulateur strictement propre (avec filtre) : $\Delta u_0 = 0$, la commande monte juste après $0^+$ (le pic reste majoré par le gain du régulateur sur son palier HF).
+
+**3. Gain statique** :
+
+$$
+T(p) = \frac{K(p)G(p)}{1 + K(p)G(p)}, \qquad T_0 = \frac{K_\mathrm{bf}\,G_\mathrm{bf}}{1 + K_\mathrm{bf}\,G_\mathrm{bf}} \quad (= 1 \text{ avec intégration}).
+$$ {#eq-tp02-t0}
+
+$T_0$ se mesure sur une **variation** de consigne (de 2 V à 3 V) : le frottement sec, constant tant que $y$ garde le même signe, disparaît de la variation. L'erreur statique **absolue** relevée à 3 V, elle, contient le terme $G_\mathrm{bf} f_0$.
+
+:::
+
+::: {.notes-externes}
+Compte rendu de 2023 [cr-2023-tp2, p. 1-2] : mêmes expressions de $E$, $U$, $Y$ et de $T_0$ (avec $F$ pour le frottement) ; $\varepsilon_\infty = \dfrac{r_0 - P_\mathrm{bf}\,d_0 - G_\mathrm{bf}\,f_0}{1 + K_\mathrm{bf}\,G_\mathrm{bf}}$ (voir la [correction du signe](#av-tp02-signe-frottement)) et $\Delta u_0 = K_\mathrm{bf}\,r_0$ (voir la [correction](#av-tp02-delta-u0)).
+
+:::
+
+::: {.a-verifier #av-tp02-signe-frottement}
+**Source** [cr-2023-tp2, p. 2] : « $\varepsilon_\infty = \dfrac{y_\mathrm{ref0} - P_\mathrm{bf}\,d_0 - G_\mathrm{bf}\,f_0}{1 + K_\mathrm{bf}\,G_\mathrm{bf}}$ ».
+
+**Problème** : avec $F_s(p) = -f_0/p$ (énoncé), le terme $-G F_s$ de $E(p)$ donne $+G_\mathrm{bf}\,f_0$ : le frottement sec freine le moteur et **augmente** l'erreur. Le signe « − » correspond à un frottement $+f_0/p$.
+
+**Proposition** : $\varepsilon_\infty = \dfrac{r_0 + G_\mathrm{bf}\,f_0 - P_\mathrm{bf}\,d_0}{1 + K_\mathrm{bf}\,G_\mathrm{bf}}$ (@eq-tp02-erreur-statique).
+
+:::
+
+## Mesure de $G(j\omega_u)$ {#sec-tp02-mesure-g}
+
+Tous les régulateurs devront assurer la même bande passante, fixée par la pulsation au gain unité en boucle ouverte $\omega_u$ (proche de la pulsation de coupure de la boucle fermée $\omega_c$). Leur synthèse demande donc $|G(j\omega_u)|$ et $\operatorname{Arg}G(j\omega_u)$, qu'on mesure d'abord [poly1, p. 16].
+
+1. Vérifier le numéro du banc (@tbl-tp02-bancs) : $\omega_u = 10$ rad/s (bancs 1, 2, 4) ou 4 rad/s (banc 3).
+2. Paramétrage : `FF0 = 1`, `K0 = 0` (boucle ouverte, commande directe), générateur en mode « Sinus » à la pulsation $\omega_u$ **convertie en Hz**, valeur moyenne 0,75 V, crête à crête 1 V ; résistance de charge minimale (position basse).
+3. En régime sinusoïdal établi, comparer $y$ à $u$ pour estimer le module et l'argument.
+
+::: {.complement}
+**Réglages.** $f_u = \omega_u/2\pi = 1{,}59$ Hz ($\omega_u = 10$ rad/s) ou $0{,}64$ Hz ($\omega_u = 4$ rad/s). La valeur moyenne de 0,75 V garde $u$ entre 0,25 V et 1,25 V : le moteur tourne toujours dans le même sens, le frottement sec reste une constante ($-f_0$) et n'agit que sur la valeur moyenne, pas sur la sinusoïde. Dans LabVIEW, le champ « Amplitude » est l'amplitude crête (0,5 V pour 1 V crête à crête).
+
+**Lecture.** $|G(j\omega_u)| = \Delta y / \Delta u$ (rapport des amplitudes crête à crête) ; $\operatorname{Arg}G(j\omega_u) = -360° \times \Delta t / T$, avec $\Delta t$ le retard de $y$ sur $u$ et $T = 2\pi/\omega_u$ la période. Prendre plusieurs périodes et des passages par la valeur moyenne : $y$ est bruité (ondulation de la dynamo).
+
+**Valeurs attendues** d'après les modèles (@tbl-tp02-bancs) :
+
+| Banc | $\omega_u$ (rad/s) | $|G(j\omega_u)|$ | $|G(j\omega_u)|_\mathrm{dB}$ | $\operatorname{Arg}G(j\omega_u)$ |
+|---|---|---|---|---|
+| 1 | 10 | 0,396 | −8,0 dB | −143,7° |
+| 2 | 10 | 0,455 | −6,8 dB | −141,0° |
+| 3 | 4 | 0,862 | −1,3 dB | −153,0° |
+| 4 | 10 | 0,351 | −9,1 dB | −157,3° |
+
+Par exemple, banc 2 : $|G(j10)| = \dfrac{6{,}5}{|1 + 7{,}5j|\,|1 + 1{,}6j|\,|1 + 0{,}01j|} = \dfrac{6{,}5}{7{,}57 \times 1{,}89} = 0{,}455$ et $\operatorname{Arg} = -\arctan 7{,}5 - \arctan 1{,}6 - \arctan 0{,}01 = -82{,}4° - 58{,}0° - 0{,}6° = -141{,}0°$.
+
+:::
+
+| Banc n° … | $\Delta u$ (V) | $\Delta y$ (V) | $\Delta t$ (s) | $|G(j\omega_u)|$ | $\operatorname{Arg}G(j\omega_u)$ |
+|---|---|---|---|---|---|
+| Prévision (modèle) | 1 | | | | |
+| Mesure | | | | | |
+
+::: {.notes-externes}
+Mesures de 2023, banc 2 [cr-2023-tp2, p. 3-4] : $|G(j\omega_u)| = 0{,}5$ et $\operatorname{Arg}G(j\omega_u) = -144{,}12°$, contre 0,46 et −141° calculés sur le modèle : accord correct. Remarque du binôme : lors d'une séance précédente, le moteur ne démarrait pas en dessous d'environ 0,2 V de commande (seuil dû au frottement sec), d'où l'intérêt de la valeur moyenne.
+
+:::
+
+## Action proportionnelle seule {#sec-tp02-action-p}
+
+Énoncé [poly1, p. 16-17] : (1) déterminer $K_0$ donnant la pulsation $\omega_u$ voulue ; (2) en déduire la marge de phase $M_\varphi$ ; (3) avec `FF0 = 0`, `F0 = 1`, `K0` $= K_0$, enregistrer $u$ et $y$ pour un échelon de consigne de 2 V à 3 V ($R_\mathrm{ch}$ minimale), puis, en régime permanent, lors d'une augmentation rapide de $R_\mathrm{ch}$ ; (4) mesurer $T_0$, les temps de montée et de réponse, le dépassement réduit, $\varepsilon_\infty$ avant ($d_0 = 0$) et après ($d_0 = 1$) perturbation, et $\Delta u_0$ au changement de consigne ; (5) comparer à la théorie : temps vis-à-vis de $\omega_u$, dépassement vis-à-vis de $M_\varphi$, $T_0$, $\varepsilon_\infty$ et $\Delta u_0$ vis-à-vis du § [préparation](#sec-tp02-theorie).
+
+::: {.complement}
+**Synthèse** ([régulateur P du cours](../../auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.qmd#prp-synthese-p)) : le gain ne change pas la phase, donc
+
+$$
+K_0 = \frac{1}{|G(j\omega_u)|}, \qquad M_\varphi = 180° + \operatorname{Arg}G(j\omega_u).
+$$ {#eq-tp02-p}
+
+Avec les modèles : banc 1 : $K_0 = 2{,}52$, $M_\varphi = 36{,}3°$ ; banc 2 : $2{,}20$ et $39{,}0°$ ; banc 3 : $1{,}16$ et $27{,}0°$ ; banc 4 : $2{,}85$ et $22{,}7°$. Une marge de 20° à 40° annonce une réponse **très oscillante**.
+
+**Prévisions, banc 2** ($K_0 = 2{,}20$, $G_\mathrm{bf} = 6{,}5$, $P_\mathrm{bf} = 1{,}44$, $f_0 = 0{,}17$ V) :
+
+- $T_0 = \dfrac{14{,}3}{15{,}3} = 0{,}935$ ;
+- $\varepsilon_\infty$ à $r = 3$ V : $\dfrac{3 + 6{,}5 \times 0{,}17}{15{,}3} = 0{,}27$ V avant perturbation, $\dfrac{3 + 1{,}105 - 1{,}44}{15{,}3} = 0{,}17$ V après ($d_0 = 1$) ;
+- $\Delta u_0 = K_0 \times 1\ \mathrm{V} = 2{,}2$ V ;
+- simulation du modèle linéaire (@fig-tp02-reponses) : dépassement réduit $D_1 \approx 33\ \%$, temps de montée (10-90 %) $\approx 0{,}12$ s, temps de réponse à 5 % $\approx 0{,}7$ s.
+
+**Lecture des résultats.** La règle $t_r \approx 3/\omega_u = 0{,}3$ s ([AUTO1](../../auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.qmd#prp-temps-reponse)) suppose une boucle bien amortie : avec $M_\varphi \approx 36°$-$39°$, la réponse oscille et le temps de réponse à 5 % est plus long ; le temps de montée, lui, est bien de l'ordre de $1{,}2/\omega_u$. Le dépassement est cohérent avec la [relation dépassement/marge](../../auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.qmd#prp-depassement-marge) ($M_\varphi = 45°$ donne déjà $D_1 \approx 25\ \%$). Le régulateur P ne peut améliorer à la fois la précision (il faudrait plus de gain) et la stabilité (il faudrait moins de gain) : c'est la limite qui motive les actions suivantes.
+
+:::
+
+| Grandeur | Expression | Prévision (banc 2) | Mesure (banc n° …) |
+|---|---|---|---|
+| $K_0$ | $1/|G(j\omega_u)|$ | 2,20 | |
+| $M_\varphi$ | $180° + \operatorname{Arg}G(j\omega_u)$ | 39° | |
+| $T_0$ | @eq-tp02-t0 | 0,935 | |
+| Temps de montée | | ≈ 0,12 s | |
+| Temps de réponse (5 %) | | ≈ 0,7 s | |
+| Dépassement réduit $D_1$ | | ≈ 33 % | |
+| $\varepsilon_\infty$, $d_0 = 0$ | @eq-tp02-erreur-statique | 0,27 V | |
+| $\varepsilon_\infty$, $d_0 = 1$ | @eq-tp02-erreur-statique | 0,17 V | |
+| $\Delta u_0$ | $K_0 \times 1$ V | 2,2 V | |
+
+::: {.notes-externes}
+Mesures de 2023, banc 2 [cr-2023-tp2, p. 4-5] : $K_0 = 1/0{,}5 = 2$, $M_\varphi = 35{,}88°$. Échelon 2 V → 3 V puis augmentation de la charge à $t = 7$ s : pic de la sortie à la perturbation avant retour au régime permanent. $T_0 = 0{,}93$ ; temps de montée 0,15 s ; temps de réponse 0,75 s ; $D_1 = 41\ \%$ ; $\varepsilon_\infty = 3 - 2{,}78 = 0{,}22$ V avant perturbation et $3 - 2{,}83 = 0{,}17$ V après ; $\Delta u_0 = 0{,}38$ V. Commentaires du binôme : système plutôt lent, dépassement élevé, « il faudrait augmenter la marge de phase pour réduire le dépassement » ; $T_0$ théorique annoncé à 0,97, erreur théorique à 0,10 V.
+
+:::
+
+::: {.complement}
+Avec $K_0 = 2$ (mesure de 2023) : $T_0 = 13/14 = 0{,}929$, en accord avec les 0,93 mesurés ; $\varepsilon_\infty = 4{,}105/14 = 0{,}29$ V avant perturbation et $0{,}19$ V après, pour 0,22 V et 0,17 V mesurés. La baisse de l'erreur après perturbation est bien observée (0,05 V mesuré pour 0,10 V prévu : $P_\mathrm{bf}$ et $f_0$ ne sont que des ordres de grandeur).
+
+:::
+
+::: {.a-verifier #av-tp02-t0-theorique}
+**Source** [cr-2023-tp2, p. 5] : « En théorie d'après (7), $T_0 = \dfrac{2 \times 0{,}46}{1 + 2 \times 0{,}46} = 0{,}97$ ».
+
+**Problème** : la formule (7) utilise $G_\mathrm{bf} = 6{,}5$, pas $|G(j\omega_u)| = 0{,}46$ ; et $0{,}92/1{,}92 = 0{,}48$, pas 0,97.
+
+**Proposition** : $T_0 = \dfrac{2 \times 6{,}5}{1 + 2 \times 6{,}5} = 0{,}929$, en accord avec la mesure (0,93).
+
+:::
+
+::: {.a-verifier #av-tp02-delta-u0}
+**Source** [cr-2023-tp2, p. 2 et 5-6] : « $\Delta u_{c0} = \lim_{t\to\infty}|u_{c0}(t)| = \lim_{p\to\infty} p\,|U_c(p)| = K_\mathrm{bf}\,y_\mathrm{ref0}$ » ; mesure : « $\Delta u_{c0} = 0{,}38$ V ».
+
+**Problème** : $\Delta u_0$ est défini par $\lim_{t\to0}$ (énoncé), qui correspond à $p\to\infty$ : c'est le gain **HF** du régulateur, $K_\mathrm{hf}$, qui intervient. Pour un P, $K_\mathrm{hf} = K_\mathrm{bf} = K_0$, d'où $\Delta u_0 = 2 \times 1\ \mathrm{V} = 2$ V attendus pour l'échelon de 1 V ; les 0,38 V relevés sont incompatibles. Sur les relevés du compte rendu, la courbe qui saute d'environ 1 V au changement de consigne ressemble plutôt à l'erreur $e(t)$ qu'à la commande $u(t)$.
+
+**Proposition** : $\Delta u_0 = K_\mathrm{hf}\,r_0$ (@eq-tp02-delta-u0) ; à mesurer sur la courbe de $u$ : saut d'environ $K_0 \times 1$ V au changement de consigne.
+
+:::
+
+::: {.a-verifier #av-tp02-erreur-theorique}
+**Source** [cr-2023-tp2, p. 6] : « avant perturbation : $\varepsilon_\infty = \dfrac{y_\mathrm{ref0} - G_\mathrm{bf}\,d_0}{1 + K_\mathrm{bf}\,G_\mathrm{bf}} = 0{,}10$ ».
+
+**Problème** : la formule mélange $G_\mathrm{bf}$ et $d_0$ (qui vaut 0 avant perturbation), et aucune combinaison des données ($r_0 = 3$ V ou 1 V, $G_\mathrm{bf} = 6{,}5$, $f_0 = 0{,}17$ V, $K_0 = 2$) ne donne 0,10 V.
+
+**Proposition** : $\varepsilon_\infty = (3 + 6{,}5 \times 0{,}17)/14 = 0{,}29$ V (avec frottement sec) ou $3/14 = 0{,}21$ V (sans), à comparer aux 0,22 V mesurés.
+
+:::
+
+## Action intégrale {#sec-tp02-action-i}
+
+Régulateur intégrateur borné en fréquence, $K_0$ inchangé [poly1, p. 17] :
+
+$$
+K(p) = K_0\,\frac{\frac{p}{\omega_i} + 1}{\frac{p}{\omega_i}}.
+$$ {#eq-tp02-pi}
+
+Énoncé : (1) avec $\omega_i = \omega_u/100$ et $\omega_u$ inchangée, déterminer la nouvelle marge de phase ; (2) compléter le script pour définir le régulateur et vérifier cette marge ; (3) transférer le régulateur, refaire l'essai (échelon 2 V → 3 V puis augmentation de $R_\mathrm{ch}$) ; (4) justifier les améliorations et dégradations par rapport au P ; (5) et (6) mêmes questions avec $\omega_i = \omega_u/10$ : différences de précision et de degré de stabilité.
+
+::: {.complement}
+L'intégrateur tronqué apporte à $\omega_u$ ([AUTO1](../../auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.qmd#eq-integrale-frequence)) $\operatorname{Arg}K_I(j\omega_u) = -90° + \arctan(\omega_u/\omega_i)$ et un module $\sqrt{1 + (\omega_u/\omega_i)^2}\,/\,(\omega_u/\omega_i) \approx 1$ :
+
+| $\omega_i$ | déphasage à $\omega_u$ | module à $\omega_u$ | $M_\varphi$ banc 1 | banc 2 | banc 3 | banc 4 |
+|---|---|---|---|---|---|---|
+| $\omega_u/100$ | −0,6° | +0,0004 dB | 35,7° | 38,4° | 26,5° | 22,1° |
+| $\omega_u/10$ | −5,7° | +0,04 dB | 30,6° | 33,3° | 21,3° | 17,0° |
+
+Dans le script : `wu = 10` (ou 4), `mGwu` et `phGwu` mesurés, `wi = wu/100` puis `wu/10` ; la ligne `Mphi = phGwu + phKwu + 180` affiche la marge à comparer.
+
+**Ce qu'il faut observer.**
+
+- $\omega_i = \omega_u/100$ : régime transitoire **identique** à celui du P (même $\omega_u$, même marge à 0,6° près), mais l'erreur statique finit par s'annuler, **très lentement** : la boucle fermée a un pôle lent, près de $\omega_i = 0{,}1$ rad/s (constante de temps de l'ordre de 10 s). La perturbation de charge et le frottement sec sont rejetés, lentement aussi.
+- $\omega_i = \omega_u/10$ : erreur annulée en moins d'une seconde, perturbation rejetée nettement plus vite ; en contrepartie, 5,7° de marge en moins : dépassement plus grand (simulation, banc 2 : $D_1 \approx 36\ \%$ au lieu de 33 %).
+- Dans les deux cas, $T_0 = 1$, $\varepsilon_\infty = 0$, et $\Delta u_0 = K_0 \times 1$ V comme pour le P (gain HF du PI $= K_0$).
+
+C'est le compromis du cours : $\omega_i$ loin sous $\omega_u$ coûte peu de phase mais intègre lentement ([AUTO1, synthèse d'un PI](../../auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.qmd#sec-synthese-pi)).
+
+:::
+
+| Grandeur | Prévision $\omega_u/100$ (banc 2) | Mesure $\omega_u/100$ | Prévision $\omega_u/10$ (banc 2) | Mesure $\omega_u/10$ |
+|---|---|---|---|---|
+| $M_\varphi$ | 38,4° | | 33,3° | |
+| $D_1$ | ≈ 26 % | | ≈ 36 % | |
+| Temps de réponse (5 %) | ≈ 2 s (convergence lente) | | ≈ 0,7 s | |
+| $\varepsilon_\infty$ ($d_0 = 0$ et 1) | 0 (lentement) | | 0 | |
+| $\Delta u_0$ | 2,2 V | | 2,2 V | |
+
+::: {.notes-externes}
+Observations de 2023, banc 2 [cr-2023-tp2, p. 6] : avec $\omega_i = \omega_u/100$, « le système est précis car l'erreur statique est nulle, mais très lent » ; avec $\omega_i = \omega_u/10$, « précis et très rapide », dépassement plus grand, donc marge de phase détériorée. Le compte rendu s'arrête là.
+
+:::
+
+## Action dérivée {#sec-tp02-action-d}
+
+Régulateur à action dérivée bornée en fréquence [poly1, p. 17-18] :
+
+$$
+K(p) = K'_0\,\frac{\frac{p}{\omega_1} + 1}{\frac{p}{\omega_2} + 1}, \qquad \omega_1 = \frac{\omega_u}{\sqrt{a}}, \quad \omega_2 = \omega_u\sqrt{a}.
+$$ {#eq-tp02-pd}
+
+Énoncé : (1) déterminer $K'_0$ et $a$ assurant $\omega_u$ et une marge de phase $M_\varphi = 50°$ ; (2) décommenter la partie « Regulateur Proportionnel Derive » du script, l'exécuter, refaire l'essai ; (3) justifier les améliorations et dégradations par rapport au P.
+
+::: {.complement}
+C'est la [synthèse d'un PD](../../auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.qmd#prp-synthese-pd) du cours, avec $\omega_1 = \omega_b$ et $\omega_2 = \omega_h$ : avance de phase à apporter $\phi_m = -130° - \operatorname{Arg}G(j\omega_u) = 50° - M_\varphi^{(P)}$, puis
+
+$$
+a = \frac{1 + \sin\phi_m}{1 - \sin\phi_m}, \qquad K'_0 = \frac{1}{\sqrt{a}\,|G(j\omega_u)|}.
+$$
+
+Le script écrit la même chose sous la forme `a = (tan(pi/180*(-90 + 50 - phGwu)/2))^2`, puisque $\frac{1 + \sin\phi}{1 - \sin\phi} = \tan^2\!\left(45° + \frac{\phi}{2}\right)$ et $-90° + 50° - \operatorname{Arg}G = 90° + \phi_m$.
+
+| Banc | $\phi_m$ | $a$ | $K'_0$ | $\omega_1$ ; $\omega_2$ (rad/s) | gain HF $K'_0\,a$ |
+|---|---|---|---|---|---|
+| 1 | 13,7° | 1,62 | 1,98 | 7,86 ; 12,7 | 3,21 |
+| 2 | 11,0° | 1,47 | 1,81 | 8,25 ; 12,1 | 2,66 |
+| 3 | 23,0° | 2,28 | 0,77 | 2,65 ; 6,04 | 1,75 |
+| 4 | 27,3° | 2,69 | 1,73 | 6,09 ; 16,4 | 4,67 |
+
+**Ce qu'il faut observer** (banc 2) : dépassement réduit (simulation : $D_1 \approx 23\ \%$ au lieu de 33 %), oscillations plus vite amorties (temps de réponse ≈ 0,43 s) ; mais $K'_0 < K_0$, donc **moins de précision** ($T_0 = 0{,}922$, erreur statique plus grande), et un gain HF plus grand : saut de commande $\Delta u_0 = K'_0\,a \times 1\ \mathrm{V} = 2{,}7$ V et **bruit de mesure amplifié** sur $u$.
+
+:::
+
+| Grandeur | Prévision (banc 2) | Mesure (banc n° …) |
+|---|---|---|
+| $a$ ; $K'_0$ | 1,47 ; 1,81 | |
+| $D_1$ | ≈ 23 % | |
+| Temps de réponse (5 %) | ≈ 0,43 s | |
+| $T_0$ | 0,922 | |
+| $\Delta u_0$ | 2,7 V | |
+| Bruit sur $u$ | plus fort qu'avec le P | |
+
+## Action de filtrage {#sec-tp02-action-f}
+
+Régulateur avec filtrage, $K_0$ initial [poly1, p. 18] :
+
+$$
+K(p) = \frac{K_0}{\frac{p}{\omega_f} + 1}.
+$$ {#eq-tp02-pf}
+
+Énoncé : (1) avec $\omega_f = 10\,\omega_u$ et $\omega_u$ inchangée, déterminer la nouvelle marge de phase ; (2) décommenter la partie « Regulateur Proportionnel Filtre », refaire l'essai ; (3) justifier les améliorations et dégradations par rapport au P.
+
+::: {.complement}
+Le filtre apporte à $\omega_u$ $-\arctan(\omega_u/\omega_f) = -5{,}7°$ et un module de 0,995 (−0,04 dB) ([AUTO1, action de filtrage](../../auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.qmd#def-action-filtrage)) : $M_\varphi = M_\varphi^{(P)} - 5{,}7°$, soit 30,6° (banc 1), 33,3° (banc 2), 21,3° (banc 3), 17,0° (banc 4).
+
+**Ce qu'il faut observer** : commande **moins bruitée** (le bruit de la dynamo, au-delà de $\omega_f$, est atténué), pas de saut instantané de commande ($\Delta u_0 = 0$ : la commande monte en quelques $1/\omega_f = 10$ ms) ; précision inchangée ($T_0$ identique au P) ; mais dépassement un peu plus grand (simulation, banc 2 : $D_1 \approx 40\ \%$).
+
+:::
+
+| Grandeur | Prévision (banc 2) | Mesure (banc n° …) |
+|---|---|---|
+| $M_\varphi$ | 33,3° | |
+| $D_1$ | ≈ 40 % | |
+| $T_0$ | 0,935 | |
+| $\Delta u_0$ | 0 (montée en ≈ 10 ms jusqu'à ≈ 2,1 V) | |
+| Bruit sur $u$ | plus faible qu'avec le P | |
+
+## Synthèse d'un PIDF {#sec-tp02-pidf}
+
+Régulateur réunissant les quatre actions [poly1, p. 18] :
+
+$$
+K(p) = K''_0\cdot\frac{\frac{p}{\omega_i} + 1}{\frac{p}{\omega_i}}\cdot\frac{\frac{p}{\omega_1} + 1}{\frac{p}{\omega_2} + 1}\cdot\frac{1}{\frac{p}{\omega_f} + 1}.
+$$ {#eq-tp02-pidf}
+
+Énoncé : (1) avec $\omega_i = \omega_u/5$ et $\omega_f = 5\,\omega_u$ (actions intégrale et de filtrage efficaces), déterminer $K''_0$ et $a$ assurant $\omega_u$ et $M_\varphi = 50°$ ; (2) décommenter la partie « Regulateur PIDF » du script et refaire l'essai ; (3) faire la synthèse du rôle de chacune des actions.
+
+::: {.complement}
+**Calcul** ([méthodologie PIDF](../../auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.qmd#sec-methodologie-pidf)) : l'intégrateur et le filtre retardent chacun la phase de $\arctan(1/5) = 11{,}3°$ à $\omega_u$, d'où l'avance à apporter
+
+$$
+\phi_m = -130° - \big(\operatorname{Arg}G(j\omega_u) - 11{,}3° - 11{,}3°\big), \qquad a = \frac{1 + \sin\phi_m}{1 - \sin\phi_m}, \qquad K''_0 = \frac{1}{\sqrt{a}\,|G(j\omega_u)|}.
+$$
+
+Les modules de l'intégrateur ($\sqrt{26}/5 = 1{,}020$) et du filtre ($5/\sqrt{26} = 0{,}981$) à $\omega_u$ se **compensent exactement** quand $\omega_u/\omega_i = \omega_f/\omega_u$ : le facteur `wu/sqrt(wu^2 + wi^2)*sqrt((wu/wf)^2 + 1)` du script vaut 1.
+
+| Banc | $\phi_m$ | $a$ | $K''_0$ | $\omega_i$ ; $\omega_1$ ; $\omega_2$ ; $\omega_f$ (rad/s) | majorant du pic $K''_0\,a \times 1$ V |
+|---|---|---|---|---|---|
+| 1 | 36,3° | 3,91 | 1,28 | 2 ; 5,06 ; 19,8 ; 50 | 5,0 V |
+| 2 | 33,6° | 3,48 | 1,18 | 2 ; 5,36 ; 18,6 ; 50 | 4,1 V |
+| 3 | 45,6° | 6,00 | 0,47 | 0,8 ; 1,63 ; 9,80 ; 20 | 2,8 V |
+| 4 | 49,9° | 7,51 | 1,04 | 2 ; 3,65 ; 27,4 ; 50 | 7,8 V |
+
+Les avances restent sous la limite pratique de 70° par cellule ([AUTO1](../../auto1-commande-systemes-lineaires/cours/03-synthese-pidf-temps-continu.qmd#sec-limitations-pd)) ; la commande ne sature pas pour un échelon de 1 V (±10 V).
+
+**Ce qu'il faut observer** (simulation, banc 2, @fig-tp02-reponses) : $D_1 \approx 20\ \%$, temps de réponse ≈ 0,4 s, erreur statique nulle et perturbations rejetées rapidement, commande filtrée sans saut instantané (maximum ≈ 2,7 V pour 1 V de consigne).
+
+:::
+
+![Réponses indicielles simulées de la boucle fermée, banc 2 (modèle linéaire, sans frottement sec ni perturbation de charge), pour un échelon de consigne unité : à gauche P et PI ; à droite P, PD, PF et PIDF. Tous les régulateurs assurent $\omega_u = 10$ rad/s. Calcul complémentaire.](../figures/tp02-reponses-indicielles.svg){#fig-tp02-reponses}
+
+| Grandeur | Prévision (banc 2) | Mesure (banc n° …) |
+|---|---|---|
+| $a$ ; $K''_0$ | 3,48 ; 1,18 | |
+| $M_\varphi$ (vérification par le script) | 50° | |
+| $D_1$ | ≈ 20 % | |
+| Temps de réponse (5 %) | ≈ 0,4 s | |
+| $\varepsilon_\infty$ ($d_0 = 0$ et 1) | 0 | |
+| Commande maximale (échelon de 1 V) | ≈ 2,7 V (majorant 4,1 V) | |
+
+::: {.complement}
+**Rôle de chaque action** (synthèse demandée, à rapprocher du [bilan du cours](../../auto1-commande-systemes-lineaires/cours/02-analyse-boucle-fermee.qmd#tbl-specifications-actions)) :
+
+- **P** ($K_0$, $K''_0$) : fixe $\omega_u$, donc la **rapidité** ; seul, il impose un compromis précision/stabilité ;
+- **I** ($\omega_i$) : annule l'erreur statique et **rejette** les perturbations en échelon, y compris le frottement sec (perturbation d'entrée) ; plus $\omega_i$ est proche de $\omega_u$, plus c'est rapide, mais plus la marge baisse ;
+- **D** ($a$) : apporte de la phase à $\omega_u$, donc règle la **marge de phase** et le dépassement ; prix : gain HF, donc saut de commande et bruit ;
+- **F** ($\omega_f$) : **filtre le bruit** sur la commande et supprime le saut instantané ; prix : un peu de phase à $\omega_u$, que l'action D compense.
+
+Avec la structure produit, chaque action se règle **séparément** à $\omega_u$ : I et F sont placées de part et d'autre de $\omega_u$, D compense leur déphasage, et $K''_0$ remet le gain à 1.
+
+:::
+
+## Points à savoir {#sec-tp02-points}
+
+- Mesure harmonique : $|G(j\omega_u)| = \Delta y/\Delta u$, $\operatorname{Arg}G(j\omega_u) = -360°\,\Delta t/T$ ; $f_u = \omega_u/2\pi$ ; valeur moyenne non nulle pour garder un sens de rotation (frottement sec constant).
+- $E = \dfrac{R - GF_s - PD}{1 + KG}$ ; $\varepsilon_\infty = \dfrac{r_0 + G_\mathrm{bf} f_0 - P_\mathrm{bf} d_0}{1 + K_\mathrm{bf} G_\mathrm{bf}}$ (nul avec intégration) ; $\Delta u_0 = K_\mathrm{hf}\,r_0$ (valeur initiale, $p\to\infty$) ; $T_0 = \dfrac{K_\mathrm{bf}G_\mathrm{bf}}{1 + K_\mathrm{bf}G_\mathrm{bf}}$ (@eq-tp02-erreur-statique, @eq-tp02-delta-u0, @eq-tp02-t0).
+- P : $K_0 = 1/|G(j\omega_u)|$, $M_\varphi = 180° + \operatorname{Arg}G(j\omega_u)$ ; erreur statique non nulle, aggravée par le frottement sec.
+- I tronquée : $-90° + \arctan(\omega_u/\omega_i)$ à $\omega_u$ ($-0{,}6°$ pour $\omega_u/100$, $-5{,}7°$ pour $\omega_u/10$, $-11{,}3°$ pour $\omega_u/5$) ; rejette les perturbations d'entrée seulement si elle est dans le régulateur ; $\omega_i$ trop basse : convergence très lente.
+- D : $a = \frac{1 + \sin\phi_m}{1 - \sin\phi_m}$, $\omega_{1,2} = \omega_u/\sqrt{a}$, $\omega_u\sqrt{a}$, $K'_0 = 1/(\sqrt{a}\,|G(j\omega_u)|)$ ; moins de dépassement, mais moins de gain BF et plus de gain HF ($K'_0 a$).
+- F : $-\arctan(\omega_u/\omega_f)$ à $\omega_u$ ; moins de bruit et pas de saut de commande, un peu moins de marge.
+- PIDF avec $\omega_i = \omega_u/5$ et $\omega_f = 5\,\omega_u$ : leurs modules à $\omega_u$ se compensent ; $\phi_m = 50° - M_\varphi^{(P)} + 22{,}6°$.
+- Un régulateur ne se juge pas sur la réponse seule : regarder aussi la commande $u$ (saut, bruit, saturation).

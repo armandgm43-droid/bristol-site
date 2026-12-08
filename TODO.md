@@ -12,6 +12,7 @@
 - [ ] **EANA4, TP 4/5 et 5/4** : trancher les 5 blocs *À vérifier* (relever $L_1$, $C_3$, $C_4$ sur la maquette).
 - [ ] Relire les cours à validation déléguée (blocs tranchés et *Compléments* en priorité) ; confirmer la nature des pages manuscrites d'AUTO1 (p. 71-91) ; décider pour EANA1 ch. 2-5.
 - [ ] Contrôler le rendu avec `quarto preview`, puis push.
+- [ ] **AUTO2, TP 1 à 5** : relire les pages, remplir les mesures et essais en séance, trancher les 7 blocs *À vérifier* (`av-tp01-u150-2023`, `av-tp02-…` ×4, `av-tp03-sens-i02`, `av-tp04-delta-u0`) ; indiquer le banc moteur du TP 2.
 - [ ] **Pas de coulisses** : parcourir le site et signaler ce qui reste à masquer ou ce qui a été caché à tort (`conventions.md` § 5.4).
 
 ## Priorité 1 — Avant le premier chapitre
