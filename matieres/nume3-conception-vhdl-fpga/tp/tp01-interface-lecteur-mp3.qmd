@@ -1,0 +1,343 @@
+---
+title: "TP 1 — Interface d'un lecteur MP3"
+subtitle: "NUME3 · compteur de 1 à 599 et volume de 1 à 9 sur huit afficheurs 7 segments multiplexés, machine d'états, signaux d'activation, synchronisation des boutons (Nexys A7, Vivado)"
+matiere: nume3
+date-modified: 2026-12-09
+sources:
+  - id: tp1
+    fichier: tp/tp01-interface-lecteur-mp3.pdf
+    nature: officielle
+    version: "EN201, TP Interface Lecteur"
+    pages: "1-7"
+  - id: tp1-ancien
+    fichier: tp/tp01-interface-lecteur-mp3-ancienne-version.pdf
+    nature: officielle
+    version: "EN201, TP Interface Lecteur MP3 (version antérieure)"
+    pages: "1-7"
+  - id: xdc
+    fichier: tp/fichiers/fichiers-xdc.zip
+    nature: officielle
+    version: "A7-100T-Master_TP1.xdc (2026-09-22)"
+  - id: seance
+    fichier: travaux/lecteur-mp3/
+    nature: personnelle
+    version: "projet Vivado lecteur_MP3 : sources et bancs de test"
+  - id: mp3-2023
+    fichier: corriges/2023-projet-mp3-notes.pdf
+    nature: externe
+    pages: "1-2"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.content-hidden}
+Traçabilité. Énoncé [tp1] (7 p. ; p. 7 blanche) ; version antérieure [tp1-ancien] : même texte, seule la figure 4 diffère (schéma RTL de Vivado au lieu du schéma redessiné). Travaux personnels [seance] : 8 blocs et 8 bancs de test, lus pour les choix de séance (*Notes de cours*) et les pièges ; aucun fichier complet publié (projet noté, site public). Pas de corrigé officiel : préparation et explications en *Complément*. Aucun résultat de simulation ni d'essai sur carte n'est disponible : la liste d'essais est à cocher en séance. Rapport d'analyse : `analyses/tp01-interface-lecteur-mp3.md`.
+
+:::
+
+**Objectif** [tp1, p. 3] : concevoir, puis prototyper sur une carte Nexys 4 (ici Nexys 4 DDR / Nexys A7), l'architecture qui gère les **interfaces d'un lecteur MP3** : position de lecture, volume et état du lecteur affichés sur les huit afficheurs 7 segments, commandés par les cinq boutons poussoirs.
+
+**Matériel** : carte Digilent à FPGA Artix-7 XC7A100T, horloge de 100 MHz, logiciel Vivado ; fichier de contraintes fourni. Présentation de la carte, des afficheurs à anode commune et du brochage : page du [projet](../projet/projet-lecteur-mp3.qmd#sec-mp3-carte). Ce TP est la première partie du [lecteur MP3](../projet/projet-lecteur-mp3.qmd) ; le [TP 2](tp02-vhdl.qmd) y ajoute la chaîne audio.
+
+## Cahier des charges {#sec-tp01-cahier}
+
+[tp1, p. 3] Affichage attendu :
+
+- sur **trois afficheurs**, la valeur courante d'un compteur/décompteur de **1 à 599** (position de lecture), à la cadence suivante : unités toutes les **100 ms**, dizaines toutes les **1 s**, centaines toutes les **10 s** ;
+- sur un **quatrième afficheur**, un nombre de **1 à 9** suivi d'un **point** (volume) ; ce compteur est incrémenté ou décrémenté par deux boutons poussoirs ;
+- sur les **quatre autres afficheurs**, un codage de l'état de la machine d'états :
+
+| Codage | État |
+|---|---|
+| `[--]` | INIT ou STOP |
+| `---]` | PLAY-FWD |
+| `[---` | PLAY-BWD |
+| `----` | PAUSE |
+
+: Codage de l'état sur quatre afficheurs. {#tbl-tp01-codage}
+
+**Fonctionnement** [tp1, p. 3]. Avant toute chose, initialiser toutes les bascules en mettant **RAZ à 1, puis à 0**. Quatre des afficheurs doivent alors afficher **5.001** (volume 5 avec son point, position 001). L'horloge est à 100 MHz : il faut des signaux d'activation (*Clock Enable*) sur les fronts montants pour afficher à des fréquences exploitables par l'œil :
+
+- **CEperception** : cadence les huit afficheurs en tenant compte de la persistance rétinienne, fréquence d'environ **3 kHz** ;
+- **CEaffichage** : fait défiler les nombres de 1 à 599, fréquence d'environ **10 Hz** (100 ms).
+
+## Entité et ports {#sec-tp01-entite}
+
+[tp1, p. 4] L'entité de plus haut niveau, « Compteur/Décompteur 1 à 599 + Codage ETAT FSM », respecte les noms et les types suivants (figure 3 de l'énoncé) :
+
+| Port | Sens | Largeur | Rôle |
+|---|---|---|---|
+| `Horloge` | entrée | 1 | horloge du circuit, quartz à 100 MHz |
+| `Raz` | entrée | 1 | remise à zéro **synchrone** de toute l'architecture |
+| `Bouton_haut` | entrée | 1 | active le comptage du compteur de 1 à 9 |
+| `Bouton_bas` | entrée | 1 | active le décomptage du compteur de 1 à 9 |
+| `Bouton_gauche` | entrée | 1 | commande de la machine d'états (B_LEFT) |
+| `Bouton_droite` | entrée | 1 | commande de la machine d'états (B_RIGHT) |
+| `Bouton_centre` | entrée | 1 | commande de la machine d'états (B_CENTER) |
+| `Sept_Segments` | sortie | 7 (voir ci-dessous) | segments de l'afficheur courant (donnée du compteur ou codage) |
+| `AN` | sortie | 8 | sélection de l'afficheur courant |
+
+: Ports de l'entité de plus haut niveau. {#tbl-tp01-ports}
+
+::: {.a-verifier #av-tp01-largeur-segments}
+**Source** [tp1, p. 4] : « Sept_Segments : affichage sur les 7-segments de la donnée courante du compteur et du codage (Bus de 8 bits) ».
+
+**Problème** : la figure 3 du même énoncé donne 7 bits pour Sept_Segments ; la figure 4 et le fichier de contraintes fourni ont `Sept_Segments[6:0]` **plus** une sortie `DP` séparée pour le point.
+
+**Proposition** : `Sept_Segments` sur 7 bits (segments a à g, `Sept_Segments(6)` = a) et une sortie `DP` d'un bit.
+
+:::
+
+::: {.a-verifier #av-tp01-noms-ports}
+**Source** [tp1, p. 4] : « L'entité devra respecter le schéma suivant au niveau du nom et du type des E/S » : `Horloge`, `Raz`, `Bouton_haut`, `Bouton_bas`, `Bouton_gauche`, `Bouton_droite`, `Bouton_centre`.
+
+**Problème** : le fichier de contraintes fourni pour ce TP [xdc] nomme les ports `horloge`, `SW[0]` (interrupteur utilisé comme raz), `Bouton_UP`, `Bouton_DOWN`, `Bouton_LEFT`, `Bouton_RIGHT`, `Bouton_CENTER`, comme la figure 4 de l'énoncé. Les noms de l'entité et de l'XDC doivent coïncider (le VHDL ne distingue pas les majuscules, mais `Bouton_haut` et `Bouton_UP` sont deux noms différents).
+
+**Proposition** : reprendre les noms du fichier XDC dans l'entité (ou renommer les ports dans l'XDC) ; `Raz` correspond à l'interrupteur `SW[0]`.
+
+:::
+
+## Découpage en modules {#sec-tp01-modules}
+
+L'énoncé impose le découpage de l'architecture en **8 modules** [tp1, p. 4-6] :
+
+![Architecture de l'interface du lecteur. Les cinq instances de `detec_impulsion` sont regroupées ; l'horloge et la remise à zéro ne sont pas tracées. D'après la figure 4 de l'énoncé, redessinée.](../figures/tp01-architecture.svg){#fig-tp01-architecture}
+
+| Module | Fonction (énoncé) |
+|---|---|
+| `gestion_freq` | génère les deux signaux d'activation CEaffichage et CEperception |
+| `detec_impulsion` | « filtrage séquentiel » des 5 boutons : synchronisation des entrées à l'aide de bascules, sur l'horloge |
+| `fsm_MP3` | machine d'états finis du projet, spécifiée et décrite au TD 1 |
+| `cpt_1_599` | compteur/décompteur de 1 à 599 selon Play-Pause, Restart et Forward (sorties de la FSM), activé par CEaffichage |
+| `cpt_1_9` | compteur/décompteur de 1 à 9 selon Volume_UP et Volume_DW (sorties de la FSM) |
+| `Trans` | transcodage des valeurs entières des compteurs vers les codes 7 segments, et codage de l'état sur les quatre autres afficheurs |
+| `mod8` | sélection cyclique des huit anodes par un compteur modulo 8 |
+| `mux8` | sélectionne, selon `mod8`, la donnée à afficher, **de manière synchrone avec le choix de l'anode** |
+
+: Les modules de l'interface. {#tbl-tp01-modules}
+
+L'architecture est **entièrement synchrone** (une seule horloge, des signaux CE, remise à zéro seulement à l'initialisation) : règles et pièges dans la page du [projet](../projet/projet-lecteur-mp3.qmd#sec-mp3-synchrone).
+
+::: {.a-verifier #av-tp01-nombre-blocs}
+**Source** [tp1, p. 5] : « Enfin, il faut associer les 7 blocs constituant l'architecture au sein d'une description VDHL. »
+
+**Problème** : la page précédente annonce une architecture « constituée de 8 modules » et en décrit huit.
+
+**Proposition** : les 8 modules (dont 5 instances de `detec_impulsion`, soit 12 instances en tout).
+
+:::
+
+::: {.notes}
+En séance [seance] : un fichier VHDL et un banc de test par module ; `gestion_freq` réalisé avec deux compteurs et un décodage combinatoire de leur valeur finale, `fsm_MP3` à trois processus comme au TD 1, `Trans` en trois processus combinatoires (position, volume, codage d'état).
+
+:::
+
+## Préparation {#sec-tp01-preparation}
+
+L'énoncé ne pose pas de questions numérotées : la préparation consiste à dimensionner chaque module avant d'écrire le VHDL (étape a de l'énoncé [tp1, p. 5]).
+
+### Signaux d'activation {#sec-tp01-ce}
+
+::: {.complement}
+Un signal d'activation de fréquence $f$ est une impulsion d'**une période d'horloge** tous les $N = f_\text{horloge}/f$ fronts : compteur modulo $N$ (de 0 à $N-1$) et décodage de sa valeur finale.
+
+| Signal | Fréquence visée | $N$ | Fréquence obtenue | Taille du compteur |
+|---|---|---|---|---|
+| CEaffichage | 10 Hz | $10^8/10 = 10^7$ | 10 Hz exactement | 24 bits ($2^{23} < 10^7 \le 2^{24}$) |
+| CEperception | ≈ 3 kHz | $10^8/3000 \approx 33\,333$ | 3 000,03 Hz | 16 bits ($2^{15} < 33\,333 \le 2^{16}$) |
+
+: Dimensionnement des diviseurs de `gestion_freq`. {#tbl-tp01-ce}
+
+Chaque afficheur est rafraîchi à $3000/8 = 375$ Hz, bien au-dessus du seuil de papillotement. La position de lecture parcourt 1 à 599 en $599 \times 0{,}1 \approx 60$ s.
+
+Idiome (compteur modulo et impulsion de validation) :
+
+```vhdl
+process (horloge)
+begin
+  if rising_edge(horloge) then
+    if raz = '1' or cpt = N - 1 then
+      cpt <= 0;
+    else
+      cpt <= cpt + 1;
+    end if;
+  end if;
+end process;
+ce <= '1' when cpt = N - 1 else '0';   -- une période d'horloge sur N
+```
+
+Avec `signal cpt : natural range 0 to N - 1;` la synthèse choisit la taille du registre. Le décodage peut aussi être placé dans le processus (CE registré) : CE est alors retardé d'une période, sans conséquence.
+
+:::
+
+::: {.notes-externes}
+Ancien élève, 2023 [mp3-2023, p. 1-2] : CE_affichage toutes les $10^8/10 = 10^7$ fronts montants ; nombre de bits du compteur obtenu par $10^7 = 2^n$, $n = \ln 10^7/\ln 2$. Pour CE_perception, les notes donnent $2 \times 10^4$ fronts (soit 5 kHz) puis $3$ kHz, « $3{,}33 \times 10^4$ ». Organisation proposée : trois processus (horloge et validation, premier compteur, second compteur).
+
+:::
+
+### Compteurs de position et de volume {#sec-tp01-compteurs}
+
+::: {.complement}
+- **`cpt_1_599`** : valeur sur 10 bits ($599 < 2^{10} = 1024$). Il ne change qu'au front où **CEaffichage = 1**, et seulement si **PLAY_PAUSE = 1** ; il compte si **FORWARD = 1**, décompte sinon ; **RESTART = 1** le ramène à 1 (chargement synchrone, prioritaire). Comme RESTART vaut 1 dans les états `init` et `stop`, la position est à 1 dès que la FSM est initialisée.
+- **`cpt_1_9`** : valeur sur 4 bits. Un pas par impulsion de VOLUME_UP ou VOLUME_DW ; d'après l'affichage « 5.001 » après RAZ, sa valeur initiale est **5**.
+- **Bornes** : l'énoncé ne précise pas ce qui se passe au-delà de 599 (ou en dessous de 1). Deux choix raisonnables : **saturer** (rester à 599 en fin de « morceau », rester à 1 en lecture arrière) ou reboucler. Le choix est à justifier dans le rapport et à tester. Pour le volume, la saturation à 1 et 9 s'impose.
+
+:::
+
+::: {.notes}
+En séance [seance] : les deux compteurs saturent à leurs bornes (599 et 1, 9 et 1) ; `cpt_1_599` teste RESTART avant CEaffichage, donc le retour à 1 est immédiat ; les valeurs initiales sont données à la déclaration des signaux (`:= to_unsigned(1, …)`).
+
+:::
+
+::: {.complement}
+**À comparer au cahier des charges** : une initialisation à 1 du volume donnerait « 1.001 » après RAZ, pas « 5.001 » ; et une valeur donnée à la déclaration n'est pas rétablie par RAZ. Prévoir l'entrée `raz` sur `cpt_1_9` (présente sur la figure 4) avec la valeur 5.
+
+:::
+
+### Boutons : synchronisation et détection de front {#sec-tp01-boutons}
+
+L'énoncé demande la « synchronisation des 5 entrées associées aux 5 boutons poussoirs à l'aide de bascules », sur l'horloge [tp1, p. 4].
+
+::: {.complement}
+Trois problèmes distincts, trois remèdes :
+
+1. **Asynchronisme** : un bouton change n'importe quand par rapport à l'horloge ; la bascule qui l'échantillonne peut devenir **métastable**. Remède : deux bascules en série (synchroniseur), dont seule la sortie de la seconde est utilisée.
+2. **Durée de l'appui** : un appui dure environ 100 ms, soit $10^7$ périodes ; la FSM et `cpt_1_9` doivent voir **une impulsion d'une période** par appui (sinon la FSM tourne à 100 MHz entre ses états et le volume sature aussitôt, voir la [machine d'états](../projet/projet-lecteur-mp3.qmd#sec-mp3-fsm)). Remède : **détecteur de front montant**, une bascule de plus qui garde la valeur précédente, et `impulsion = b_sync and not b_prec`.
+3. **Rebonds mécaniques** : à l'appui et au relâchement, le contact rebondit pendant quelques millisecondes ; échantillonné à 100 MHz, un seul appui peut donner plusieurs fronts. Remède simple : n'échantillonner les boutons qu'au rythme d'un CE lent (par exemple CEperception, toutes les 333 µs, ou un CE de l'ordre de 100 Hz) : les rebonds ne sont plus vus.
+
+![Synchronisation d'un bouton et détection de front : quelle que soit la durée de l'appui, une seule impulsion d'une période d'horloge. Reconstruite (échelle de temps compressée).](../figures/tp01-detection-front.svg){#fig-tp01-detection-front}
+
+Idiome standard (une instance par bouton) :
+
+```vhdl
+process (horloge)
+begin
+  if rising_edge(horloge) then
+    if raz = '1' then
+      b_meta <= '0'; b_sync <= '0'; b_prec <= '0';
+    else
+      b_meta <= bouton;      -- 1re bascule (peut être métastable)
+      b_sync <= b_meta;      -- 2e bascule : signal synchronisé
+      b_prec <= b_sync;      -- valeur au front précédent
+    end if;
+  end if;
+end process;
+impulsion <= b_sync and not b_prec;   -- 1 pendant une seule période
+```
+
+:::
+
+::: {.notes}
+En séance [seance] : `detec_impulsion` écrit avec **une bascule par bouton** (recopie de l'entrée à chaque front, remise à 0 par raz), conformément à la phrase de l'énoncé ; le banc de test applique des impulsions de 20 ns sur chaque bouton.
+
+:::
+
+::: {.complement}
+Une bascule seule synchronise mais transmet le **niveau** : avec des impulsions de deux périodes d'horloge en simulation tout semble correct, alors que sur la carte un appui réel dure des millions de périodes. Un banc de test de ce bloc doit donc contenir un **appui long** (au moins quelques dizaines de périodes), et vérifier qu'il ne produit qu'une impulsion.
+
+:::
+
+::: {.notes-externes}
+Ancien élève, 2023 [mp3-2023, p. 1-2] : sur la figure 4, annotation « appui : ajouter un bloc ; détection d'un appui : synchronisé sur front montant » ; chronogramme de `detec_impulsion` où l'entrée B_C reste à 1 longtemps et la sortie ne vaut 1 que pendant une période d'horloge.
+
+:::
+
+### Machine d'états {#sec-tp01-fsm}
+
+La FSM est celle du TD 1 : transitions, sorties et codage affiché sont détaillés dans la page du [projet](../projet/projet-lecteur-mp3.qmd#sec-mp3-fsm) ; entité, architectures et banc de test dans [NUMC1, chapitre 6](../../numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.qmd#exr-td1-fsm).
+
+### Transcodage 7 segments {#sec-tp01-transcodage}
+
+::: {.complement}
+**Codes des chiffres** (anode commune : segment allumé = 0 ; vecteur `a b c d e f g`, `a` en poids fort comme dans l'XDC) :
+
+| Chiffre | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `abcdefg` | 0000001 | 1001111 | 0010010 | 0000110 | 1001100 | 0100100 | 0100000 | 0001111 | 0000000 | 0000100 |
+
+: Codes 7 segments des chiffres (actifs à 0). {#tbl-tp01-chiffres}
+
+Le code de 2 est celui de l'énoncé ($a = b = 0$, $c = 1$, $d = e = 0$, $f = 1$, $g = 0$).
+
+**Symboles du codage d'état** : `-` = segment g seul (`1111110`) ; `[` = segments a, d, e, f (`0110001`) ; `]` = segments a, b, c, d (`0000111`) ; afficheur éteint = `1111111`.
+
+**De la valeur binaire aux trois chiffres.** `cpt_1_599` fournit un entier sur 10 bits ; il faut ses centaines, dizaines et unités. Trois solutions :
+
+- **table** de 599 lignes (un `case` par valeur) : simple mais longue à écrire et à relire ; la synthèse en fait une logique combinatoire ;
+- **division** par 100 et 10 (`/` et `mod` sur des `unsigned` ou des entiers) : synthétisable par constantes, mais la logique produite est lourde ;
+- **compter directement en décimal** : trois compteurs décimaux en cascade (unités de 0 à 9, retenue vers les dizaines, puis vers les centaines), et `cpt_1_599` devient un compteur BCD. Plus de conversion du tout, et la cadence « unités 100 ms, dizaines 1 s, centaines 10 s » apparaît d'elle-même. C'est l'architecture la plus économique, à justifier dans le rapport.
+
+**Zéros de tête** : « 5.001 » montre que les centaines et les dizaines nulles sont **affichées** (0, pas d'afficheur éteint).
+
+:::
+
+::: {.notes}
+En séance [seance] : `Trans` réalisé par une table (un cas par valeur de 1 à 599) ; centaines et dizaines nulles éteintes.
+
+:::
+
+### Multiplexage de l'affichage {#sec-tp01-multiplexage}
+
+::: {.complement}
+`mod8` est un compteur modulo 8 (3 bits) qui avance d'un pas à chaque impulsion de **CEperception** ; il fournit `commande` au multiplexeur et décode la même valeur en anodes : `AN(k) = 0` si `commande = k`, 1 sinon (une seule anode active, à 0). `mux8` présente sur `Sept_Segments` l'entrée `E(commande)` : la donnée et l'anode changent **au même front**, c'est le sens de « de manière synchrone avec le choix de l'anode ».
+
+![Multiplexage des huit afficheurs : `commande` avance à chaque impulsion de CEperception, une seule anode est à 0 et `Sept_Segments` porte la donnée de cet afficheur. Reconstruite d'après la description des blocs `gestion_freq`, `mod8` et `mux8`.](../figures/tp01-multiplexage.svg){#fig-tp01-multiplexage}
+
+**Affectation des entrées** (figure 4 de l'énoncé) : E0 = volume, E1 = centaines, E2 = dizaines, E3 = unités, E4 à E7 = `sortie1` à `sortie4` (codage d'état). Avec le fichier XDC du TP 1, l'indice 0 des anodes est l'afficheur **de gauche** ([ordre des anodes](../projet/projet-lecteur-mp3.qmd#sec-mp3-xdc)) : on lit de gauche à droite « 5.001 » puis le codage.
+
+**Point décimal** : `DP` est aussi actif à 0 et commun aux huit afficheurs ; pour un point **seulement après le volume**, `DP = 0` quand `commande` sélectionne E0, 1 sinon. Une sortie `DP` constante allumerait (ou éteindrait) les huit points.
+
+**Anodes sans parasite** : si `AN` est décodé à partir de `commande` et que `Sept_Segments` sort du multiplexeur combinatoire, les deux changent ensemble ; ne pas ajouter une bascule sur l'un des deux chemins seulement, sinon l'afficheur suivant montre pendant une période la donnée du précédent (invisible à l'œil ici, mais le principe compte).
+
+:::
+
+## Manipulations {#sec-tp01-manipulations}
+
+[tp1, p. 5] Démarche imposée, chaque étape étant validée par l'encadrant :
+
+1. découper le circuit en fonctions élémentaires et définir **toutes** les interconnexions avant d'ouvrir les outils (@fig-tp01-architecture) ;
+2. décrire et valider chaque module par une **simulation comportementale** (banc de test en VHDL) ;
+3. assembler les modules dans une description de plus haut niveau, **simuler l'ensemble**, puis synthèse, implémentation, génération du *bitstream* et configuration du FPGA (flot : [NUMC1, chapitre 5](../../numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.qmd#sec-flot-conception-fpga)).
+
+Les descriptions de plusieurs modules sont proches de celles du projet LOTO du semestre 5 : les réutiliser autant que possible [tp1, p. 5]. Ce que doit vérifier le banc de test de chaque module : [tableau des essais](../projet/projet-lecteur-mp3.qmd#tbl-mp3-tests) de la page du projet.
+
+## Essais à cocher {#sec-tp01-essais}
+
+::: {.complement}
+En simulation (bancs de test) :
+
+- [ ] `gestion_freq` : CEaffichage et CEperception durent une période d'horloge, aux bonnes périodes (valeurs réduites par générique si besoin)
+- [ ] `detec_impulsion` : un appui long donne une seule impulsion
+- [ ] `fsm_MP3` : les cinq états et toutes les transitions visités ; sorties conformes
+- [ ] `cpt_1_599` : compte, décompte, pause, retour à 1, bornes
+- [ ] `cpt_1_9` : un pas par impulsion, bornes 1 et 9, valeur 5 après raz
+- [ ] `Trans` : chiffres 0 à 9, valeurs 1, 10, 100, 599, codage des quatre états
+- [ ] `mod8` et `mux8` : une seule anode active, donnée correspondante, point sur l'afficheur du volume
+- [ ] système complet : « 5.001 » et `[--]` après raz, puis un scénario de boutons
+
+Sur la carte :
+
+- [ ] après RAZ (SW0 à 1 puis 0) : « 5.001 » et `[--]`, sans papillotement
+- [ ] bouton central : lecture avant `---]`, unités toutes les 100 ms, dizaines toutes les secondes
+- [ ] bouton central : pause `----`, la position est figée
+- [ ] pause puis bouton gauche : lecture arrière `[---`, la position décroît
+- [ ] pause puis bouton droit : retour en lecture avant
+- [ ] pause puis bouton central : stop `[--]`, position revenue à 1
+- [ ] en lecture : haut et bas changent le volume d'**un** pas par appui, entre 1 et 9 ; sans effet hors lecture
+- [ ] un appui long ne fait changer l'état qu'une fois
+
+:::
+
+## Différences avec l'ancienne version de l'énoncé {#sec-tp01-versions}
+
+La version antérieure de l'énoncé a le même texte ; seule la figure 4 diffère : schéma RTL produit par l'outil au lieu du schéma redessiné [tp1-ancien, p. 6]. Les noms des blocs et des signaux sont les mêmes.
+
+## Points à savoir {#sec-tp01-points}
+
+- Cahier des charges : position de 1 à 599 (unités 100 ms, dizaines 1 s, centaines 10 s), volume de 1 à 9 avec point, codage d'état sur quatre afficheurs (@tbl-tp01-codage) ; « 5.001 » après RAZ.
+- Signaux d'activation : compteur modulo $N = f_\text{horloge}/f$ et impulsion d'une période ; $10^7$ (24 bits) pour 10 Hz, 33 333 (16 bits) pour ≈ 3 kHz (@tbl-tp01-ce).
+- Boutons : synchroniseur à deux bascules, **détection de front** (une impulsion par appui), filtrage des rebonds par échantillonnage lent (@fig-tp01-detection-front).
+- Compteurs : 10 bits et 4 bits ; CEaffichage, PLAY_PAUSE, FORWARD, RESTART ; bornes à choisir et à tester.
+- Transcodage : codes actifs à 0 (@tbl-tp01-chiffres) ; conversion binaire → décimal évitée en comptant directement en décimal.
+- Multiplexage : modulo 8 cadencé par CEperception, une anode à 0 à la fois, donnée et anode changées au même front, point décimal lié à l'afficheur du volume (@fig-tp01-multiplexage).
+- Noms des ports de l'entité = noms de l'XDC ; `Sept_Segments` sur 7 bits plus `DP`.

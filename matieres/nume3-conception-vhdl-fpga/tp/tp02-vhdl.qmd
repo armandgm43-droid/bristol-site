@@ -1,0 +1,241 @@
+---
+title: "TP 2 — Sortie audio, IHM, filtrage et écho"
+subtitle: "NUME3 · modulation PWM vers la sortie Jack, lecture d'échantillons en ROM puis en RAM chargée par liaison série, intégration de l'interface, bruit pseudo-aléatoire, moyenne glissante, effet d'écho"
+matiere: nume3
+date-modified: 2026-12-09
+sources:
+  - id: tp2
+    fichier: tp/tp02-vhdl.pdf
+    nature: officielle
+    version: "TP VHDL (fichier d'origine EN208_TP2_VHDL)"
+    pages: "1-10"
+  - id: rom
+    fichier: tp/fichiers/rom-sinus.txt
+    nature: officielle
+    version: "ROM Sinus (entité wav_rom)"
+  - id: uart
+    fichier: tp/fichiers/uart-mp3.zip
+    nature: officielle
+    version: "full_uart_recv.vhd, uart_recv.vhd (Y. Bornat, v1.2b), merger_8b_to_16b.vhd, stop_counter.vhd"
+  - id: music
+    fichier: tp/fichiers/music.zip
+    nature: officielle
+    version: "soupe_au_choux.uart, selfie.uart, 5thelement.uart, README.md"
+  - id: xdc
+    fichier: tp/fichiers/fichiers-xdc.zip
+    nature: officielle
+    version: "Nexys-4-DDR-Master.xdc"
+  - id: jack-2023
+    fichier: corriges/2023-projet-jack-brouillon-cr.pdf
+    nature: externe
+    pages: "1-2"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.content-hidden}
+Traçabilité. Énoncé [tp2] (10 p., quatre parties : sortie audio, IHM, bruit et filtrage, écho). Fichiers fournis : ROM du sinus [rom], réception série [uart], musiques et programme de chargement [music], XDC [xdc] ; leurs caractéristiques (taille, format, fréquence du sinus, plage des échantillons) ont été relevées en lisant les fichiers (script Python), elles sont présentées en *Complément*. Le module `rand_mod.vhd` cité au § 7 n'est pas dans les fichiers reçus. Pas de travaux personnels pour ce TP ; brouillon d'un ancien élève (2023) [jack-2023] en *Notes externes*. Aucun résultat de simulation ni d'essai n'est disponible : essais à cocher. Rapport d'analyse : `analyses/tp02-vhdl.md`.
+
+:::
+
+**Objectif** [tp2, p. 1 et 6] : faire jouer du son au lecteur MP3. Le TP conçoit d'abord le module qui transforme des échantillons numériques en un signal binaire **PWM** pour la sortie Jack, puis le système qui lit ces échantillons dans une mémoire (ROM, puis RAM chargée depuis un PC par liaison série) ; il relie ensuite ce lecteur audio à l'interface du [TP 1](tp01-interface-lecteur-mp3.qmd) et lui ajoute des traitements : bruit, filtrage, écho. Vue d'ensemble : [architecture du lecteur](../projet/projet-lecteur-mp3.qmd#sec-mp3-architecture).
+
+## Sortie audio et modulation PWM {#sec-tp02-pwm}
+
+[tp2, p. 1] La sortie Jack de la carte (« Mono Audio Out ») est reliée au FPGA à travers un **filtre de Butterworth** discret (passe-bas du 4^e^ ordre). Ce filtre transforme le signal binaire sortant du FPGA (+Vcc/Gnd) en une tension analogique entre 0 et +5 V (partie 15 du manuel de référence de la carte). Avec de bons *timings*, une seule sortie binaire et ce filtre suffisent à reconstruire un signal audio.
+
+Le format **PWM** (*Pulse Width Modulation*) représente une information par la **longueur d'une impulsion** dans un créneau de durée bornée. Si $p$ périodes d'horloge sont disponibles pour coder un échantillon d'amplitude $d$, la sortie vaut **1 pendant les $d$ premières périodes**, puis **0 pendant les $p - d$ suivantes** [tp2, p. 1].
+
+![Chronogramme du module PWM : à chaque impulsion de CE, le nouvel échantillon $d$ fixe la durée à 1 de la sortie. D'après la figure 1 de l'énoncé, redessinée avec $p = 12$ pour la lisibilité ; compteur interne et second échantillon ajoutés (en gris).](../figures/tp02-pwm.svg){#fig-tp02-pwm}
+
+::: {.complement}
+**Pourquoi un filtre passe-bas suffit.** La valeur moyenne de la sortie sur un créneau vaut $\frac{d}{p}\,V_\text{haut}$ : elle est proportionnelle à l'échantillon. Le créneau se répète à 44,1 kHz, au-dessus de la bande audible ; le passe-bas garde la valeur moyenne (le signal audio) et atténue la fréquence de découpage et ses harmoniques.
+
+:::
+
+### Résolution du module PWM {#sec-tp02-resolution}
+
+**Tâche 1** [tp2, p. 2] : les séquences audio sont échantillonnées à **44 100 Hz** ; avec une horloge de 100 MHz, calculer la valeur maximale des échantillons (valeur de $p$).
+
+::: {.complement}
+$$p = \left\lfloor \frac{f_\text{horloge}}{f_e} \right\rfloor = \left\lfloor \frac{100 \cdot 10^6}{44\,100} \right\rfloor = \lfloor 2267{,}57 \rfloor = 2267 \text{ périodes d'horloge.}$$ {#eq-tp02-p}
+
+L'échantillon $d$ doit vérifier $0 \le d \le p$. Sur $n$ bits non signés, $d \le 2^n - 1$ : $n = 11$ donne $d \le 2047 \le 2267$, alors que $n = 12$ ($d \le 4095$) dépasserait $p$. D'où **des échantillons sur 11 bits**, comme la ROM fournie. Rapport cyclique maximal : $2047/2267 \approx 90\ \%$.
+
+Si l'on prend $p = 2268$ (arrondi supérieur), la base de temps produit $10^8/2268 \approx 44\,092$ Hz au lieu de 44 100 Hz (écart de 0,02 %) ; avec 2267, 44 111 Hz (0,03 %). Les deux sont inaudibles.
+
+:::
+
+::: {.notes-externes}
+Ancien élève, 2023 [jack-2023, p. 1-2] : $p = 100\ \mathrm{MHz}/44{,}1\ \mathrm{kHz} = 2268$ échantillons ; $2^n = 2268 \Rightarrow n = \ln 2268/\ln 2 = 11{,}15$ ; choix de $n = 11$ bits, soit 2048 au maximum. Principe du processus : un compteur de 0 à 2048 ; si compteur < idata, odata = 1, sinon odata = 0.
+
+:::
+
+### Le module `PWM_mod` {#sec-tp02-pwm-mod}
+
+[tp2, p. 2] Entrées-sorties du module (figure 2 de l'énoncé) : `clock`, `reset`, `idata` ($n$ bits), `CE` (à 44 100 Hz) ; sortie `odata` (1 bit). **Tâche 1** : créer `PWM_mod.vhd` conforme au chronogramme de @fig-tp02-pwm. **Tâche 2** : le simuler avec un banc de test.
+
+::: {.complement}
+**Architecture** : un registre qui mémorise `idata` à chaque impulsion de CE ; un compteur de périodes d'horloge remis à 0 par CE ; une comparaison. Le cœur tient en une ligne :
+
+```vhdl
+odata <= '1' when compteur < echantillon else '0';
+```
+
+Pour une sortie sans parasite de commutation, registrer `odata` (une période de retard, sans importance).
+
+**Ce que doit montrer le banc de test** : avec CE toutes les $p$ périodes, une sortie à 1 pendant exactement $d$ périodes pour plusieurs valeurs de $d$, dont **0** (sortie toujours à 0) et la valeur maximale ; changement d'échantillon pris en compte au CE suivant seulement. Réduire $p$ en simulation (générique) rend le chronogramme lisible.
+
+:::
+
+## Lecture d'un sinus en ROM {#sec-tp02-rom}
+
+[tp2, p. 2-3] Pour jouer un son, le module PWM doit recevoir des échantillons **au rythme de 44 100 Hz**. Système à concevoir (figure 3 de l'énoncé) : une **base de temps** (compteur de période 1 s/44 100) qui produit CE@44100Hz, un **compteur** d'adresses, une **ROM** audio, le **module PWM** ; tous reçoivent `clock` et `reset`. La ROM a une profondeur de **44 100 données** codées sur **11 bits** ; le compteur parcourt toutes les données au rythme de la base de temps.
+
+- **Tâche 1** : écrire le compteur d'adresses ; récupérer le module de la ROM (`ROM_Sinus.vhd`).
+- **Tâche 2** : associer tous les éléments.
+- **Tâche 3** : simuler le système, en visualisant les valeurs qui passent de la ROM au PWM en **affichage analogique** dans le simulateur.
+
+**Implantation** [tp2, p. 3-4] : écrire le fichier de contraintes, lancer synthèse et placement-routage, charger le *bitstream* et vérifier à l'écoute que le signal est celui attendu.
+
+::: {.complement}
+**Le fichier fourni** [rom] décrit l'entité `wav_rom` : ports `CLOCK`, `ADDR_R` (16 bits), `DATA_OUT` (11 bits) ; un tableau de 44 100 valeurs **signées** (`signed(10 downto 0)`) ; une **lecture synchrone** (la donnée sort au front qui suit l'adresse, une période de latence) ; un attribut `RAM_STYLE = "BLOCK"` qui place la mémoire dans les blocs RAM du FPGA. Les valeurs forment un **sinus de 1 kHz** (1 000 périodes en 44 100 échantillons, donc une seconde de son), d'amplitude ±724, qui s'atténue sur les 300 derniers échantillons environ.
+
+**Signé contre non signé.** Le PWM attend une durée $d \ge 0$, la ROM fournit des valeurs entre −1024 et 1023. Ajouter 1024 (décalage de la moitié de la pleine échelle) ramène l'échantillon entre 0 et 2047 ; en binaire, c'est simplement **inverser le bit de signe** (complément à deux → binaire décalé). Sans cette conversion, les valeurs négatives, lues comme non signées, deviennent grandes : le sinus est déformé.
+
+**Compteur d'adresses** : de 0 à 44 099 puis retour à 0, avancé par CE@44100Hz : la seconde de son tourne en boucle. 16 bits suffisent ($44\,099 < 2^{16}$).
+
+**Simulation** : l'outil d'origine de l'énoncé (ISIM) est remplacé par le simulateur de Vivado, qui propose aussi un affichage analogique des bus. Une seconde de son représente $10^8$ périodes d'horloge : simuler quelques millisecondes suffit pour voir quelques périodes du sinus.
+
+**Contraintes** : partir du fichier générique de la carte et activer `AUD_PWM` (broche A11), ainsi que `AUD_SD` (D12) qui commande l'amplificateur ([remarque](../projet/projet-lecteur-mp3.qmd#sec-mp3-xdc)).
+
+:::
+
+## Chargement des échantillons par liaison série {#sec-tp02-uart}
+
+[tp2, p. 4-5] Pour rendre le système plus flexible, la ROM est remplacée par une **RAM**, remplie après la configuration du FPGA par des échantillons envoyés depuis un PC sur la **liaison série**. La partie réception est fournie par les encadrants (zone grisée de la figure 4 de l'énoncé : récepteur UART, fusion 8 bits vers 16 bits, compteur d'adresse) : il n'est pas demandé de la modifier ni de la comprendre. Il faut adapter le système :
+
+- prendre en compte l'**écriture** dans la mémoire (adresse d'écriture, signal de validation) ;
+- **borner** le compteur de lecture par le nombre de données actuellement disponibles dans la mémoire.
+
+Tâches : récupérer les fichiers VHDL de la liaison série, écrire le module qui les relie au système, créer ou modifier le fichier de contraintes, générer le *bitstream*, configurer le FPGA, puis brancher **délicatement** un casque sur la sortie Jack.
+
+![Lecteur audio avec chargement des échantillons par liaison série ; partie fournie en gris. D'après la figure 4 de l'énoncé, noms de ports repris des fichiers fournis ; bloc de mise au format ajouté (pointillés gris).](../figures/tp02-systeme-uart.svg){#fig-tp02-systeme-uart}
+
+::: {.complement}
+**Les modules fournis** [uart] :
+
+- `full_UART_recv` : enveloppe à instancier ; générique `RAM_ADDR_BITS` (18 par défaut) ; entrées `clk_100MHz`, `reset`, `rx` ; sorties `memory_addr` (18 bits), `data_value` (16 bits), `memory_wen` ;
+- `UART_recv` : récepteur d'un octet ; `dat_en` vaut 1 pendant une période quand un octet `dat` est reçu ;
+- `merger_8b_to_16b` : assemble deux octets successifs en un mot de 16 bits, **le premier octet reçu en poids faible** ; `DATA_READY` d'une période par mot ;
+- `stop_counter` : compteur d'adresse d'écriture qui avance à chaque mot et **s'arrête** à $2^{18} - 1$ (pas de rebouclage).
+
+Ces modules utilisent une remise à zéro **asynchrone** (`process (RESET, CLOCK)`), contrairement à la règle du TP 1 : c'est sans conséquence ici, à signaler dans le rapport.
+
+**Dimension de la RAM.** $2^{18}$ mots de 16 bits $= 4\,194\,304$ bits. L'XC7A100T dispose de 135 blocs RAM de 36 Kibit, soit 4 860 Kibit : la RAM audio en occupe la plus grande partie. Ne mémoriser que les 11 bits utiles réduit l'occupation ; le rapport d'utilisation de Vivado donne le nombre exact de blocs.
+
+**Port d'écriture et port de lecture.** La RAM a une adresse d'écriture (`memory_addr`), une donnée (`data_value`) et une validation (`memory_wen`), et une adresse de lecture indépendante (compteur de lecture) : RAM à **double port** (un port d'écriture, un port de lecture), inférée en blocs RAM si la lecture est synchrone (comme dans la ROM fournie).
+
+**Borne du compteur de lecture.** `memory_addr` vaut le nombre de mots déjà reçus : le compteur de lecture revient à 0 quand il l'atteint (et reste à 0 tant que rien n'est reçu).
+
+**Les musiques fournies** [music] : trois fichiers `.uart` de 524 288 octets, soit $2^{18}$ mots de 16 bits, exactement la capacité de la RAM : environ $262\,144/44\,100 \approx 5{,}9$ s de son chacun. Les mots, en ordre petit-boutiste (cohérent avec la fusion des octets), portent des valeurs **entre −1024 et 1023** : des échantillons signés de 11 bits étendus sur 16 bits. Garder les **11 bits de poids faible** et appliquer la même conversion signé → non signé qu'avec la ROM. Le fichier README décrit le chargement : compiler sous Linux le programme du dépôt `EN201_UARTLoader` (`make`), configurer le FPGA, puis lancer `./bin/main` avec le fichier de musique voulu.
+
+**Broche de réception** : `UART_TXD_IN` (C4) dans le fichier générique de la carte : le nom est vu du PC (« TXD » du convertisseur USB-série), c'est bien l'**entrée** `rx` du FPGA.
+
+:::
+
+::: {.a-verifier #av-tp02-debit-uart}
+**Source** [uart] (en-tête de `uart_recv.vhd` et `full_uart_recv.vhd`) : « Designed for 100MHz clock […] transfer rate is 115 200kbps » ; constante `full := 107` commentée « (100MHz / 115200bps) - 1 ».
+
+**Problème** : à 100 MHz, 115 200 bit/s correspondent à $10^8/115\,200 \approx 868$ périodes par bit (la valeur 867 figure d'ailleurs en commentaire), alors que la constante utilisée, 107, donne $10^8/108 \approx 926\,000$ bit/s, de l'ordre de 921 600 bit/s.
+
+**Proposition** : ne pas modifier le module ; le débit réel est celui que fixe le programme de chargement fourni. À vérifier si la réception échoue (paramètres du port série côté PC).
+
+:::
+
+## Intégration de l'interface (IHM) {#sec-tp02-ihm}
+
+[tp2, p. 6] Le lecteur audio et l'interface du TP 1 ne sont pas encore compatibles : on ne peut ni arrêter la lecture, ni changer son sens, et le volume n'est pas pris en compte. Pour le volume, approche simple imposée : **diviser l'échantillon par $2^{9-\text{volume}}$**.
+
+Tâches : dessiner le schéma du nouveau système et le faire valider ; adapter le lecteur audio aux signaux de commande de l'interface ; écrire le module qui relie les deux sous-systèmes ; contraintes, *bitstream*, configuration, essais sur la carte.
+
+::: {.complement}
+**Ce que l'interface commande** ([schéma d'ensemble](../projet/projet-lecteur-mp3.qmd#fig-mp3-architecture) dans la page du projet) :
+
+| Signal de la FSM | Effet sur le compteur de lecture |
+|---|---|
+| PLAY_PAUSE = 0 | adresse figée (pause, et sortie silencieuse si on le souhaite) |
+| PLAY_PAUSE = 1, FORWARD = 1 | adresse + 1 à chaque CE@44100Hz |
+| PLAY_PAUSE = 1, FORWARD = 0 | adresse − 1 à chaque CE (lecture à l'envers) |
+| RESTART = 1 | retour au début (adresse 0) |
+
+: Commande du compteur de lecture par les sorties de la machine d'états. {#tbl-tp02-commande}
+
+**Volume** : volume $v$ de 1 à 9 (`cpt_1_9`) ; diviser par $2^{9-v}$ est un **décalage arithmétique à droite** de $9 - v$ positions (`shift_right` sur un `signed`, qui conserve le signe). $v = 9$ : pleine amplitude ; $v = 1$ : division par 256. Faire le décalage **avant** la conversion signé → non signé, sinon on divise aussi le décalage de 1024 et le signal se décentre.
+
+**Position affichée** : `cpt_1_599` (dixièmes de seconde du TP 1) et l'adresse de lecture sont deux compteurs indépendants ; les faire correspondre exactement (une unité = 4 410 échantillons) est un choix de conception à discuter.
+
+:::
+
+## Bruit pseudo-aléatoire et filtrage {#sec-tp02-filtrage}
+
+[tp2, p. 7-8] **Bruit** : la fonction `rand` n'existe pas en VHDL synthétisable ; on utilise un générateur **pseudo-aléatoire** décrit au niveau RTL, à base de **LFSR**, déjà choisi et modifié par l'enseignant (`rand_mod.vhd`). Tâches : l'analyser ; écrire un module qui l'utilise pour **ajouter du bruit** au signal, en faisant attention aux problèmes de **saturation**, activable par un interrupteur ; simuler, intégrer et valider sur la carte.
+
+**Filtrage** : la façon la plus simple de réduire le bruit est de faire la **moyenne des $n$ derniers échantillons**, qui agit comme un filtre passe-bas. Écrire deux modules : moyenne des **4** derniers échantillons, et moyenne sur une fenêtre **2 fois plus grande** (8). Leurs interfaces sont identiques à celles des modules précédents, pour pouvoir les placer n'importe où dans la chaîne, mais **après la source de bruit**. Attention à la saturation ; deux interrupteurs distincts les activent. Simuler, intégrer, valider l'effet correcteur sur la carte.
+
+::: {.complement}
+**LFSR** (*Linear Feedback Shift Register*) : registre à décalage rebouclé par des OU exclusifs sur certains bits ; bien choisi, il parcourt $2^m - 1$ états avant de se répéter et sa sortie ressemble à une suite aléatoire. Il ne doit jamais partir de l'état tout à 0 (il y resterait).
+
+**Saturation de l'addition du bruit** : calculer la somme sur **un bit de plus**, puis la ramener dans $[-1024 ; 1023]$ si elle en sort. Un dépassement non traité fait passer d'un extrême à l'autre (repliement en complément à deux) : un claquement audible.
+
+**Moyenne glissante** :
+
+$$y[k] = \frac{1}{N}\sum_{i=0}^{N-1} x[k-i], \qquad N = 4 \text{ ou } 8.$$ {#eq-tp02-moyenne}
+
+$N$ étant une puissance de 2, la division est un **décalage** de 2 ou 3 bits. La somme de $N$ valeurs de 11 bits tient sur $11 + \log_2 N$ bits : avec cette largeur, il n'y a **pas** de dépassement, et le résultat divisé reste dans la plage d'entrée. Réalisation : un registre à décalage de $N$ échantillons, avancé à chaque nouvel échantillon (signal de validation), et un additionneur ; ou la forme récursive $S[k] = S[k-1] + x[k] - x[k-N]$, une addition et une soustraction par échantillon quel que soit $N$. Moyenne sur 8 : coupure plus basse, bruit plus atténué, mais le son devient plus sourd.
+
+:::
+
+## Effet d'écho {#sec-tp02-echo}
+
+[tp2, p. 9-10] Ajouter un écho revient à sommer à l'échantillon de l'instant $t$ la valeur de l'échantillon $t - \delta$, avec $\delta$ assez grand (**> 300 ms**). Mémoriser autant de données impose d'utiliser des **blocs RAM**.
+
+Le module d'écho a les **mêmes entrées-sorties que le module de gestion du volume** : chaque donnée `idata` est accompagnée d'un signal de validation `idata_e`, et de même en sortie (`odata`, `odata_e`) ; s'y ajoutent `clock`, `reset` et l'interrupteur `switch(1)` qui active ou non l'écho. Il peut ainsi être placé avant ou après la gestion du volume. Tâches : imaginer l'architecture interne (RAM ou registre à décalage, tous deux implantables en bloc RAM) ; écrire le module, l'intégrer, le simuler ; valider sur la carte.
+
+::: {.complement}
+**Taille de la mémoire** : $\delta = 300$ ms à 44 100 Hz correspond à $0{,}3 \times 44\,100 = 13\,230$ échantillons, soit environ 145 000 bits pour des échantillons de 11 bits : quelques blocs RAM.
+
+**Architecture** : une RAM utilisée en **tampon circulaire** de $D$ cases. À chaque `idata_e` : lire la case pointée (échantillon d'il y a $D$ instants), y écrire l'échantillon courant, avancer le pointeur modulo $D$. Sortie :
+
+$$y[k] = x[k] + \alpha\, x[k - D], \qquad D \ge 13\,230,$$ {#eq-tp02-echo}
+
+avec $\alpha = 1/2$ (décalage d'un bit) pour limiter le risque de saturation ; saturer la somme comme pour le bruit. La lecture synchrone de la RAM introduit une période de latence : `odata_e` est le signal `idata_e` retardé d'autant.
+
+**Interface `_e`** : le signal de validation transforme chaque module en maillon d'une chaîne au rythme des échantillons ; ce n'est pas une horloge, c'est l'équivalent du CE du TP 1.
+
+:::
+
+## Essais à cocher {#sec-tp02-essais}
+
+::: {.complement}
+- [ ] `PWM_mod` en simulation : sortie à 1 pendant $d$ périodes pour $d$ = 0, petit, maximal
+- [ ] base de temps : CE d'une période d'horloge toutes les 2267 (ou 2268) périodes
+- [ ] système ROM en simulation : sinus visible en affichage analogique entre la ROM et le PWM, après conversion signé → non signé
+- [ ] carte : son de 1 kHz au casque (volume du casque au minimum au premier essai)
+- [ ] liaison série : `memory_wen` actif et adresse qui avance pendant l'envoi d'un fichier ; musique jouée en boucle
+- [ ] IHM : pause, lecture arrière, retour au début et volume commandés par les boutons
+- [ ] bruit activé par interrupteur, sans claquement de saturation
+- [ ] moyenne sur 4 puis sur 8 : bruit réduit, son plus sourd avec 8
+- [ ] écho activé par `switch(1)`, retard perceptible (> 300 ms)
+
+:::
+
+## Points à savoir {#sec-tp02-points}
+
+- PWM : sortie à 1 pendant $d$ périodes sur $p$ ; un passe-bas analogique rend la valeur moyenne, proportionnelle à $d$ (@fig-tp02-pwm).
+- Résolution : $p = \lfloor 10^8/44\,100 \rfloor = 2267$ (@eq-tp02-p), d'où des échantillons sur **11 bits**.
+- Chaîne de lecture : base de temps à 44,1 kHz (CE), compteur d'adresses, mémoire à lecture synchrone, conversion **signé → non signé** (inverser le bit de signe), PWM.
+- RAM chargée par la liaison série : modules fournis (`full_UART_recv`), écriture par `memory_addr`, `data_value`, `memory_wen` ; compteur de lecture borné par le nombre de mots reçus (@fig-tp02-systeme-uart) ; $2^{18}$ mots de 16 bits.
+- Intégration : PLAY_PAUSE, FORWARD, RESTART commandent le compteur de lecture ; volume = décalage arithmétique de $9 - v$ bits (@tbl-tp02-commande).
+- Bruit (LFSR) et écho : additions **saturées** ; moyenne glissante sur $N = 2^k$ (@eq-tp02-moyenne) sans dépassement si la somme est assez large ; écho par tampon circulaire en bloc RAM (@eq-tp02-echo).
+- Interfaces de traitement : donnée + signal de validation d'une période, pour chaîner les modules dans n'importe quel ordre.

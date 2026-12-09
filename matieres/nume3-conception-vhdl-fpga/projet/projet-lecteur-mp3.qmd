@@ -1,0 +1,350 @@
+---
+title: "Projet — lecteur MP3 sur FPGA"
+subtitle: "NUME3 · cadre du projet EN202, carte Nexys 4 DDR / Nexys A7, architecture du lecteur (interface et chaîne audio), machine d'états, conception synchrone, méthode de test"
+matiere: nume3
+date-modified: 2026-12-09
+sources:
+  - id: enonce
+    fichier: support/enonce-projet-en202.pdf
+    nature: officielle
+    version: "Projet EN202 : architecture numérique"
+    pages: "1-7"
+  - id: tp1
+    fichier: tp/tp01-interface-lecteur-mp3.pdf
+    nature: officielle
+    version: "EN201, TP Interface Lecteur"
+    pages: "1-7"
+  - id: tp2
+    fichier: tp/tp02-vhdl.pdf
+    nature: officielle
+    version: "TP VHDL : sortie audio, IHM, filtrage, écho"
+    pages: "1-10"
+  - id: xdc
+    fichier: tp/fichiers/fichiers-xdc.zip
+    nature: officielle
+    version: "A7-100T-Master_TP1.xdc (2026-09-22), Nexys-4-DDR-Master.xdc"
+  - id: uart
+    fichier: tp/fichiers/uart-mp3.zip
+    nature: officielle
+    version: "full_uart_recv.vhd, uart_recv.vhd, merger_8b_to_16b.vhd, stop_counter.vhd (2025-09-29)"
+  - id: td1-numc1
+    fichier: ../numc1/td/td01-vhdl-machine-etats.pdf
+    nature: officielle
+    version: "EN201, TD n° 1 « Machine à états finie » (traité dans NUMC1, chapitre 6)"
+  - id: seance
+    fichier: travaux/lecteur-mp3/
+    nature: personnelle
+    version: "projet Vivado lecteur_MP3 : 8 sources, 8 bancs de test"
+  - id: notes-2023
+    fichier: notes/2023-notes-definition-projet.pdf
+    nature: externe
+    pages: "1-5"
+  - id: mp3-2023
+    fichier: corriges/2023-projet-mp3-notes.pdf
+    nature: externe
+    pages: "1-2"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.content-hidden}
+Traçabilité. Énoncé du projet EN202 [enonce] (7 p., sujet libre), énoncés des TP 1 et 2 [tp1, tp2] qui définissent le lecteur MP3, fichiers fournis (XDC, réception UART, ROM, musiques). Travaux personnels [seance] : projet Vivado de l'interface (8 blocs et 8 bancs de test) ; lus pour les choix de séance et les pièges, **aucun fichier VHDL complet publié** (projet noté cette année, site public) : seuls l'architecture, les interfaces, la machine d'états (déjà publiée dans NUMC1, TD officiel), les méthodes de test et des idiomes courts figurent ici. Code d'un camarade (`corriges/externe-projet-*/`) : quasi identique au code de séance pour cpt_1_599, cpt_1_9 et fsm_MP3, non cité. Notes d'un ancien élève (2023) [notes-2023, mp3-2023] en *Notes externes* ; les noms d'étudiants qui y figurent ne sont pas repris. Rapport d'analyse : `analyses/projet-lecteur-mp3.md`.
+
+:::
+
+**Objectif** [enonce, p. 1] : concevoir et implanter une architecture numérique sur une carte Digilent Nexys 4, pour faire la synthèse des TP de VHDL et de synthèse de circuits numériques, mettre en pratique **de façon autonome** les méthodes de développement, de débogage et de validation, et mener un projet avec méthode, **du cahier des charges à la validation par le test**.
+
+Le lecteur MP3 est défini par les deux TP de la matière : le [TP 1](../tp/tp01-interface-lecteur-mp3.qmd) construit l'**interface** (boutons, machine d'états, compteurs, affichage sur huit afficheurs 7 segments), le [TP 2](../tp/tp02-vhdl.qmd) la **chaîne audio** (lecture d'échantillons, modulation PWM vers la sortie Jack, chargement par liaison série) puis leur **intégration** et des traitements (volume, bruit, filtrage, écho). Rappels de VHDL : [NUMC1, chapitre 6](../../numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.qmd) ; FPGA et flot de conception : [NUMC1, chapitre 5](../../numc1-technologie-circuits-numeriques/cours/05-circuits-fpga.qmd).
+
+::: {.a-verifier #av-mp3-sujet-projet}
+**Source** [enonce, p. 1] : « L'architecture numérique développée devra réaliser des fonctions que vous aurez vous-même définies avec votre encadrant » ; « Chaque sujet de projet doit a priori être original pour chaque binôme. »
+
+**Problème** : l'énoncé EN202 décrit un projet à **sujet libre**, alors que le lecteur MP3 est un sujet **imposé**, découpé par les énoncés des TP 1 et 2 (le TP 2 parle de « la première partie du TP » pour l'interface [tp2, p. 6]). Les deux documents ne disent pas lequel des deux cadres s'applique cette année (durée, soutenance, rapport, sujet).
+
+**Proposition** : présenter ici le cadre EN202 (déroulement, rapport, soutenance) comme référence pour l'évaluation, et le lecteur MP3 comme le sujet réalisé ; à confirmer auprès de l'encadrant.
+
+:::
+
+## Cadre du projet {#sec-mp3-cadre}
+
+### Exigences et choix du sujet {#sec-mp3-exigences}
+
+[enonce, p. 1] Durée : **7 séances de 3 h**, plus une séance de soutenance et de démonstration en janvier. Le sujet doit au minimum mettre en œuvre :
+
+- une **machine d'états** ;
+- une **interface utilisateur** avec entrées (interrupteurs, boutons poussoirs, liaison série avec l'ordinateur, capteur…) et sorties (LED, afficheurs 7 segments, LED tricolores, signal sonore, liaison série, écran VGA, écran OLED, actionneur…).
+
+L'encadrant valide, amende ou refuse le sujet selon au moins quatre critères : conformité aux exigences minimales, niveau de difficulté technique (dans l'absolu et selon l'aisance du binôme), originalité de l'application ou de l'architecture, faisabilité avec le matériel disponible. L'application peut être un jeu, la simulation ou le contrôle d'un système ; elle doit faire l'objet d'une **démonstration fonctionnelle** sur la carte. Des modules d'extension (*Pmod*) peuvent être empruntés au magasin du département [enonce, p. 1 et 6-7] : convertisseurs analogique/numérique et numérique/analogique, prototypage (USB/UART, RS232), mémoire (microSD), entrées-sorties (micro, Jack audio, VGA), radiofréquence (GPS, Wi-Fi, 2,4 GHz), LED et afficheurs OLED, capteurs (lumière, température, pression, distance, champ magnétique, gyroscope), boutons, claviers, joystick.
+
+Réutiliser un projet (du groupe, d'un autre groupe ou d'une autre promotion) est **interdit**, sauf accord de l'encadrant et du binôme auteur, en citant ses sources [enonce, p. 2].
+
+### Déroulement {#sec-mp3-deroulement}
+
+[enonce, p. 2] Six étapes, avec des objectifs hebdomadaires conseillés :
+
+1. rédaction du **cahier des charges**, avec les objectifs intermédiaires et les dates prévues pour les atteindre ;
+2. soumission à l'encadrant pour validation, **au moins 15 jours avant la première séance** ;
+3. après accord : **définition de l'architecture** (blocs d'électronique numérique nécessaires, découpage, choix des méthodes de vérification), schémas hiérarchiques, machines d'états ;
+4. réalisation : c'est **seulement à cette étape** que l'on écrit le VHDL ; pour chaque bloc décrit, on doit pouvoir fournir les documents des trois étapes précédentes et expliquer la place du bloc dans l'architecture globale ;
+5. rédaction du rapport ;
+6. présentation en binôme, en janvier.
+
+::: {.notes-externes}
+**Exemple de définition de projet** (ancien élève, 2023) [notes-2023, p. 1-5]. Sujet libre validé par l'encadrant : afficher l'accélération mesurée par l'accéléromètre de la carte et la « compenser » à l'aide des interrupteurs, avec double affichage (valeur relevée, valeur compensée) et un chronomètre. Objectifs découpés en étapes : 1) affichage sur les 7 segments, 2) maîtrise de l'accéléromètre (interface SPI, composant ADXL362, registres à gérer), 3) affichage de l'accélération sur un axe ; puis choix d'une accélération à compenser et compensation par les interrupteurs. Le schéma-bloc dessiné avant tout VHDL comporte : interface de l'accéléromètre, registres de mémorisation des trois axes, multiplexeur de choix de l'axe, additionneur des interrupteurs, comparateur, machine d'états des boutons, compteur du chronomètre, générateur du signal d'activation, transcodeur et contrôleur des afficheurs.
+
+:::
+
+### Évaluation, rapport et soutenance {#sec-mp3-evaluation}
+
+[enonce, p. 2-3] Critères d'évaluation : qualité de la démarche (architecture ; **style d'écriture VHDL** : indentation, noms des fichiers, projets, entités, architectures et signaux ; **rigueur des vérifications et simulations**), atteinte des objectifs annoncés, clarté du discours et des questions en séance, rapport écrit, soutenance, investissement sur le semestre (absences comprises). Un projet trop basique ne permet pas de montrer un large éventail de compétences ; un projet trop complexe empêche d'atteindre le minimum exigé : **une architecture fonctionnelle sur le FPGA de la carte**, avec une organisation détaillée et une **estimation des ressources** utilisées.
+
+Le **rapport** décrit les éléments conçus et la démarche. Il contient au moins : le cahier des charges d'origine ; la stratégie d'architecture (où se fait chaque calcul et pourquoi, quel format pour les données et pourquoi, quand et comment les modules échangent leurs données) ; les schémas hiérarchiques ; un commentaire des descriptions VHDL les plus intéressantes ou subtiles ; la stratégie de test (choix de l'environnement de test) ; des **chronogrammes commentés et annotés** ; une discussion des **résultats de synthèse** (ressources, fréquence). Conseils de l'énoncé : valoriser la démarche intellectuelle, envoyer les fichiers VHDL en archive zip **avec le fichier de contraintes**, doser la longueur, et expliquer comment lire chaque simulation et ce qui valide le résultat (« une simulation n'est pas une illustration » ; pas de fond noir à l'impression).
+
+La **soutenance** dure 20 minutes (10 min de présentation, 10 min de questions), avec la carte en salle projet. Il faut présenter clairement le projet, **montrer et commenter un chronogramme de simulation**, faire la **démonstration sur la carte** (« quelque chose DOIT fonctionner »), discuter des ressources utilisées et justifier les performances (temps et occupation). Les questions vérifient l'originalité du travail, la maîtrise du projet par chaque membre du binôme et le recul sur l'architecture et la conduite du projet. Le temps de soutenance du groupe précédent sert à s'installer : heure de convocation et heure de passage diffèrent. Faire au moins une répétition chronométrée et partager le temps de parole.
+
+## La carte Nexys 4 DDR / Nexys A7 {#sec-mp3-carte}
+
+[enonce, p. 4-5 ; tp1, p. 1-2] Le circuit à configurer est un FPGA **Xilinx Artix-7 XC7A100T-1CSG324**, sur une carte Digilent. La carte porte, entre autres, un quartz qui fournit une horloge de **100 MHz**, des LED, des interrupteurs, cinq boutons poussoirs et **huit afficheurs 7 segments**.
+
+::: {.a-verifier #av-mp3-nombre-afficheurs}
+**Source** [enonce, p. 4] et [tp1, p. 1] : « Cette carte comprend, outre le circuit, quatre afficheurs 7 segments ».
+
+**Problème** : la page suivante des deux énoncés décrit « huit afficheurs à anode commune » (figure 2), le TP 1 en utilise huit (AN sur 8 bits) et le fichier de contraintes fourni déclare huit anodes.
+
+**Proposition** : huit afficheurs 7 segments.
+
+:::
+
+### Afficheurs à anode commune {#sec-mp3-afficheurs}
+
+[enonce, p. 5 ; tp1, p. 2] Les afficheurs sont **à anode commune** : un segment s'allume quand on applique un **0** sur sa cathode (CA à CG, point DP). Exemple de l'énoncé : pour afficher 2, $a = 0$, $b = 0$, $c = 1$, $d = 0$, $e = 0$, $f = 1$, $g = 0$. Les cathodes sont **communes aux huit afficheurs** ; chaque afficheur a sa propre anode (AN0 à AN7), elle aussi active à 0. Un seul afficheur est donc accessible à un instant donné : l'affichage repose sur la **persistance rétinienne**, en allumant les afficheurs l'un après l'autre assez vite (multiplexage, voir le [TP 1](../tp/tp01-interface-lecteur-mp3.qmd#sec-tp01-multiplexage)).
+
+### Fichier de contraintes (XDC) {#sec-mp3-xdc}
+
+L'affectation des entrées-sorties du FPGA se fait dans un fichier **XDC** ; un fichier générique est fourni par Digilent [enonce, p. 5]. Deux fichiers sont fournis pour la matière [xdc] :
+
+- `Nexys-4-DDR-Master.xdc` : fichier générique de la carte, **toutes les lignes commentées** ; on décommente les broches utilisées et on renomme les ports comme dans l'entité ;
+- `A7-100T-Master_TP1.xdc` : version préparée pour le TP 1 (Nexys A7-100T, que le fichier présente comme identique à la Nexys 4 DDR), où les broches de l'interface sont déjà activées et renommées.
+
+| Port (fichier du TP 1) | Broche | Rôle sur la carte |
+|---|---|---|
+| `horloge` | E3 | quartz 100 MHz, avec `create_clock -period 10.00` |
+| `SW[0]` | J15 | interrupteur 0, utilisé comme remise à zéro (raz) |
+| `Bouton_CENTER`, `Bouton_UP`, `Bouton_LEFT`, `Bouton_RIGHT`, `Bouton_DOWN` | N17, M18, P17, M17, P18 | boutons BTNC, BTNU, BTNL, BTNR, BTND |
+| `Sept_Segments[6]` … `Sept_Segments[0]` | T10, R10, K16, K13, P15, T11, L18 | cathodes CA (segment a) … CG (segment g) |
+| `DP` | H15 | point décimal |
+| `AN[7]` … `AN[0]` | J17, J18, T9, J14, P14, T14, K2, U13 | anodes an[0] … an[7] de la carte |
+
+: Brochage du fichier de contraintes fourni pour le TP 1 (Nexys A7-100T / Nexys 4 DDR). {#tbl-mp3-xdc}
+
+Pour la chaîne audio, le fichier générique déclare aussi `AUD_PWM` (A11), `AUD_SD` (D12) et la réception série `UART_TXD_IN` (C4) [xdc].
+
+::: {.a-verifier #av-mp3-brochage-xdc}
+**Source** [enonce, p. 5] et [tp1, p. 2] : « set_property PACKAGE_PIN N6 [get_ports AN[7]] » … « set_property PACKAGE_PIN M1 [get_ports AN[0]] » ; « set_property PACKAGE_PIN E3 [get_ports horloge] ».
+
+**Problème** : ces broches d'anodes (N6, M6, M3, N5, N2, N4, L1, M1), comme le schéma de la figure 1, sont celles de la **première** carte Nexys 4. Le fichier fourni pour la carte utilisée (Nexys 4 DDR / Nexys A7) affecte les anodes à J17, J18, T9, J14, P14, T14, K2, U13 ; seule l'horloge (E3) est commune.
+
+**Proposition** : utiliser exclusivement les fichiers XDC fournis ; ne pas recopier les broches de l'énoncé.
+
+:::
+
+::: {.complement}
+**Ordre des anodes.** Dans le fichier du TP 1, `AN[7]` est reliée à l'anode an[0] de la carte (afficheur le plus à droite) et `AN[0]` à an[7] (le plus à gauche) : l'indice 0 du bus désigne donc l'afficheur **de gauche**. Avec le multiplexeur du TP 1, l'entrée E0 (volume) s'affiche à gauche, puis les centaines, dizaines et unités, et le codage d'état sur les quatre afficheurs de droite : c'est bien « 5.001 » sur les quatre premiers afficheurs. Avec le fichier générique, l'ordre est inverse : vérifier le brochage avant d'interpréter un affichage « à l'envers ».
+
+**Noms des ports.** Les noms de l'XDC doivent être **exactement** ceux de l'entité de plus haut niveau (sinon l'implémentation signale des ports non contraints). Le fichier du TP 1 utilise `Bouton_UP`, `Bouton_DOWN`… et `SW[0]` pour la remise à zéro : voir la [remarque sur les noms de ports](../tp/tp01-interface-lecteur-mp3.qmd#av-tp01-noms-ports) du TP 1.
+
+**AUD_SD.** Cette broche commande la mise en veille (*shutdown*) de l'amplificateur audio : elle doit être pilotée par le FPGA (niveau d'activation à vérifier dans le manuel de référence de la carte), faute de quoi la sortie Jack peut rester muette.
+
+:::
+
+## Architecture du lecteur MP3 {#sec-mp3-architecture}
+
+![Architecture d'ensemble du lecteur MP3 : interface utilisateur (TP 1) et lecteur audio (TP 2). L'horloge de 100 MHz et la remise à zéro, communes à tous les blocs, ne sont pas tracées. D'après les figures 4 du TP 1 et 3-4 du TP 2 ; reconstruite : liaisons entre l'interface et le lecteur audio ajoutées (pointillés gris).](../figures/projet-lecteur-mp3-architecture.svg){#fig-mp3-architecture}
+
+L'architecture est **entièrement synchrone** : une seule horloge (100 MHz), des signaux d'activation (*Clock Enable*) pour les cadences lentes, une remise à zéro synchrone réservée à l'initialisation [tp1, p. 5] (voir @sec-mp3-synchrone). Elle se découpe en deux sous-systèmes :
+
+- l'**interface** [tp1, p. 4-6] : cinq blocs de synchronisation des boutons, la machine d'états `fsm_MP3`, deux compteurs (position de lecture de 1 à 599, volume de 1 à 9), un transcodeur vers les codes 7 segments, un compteur modulo 8 qui sélectionne l'afficheur et un multiplexeur ;
+- le **lecteur audio** [tp2, p. 2-4] : une base de temps à 44,1 kHz, un compteur d'adresses, une mémoire d'échantillons (ROM puis RAM chargée par liaison série), un module de **modulation de largeur d'impulsion** (PWM) qui pilote la sortie Jack à travers un filtre analogique de la carte.
+
+Le TP 2 demande ensuite de relier les deux [tp2, p. 6] : arrêter la lecture, changer son sens, régler le volume (division de l'échantillon par $2^{9-\text{volume}}$).
+
+| Bloc | Rôle | Entrées | Sorties |
+|---|---|---|---|
+| `detec_impulsion` (×5) | synchroniser un bouton sur l'horloge | `horloge`, `raz`, bouton | `B_…` (1 bit) |
+| `fsm_MP3` | machine d'états du lecteur | `horloge`, `raz`, `B_CENTER`, `B_LEFT`, `B_RIGHT`, `B_UP`, `B_DOWN` | `PLAY_PAUSE`, `RESTART`, `FORWARD`, `VOLUME_UP`, `VOLUME_DW` |
+| `gestion_freq` | signaux d'activation | `horloge`, `raz` | `CE_affichage` (≈ 10 Hz), `CE_perception` (≈ 3 kHz) |
+| `cpt_1_599` | position de lecture | `PLAY_PAUSE`, `RESTART`, `FORWARD`, `CE_affichage` | valeur sur 10 bits |
+| `cpt_1_9` | volume | `VOLUME_UP`, `VOLUME_DW` | valeur sur 4 bits |
+| `Trans` | transcodage 7 segments et codage d'état | valeurs des compteurs, `PLAY_PAUSE`, `RESTART`, `FORWARD` | huit codes de 7 bits |
+| `mod8` | sélection cyclique de l'afficheur | `CE_perception` | `commande` (3 bits), `AN` (8 bits) |
+| `mux8` | donnée de l'afficheur sélectionné | huit codes de 7 bits, `commande` | `Sept_Segments` (7 bits), `DP` |
+| base de temps | activation à 44,1 kHz | `clock`, `reset` | CE |
+| compteur d'adresses | parcours de la mémoire | CE (et, après intégration, commandes de la FSM) | adresse de lecture |
+| ROM / RAM audio | échantillons (11 bits ; 16 bits reçus par la liaison série) | adresse(s), données et validation d'écriture | échantillon |
+| `PWM_mod` | modulation de largeur d'impulsion | `idata` ($n$ bits), CE à 44,1 kHz | `odata` (1 bit) |
+| `full_UART_recv` (fourni) | réception série, fusion 8 → 16 bits, adresse d'écriture | `clk_100MHz`, `reset`, `rx` | `memory_addr` (18 bits), `data_value` (16 bits), `memory_wen` |
+
+: Blocs du lecteur MP3 et leurs interfaces (noms des énoncés et des fichiers fournis). {#tbl-mp3-blocs}
+
+Détails, calculs et essais : [TP 1](../tp/tp01-interface-lecteur-mp3.qmd) pour l'interface, [TP 2](../tp/tp02-vhdl.qmd) pour la chaîne audio.
+
+::: {.complement}
+**Questions à se poser pour le rapport** (celles de l'énoncé [enonce, p. 3], appliquées au lecteur) :
+
+- *Où se fait chaque calcul ?* La FSM ne fait que décider (sorties de commande) ; les compteurs mémorisent la position et le volume ; le transcodage est combinatoire et isolé de l'affichage ; le multiplexage est le seul bloc qui connaît l'ordre des afficheurs.
+- *Quel format pour les données ?* Position sur 10 bits ($599 < 2^{10}$), volume sur 4 bits, codes 7 segments actifs à 0 sur 7 bits, échantillons audio sur 11 bits (contrainte du PWM, voir le [TP 2](../tp/tp02-vhdl.qmd#sec-tp02-resolution)).
+- *Quand et comment communiquer ?* Toutes les données changent sur le front montant de la même horloge, au rythme des signaux d'activation ; entre modules de traitement audio, une donnée est accompagnée d'un signal de validation d'une période d'horloge ([TP 2](../tp/tp02-vhdl.qmd#sec-tp02-echo)).
+
+:::
+
+## Machine d'états du lecteur {#sec-mp3-fsm}
+
+La machine `fsm_MP3` a été spécifiée et décrite au TD 1 [tp1, p. 4], traité dans [NUMC1, chapitre 6](../../numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.qmd#exr-td1-fsm) (entité, architecture à trois processus ou à un processus, chronogrammes, banc de test). Cinq états : `init`, `play_fwd`, `play_bwd`, `pause`, `stop` ; remise à zéro **synchrone** vers `init` [td1-numc1].
+
+![Diagramme d'états de la machine du lecteur. D'après l'énoncé du TD 1, redessiné (figure de NUMC1, chapitre 6).](../../numc1-technologie-circuits-numeriques/figures/06-fsm-diagramme.svg){#fig-mp3-fsm}
+
+| État présent | Condition | État suivant |
+|---|---|---|
+| tout état | RESET = 1 | `init` |
+| `init` | B_CENTER = 1 | `play_fwd` |
+| `play_fwd` | B_CENTER = 1 | `pause` |
+| `play_bwd` | B_CENTER = 1 | `pause` |
+| `pause` | B_LEFT = 1 | `play_bwd` |
+| `pause` | B_RIGHT = 1 | `play_fwd` |
+| `pause` | B_CENTER = 1 | `stop` |
+| `stop` | B_CENTER = 1 | `play_fwd` |
+
+: Transitions de la machine d'états (sans condition vraie, l'état est conservé). {#tbl-mp3-transitions}
+
+| État | PLAY_PAUSE | RESTART | FORWARD | VOLUME_UP | VOLUME_DW | Codage affiché [tp1, p. 3] |
+|---|---|---|---|---|---|---|
+| `init` | 0 | 1 | 0 | 0 | 0 | `[--]` |
+| `play_fwd` | 1 | 0 | 1 | B_UP | B_DOWN | `---]` |
+| `play_bwd` | 1 | 0 | 0 | B_UP | B_DOWN | `[---` |
+| `pause` | 0 | 0 | 0 | 0 | 0 | `----` |
+| `stop` | 0 | 1 | 0 | 0 | 0 | `[--]` |
+
+: Sorties de la machine d'états et codage affiché sur quatre afficheurs. {#tbl-mp3-sorties-fsm}
+
+::: {.complement}
+**Machine de Mealy.** VOLUME_UP et VOLUME_DW recopient B_UP et B_DOWN dans les deux états de lecture : elles dépendent des entrées. Le volume ne se règle donc que pendant la lecture.
+
+**Le codage se déduit des sorties.** RESTART = 1 → `[--]` (init ou stop) ; sinon PLAY_PAUSE = 0 → `----` (pause) ; sinon FORWARD = 1 → `---]`, FORWARD = 0 → `[---`. C'est pourquoi le transcodeur reçoit PLAY_PAUSE, RESTART et FORWARD, et non l'état lui-même : l'état reste interne à la FSM.
+
+**Priorité dans l'état pause.** Si plusieurs boutons sont vus actifs au même front, l'ordre des `if … elsif` fixe la priorité ; la correction du TD donne B_LEFT, puis B_RIGHT, puis B_CENTER. Tout ordre convient s'il est documenté et testé.
+
+**Le piège des boutons.** Un appui humain dure de l'ordre de 100 ms, soit $10^7$ périodes d'horloge. Si la FSM reçoit le **niveau** du bouton, un appui sur B_CENTER en lecture la fait passer à chaque front par `pause`, `stop`, `play_fwd`, `pause`… et l'état final est aléatoire ; de même, un appui sur B_UP incrémente le volume à chaque front. La FSM doit recevoir une **impulsion d'une période d'horloge par appui** : voir la [détection de front](../tp/tp01-interface-lecteur-mp3.qmd#sec-tp01-boutons) du TP 1.
+
+:::
+
+::: {.notes-externes}
+Ancien élève, 2023 [mp3-2023, p. 1-2] : sur le schéma de l'architecture, le bloc des boutons est annoté « appui : ajouter un bloc ; détection d'un appui : synchronisé sur front montant », avec un chronogramme où l'appui long sur B_C donne en sortie une impulsion courte au premier front d'horloge.
+
+:::
+
+## Règles de conception synchrone {#sec-mp3-synchrone}
+
+[tp1, p. 5] L'architecture est entièrement synchrone, ce qui implique :
+
+- les bascules, les registres et les compteurs sont commandés par **la même horloge** ;
+- la copie de l'entrée sur la sortie d'un bloc séquentiel, au front montant de l'horloge, est autorisée par un signal de type **CE** (*Clock Enable*) ;
+- l'entrée synchrone de mise à 0 n'est utilisée **qu'à l'initialisation** du circuit, **jamais pendant le fonctionnement normal**.
+
+::: {.complement}
+**Idiome : bloc séquentiel avec remise à zéro synchrone et validation.** Tout le séquentiel du lecteur suit ce modèle (rappel : [processus synchrones](../../numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.qmd#sec-vhdl-processus-synchrones), NUMC1) :
+
+```vhdl
+process (horloge)
+begin
+  if rising_edge(horloge) then
+    if raz = '1' then
+      q <= (others => '0');      -- initialisation seulement
+    elsif ce = '1' then
+      q <= d;                    -- mise à jour au rythme de CE
+    end if;
+  end if;
+end process;
+```
+
+**Pièges de synthèse à éviter**
+
+- **Horloge dérivée.** Ne jamais écrire `rising_edge(CE_affichage)` ni diviser l'horloge avec une bascule pour cadencer un autre bloc : CE est une **donnée** qui autorise la mise à jour, pas une horloge. Une horloge fabriquée par de la logique sort du réseau d'horloge dédié du FPGA et rend l'analyse temporelle fausse.
+- **Remise à zéro fonctionnelle.** Le retour à 1 de la position (`RESTART`) n'est pas la remise à zéro générale : c'est une entrée de **chargement synchrone** du compteur, active pendant le fonctionnement.
+- **Latches.** Dans un processus combinatoire (transcodage, calcul de l'état suivant, sorties de la FSM), chaque sortie doit être affectée dans **toutes** les branches (`when others` compris), sinon la synthèse infère une mémorisation.
+- **Listes de sensibilité** incomplètes dans les processus combinatoires : la simulation diffère alors du circuit synthétisé.
+- **Arithmétique** : `numeric_std` (`unsigned`, `signed`), jamais deux bibliothèques arithmétiques mélangées ; un compteur borné se compare à une constante de la bonne taille (`to_unsigned(599, 10)`).
+- **Initialisation par valeur de déclaration** (`signal c : unsigned(9 downto 0) := to_unsigned(1, 10);`) : acceptée par la synthèse sur FPGA (valeur à la configuration), mais elle ne remplace pas la remise à zéro demandée par le cahier des charges.
+
+:::
+
+## Étapes conseillées {#sec-mp3-etapes}
+
+[tp1, p. 5] Travailler de manière progressive, avec des étapes validées par l'encadrant :
+
+a. n'ouvrir les outils qu'une fois le circuit **découpé en fonctions élémentaires** (compteur, registre, décodeur…) et les interconnexions entre modules **parfaitement définies** ;
+b. décrire chaque module et le valider par une **simulation comportementale**, avec un banc de test écrit en VHDL ;
+c. assembler les modules dans une description de plus haut niveau, **simuler l'ensemble**, puis synthétiser, implémenter, générer le *bitstream* et configurer le FPGA.
+
+Plusieurs modules sont proches de ceux du projet LOTO du semestre 5 : réutiliser ses descriptions [tp1, p. 5].
+
+::: {.complement}
+**Ordre de travail proposé pour le lecteur.**
+
+1. Schéma-bloc complet sur papier (@fig-mp3-architecture), avec le nom, le sens et la largeur de chaque signal (@tbl-mp3-blocs).
+2. Blocs indépendants et faciles à tester d'abord : `gestion_freq`, `mod8`, `mux8`, puis un afficheur fixe sur la carte (vérifie l'XDC, l'ordre des anodes et les codes des segments avant toute autre chose).
+3. Compteurs, transcodage, puis FSM et boutons ; banc de test pour chacun.
+4. Interface complète en simulation, puis sur la carte.
+5. Chaîne audio : PWM seul, puis ROM sinus (son de test), puis RAM et liaison série.
+6. Intégration interface + audio, puis traitements (volume, bruit, filtres, écho) un par un, chacun activable par un interrupteur.
+
+À chaque étape, garder une version qui fonctionne sur la carte : « quelque chose DOIT fonctionner » à la soutenance.
+
+:::
+
+## Méthode de test {#sec-mp3-tests}
+
+L'énoncé exige des simulations comportementales module par module, puis du système complet avant la synthèse [tp1, p. 5], et des chronogrammes commentés dans le rapport et à la soutenance [enonce, p. 3].
+
+::: {.notes}
+En séance [seance] : un banc de test par bloc de l'interface (`gestion_freq`, `detec_impulsion`, `fsm_MP3`, `cpt_1_599`, `cpt_1_9`, `trans`, `mod8`, `mux8`), chacun avec un processus d'horloge (période 10 ns) et un processus de stimuli.
+
+:::
+
+| Bloc | Ce que le banc de test doit montrer |
+|---|---|
+| `gestion_freq` | une impulsion de CE d'**une seule** période d'horloge, avec la bonne période (33 333 et $10^7$ périodes d'horloge, ou valeurs réduites en simulation) ; redémarrage correct après `raz` |
+| `detec_impulsion` | un appui long donne **une** impulsion d'une période ; rien au relâchement ; appui asynchrone (changement entre deux fronts) correctement synchronisé |
+| `fsm_MP3` | tous les états et toutes les transitions visités (séquence du [TD 1](../../numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.qmd#sec-td1-chronogrammes)) ; sorties conformes à @tbl-mp3-sorties-fsm dans chaque état ; VOLUME_UP/DW seulement en lecture |
+| `cpt_1_599` | comptage seulement quand CE = 1 et PLAY_PAUSE = 1 ; sens selon FORWARD ; retour à 1 par RESTART ; comportement aux bornes 1 et 599 |
+| `cpt_1_9` | une impulsion = un pas ; bornes 1 et 9 ; valeur après initialisation (5 d'après l'affichage « 5.001 ») |
+| `Trans` | codes des chiffres 0 à 9, valeurs à trois chiffres (100, 101, 110, 599), codage des quatre états |
+| `mod8` | `commande` de 0 à 7 puis 0, au rythme de CE ; **une seule** anode à 0 à la fois, la bonne |
+| `mux8` | la sortie suit `commande` sur les huit entrées ; point décimal seulement sur l'afficheur du volume |
+| système | après `raz` : « 5.001 » et `[--]` ; scénario de boutons complet ; en simulation, observer l'afficheur sélectionné et son code |
+
+: Ce que chaque banc de test doit vérifier (interface du lecteur). {#tbl-mp3-tests}
+
+::: {.complement}
+**Simuler les diviseurs sans attendre des secondes.** $10^7$ périodes d'horloge représentent 0,1 s simulée : c'est long pour un simulateur. Rendre les valeurs de division **génériques** (`generic (N_AFF : natural := 10_000_000)`) et les réduire dans le banc de test (par exemple 10 et 4) ; la description synthétisée garde les vraies valeurs.
+
+**Vérifier automatiquement.** `assert … report … severity error` compare la sortie à la valeur attendue à chaque étape : le banc de test signale lui-même les erreurs, au lieu d'une lecture à l'œil de chronogrammes longs. Rappels sur les bancs de test : [NUMC1](../../numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.qmd#sec-testbench).
+
+**Pièges des bancs de test.**
+
+- Le composant déclaré dans le banc de test doit avoir **les mêmes ports** que l'entité (avec `entity work.nom` en instanciation directe, plus de déclaration à maintenir) ; un port d'entrée oublié dans le `port map`, comme un CE, reste à `'U'` et le bloc ne fait rien.
+- Une remise à zéro mise à 1 puis à 0 **sans `wait` entre les deux** n'est jamais vue par le circuit.
+- Changer les stimuli **loin des fronts** (par exemple sur le front descendant) évite les ambiguïtés de lecture au front montant.
+- Visiter les **bornes** : 1 et 599, 1 et 9, passage 7 → 0 du modulo 8.
+
+**Sur la carte.** Si l'affichage est faux, vérifier dans l'ordre : brochage (rapport d'implémentation, ports non contraints), niveau actif (0 allume), ordre des anodes, cadence (un afficheur unique très lumineux signifie souvent que `mod8` ne tourne pas).
+
+:::
+
+## Points à savoir {#sec-mp3-points}
+
+- Cadre du projet : cahier des charges et architecture **avant** le VHDL ; rapport (stratégie d'architecture, schémas hiérarchiques, stratégie de test, chronogrammes commentés, résultats de synthèse) ; soutenance de 20 min avec démonstration et chronogramme commenté (@sec-mp3-cadre).
+- Carte : Artix-7 XC7A100T, horloge 100 MHz, huit afficheurs à **anode commune** (segment et anode actifs à 0), multiplexés ; brochage **uniquement** depuis les XDC fournis (@tbl-mp3-xdc).
+- Architecture du lecteur : interface (synchronisation des boutons, FSM, compteurs, transcodage, modulo 8, multiplexeur) et chaîne audio (base de temps 44,1 kHz, compteur, mémoire, PWM, liaison série) (@fig-mp3-architecture, @tbl-mp3-blocs).
+- Machine d'états : cinq états, transitions et sorties (@tbl-mp3-transitions, @tbl-mp3-sorties-fsm) ; machine de Mealy ; boutons transformés en **impulsions d'une période**.
+- Conception synchrone : une seule horloge, signaux **CE** pour les cadences lentes, remise à zéro réservée à l'initialisation ; pas d'horloge dérivée, pas de latch.
+- Test : un banc de test par module, puis du système ; ce que chacun doit vérifier (@tbl-mp3-tests) ; diviseurs génériques pour la simulation.

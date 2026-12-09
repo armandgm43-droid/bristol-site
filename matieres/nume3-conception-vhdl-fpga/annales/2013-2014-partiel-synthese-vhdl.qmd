@@ -1,0 +1,169 @@
+---
+title: "Partiel 2013-2014 — corrigé"
+subtitle: "EN201 (VHDL), S. Renaud, 10 janvier 2014 · 1 h, documents autorisés · synthèse d'un process de réception série : registre à décalage ou écriture indexée"
+matiere: nume3
+date-modified: 2026-12-09
+sources:
+  - id: sujet-2014
+    fichier: annales/2013-2014-partiel-synthese-vhdl.pdf
+    nature: officielle
+    pages: "1-2"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.content-hidden}
+Aucun corrigé officiel : toutes les solutions de cette page sont rédigées par Claude. Énoncé retapé d'après le scan [sujet-2014] (2 pages, sans le feuillet annexe de la partie 1). Majuscules et ponctuation du code conservées (indentation normalisée) ; seule la coquille `ELSEIF` est signalée en bloc *À vérifier*. Rapport d'analyse : `analyses/2013-2014-partiel-synthese-vhdl.md`.
+
+:::
+
+Année 2013-2014, 1^re^ session. Module EN201 — VHDL, responsable S. Renaud. Filière Électronique, 2^e^ année, semestre 7. Examen du 10/01/2014, durée 1 h, documents autorisés.
+
+Rappels utiles : [processus synchrones](../../numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.qmd#sec-vhdl-processus-synchrones) et [VHDL synthétisable](../../numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.qmd#sec-vhdl-synthetisable) (NUMC1, chapitre 6).
+
+## Partie 1 (10 points) {#sec-ann1314-partie1}
+
+Répondez aux 5 questions posées dans le feuillet annexe.
+
+- *Vous serez notés sur la correction ET sur la précision de réponse ARGUMENTÉE. PAS sur votre capacité à recopier des phrases du polycopié…*
+- *Chaque réponse doit tenir sur 3 lignes au maximum. En cas de dépassement la réponse sera comptée comme non valable.*
+
+Le feuillet annexe (les cinq questions de cours) ne figure pas dans le sujet disponible.
+
+## Partie 2 (10 points) {#sec-ann1314-partie2}
+
+On s'intéresse à l'unité de traitement de données dans la transmission en série des déplacements d'une souris informatique lorsqu'elle est bougée par l'utilisateur.
+
+2 versions A et B du *process* de traitement sont données ci-dessous. Les 2 sont correctes mais reposent sur des approches différentes (on supposera que les déclarations préalables de signaux et variables sont correctes).
+
+**Version A :**
+
+```vhdl
+P1 : PROCESS ....
+.....
+IF ordre_reception = '0' THEN
+      nbre <=0 ;
+ELSEIF nbre<12         THEN
+      IF (h'event AND h='0') THEN
+            reg_reception<= data_in & reg_reception(11 DOWNTO 1) ;
+            nbre<=nbre+1 ;
+      END IF ;
+END IF ;
+.....
+```
+
+**Version B :**
+
+```vhdl
+P1 : PROCESS ...
+....
+IF ordre_reception = '0' THEN
+      nbre <=0 ;
+ELSEIF nbre<12         THEN
+      IF (h'event AND h='0') THEN
+            reg_reception(nbre)<= data_in ;
+            nbre <= nbre+1 ;
+      END IF ;
+END IF ;
+....
+....
+```
+
+::: {.a-verifier #av-ann1314-elseif}
+**Source** [sujet-2014, p. 1-2] : « ELSEIF nbre<12 THEN » (versions A et B).
+
+**Problème** : le mot-clé VHDL est `ELSIF` ; `ELSEIF` est refusé à la compilation. Le sujet affirme pourtant que les deux versions « sont correctes ».
+
+**Proposition** : lire `ELSIF nbre<12 THEN` ; les solutions ci-dessous partent de cette lecture.
+
+:::
+
+::: {.complement}
+**Lecture commune des deux versions** (hypothèses : `nbre` entier de 0 à 12 ou `unsigned` de 4 bits, `reg_reception` sur 12 bits, liste de sensibilité contenant `h` et `ordre_reception`).
+
+- `ordre_reception = '0'` est testé **hors** du test de front : c'est une **remise à zéro asynchrone** de `nbre`, active à 0. Elle ne touche pas `reg_reception`, qui n'a donc pas de remise à zéro.
+- `h'event AND h='0'` est un **front descendant** de `h` (équivalent à `falling_edge(h)`).
+- La condition `nbre<12` entoure le test de front : elle joue le rôle d'une **validation d'horloge** (*clock enable*). Les outils de synthèse l'acceptent dans ce cas, mais le modèle recommandé place le test de front juste après la remise à zéro et la validation à l'intérieur (`ELSIF falling_edge(h) THEN IF nbre < 12 THEN …`).
+- Au total : 12 bits sont reçus, un par front descendant de `h`, après chaque passage à 0 de `ordre_reception`, puis tout s'arrête (`nbre = 12`).
+
+:::
+
+### Question 1 : schémas-blocs {#sec-ann1314-q1}
+
+Pour chaque version A et B, dessiner le schéma-bloc du composant qui sera synthétisé à partir du process P1 ; sur ce schéma seront portés tous les signaux mentionnés dans la description, ainsi que les éléments de circuits permettant de les générer (exemple : registre, décodeur, porte combinatoire, ….).
+
+::: {.complement}
+**Partie commune.** `nbre` est un **compteur** de 4 bits (+1), sur front descendant de `h`, à remise à zéro asynchrone par `ordre_reception = 0`, validé par un **comparateur** `nbre < 12`. Les bascules de `reg_reception` ne changent que si `ordre_reception = 1` **et** `nbre < 12` : un ET de ces deux conditions forme leur validation.
+
+**Version A : registre à décalage.** `data_in & reg_reception(11 DOWNTO 1)` décale le registre d'un cran vers la droite et fait entrer `data_in` en poids fort : 12 bascules en chaîne (b11 → b10 → … → b0), toutes validées par le même signal. Après 12 fronts, le premier bit reçu est en `reg_reception(0)` et le dernier en `reg_reception(11)`.
+
+![Version A : compteur, comparateur et registre à décalage de 12 bits à validation commune. Reconstruite d'après la description du sujet.](../figures/ann1314-version-a.svg){#fig-ann1314-version-a}
+
+**Version B : écriture indexée.** `reg_reception(nbre) <= data_in` n'écrit qu'**un** bit, celui d'indice `nbre` : la synthèse produit un **décodeur** 4 → 12 (sortie $i$ à 1 si `nbre = i`) et 12 bascules dont l'entrée est `data_in` pour toutes, chacune validée par sa propre condition $CE_i = $ `ordre_reception` · (`nbre < 12`) · (`nbre = i`). Le premier bit reçu va dans `reg_reception(0)`, le dernier dans `reg_reception(11)` : même résultat final que A.
+
+![Version B : même compteur et même comparateur, décodeur 4 → 12 et 12 bascules à validations individuelles, toutes alimentées par `data_in`. Reconstruite d'après la description du sujet.](../figures/ann1314-version-b.svg){#fig-ann1314-version-b}
+
+:::
+
+### Question 2 : classement des versions A et B {#sec-ann1314-q2}
+
+Classer les solutions A, B, en termes de performances du circuit synthétisé :
+
+- du point de vue des performances en surface (*area*) ;
+- du point de vue des performances temporelles (*timing*, par rapport au signal de sortie `reg_reception`).
+
+::: {.complement}
+| | Version A (décalage) | Version B (écriture indexée) |
+|---|---|---|
+| Bascules | 12 + 4 (compteur) | 12 + 4 (compteur) |
+| Logique combinatoire | comparateur, un ET | comparateur, **décodeur 4 → 12**, **12 ET** |
+| Validations des bascules | **une** pour les 12 | **12 différentes** |
+| Chemin vers une bascule de `reg_reception` | donnée : bascule voisine, sans logique ; validation : compteur → comparateur → ET | donnée : `data_in` répartie sur 12 bascules ; validation : compteur → comparateur et **décodeur** → ET |
+
+**Surface : A meilleure que B.** Même nombre de bascules, mais B ajoute le décodeur et les 12 portes de validation. Sur FPGA, les bascules d'une même tranche partagent en général leur signal de validation : 12 validations différentes empêchent de les regrouper, ce qui aggrave encore B.
+
+**Temps : A meilleure que B.** Le chemin critique vers `reg_reception` est celui de la validation : dans A, compteur → comparateur → ET ; dans B, un niveau de logique de plus (décodeur) et une entrée `data_in` qui attaque 12 bascules (sortance plus forte). A peut donc fonctionner à une fréquence de `h` plus élevée.
+
+**Classement** : A devant B pour la surface et pour le temps. Contrepartie de A : les 12 bits de `reg_reception` changent à chaque front pendant la réception (plus d'activité, donc plus de consommation dynamique), alors que dans B chaque bit n'est écrit qu'une fois ; et dans les deux cas, `reg_reception` n'est complet qu'après 12 fronts.
+
+:::
+
+### Question 3 : version C {#sec-ann1314-q3}
+
+Proposer (en VHDL) une version C du process P1 qui améliore globalement les performances du circuit synthétisé par rapport aux solutions A et B.
+
+::: {.complement}
+**Idée : garder le registre à décalage de A et supprimer le compteur et le comparateur.** On ajoute un bit **marqueur** au registre (13 bits) : chargé à 1 en tête au début de la réception, il descend d'un cran à chaque bit reçu ; quand il atteint le bit 0, les 12 bits de données sont arrivés et le décalage s'arrête.
+
+```vhdl
+-- reg13 : STD_LOGIC_VECTOR(12 DOWNTO 0)
+P1 : PROCESS (h, ordre_reception)
+BEGIN
+  IF ordre_reception = '0' THEN                 -- début de réception (asynchrone, comme A et B)
+    reg13 <= (12 => '1', OTHERS => '0');        -- marqueur en tête
+  ELSIF falling_edge(h) THEN
+    IF reg13(0) = '0' THEN                      -- marqueur pas encore arrivé en bout
+      reg13 <= data_in & reg13(12 DOWNTO 1);
+    END IF;
+  END IF;
+END PROCESS;
+
+reg_reception <= reg13(12 DOWNTO 1);            -- 12 bits reçus, premier bit en (0)
+fin_reception <= reg13(0);                      -- indicateur gratuit : 12 bits reçus
+```
+
+Après $k$ fronts, le marqueur est en position $12 - k$ ; après 12 fronts, il est en position 0 et les bits 12 à 1 contiennent les 12 bits reçus, le premier en `reg13(1)`, soit `reg_reception(0)` comme dans A et B.
+
+**Gains** : 13 bascules au lieu de 16, plus de comparateur ni d'additionneur ; la validation commune est `NOT reg13(0)`, la sortie directe d'une bascule (un inverseur au plus) : chemin critique minimal. Le test de front est écrit à la place standard. Différence de comportement : `reg_reception` est remis à 0 au début de chaque réception (dans A et B, il garde l'ancienne valeur jusqu'au premier front).
+
+**Variante plus proche du sujet** : garder A mais remplacer le test `nbre<12` par un indicateur `fini` mis à 1 quand `nbre = 11` au moment d'un décalage ; le comparateur disparaît du chemin de validation, le compteur reste.
+
+:::
+
+## Points à savoir {#sec-ann1314-points}
+
+- Un test de condition **hors** du test de front (`IF ordre_reception = '0' THEN … ELSIF …`) décrit une remise à zéro **asynchrone** ; `h'event AND h='0'` est un front **descendant**.
+- Une condition qui entoure ou suit le test de front devient une **validation d'horloge** (CE) des bascules.
+- Affectation d'un vecteur entier décalé (`data_in & reg(11 DOWNTO 1)`) → **registre à décalage**, sans logique entre bascules ; affectation indexée par un signal (`reg(nbre) <= …`) → **décodeur** et validations individuelles.
+- Comparer deux descriptions : compter bascules et logique (surface), suivre le chemin le plus long jusqu'aux bascules de sortie (temps), sans oublier les validations.
+- Remplacer compteur + comparateur par un **bit marqueur** dans le registre à décalage : moins de surface, chemin critique minimal.
