@@ -1,0 +1,40 @@
+% Figure — Amplificateur d'instrumentation à trois AOP : étage d'entrée (gain 1 + 2R_F/R_G) et soustracteur référencé à REF (PROJ1, boîte à outils).
+% Topologie de [cookbook-aop, p. 31], redessinée avec des noms de composants génériques.
+% Rendu SVG :
+%   latex -output-directory=<dossier temporaire> boite-a-outils-analogique-ina.tex
+%   dvisvgm --no-fonts --exact-bbox -o boite-a-outils-analogique-ina.svg <dossier temporaire>/boite-a-outils-analogique-ina.dvi
+\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{sansmath}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[european, straightvoltages, americancurrents]{circuitikz}
+\begin{document}
+\sansmath
+\begin{circuitikz}[font=\small]
+  % AOP d'entrée (A1 en haut : + en haut ; A2 en bas : + en bas)
+  \draw (2,4) node[op amp, noinv input up] (A1) {};  \node at (A1.center) {$A_1$};
+  \draw (2,0) node[op amp] (A2) {};                   \node at (A2.center) {$A_2$};
+  \draw (A1.+) -- ++(-1.2,0) node[ocirc, label=left:$V_+$]{};
+  \draw (A2.+) -- ++(-1.2,0) node[ocirc, label=left:$V_-$]{};
+  % réseau R_F - R_G - R_F
+  \draw (A1.-) -- ++(-0.4,0) coordinate (n1);
+  \draw (A2.-) -- ++(-0.4,0) coordinate (n2);
+  \draw (n1) to[short, *-] (n1 |- 0,2.8) coordinate (m1);
+  \draw (n2) to[short, *-] (n2 |- 0,1.2) coordinate (m2);
+  \draw (m1) to[R, l_=$R_G$, *-*] (m2);
+  \draw (A1.out) to[short, *-] (4.1,4) coordinate (o1);
+  \draw (A2.out) to[short, *-] (4.1,0) coordinate (o2);
+  \draw (m1) -- (4.1,2.8) to[R, l_=$R_F$] (4.1,4);
+  \draw (m2) -- (4.1,1.2) to[R, l=$R_F$] (4.1,0);
+  % soustracteur
+  \draw (8.4,2) node[op amp] (A3) {}; \node at (A3.center) {$A_3$};
+  \draw (o1) to[R, l=$R_1$] (6.6,4) -- (6.6,2.5) coordinate (am) -- (A3.-);
+  \draw (6.6,4) to[short, *-] (6.6,4.7) to[R, l=$R_2$] (9.8,4.7) -- (9.8,2) ;
+  \draw (o2) to[R, l_=$R_1$] (6.6,0) -- (6.6,1.5) -- (A3.+);
+  \draw (6.6,0) to[short, *-] (6.6,-1.0) to[R, l_=$R_2$] (9.2,-1.0) node[ocirc, label=right:{REF}]{};
+  \draw (A3.out) to[short, -o] (10.6,2) node[right]{$V_s$};
+  \draw (9.8,2) node[circ]{};
+\end{circuitikz}
+\end{document}

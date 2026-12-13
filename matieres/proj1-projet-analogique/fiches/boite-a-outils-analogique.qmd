@@ -1,0 +1,549 @@
+---
+title: "Boîte à outils analogique"
+subtitle: "PROJ1 · montages qui reviennent dans les sujets : alimentation et référence, amplificateur d'instrumentation, filtres actifs, comparateur à hystérésis, détection de crête, générateurs, commutation, adaptation vers un CAN ou un afficheur, validation"
+matiere: proj1
+date-modified: 2026-12-13
+sources:
+  - id: sujets
+    fichier: support/sujets-2026-2027/
+    nature: officielle
+    version: "sept sujets 2026-2027 (v2 à v4), découpages fonctionnels"
+  - id: cookbook-aop
+    fichier: support/ressources-groupe-d/0-ressources_generales/0-ouvrages/1-cookbooks/Analogs_Engineer_s_Circuit_Cookbook_OpAmps-slyy137a.pdf
+    nature: officielle
+    version: "Analog Engineer's Circuit Cookbook: Amplifiers, 2e éd. (TI, SLYY137, 2019)"
+  - id: sloa049
+    fichier: support/ressources-groupe-d/0-ressources_generales/3-amplificateurs_operationnels/filtrage/an-ti-active_lpf_design-sloa049b.pdf
+    nature: officielle
+    version: "TI SLOA049B, Active Low-Pass Filter Design"
+  - id: mt-222
+    fichier: support/ressources-groupe-d/0-ressources_generales/3-amplificateurs_operationnels/filtrage/an-adi-sallen_key_topologies-mt_222.pdf
+    nature: officielle
+    version: "ADI MT-222, Sallen-Key Filters"
+  - id: an682
+    fichier: support/ressources-groupe-d/0-ressources_generales/3-amplificateurs_operationnels/alimentation_unipolaire/single-supply_opamps_in_embedded_systems-AN682.pdf
+    nature: officielle
+    version: "Microchip AN682"
+  - id: mt-035
+    fichier: support/ressources-groupe-d/0-ressources_generales/3-amplificateurs_operationnels/alimentation_unipolaire/opamps_IOs_MT-035.pdf
+    nature: officielle
+    version: "ADI MT-035"
+  - id: deep-water
+    fichier: support/ressources-groupe-d/0-ressources_generales/4-amplificateurs_instrumentation/how-to-stay-out-of-deep-water.pdf
+    nature: officielle
+    version: "Analog Dialogue 48-01 (2014)"
+  - id: ref-select
+    fichier: support/ressources-groupe-d/0-ressources_generales/0-ouvrages/0-pocket_references_and_handbooks/voltage_reference_selection_basics-slpy003a.pdf
+    nature: officielle
+    version: "TI SLPY003A, Voltage reference selection basics"
+  - id: ds-aop
+    fichier: support/ressources-groupe-d/0-ressources_generales/3-amplificateurs_operationnels/references_passe-partout/
+    nature: officielle
+    version: "fiches techniques LM324, LMV324, MCP600x, MCP60x, TL07x"
+  - id: ds-regul
+    fichier: support/ressources-groupe-d/0-ressources_generales/8-regulateurs_de_tension/references_passe-partout/
+    nature: officielle
+    version: "fiches techniques LM78xx, LM79xx, LM317, LP2950"
+  - id: ds-tl431
+    fichier: support/ressources-groupe-d/D-sonde_de_temperature_rtd/ressources/references_de_tension/
+    nature: officielle
+    version: "fiches techniques TL431 et TLV431 (TI)"
+  - id: ds-555
+    fichier: support/ressources-groupe-d/F-magnetometre_portatif/ressources/timers/
+    nature: officielle
+    version: "fiches techniques NE555, TLC555, TLC556 (TI)"
+  - id: mt-101
+    fichier: support/ressources-groupe-d/0-ressources_generales/5-pcb/0-generalites/decoupling_techniques_MT-101.pdf
+    nature: officielle
+    version: "ADI MT-101, Decoupling Techniques"
+  - id: valeurs
+    fichier: support/ressources-groupe-d/0-ressources_generales/1-valeurs_normalisees/series_valeurs_normalisees.pdf
+    nature: officielle
+    version: "Vishay, séries E3 à E192 (CEI 60063)"
+  - id: rapport
+    fichier: travaux/cardiofrequencemetre/
+    nature: personnelle
+    version: "rapport d'étape du projet (octobre 2026)"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.content-hidden}
+Traçabilité. Fiche de méthode : équations générales des montages qui reviennent dans les découpages fonctionnels des sept sujets [sujets], d'après les ressources générales fournies (recueil de circuits TI, notes d'application sur les filtres, l'alimentation simple et les amplificateurs d'instrumentation, fiches techniques « passe-partout ») et les cours EANA1-3. Les formules des recueils sont en images dans les PDF : elles sont réécrites avec la numérotation de cette fiche et vérifiées par le calcul (mises en équation refaites). Projet noté cette année, site public : **aucun dimensionnement complet d'un sujet** (pas de schéma final ni de valeurs retenues) ; le rapport d'Armand [rapport] n'inspire que des remarques de méthode en *Notes de cours*. Rapport d'analyse : `analyses/boite-a-outils-analogique.md`.
+
+:::
+
+Les sept sujets de l'année se découpent tous en quelques **blocs** qui reviennent : alimentation régulée, référence de tension, amplification (souvent différentielle), filtrage, comparaison ou détection, génération de signal, commande d'une charge, et interface vers un utilisateur ou un circuit numérique. Cette fiche rassemble, bloc par bloc, les montages candidats, leurs **équations générales avec leurs conditions d'application**, les pièges, et les mesures qui valident chaque bloc. Organisation du module, rapport et grille : [Organisation du projet](organisation-projet.qmd).
+
+::: {.complement}
+**Blocs candidats par sujet** : pistes déduites des découpages fonctionnels des sujets (eux-mêmes « pouvant être modifiés »), pas une architecture imposée.
+
+| Bloc | Optique | Électrique | Pyroélectrique | RTD | MLI ventilateur | Magnétomètre | 4-20 mA |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Régulateur, budget de charge (@sec-outils-alimentation) | × | × | × | × | × | × | × |
+| Simple alimentation, référence mi-tension (@sec-outils-simple-alim) | × | × | × | × | | × | × |
+| Référence de tension précise (@sec-outils-references) | | | | × | | × | × |
+| Amplification différentielle, instrumentation (@sec-outils-instrumentation) | | × | | × | | | × |
+| Filtrage actif (@sec-outils-filtres) | × | × | × | × | | | |
+| Comparateur à hystérésis, fenêtre (@sec-outils-comparateur) | × | × | × | | × | × | |
+| Détection de crête, redressement (@sec-outils-crete) | × | × | × | | | × | |
+| Générateurs : triangle, astable, monostable (@sec-outils-generateurs) | × | × | | | × | × | |
+| Commutation d'une charge (@sec-outils-commutation) | × | × | | | × | × | |
+| Source de courant (@sec-outils-source-courant) | | | | × | | | × |
+| Mise à l'échelle, sortie logique, afficheur (@sec-outils-adaptation) | × | × | × | × | × | × | × |
+
+:::
+
+## Alimentation et budget de charge {#sec-outils-alimentation}
+
+### Régulateurs linéaires {#sec-outils-regulateurs}
+
+La plupart des sujets partent d'une **pile 9 V** (ou d'un bus de tension plus élevée) suivie d'un **régulateur** qui fournit la tension de l'électronique [sujets]. Les fiches techniques fournies donnent les ordres de grandeur suivants [ds-regul] :
+
+| Régulateur | Sortie | Chute minimale (*dropout*) | Courant de repos | Remarque |
+|---|---|---|---|---|
+| LM78xx (LM79xx en négatif) | fixe (5 V, 12 V…) | 2 V à 1 A | 6 à 8 mA max. | simple, robuste, gourmand au repos |
+| LM317 | réglable de 1,25 V à 37 V | — | — | demande un courant de charge minimal (10 mA max. spécifié) |
+| LP2950 | fixe 5 V, 3,3 V ou 3 V | 380 mV typ. à 100 mA | 75 µA typ. | régulateur à faible chute (LDO), adapté aux montages sur pile |
+
+Tension de sortie du LM317, entre ses broches OUT et ADJ régulées à $V_\mathrm{ref} \approx 1{,}25\ \mathrm{V}$, avec $R_1$ entre OUT et ADJ et $R_2$ entre ADJ et la masse :
+
+$$
+V_\mathrm{out} = V_\mathrm{ref}\left(1 + \frac{R_2}{R_1}\right) + I_\mathrm{ADJ}\,R_2 .
+$$ {#eq-outils-lm317}
+
+::: {.complement}
+- **Condition de fonctionnement** d'un régulateur linéaire : $V_\mathrm{in} \geq V_\mathrm{out} + V_\mathrm{dropout}$ sur **toute la décharge** de la pile, dont la tension baisse au fil de son utilisation. Avec un 7805, la pile 9 V laisse peu de marge ; un LDO en laisse davantage.
+- Le terme $I_\mathrm{ADJ} R_2$ de @eq-outils-lm317 est petit (courant de la broche ADJ de l'ordre de la dizaine de microampères) : on le néglige devant le premier terme si $R_2$ reste de l'ordre du kilohm.
+- Principe d'un LDO (transistor ballast commandé par un AOP d'erreur qui compare une fraction de la sortie à une référence) : voir le [TD « VDD is not your BFF » d'EANA3](../../eana3-circuits-integres/td/td-add-vdd-is-not-your-bff.qmd#fig-ldo).
+
+:::
+
+### Budget de charge {#sec-outils-budget}
+
+Trois sujets fixent une autonomie sous la forme d'un **budget de charge** : 500 mA·h pendant 2 ans (détecteur pyroélectrique), pendant 100 heures en option (sonde RTD, magnétomètre) [sujets].
+
+::: {.complement}
+Le courant moyen admissible est la charge divisée par la durée :
+
+$$
+\bar I_\mathrm{max} = \frac{Q}{\Delta t} .
+$$ {#eq-outils-budget}
+
+Ordres de grandeur : $500\ \mathrm{mA{\cdot}h} / 100\ \mathrm{h} = 5\ \mathrm{mA}$ ; sur deux ans ($\approx 17\,500\ \mathrm{h}$), $500\ \mathrm{mA{\cdot}h} / 17\,500\ \mathrm{h} \approx 29\ \mu\mathrm{A}$. Dans le second cas, **le courant de repos de chaque circuit compte** : un 7805 seul (quelques milliampères) dépasse le budget de deux ordres de grandeur, un AOP comme le LM324 (175 µA par canal) aussi, alors qu'un MCP6001 (100 µA) ou un LP2950 (75 µA) le consomment déjà en bonne partie. La méthode : un **tableau de consommation** bloc par bloc (régulateur, chaque AOP, ponts de résistances, LED, capteur), comparé à @eq-outils-budget, puis vérifié par une mesure du courant pris à la pile.
+
+:::
+
+### Découplage {#sec-outils-decouplage}
+
+Chaque AOP doit être découplé par un condensateur entre sa broche d'alimentation et la masse ; l'oublier est l'une des erreurs les plus fréquentes, et l'amplificateur peut alors osciller [an682, p. 1]. Le découplage combine en général un condensateur électrolytique pour les basses fréquences et un condensateur céramique pour les hautes fréquences, placés **au plus près des broches** [mt-101, p. 1-2].
+
+::: {.complement}
+Règle de câblage : un céramique de 100 nF par boîtier, au ras des broches d'alimentation, et un électrolytique de quelques microfarads à l'entrée de chaque carte ou en sortie du régulateur (dont la fiche technique impose souvent un condensateur de sortie minimal pour rester stable).
+
+:::
+
+## Fonctionner en simple alimentation {#sec-outils-simple-alim}
+
+### Choisir l'AOP {#sec-outils-choix-aop}
+
+En simple alimentation, le signal vit entre 0 V et $V_{CC}$ : l'AOP doit accepter les tensions d'entrée utiles (**plage de mode commun**) et sa sortie doit pouvoir les atteindre (**excursion de sortie**). Une sortie « *rail-to-rail* » s'approche à environ 100 mV des rails sous charge nominale ; l'entrée *rail-to-rail* est plus rare et pas toujours nécessaire [mt-035, p. 2 et 5]. Les AOP « passe-partout » fournis [ds-aop] :
+
+| AOP | Alimentation | Mode commun d'entrée | Sortie | Produit gain-bande | Courant de repos |
+|---|---|---|---|---|---|
+| LM324 (quadruple) | 3 à 30 V | de 0 à $V_{CC} - 1{,}5$ V | haut : $V_{CC} - 1{,}5$ V au mieux | 1,2 MHz | 175 µA/canal typ. |
+| LMV324 (quadruple) | 2,7 à 5,5 V | inclut la masse | *rail-to-rail* | 1 MHz | 410 µA les quatre, typ. |
+| MCP6001/2/4 | 1,8 à 6 V | $V_{SS} - 0{,}3$ V à $V_{DD} + 0{,}3$ V | *rail-to-rail* (à 25 mV) | 1 MHz | 100 µA typ. |
+| MCP601/2/4 | 2,7 à 6 V | descend 0,3 V sous la masse | *rail-to-rail* | 2,8 MHz | 230 µA typ. |
+| TL07x (TL07xH) | 4,5 à 40 V (±2,25 à ±20 V) | de $V_{CC-} + 1{,}5$ V à $V_{CC+}$ | — | 5,25 MHz | 940 µA/canal typ. |
+
+: AOP des ressources générales {#tbl-outils-aop}
+
+::: {.notes}
+**Remarque de séance** : un AOP dont l'entrée et la sortie n'incluent pas 0 V ne fonctionne pas dans un montage alimenté en 0-5 V référencé à la masse. Le TL081/TL07x, conçu pour une alimentation symétrique, ne convient pas ; LM324, LM358 ou MCP600x conviennent, à condition de vérifier l'excursion de sortie haute du LM324.
+
+:::
+
+::: {.complement}
+Critères de choix, dans l'ordre : **tension d'alimentation** disponible ; **plages d'entrée et de sortie** face aux signaux du bloc ; **consommation** face au budget (@eq-outils-budget) ; **produit gain-bande** face au gain et à la bande voulus (@sec-outils-gain-bande) ; enfin offset et courant de polarisation pour les blocs continus à fort gain (un AOP CMOS comme le MCP600x a un courant de polarisation négligeable, un LM324 bipolaire non).
+
+:::
+
+### Référence mi-alimentation {#sec-outils-masse-virtuelle}
+
+Pour traiter un signal alternatif en simple alimentation, on le centre sur une tension de référence intermédiaire, souvent $V_{CC}/2$, qui joue le rôle de « masse » du signal [an682, p. 3 ; mt-035, p. 1].
+
+![Référence mi-alimentation tamponnée : pont diviseur filtré par $C_f$, puis suiveur. D'après le principe de la note d'application sur l'alimentation simple, redessinée.](../figures/boite-a-outils-analogique-reference.svg){#fig-outils-reference}
+
+::: {.complement}
+- Le **suiveur** est indispensable dès que la référence fournit du courant (résistance d'un gain, d'un filtre, d'un pont d'entrée) : sans lui, l'impédance de Thévenin du pont, $R_1 \parallel R_2$, s'ajoute en série aux résistances qui y sont reliées et fausse les gains.
+- $C_f$ filtre le bruit d'alimentation : avec le pont, il forme un passe-bas de fréquence de coupure $1/(2\pi (R_1\parallel R_2) C_f)$ ; en contrepartie, la référence met quelques constantes de temps à s'établir à la mise sous tension.
+- Une **référence de précision** (@sec-outils-references) remplace le pont quand la valeur absolue de la tension compte (mesure continue) ; le pont suffit quand seule compte la stabilité du point de repos d'un signal alternatif.
+
+:::
+
+::: {.notes}
+**Remarque de séance** : une référence prise directement sur un pont, sans suiveur, a fait chuter le gain d'un amplificateur non inverseur d'un facteur important, la résistance de Thévenin du pont s'ajoutant à la résistance de gain. Toujours vérifier, à la mesure, la tension de la référence **en charge**.
+
+:::
+
+### Gain référencé à $V_\mathrm{ref}$ {#sec-outils-gain-ref}
+
+::: {.complement}
+Dans un amplificateur non inverseur dont la résistance de gain $R_g$ est reliée à $V_\mathrm{ref}$ (au lieu de la masse) et la résistance de contre-réaction vaut $R_f$ :
+
+$$
+V_s = V_\mathrm{ref} + \left(1 + \frac{R_f}{R_g}\right)\left(V_e - V_\mathrm{ref}\right) .
+$$ {#eq-outils-non-inverseur-ref}
+
+Conditions : AOP idéal en régime linéaire, $V_\mathrm{ref}$ de faible impédance. Le signal reste centré sur $V_\mathrm{ref}$. Pour un inverseur, $V_s = V_\mathrm{ref} - \frac{R_f}{R_g}\left(V_e - V_\mathrm{ref}\right)$, l'entrée non inverseuse étant reliée à $V_\mathrm{ref}$. Le recueil de circuits détaille les variantes où la référence et le signal attaquent des entrées différentes [cookbook-aop, p. 142-157].
+
+**Piège** : avec un condensateur en série avec $R_g$ (gain unité en continu), la constante de temps $(R_f + R_g) C$ peut être de plusieurs secondes et l'étage **sature à la mise sous tension** le temps que le condensateur se charge. Relier $R_g$ à $V_\mathrm{ref}$ supprime ce condensateur, mais amplifie alors l'offset de l'AOP du même gain.
+
+:::
+
+### Gain et bande passante {#sec-outils-gain-bande}
+
+::: {.complement}
+Un AOP à un pôle dominant, de produit gain-bande $GBW$, monté avec un gain de bruit $G = 1 + R_f/R_g$, a une bande passante en boucle fermée d'environ
+
+$$
+f_{-3\,\mathrm{dB}} \approx \frac{GBW}{G} .
+$$ {#eq-outils-gbw}
+
+C'est le compromis gain-bande de la contre-réaction ([EANA3, chapitre 1](../../eana3-circuits-integres/cours/01-generalites-contre-reaction.qmd#sec-gain-bande)). Aux basses fréquences des sujets, cette limite gêne rarement ; elle compte pour un gain de plusieurs centaines, ou pour un filtre dont l'AOP doit garder beaucoup de gain à la fréquence de coupure. Si le gain total est grand, le répartir sur **deux étages** limite aussi la saturation par l'offset.
+
+Une **charge capacitive** (câble, entrée d'un autre circuit) peut rendre un AOP instable ; une petite résistance d'isolement en série avec la sortie, à l'extérieur de la boucle, est le remède classique [cookbook-aop, p. 31].
+
+:::
+
+## Références de tension {#sec-outils-references}
+
+Une référence de tension est soit **série** (transistor ballast entre l'entrée et la sortie, comme un petit régulateur : faible consommation), soit **shunt** (elle dérive vers la masse le courant en excès, imposé par une résistance de polarisation : simple et flexible, mais le courant d'entrée est fixé à sa valeur maximale) [ref-select, p. 3]. La plupart sont des **références à bande interdite** (*bandgap*), d'environ 1,2 V au cœur [ref-select, p. 4] : principe dans [EANA3, chapitre 5](../../eana3-circuits-integres/cours/05-references-de-tension.qmd#sec-bandgap-widlar-deval).
+
+Références shunt réglables fournies [ds-tl431] :
+
+| Référence | $V_\mathrm{ref}$ | Tension de cathode | Courant minimal de régulation |
+|---|---|---|---|
+| TL431 | 2,495 V typ. | jusqu'à 36 V | 0,4 mA typ., 1 mA max. |
+| TLV431 | 1,24 V typ. | de 1,24 V à 6 V | 55 µA typ., 100 µA max. |
+
+Tension de cathode avec un pont $R_1$ (cathode vers broche REF) et $R_2$ (REF vers anode) :
+
+$$
+V_{KA} = V_\mathrm{ref}\left(1 + \frac{R_1}{R_2}\right) + I_\mathrm{ref}\, R_1 .
+$$ {#eq-outils-tl431}
+
+::: {.complement}
+**Dimensionner la résistance de polarisation** $R_B$ d'une référence shunt (entre l'alimentation $V_\mathrm{in}$ et la cathode) : dans le pire cas (alimentation la plus basse, charge la plus forte), il doit rester au moins le courant minimal de régulation dans la référence,
+
+$$
+R_B \leq \frac{V_\mathrm{in,min} - V_{KA}}{I_\mathrm{min} + I_\mathrm{charge,max}} ,
+$$ {#eq-outils-shunt}
+
+et dans le meilleur cas, le courant total ne doit pas dépasser le maximum de la référence ni le budget de consommation. Le TLV431, qui régule dès 100 µA, se prête mieux aux montages sur pile que le TL431.
+
+**Mesure ratiométrique** : quand un capteur est alimenté par la même tension que celle qui sert de référence au convertisseur (ou au comparateur) qui le lit, les variations de cette tension s'éliminent du résultat ; c'est le rôle de la tension de référence d'un CAN ([EANA2, chapitre 1](../../eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.qmd#sec-vref-lsb)).
+
+:::
+
+## Amplification différentielle et instrumentation {#sec-outils-instrumentation}
+
+### Soustracteur {#sec-outils-soustracteur}
+
+::: {.complement}
+Soustracteur à un AOP, avec $R_1$ en entrée et $R_2$ en contre-réaction côté inverseur, et le même couple côté non inverseur ($R_1$ en entrée, $R_2$ vers la référence) :
+
+$$
+V_s = \frac{R_2}{R_1}\left(V_+ - V_-\right) + V_\mathrm{REF} .
+$$ {#eq-outils-soustracteur}
+
+Conditions : rapports $R_2/R_1$ **identiques** des deux côtés (tout écart dégrade le rejet du mode commun) ; sources d'entrée de faible impédance, car l'impédance d'entrée du soustracteur est de l'ordre de $R_1$. Recette détaillée : [cookbook-aop, p. 23-26].
+
+:::
+
+### Amplificateur d'instrumentation à trois AOP {#sec-outils-ina}
+
+L'amplificateur d'instrumentation amplifie la différence entre deux entrées en rejetant leur tension commune ; il fonctionne linéairement tant que chacun de ses AOP reste dans ses plages d'entrée et de sortie, fixées par l'alimentation [cookbook-aop, p. 27 et 31]. La version à trois AOP associe deux non-inverseurs, qui donnent le gain et une haute impédance d'entrée, et un soustracteur, qui rejette le mode commun et ajoute la référence [cookbook-aop, p. 31].
+
+![Amplificateur d'instrumentation à trois AOP. D'après le recueil de circuits pour amplificateurs, redessiné avec des noms de composants génériques.](../figures/boite-a-outils-analogique-ina.svg){#fig-outils-ina}
+
+::: {.complement}
+Avec les notations de @fig-outils-ina :
+
+$$
+V_s = \left(1 + \frac{2R_F}{R_G}\right)\frac{R_2}{R_1}\left(V_+ - V_-\right) + V_\mathrm{REF} .
+$$ {#eq-outils-ina}
+
+Conditions et pièges :
+
+- $R_G$ seule règle le gain ; les rapports $R_2/R_1$ des deux côtés du soustracteur doivent être **appariés** (résistances de précision) pour le rejet du mode commun [cookbook-aop, p. 31].
+- **Plage de mode commun** : les sorties de $A_1$ et $A_2$ valent $V_\mathrm{mc} \pm \left(1 + \frac{2R_F}{R_G}\right)\frac{V_+ - V_-}{2}$, où $V_\mathrm{mc}$ est la tension commune des entrées. Elles doivent rester dans l'excursion de sortie des AOP : plus le gain est fort, plus la plage de mode commun admissible se rétrécit. C'est le « diagramme en losange » des amplificateurs d'instrumentation intégrés [cookbook-aop, p. 32].
+- **REF** se pilote par une source de faible impédance (pont suivi d'un suiveur, @fig-outils-reference) ; en simple alimentation, elle se place au-dessus de la masse du signal si la différence peut changer de signe [deep-water, p. 2].
+- **L'offset d'entrée est amplifié comme le signal** : avec un capteur en pont ou un signal à forte composante continue, le premier étage peut saturer, et aucun réglage de REF ne le rattrape [deep-water, p. 1]. On limite alors le gain du premier étage et on complète par un second étage après suppression du continu (liaison capacitive ou correction d'offset).
+- Des amplificateurs d'instrumentation intégrés (gain réglé par une seule résistance) figurent dans les ressources de certains sujets ; ils évitent l'appariement des résistances, mais leurs plages de mode commun sont à vérifier de la même façon dans leur fiche technique.
+
+**Variante à deux AOP** [cookbook-aop, p. 27-30] : un AOP de moins, mais un gain minimal supérieur à 1 et des chemins non symétriques pour les deux entrées.
+
+:::
+
+## Filtrer {#sec-outils-filtres}
+
+### Premier ordre {#sec-outils-premier-ordre}
+
+::: {.complement}
+- **RC passif** : $f_c = \dfrac{1}{2\pi R C}$, en passe-bas comme en passe-haut. Charge : la résistance de l'étage suivant doit être grande devant $R$, sinon on ajoute un suiveur.
+- **Liaison capacitive vers $V_\mathrm{ref}$** : un passe-haut dont la résistance est reliée à $V_\mathrm{ref}$ et non à la masse bloque le continu de l'étage précédent **et** recentre le signal sur $V_\mathrm{ref}$. Un condensateur électrolytique se branche avec sa borne $+$ du côté le plus positif en continu.
+- **Passe-bas actif inverseur** : $C_f$ en parallèle sur $R_f$ donne $H(s) = -\dfrac{R_f/R_g}{1 + sR_fC_f}$, coupure à $1/(2\pi R_f C_f)$, atténuation de 20 dB par décade au-delà.
+- **Piège du non-inverseur** : $C_f$ en parallèle sur $R_f$ donne $H(s) = 1 + \dfrac{R_f/R_g}{1 + sR_fC_f}$, qui **tend vers 1, pas vers 0**, au-delà de la coupure. Le bruit haute fréquence passe donc avec un gain unité ; si l'on veut une vraie atténuation, ajouter un RC passif en sortie, ou passer au second ordre.
+- **Dérivateur** pratique : un dérivateur pur amplifie le bruit haute fréquence sans limite ; on borne son gain par une résistance en série avec le condensateur d'entrée et un condensateur en parallèle sur la résistance de contre-réaction, ce qui place deux pôles au-dessus de la bande utile [cookbook-aop, p. 40-41].
+
+:::
+
+### Second ordre : Sallen-Key et contre-réaction multiple {#sec-outils-second-ordre}
+
+Deux architectures de cellule du second ordre sont proposées dans les notes d'application : **Sallen-Key** (AOP monté en amplificateur, non inverseur, peu exigeant en produit gain-bande, faible dispersion des valeurs, mais $Q$ sensible aux composants et au gain) et **contre-réaction multiple** (MFB, inverseuse) [mt-222, p. 1 ; sloa049, p. 6-7]. Le passe-haut Sallen-Key s'obtient en **échangeant résistances et condensateurs** du réseau qui fixe la fréquence [mt-222, p. 1].
+
+![Cellules passe-bas du second ordre : Sallen-Key à gain unité et contre-réaction multiple (MFB). D'après les notes d'application sur les filtres actifs, redessinées avec la numérotation de la fiche.](../figures/boite-a-outils-analogique-filtres.svg){#fig-outils-filtres}
+
+Forme canonique visée, pour un passe-bas de gain statique $H_0$ :
+
+$$
+H(s) = \frac{H_0}{1 + \dfrac{s}{Q\,\omega_0} + \dfrac{s^2}{\omega_0^2}} .
+$$ {#eq-outils-second-ordre}
+
+::: {.complement}
+**Sallen-Key passe-bas à gain unité** (notations de @fig-outils-filtres, $C_1$ vers la sortie, $C_2$ vers la masse) :
+
+$$
+\omega_0 = \frac{1}{\sqrt{R_1R_2C_1C_2}}, \qquad Q = \frac{\sqrt{R_1R_2C_1C_2}}{C_2\,(R_1 + R_2)}, \qquad H_0 = 1 .
+$$ {#eq-outils-sallen-key}
+
+Avec $R_1 = R_2 = R$ : $\omega_0 = 1/(R\sqrt{C_1C_2})$ et $Q = \tfrac12\sqrt{C_1/C_2}$ ; un Butterworth ($Q = 1/\sqrt2$) demande $C_1 = 2C_2$.
+
+**Sallen-Key passe-haut à gain unité** (condensateurs $C_1$, $C_2$ en série sur le trajet du signal, $R_1$ vers la sortie, $R_2$ vers la masse) : même $\omega_0$, et $Q = \dfrac{\sqrt{R_1R_2C_1C_2}}{R_1\,(C_1 + C_2)}$ ; avec $C_1 = C_2$, $Q = \tfrac12\sqrt{R_2/R_1}$.
+
+**MFB passe-bas** ($R_1$ en entrée, $R_2$ de la sortie au nœud central, $R_3$ du nœud central à l'entrée inverseuse, $C_1$ du nœud central à la masse, $C_2$ de la sortie à l'entrée inverseuse) :
+
+$$
+H_0 = -\frac{R_2}{R_1}, \qquad \omega_0 = \frac{1}{\sqrt{R_2R_3C_1C_2}}, \qquad Q = \frac{\sqrt{R_2R_3C_1C_2}}{C_1\left(R_2 + R_3 + \dfrac{R_2R_3}{R_1}\right)} .
+$$ {#eq-outils-mfb}
+
+Ces relations sont celles de la note de TI, réécrites avec les noms de @fig-outils-filtres [sloa049, p. 6-7 et 9]. Conditions : AOP idéal (gain très grand devant 1 jusqu'au-delà de $f_0$), source d'entrée de faible impédance, sortie peu chargée.
+
+**Méthode de dimensionnement.**
+
+1. Fixer $f_0$ et $Q$ (Butterworth $Q \approx 0{,}707$ pour une bande plate ; Bessel $Q \approx 0{,}577$ pour respecter la forme des impulsions).
+2. Choisir d'abord les **condensateurs** dans une série courte (E6, E12), puis calculer les résistances, plus faciles à trouver en E24 ou E96 [valeurs].
+3. Garder des résistances entre le kilohm et quelques centaines de kilohms : trop faibles, elles chargent l'AOP ; trop fortes, elles ajoutent du bruit et rendent le montage sensible aux courants de polarisation et aux capacités parasites.
+4. Vérifier en simulation le diagramme de Bode, puis le mesurer (@sec-outils-validation).
+
+**Passe-bande** : quand les deux fréquences de coupure sont éloignées (une décade ou plus), **mettre en cascade** un passe-haut et un passe-bas est plus simple et plus robuste qu'une cellule passe-bande unique, dont le gain dépend de $Q$ en Sallen-Key [mt-222, p. 1]. La cellule MFB passe-bande en simple alimentation fait l'objet d'une note d'application dédiée dans les ressources.
+
+:::
+
+### Bruit et bande utile {#sec-outils-bande-utile}
+
+::: {.complement}
+Limiter la bande au strict nécessaire réduit le bruit, dont la puissance croît avec la bande équivalente ([EANA2, chapitre 4](../../eana2-chaine-acquisition/cours/04-bruit-outils-types.qmd#sec-bande-equivalente)). Avant de lire un signal par un convertisseur, le passe-bas sert aussi de filtre **anti-repliement** ([EANA2, chapitre 1](../../eana2-chaine-acquisition/cours/01-principe-caracteristiques-can.qmd#sec-repliement)).
+
+:::
+
+## Comparer : comparateur à hystérésis, fenêtre {#sec-outils-comparateur}
+
+### Comparateur ou AOP ? {#sec-outils-comparateur-aop}
+
+::: {.complement}
+Un **comparateur** est fait pour basculer : sortie rapide, souvent à **collecteur ouvert** (ou drain ouvert), qui impose une **résistance de tirage** vers la tension logique voulue, ce qui permet de produire directement un niveau 3,3 V à partir d'un circuit alimenté plus haut. Un **AOP** utilisé en comparateur fonctionne aux basses fréquences mais bascule lentement, et sa sortie n'atteint les rails que s'il est *rail-to-rail* (@tbl-outils-aop). Sans hystérésis, tout comparateur **oscille** au passage du seuil dès que le signal est bruité ou lent.
+
+:::
+
+### Comparateur non inverseur à hystérésis {#sec-outils-hysteresis}
+
+Le recueil de circuits consacre plusieurs recettes au comparateur avec et sans hystérésis, inverseur et non inverseur [cookbook-aop, p. 205-208, 219-232].
+
+![Comparateur non inverseur à hystérésis en simple alimentation et sa caractéristique : la sortie passe à l'état haut quand $V_e$ dépasse $V_H$, revient à l'état bas quand $V_e$ descend sous $V_B$. D'après le recueil de circuits pour amplificateurs, redessiné.](../figures/boite-a-outils-analogique-hysteresis.svg){#fig-outils-hysteresis}
+
+::: {.complement}
+Avec les notations de @fig-outils-hysteresis, l'entrée non inverseuse vaut $V_+ = \dfrac{R_2 V_e + R_1 V_s}{R_1 + R_2}$ et la sortie bascule quand $V_+ = V_\mathrm{ref}$. Selon l'état de la sortie, les deux seuils sont
+
+$$
+V_H = V_\mathrm{ref}\left(1 + \frac{R_1}{R_2}\right) - \frac{R_1}{R_2}V_{OL}, \qquad
+V_B = V_\mathrm{ref}\left(1 + \frac{R_1}{R_2}\right) - \frac{R_1}{R_2}V_{OH}, \qquad
+\Delta V = V_H - V_B = \frac{R_1}{R_2}\left(V_{OH} - V_{OL}\right) .
+$$ {#eq-outils-hysteresis}
+
+Conditions : sortie à deux niveaux bien définis $V_{OL}$, $V_{OH}$ (avec un comparateur à collecteur ouvert, $V_{OH}$ dépend de la résistance de tirage et de la charge), source de $V_e$ de faible impédance devant $R_1$ (sinon elle s'ajoute à $R_1$).
+
+**Version inverseuse** (signal sur l'entrée inverseuse, seuil fixé par un pont relié à l'entrée non inverseuse et par une résistance $R_c$ vers la sortie) : si le pont a pour équivalent de Thévenin $(V_\mathrm{th}, R_\mathrm{th})$,
+
+$$
+V_{H,B} = V_\mathrm{th}\frac{R_c}{R_\mathrm{th} + R_c} + V_{OH,OL}\frac{R_\mathrm{th}}{R_\mathrm{th} + R_c}, \qquad \Delta V = \left(V_{OH} - V_{OL}\right)\frac{R_\mathrm{th}}{R_\mathrm{th} + R_c} .
+$$ {#eq-outils-hysteresis-inv}
+
+La version à alimentation symétrique, de seuils $\pm k V_{SAT}$, est traitée dans le [partiel 2014-2015 d'EANA1](../../eana1-composants-circuits-commutation/annales/2014-2015-partiel.qmd#sec-ann1415-ex2).
+
+**Choisir l'hystérésis** : plus grande que le bruit crête-à-crête au point de comparaison, mais assez petite devant l'amplitude utile pour ne pas manquer d'événements. Un seuil **réglable** (potentiomètre dans le pont de référence) aide à tenir une exigence de robustesse à la variabilité du signal.
+
+:::
+
+::: {.notes}
+**Remarque de séance** : sans hystérésis, la sortie du comparateur présente des rebonds au passage du seuil ; une forte résistance entre la sortie et l'entrée non inverseuse suffit à les supprimer.
+
+:::
+
+### Comparateur à fenêtre et bargraphe {#sec-outils-fenetre}
+
+::: {.complement}
+- **Fenêtre** : deux comparateurs, l'un au seuil haut, l'autre au seuil bas, dont les sorties à collecteur ouvert sont reliées (fonction ET câblée) : la sortie est haute seulement quand le signal est entre les deux seuils [cookbook-aop, p. 254].
+- **Bargraphe** : une **échelle de résistances** fixe $N$ seuils régulièrement espacés et $N$ comparateurs allument chacun une LED dès que le signal dépasse leur seuil. C'est exactement l'étage d'entrée d'un CAN Flash, dont la sortie est en code thermomètre ([EANA2, chapitre 3](../../eana2-chaine-acquisition/cours/03-architectures-convertisseurs.qmd#sec-flash)). Un calibre ×1 / ×10 se fait en changeant le gain avant l'échelle, pas l'échelle elle-même.
+
+:::
+
+## Détecter une crête, redresser {#sec-outils-crete}
+
+::: {.complement}
+- **Détecteur de crête à diode** : diode en série, condensateur $C$ vers la masse, résistance de décharge $R$ en parallèle. $C$ se charge à la crête (moins la tension de seuil de la diode) et se décharge avec la constante de temps $RC$, à choisir **grande devant la période du signal** (pour tenir la crête) mais **petite devant le temps de variation de l'amplitude** (pour suivre l'enveloppe). C'est le démodulateur d'enveloppe du [TP 4 d'EANA4](../../eana4-tp-electronique/tp/tp04-modulations-am-fm.qmd#sec-tp45-prep-detecteur), qui illustre aussi l'effet du seuil de la diode.
+- **Seuil adaptatif** : comparer le signal à une fraction de sa crête mémorisée (ou à sa moyenne glissante, obtenue par un passe-bas) rend la détection robuste aux variations d'amplitude entre individus ou entre mesures.
+- **Redresseur de précision** : placer la diode dans la boucle de contre-réaction d'un AOP efface son seuil ; le recueil donne le redresseur simple alternance et double alternance [cookbook-aop, p. 122-129].
+- **Piège** : la recette « double alternance en simple alimentation » du recueil alimente ses AOP entre +5 V et **−0,23 V**, pour que la sortie puisse réellement atteindre 0 V [cookbook-aop, p. 130-131]. Avec une alimentation 0-5 V stricte, la sortie d'un AOP ne descend pas exactement à 0 V : travailler autour de $V_\mathrm{ref}$ plutôt qu'autour de la masse.
+
+:::
+
+## Générer : triangle, astable, monostable, MLI {#sec-outils-generateurs}
+
+### Générateur de triangle à intégrateur et trigger {#sec-outils-triangle}
+
+Le générateur de MLI du recueil associe un **générateur de triangle** (intégrateur bouclé sur un comparateur à hystérésis) et un **comparateur** qui compare le triangle à la tension de commande [cookbook-aop, p. 90-91].
+
+::: {.complement}
+Avec un trigger non inverseur (résistance d'entrée $R_a$, de contre-réaction $R_b$, sortie $\pm V_{sat}$ autour de la référence) et un intégrateur ($R$, $C$) : le triangle oscille entre $\pm \frac{R_a}{R_b}V_{sat}$, chaque rampe a la pente $V_{sat}/(RC)$, d'où
+
+$$
+f = \frac{R_b}{4\,R_a\,R\,C} .
+$$ {#eq-outils-triangle}
+
+C'est la relation du recueil, avec ses noms de composants [cookbook-aop, p. 91]. Conditions : AOP à sortie saturée symétrique autour de la référence, intégrateur en régime linéaire. En simple alimentation, $\pm V_{sat}$ se lisent autour de $V_\mathrm{ref}$.
+
+L'astable à charge de condensateur entre deux seuils suit la même logique (fréquence proportionnelle au courant de charge divisé par $C$ et par l'écart des seuils) : [EANA3, chapitre 4](../../eana3-circuits-integres/cours/04-oscillateurs.qmd#sec-astables).
+
+:::
+
+### Le temporisateur 555 {#sec-outils-555}
+
+Fiche technique du NE555 [ds-555, p. 10-11] : en **monostable**, l'impulsion dure $t_w \approx 1{,}1\,R_A C$ ; en **astable**,
+
+$$
+t_H = 0{,}693\,(R_A + R_B)\,C, \qquad t_L = 0{,}693\,R_B\,C, \qquad f \approx \frac{1{,}44}{(R_A + 2R_B)\,C} .
+$$ {#eq-outils-555}
+
+::: {.complement}
+- Le rapport cyclique de l'astable de base est toujours supérieur à 50 % ($t_H > t_L$).
+- Le monostable se déclenche quand l'entrée TRIGGER passe sous $V_{CC}/3$ ; si l'impulsion de déclenchement dure plus longtemps que $t_w$, la sortie reste haute : on dérive alors le déclenchement par un petit réseau RC série pour n'envoyer qu'une impulsion brève.
+- Un monostable sert de **période réfractaire** : après un événement détecté, il masque les rebonds et les fausses détections pendant une durée fixée.
+- La version **CMOS** (TLC555) consomme beaucoup moins que le NE555 bipolaire et se prête mieux aux montages sur pile [ds-555].
+- Exemple de LM555 traité : [partiel 2013-2014 d'EANA1](../../eana1-composants-circuits-commutation/annales/2013-2014-partiel.qmd#sec-ann1314-ex3).
+
+:::
+
+### Modulation de largeur d'impulsion {#sec-outils-mli}
+
+::: {.complement}
+En **MLI intersective**, un comparateur compare la commande $U_c$ à une porteuse triangulaire ou en dent de scie ; avec une dent de scie de 0 à $V_P$, le rapport cyclique vaut $\delta = U_c/V_P$ ([EAEP1, chapitre 4](../../eaep1-conversion-energie/cours/04-commande-convertisseurs-dc-dc.qmd#sec-mli)). Une relation linéaire entre commande et rapport cyclique demande donc une porteuse **d'amplitude et de décalage maîtrisés** ; si la commande peut dépasser la porteuse, le rapport cyclique sature à 0 ou 100 %, ce que le recueil évite en choisissant une amplitude de triangle légèrement supérieure à celle de la commande [cookbook-aop, p. 91].
+
+:::
+
+## Commander une charge : transistor en commutation {#sec-outils-commutation}
+
+::: {.complement}
+- **NMOS côté bas** (*low side*) : source à la masse, charge entre l'alimentation et le drain. La tension grille-source fournie par la commande doit dépasser **largement** la tension de seuil (un MOSFET « niveau logique » est spécifié pour être bien passant sous 2,5 à 4,5 V) ; une résistance de grille de quelques dizaines d'ohms limite les oscillations, une résistance de tirage grille-source fixe l'état au repos. Commande rapprochée : [EAEP1, chapitre 4](../../eaep1-conversion-energie/cours/04-commande-convertisseurs-dc-dc.qmd#sec-driver-low-side).
+- **Charge inductive** (moteur, ventilateur, relais, buzzer électromagnétique) : une **diode de roue libre** en parallèle sur la charge écrête la surtension à l'ouverture ; mesures avec et sans diode dans le [TP 1 d'EANA4](../../eana4-tp-electronique/tp/tp01-commutation-diode-mosfet.qmd#sec-tp1-inductive).
+- **Bipolaire NPN** en saturation : choisir $I_B$ nettement supérieur à $I_C/\beta_\mathrm{min}$ (facteur 2 à 10) et $R_B = (V_\mathrm{commande} - V_{BE})/I_B$.
+- **LED** : $R = (V_{CC} - V_F)/I_F$, avec $V_F$ et $I_F$ pris dans la fiche technique et le courant limité au besoin, surtout sur pile.
+
+:::
+
+## Source de courant {#sec-outils-source-courant}
+
+Le recueil propose un convertisseur tension-courant à AOP et transistor, qui force la tension de commande aux bornes d'une résistance de mesure [cookbook-aop, p. 97-100].
+
+::: {.complement}
+Principe : l'AOP impose $V_\mathrm{commande}$ aux bornes de la résistance $R_S$ placée dans la source (ou l'émetteur) du transistor ; le courant de sortie, qui traverse la charge placée côté drain (ou collecteur), vaut
+
+$$
+I = \frac{V_\mathrm{commande}}{R_S} .
+$$ {#eq-outils-source-courant}
+
+Conditions : transistor en régime linéaire (saturation pour un MOSFET, régime actif pour un bipolaire), c'est-à-dire **tension de compliance** suffisante : la tension d'alimentation doit couvrir la chute dans la charge la plus résistive, plus $V_\mathrm{commande}$, plus la tension minimale du transistor. Avec un bipolaire, le courant de base s'ajoute à l'erreur ($I_E = I_C + I_B$) ; un MOSFET l'évite. La précision du courant dépend directement de celle de $V_\mathrm{commande}$ (d'où une référence de tension, @sec-outils-references) et de $R_S$.
+
+:::
+
+## Adapter vers un CAN, une entrée logique ou un afficheur {#sec-outils-adaptation}
+
+::: {.complement}
+**Mise à l'échelle affine.** Pour faire correspondre une plage d'entrée $[V_{e1}, V_{e2}]$ à une plage de sortie $[V_{s1}, V_{s2}]$ (pleine échelle d'un CAN, tension imposée par le cahier des charges), on cherche $V_s = G\,V_e + V_0$ avec
+
+$$
+G = \frac{V_{s2} - V_{s1}}{V_{e2} - V_{e1}}, \qquad V_0 = V_{s1} - G\,V_{e1} .
+$$ {#eq-outils-echelle}
+
+Le signe de $G$ et celui de $V_0$ dictent le montage (non inverseur ou inverseur, référence sur l'entrée inverseuse ou non inverseuse) : le recueil donne les quatre combinaisons avec leur méthode de calcul [cookbook-aop, p. 142-157]. Laisser une **marge** aux deux bouts de la plage de sortie, où l'AOP perd sa linéarité.
+
+**Sortie logique.** Pour attaquer un microcontrôleur 3,3 V, la sortie doit rester entre 0 V et 3,3 V : comparateur à collecteur ouvert tiré à 3,3 V, ou étage final alimenté en 3,3 V. Une sortie d'AOP alimenté plus haut ne doit pas attaquer directement l'entrée ; au minimum, une résistance série et un pont diviseur.
+
+**Afficheur.** LED avec résistance de limitation, bargraphe à échelle de comparateurs (@sec-outils-fenetre), signal sonore par transistor (@sec-outils-commutation). Un affichage chiffré (option de certains sujets) sort du cadre analogique : le recours à un circuit numérique est à discuter avec l'encadrant.
+
+:::
+
+## Valider bloc par bloc {#sec-outils-validation}
+
+::: {.complement}
+Chaque bloc se valide **seul**, entrée imposée par le générateur et sortie comparée à la valeur attendue, avant d'être raccordé au suivant. Mesures types :
+
+| Bloc | Mesure | Ce qu'on compare |
+|---|---|---|
+| Alimentation, référence | tensions continues à vide puis en charge ; courant pris à la pile | valeur nominale, chute de tension, budget (@eq-outils-budget) |
+| Amplificateur | point de repos de chaque sortie ; gain à une fréquence de la bande ; écrêtage | @eq-outils-non-inverseur-ref, @eq-outils-ina ; marge avant saturation |
+| Amplificateur d'instrumentation | gain différentiel, puis même signal sur les deux entrées (mode commun) | rejet du mode commun ; sorties de $A_1$, $A_2$ dans leur plage |
+| Filtre | diagramme de Bode en quelques points (gain et phase), dont $f_0$ | @eq-outils-sallen-key, @eq-outils-mfb ; $Q$ par le gain à $f_0$ |
+| Comparateur | rampe lente en entrée, seuils de basculement relevés en montée et en descente | @eq-outils-hysteresis |
+| Générateur | fréquence, rapport cyclique, amplitude | @eq-outils-triangle, @eq-outils-555 |
+| Chaîne complète | signal réel du capteur, puis cas limites du cahier des charges | exigences numérotées du sujet |
+
+Réflexes de paillasse (sondes ×10 compensées, générateur en haute impédance, masses des sondes) : [fiche de révision de TP d'EANA4](../../eana4-tp-electronique/fiches/fiche-revision-examen-tp.qmd#sec-fr-methodes).
+
+:::
+
+::: {.notes}
+**Remarques de séance sur le diagnostic.**
+
+- Un étage qui sature d'un rail à l'autre n'est pas forcément mal calculé : vérifier d'abord le **gain qu'il présente au bruit** (un dérivateur ou un fort gain sans filtrage amplifie bien plus le 50 Hz que le signal utile).
+- Pour un parasite périodique, mesurer sa **période** : à 20 ms (50 Hz), chercher un couplage électrique (fils longs à haute impédance, corps humain) ; à 10 ms (100 Hz), une source lumineuse du secteur pour un capteur optique. Tester chaque hypothèse (cache opaque, fils raccourcis) avant de modifier le montage.
+- Placer le capteur au plus près de son premier étage, avec des fils courts et torsadés.
+
+:::
+
+## Valeurs normalisées {#sec-outils-valeurs}
+
+Les résistances et condensateurs existent dans les **séries E** de la norme CEI 60063 : E3, E6, E12, E24, puis E48, E96 et E192 pour les tolérances serrées [valeurs, p. 1]. Valeurs par décade :
+
+- **E6** : 10, 15, 22, 33, 47, 68 ;
+- **E12** : 10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82 ;
+- **E24** : 10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91.
+
+::: {.complement}
+Vérifier dans le guide des composants du magasin ce qui est réellement disponible. Quand une valeur calculée tombe entre deux valeurs normalisées, choisir celle qui garde la marge du bon côté, **recalculer** la grandeur obtenue, ou réaliser la valeur par deux composants en série ou en parallèle ; un potentiomètre ajustable sert quand le réglage dépend du capteur.
+
+:::
+
+## À retenir {#sec-outils-retenir}
+
+- **Budget** : $\bar I_\mathrm{max} = Q/\Delta t$ ; tableau de consommation bloc par bloc, courants de repos compris (@eq-outils-budget). Régulateur : $V_\mathrm{in} \geq V_\mathrm{out} + V_\mathrm{dropout}$ sur toute la décharge de la pile (@sec-outils-regulateurs).
+- **Simple alimentation** : AOP dont l'entrée et la sortie couvrent les signaux (@tbl-outils-aop) ; signal centré sur une référence mi-alimentation **tamponnée** (@fig-outils-reference) ; gain référencé à $V_\mathrm{ref}$ (@eq-outils-non-inverseur-ref) ; bande $\approx GBW/G$ (@eq-outils-gbw).
+- **Référence shunt** : $V_{KA} = V_\mathrm{ref}(1 + R_1/R_2)$ (@eq-outils-tl431), résistance de polarisation au pire cas (@eq-outils-shunt).
+- **Instrumentation** : $V_s = (1 + 2R_F/R_G)\frac{R_2}{R_1}(V_+ - V_-) + V_\mathrm{REF}$ avec rapports appariés ; sorties du premier étage dans leur plage, offset amplifié comme le signal (@eq-outils-ina).
+- **Filtres** : Sallen-Key et MFB du second ordre (@eq-outils-sallen-key, @eq-outils-mfb) ; condensateurs choisis d'abord ; en non inverseur, $C_f$ sur $R_f$ ramène le gain vers 1, pas vers 0 (@sec-outils-premier-ordre).
+- **Comparateur à hystérésis** : $\Delta V = \frac{R_1}{R_2}(V_{OH} - V_{OL})$ (@eq-outils-hysteresis), hystérésis plus grande que le bruit ; résistance de tirage pour une sortie à collecteur ouvert.
+- **Générateurs** : triangle $f = R_b/(4R_aRC)$ (@eq-outils-triangle) ; 555 $f \approx 1{,}44/((R_A + 2R_B)C)$, monostable $1{,}1\,R_AC$ (@eq-outils-555) ; MLI $\delta = U_c/V_P$ (@sec-outils-mli).
+- **Interfaces** : mise à l'échelle $G = \Delta V_s/\Delta V_e$, $V_0 = V_{s1} - GV_{e1}$ (@eq-outils-echelle) ; source de courant $I = V/R_S$ dans la limite de compliance (@eq-outils-source-courant) ; diode de roue libre sur charge inductive (@sec-outils-commutation).
+- **Valider chaque bloc seul**, avec une mesure prévue et sa valeur attendue (@sec-outils-validation).

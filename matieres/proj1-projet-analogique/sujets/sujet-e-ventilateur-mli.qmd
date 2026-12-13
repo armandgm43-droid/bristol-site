@@ -1,0 +1,216 @@
+---
+title: "Sujet E — Excitation d'un ventilateur en MLI"
+subtitle: "PROJ1 · modulation de largeur d'impulsion à 50 kHz : cahier des charges, chaîne de commande, générateur, comparateur, hacheur, tachymètre, pièges et mesures de validation"
+matiere: proj1
+date-modified: 2026-12-13
+sources:
+  - id: sujet
+    fichier: support/sujets-2026-2027/eel7-proj1-sujet_mli_ventilateur_v3.pdf
+    nature: officielle
+    version: "v3, 2026-2027"
+    pages: "1"
+  - id: slau508
+    fichier: support/ressources-groupe-d/E-excitation_ventilateur_mli/ressources/an-texas_instruments-analog_pulse_width_modulation_slau508.pdf
+    nature: officielle
+    version: "TI SLAU508, « Analog Pulse Width Modulation », 2013"
+    pages: "1-21"
+  - id: adi-fan
+    fichier: support/ressources-groupe-d/E-excitation_ventilateur_mli/ressources/ta-analogue_devices-how_to_control_fan_speed.pdf
+    nature: officielle
+    version: "Analog Dialogue 38-02, 2004"
+    pages: "1-3"
+  - id: maxim-fan
+    fichier: support/ressources-groupe-d/E-excitation_ventilateur_mli/ressources/Fan-Speed_Regulators.pdf
+    nature: officielle
+    version: "Maxim, tutoriel 1784, 2011"
+    pages: "1-17"
+  - id: sanyo
+    fichier: support/ressources-groupe-d/E-excitation_ventilateur_mli/ressources/ds-sanko_denki-san_ace_m0011876.pdf
+    nature: officielle
+    version: "Sanyo Denki, Fan Instruction Manual M0011876B"
+    pages: "1-4"
+  - id: ds-nmos
+    fichier: support/ressources-groupe-d/E-excitation_ventilateur_mli/ressources/nmos_si2316ds.pdf
+    nature: officielle
+    version: "Vishay Si2316DS, rév. C, 2008"
+    pages: "1"
+  - id: ds-pmos
+    fichier: support/ressources-groupe-d/E-excitation_ventilateur_mli/ressources/pmos_si3445dv.pdf
+    nature: officielle
+    version: "Vishay Si3445DV, rév. C, 2009"
+    pages: "1"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.content-hidden}
+Traçabilité. Fiche de méthode tirée du sujet [sujet] et des ressources du dossier E (TI SLAU508, Analog Dialogue « Why and How to Control Fan Speed », tutoriel Maxim 1784, notice Sanyo Denki, datasheets Si2316DS et Si3445DV). Pas de travaux personnels sur ce sujet. Projet noté cette année et site public : **pas de dimensionnement complet**. Rapport d'analyse : `analyses/sujet-e-ventilateur-mli.md`.
+
+:::
+
+Cette page aide à **démarrer et structurer** le sujet E. Elle ne donne pas de solution dimensionnée. Organisation du projet et rapport : [Organisation du projet](../fiches/organisation-projet.qmd). Montages génériques (comparateur à hystérésis, AOP, références) : [Boîte à outils analogique](../fiches/boite-a-outils-analogique.qmd).
+
+## Cahier des charges {#sec-sujet-e-cdc}
+
+**Description** [sujet, p. 1] : système qui pilote un ventilateur par **modulation de largeur d'impulsion** (MLI, en anglais *Pulse-Width Modulation*, PWM) ; cette approche permet notamment de faire tourner le ventilateur à plus faible régime tout en gardant un rendement énergétique acceptable. Difficulté estimée : 2/5 à 4/5.
+
+| N° | Exigence [sujet, p. 1] | Nature |
+|---|---|---|
+| 1 | Fonctionner avec un bus de puissance 12 V | obligatoire |
+| 2 | Fonctionner avec une électronique de commande sous 5 V | obligatoire |
+| 3 | Utiliser une fréquence de porteuse de 50 kHz ou plus | obligatoire |
+| 4 | Commande en vitesse de rotation Ω linéaire, de 0 V (Ω = 0 %) à 4 V (Ω = 100 %) | obligatoire |
+| 5 | Afficher la vitesse de rotation effective avec un ventilateur muni d'un capteur tachymétrique | optionnel |
+| 6 | Limiter la consommation moyenne de l'électronique de commande à 5 mA (plus 5 mA avec le retour tachymétrique) | optionnel |
+
+: Cahier des charges du sujet E. {#tbl-sujet-e-cdc}
+
+::: {.complement}
+**Lire l'exigence n° 4 avec soin** : elle porte sur la **vitesse** Ω, pas sur le rapport cyclique. Un montage MLI « classique » rend le **rapport cyclique** $\alpha$ proportionnel à la commande ; la relation entre $\alpha$ et Ω dépend du ventilateur (seuil de démarrage, calage à faible commande, voir @sec-sujet-e-ventilateur). Il faut donc **mesurer** la caractéristique Ω($\alpha$), puis décider : se contenter de $\alpha$ linéaire et le justifier, corriger la loi (décalage, gain) ou, avec le tachymètre, asservir la vitesse.
+
+**Exigences n° 1 et 2** : deux domaines de tension. Le 5 V de la commande vient du 12 V par un régulateur ; la commande de grille du transistor de puissance doit faire le lien entre les deux.
+
+:::
+
+## Chaîne de commande {#sec-sujet-e-chaine}
+
+![Chaîne de commande du ventilateur en MLI. D'après le découpage fonctionnel du sujet, redessiné ; ajouts en pointillés gris : adaptation de la commande et commande de grille.](../figures/sujet-e-chaine.svg){#fig-sujet-e-chaine}
+
+Le découpage du sujet (« pouvant être modifié ») [sujet, p. 1] : la **commande continue** attaque l'entrée + d'un **comparateur**, un générateur en **dents de scie** son entrée − ; la sortie du comparateur commande un **« hacheur »** placé entre le ventilateur et la masse, le ventilateur étant relié à $V_{dd}$ ; un **régulateur** alimente le comparateur ; en option, un bloc de **mise en forme** extrait l'information de vitesse du ventilateur.
+
+| Bloc | Rôle |
+|---|---|
+| Générateur de dents de scie (ou de triangle) | porteuse de fréquence ≥ 50 kHz, d'amplitude et de niveaux connus |
+| Adaptation de la commande | faire correspondre 0 V … 4 V à la plage de la porteuse |
+| Comparateur | produire le signal MLI : état haut tant que la commande dépasse la porteuse |
+| Commande de grille et hacheur | commuter le courant du ventilateur sous 12 V, rapidement et sans échauffement excessif |
+| Ventilateur | charge inductive (moteur à commutation électronique) |
+| Mise en forme du tachymètre (option) | rendre le signal tachymétrique propre et compatible 5 V, puis le convertir en vitesse affichée |
+| Régulateur | 5 V à partir du bus 12 V |
+
+: Blocs du sujet E et leur rôle. {#tbl-sujet-e-blocs}
+
+## Principe de la MLI analogique {#sec-sujet-e-principe}
+
+**Comparateur** [slau508, p. 1 et 3] : une porteuse triangulaire est appliquée à l'entrée inverseuse d'un comparateur, la tension d'entrée à l'entrée non inverseuse ; la sortie est basse quand la porteuse dépasse l'entrée, haute sinon ; on obtient un signal carré dont le rapport cyclique varie avec la tension d'entrée. Une fois filtré, ce signal donne une tension moyenne $V_O = \delta \cdot V_\mathrm{PWM}$ ($\delta$ : rapport cyclique ; $V_\mathrm{PWM}$ : amplitude) ; par exemple, 75 % sous 5 V donnent 3,75 V [slau508, p. 3].
+
+Le circuit de SLAU508 (5 V, porteuse de 500 kHz) ajoute un **générateur de triangle** (un AOP intégrateur et un comparateur) et un **amplificateur d'erreur** : la MLI de sortie est renvoyée en contre-réaction, ce qui corrige les erreurs du comparateur et améliore la précision et la linéarité ; l'amplificateur d'erreur ajoute aussi un décalage pour accepter des tensions d'entrée négatives [slau508, p. 1-5]. Dans ce circuit, le rapport cyclique varie **en sens inverse** de la tension d'entrée [slau508, p. 1].
+
+::: {.complement}
+**Loi du comparateur avec une dent de scie** qui monte linéairement de $V_b$ à $V_h$ pendant une période $T$ (redescente instantanée), commande $V_c$ sur l'entrée + :
+
+$$
+\alpha = \frac{V_c - V_b}{V_h - V_b}, \qquad 0 \leq \alpha \leq 1
+$$ {#eq-sujet-e-alpha}
+
+Conditions : rampe parfaitement linéaire ; comparateur assez rapide (temps de propagation et fronts très petits devant $T$, soit devant 20 µs à 50 kHz) ; $V_c$ saturée hors de $[V_b, V_h]$ (0 % et 100 %). Pour que 0 V → 0 % et 4 V → 100 % (n° 4), il faut soit une rampe de 0 V à 4 V, soit une **adaptation** (gain et décalage) entre la commande et le comparateur.
+
+**Générateur** : astable à comparateur à hystérésis et intégrateur (triangle), ou charge d'un condensateur par une source de courant avec décharge rapide (dent de scie). Principe de l'astable à charge et décharge à courant constant : [EANA3, astables](../../eana3-circuits-integres/cours/04-oscillateurs.qmd#sec-astables) ($F = I/(2\,\Delta V\,C)$ pour un triangle symétrique). Un 555 en astable donne une rampe exponentielle, **non linéaire** : la loi @eq-sujet-e-alpha n'est alors plus respectée.
+
+**Comparateur** : vérifier le temps de propagation et la sortie (collecteur ouvert avec résistance de tirage, ou push-pull) ; un AOP utilisé en comparateur est en général trop lent à 50 kHz. Comparateur à hystérésis : [Boîte à outils analogique](../fiches/boite-a-outils-analogique.qmd).
+
+:::
+
+## Le ventilateur {#sec-sujet-e-ventilateur}
+
+**Types** [adi-fan, p. 1] : un ventilateur **2 fils** (alimentation et masse), **3 fils** (plus une sortie tachymétrique dont la fréquence est proportionnelle à la vitesse), **4 fils** (plus une entrée MLI qui commande seulement les bobines, le tachymètre restant disponible). En première approximation, la vitesse et le courant d'un ventilateur à courant continu sans balais sont proportionnels à la tension appliquée [maxim-fan, p. 2].
+
+**Commande linéaire et calage** [adi-fan, p. 2] : un ventilateur 12 V peut demander au moins 7 V pour démarrer, tourne alors à environ la moitié de sa vitesse, et cale vers 4 V ; ces valeurs varient d'un fabricant, d'un modèle et même d'un exemplaire à l'autre.
+
+**MLI** [adi-fan, p. 3] : la MLI basse fréquence de l'alimentation est simple, économique et efficace, mais elle **hache le signal tachymétrique** (l'électronique interne du ventilateur n'est alimentée que pendant l'état haut) et produit un bruit de commutation audible ; la MLI haute fréquence (au-delà de 20 kHz, inaudible ; 22,5 kHz chez Analog Devices) s'applique à l'entrée MLI des ventilateurs **4 fils** ; elle permet de descendre à environ 10 % de la vitesse maximale, contre 50 % en commande linéaire.
+
+**Notice du fabricant fourni dans les ressources** [sanyo, p. 1-3] : courant de démarrage plusieurs fois supérieur au courant nominal ; alimentation à ondulation inférieure à 5 % ; protection contre l'inversion de polarité ; capteur de vitesse à **collecteur ouvert** (30 V et 10 mA au plus), qui demande une **résistance de tirage** et fournit **deux impulsions par tour**. La notice contient aussi deux mises en garde à confronter au découpage du sujet :
+
+::: {.a-verifier #av-sujet-e-hacheur-cote-masse}
+**Source** [sujet, p. 1] : le découpage fonctionnel place le « Hacheur » entre le ventilateur et la masse, le ventilateur restant relié à $V_{dd}$. La notice du fabricant [sanyo, p. 1] indique : « Do not control the speed of the fan by changing power voltage » et « Do not implement ON-OFF of power supply in negative line. That might cause damage of the fan. » ; l'article d'Analog Devices [adi-fan, p. 3] réserve la MLI haute fréquence (> 20 kHz) aux ventilateurs 4 fils.
+
+**Problème** : hacher à 50 kHz l'alimentation d'un ventilateur 2 ou 3 fils, côté masse, est déconseillé par la notice jointe ; côté masse, la référence du signal tachymétrique (option n° 5) n'est plus la masse du montage pendant l'état bloqué. Les ressources ne disent pas quel ventilateur (2, 3 ou 4 fils, référence exacte) est fourni.
+
+**Proposition** : identifier le ventilateur fourni et lire sa notice ; demander à l'encadrant si le hacheur côté masse du découpage est imposé ou seulement indicatif (« pouvant être modifié »). Pistes à comparer dans le rapport : hacheur côté 12 V (transistor P ou N avec commande adaptée), filtrage de la tension hachée pour que le ventilateur voie une tension quasi continue, ou entrée MLI d'un ventilateur 4 fils.
+
+:::
+
+## Hacheur et commande de grille {#sec-sujet-e-hacheur}
+
+Transistors proposés [ds-nmos, p. 1 ; ds-pmos, p. 1] :
+
+| Transistor | $V_{DS}$ max. | $V_{GS}$ max. | $R_{DS(on)}$ | $I_D$ continu (25 °C) |
+|---|---|---|---|---|
+| Si2316DS (canal N, SOT-23) | 30 V | ± 20 V | 0,050 Ω à $V_{GS}$ = 10 V ; 0,085 Ω à 4,5 V | 3,4 A (5 s), 2,9 A (permanent) |
+| Si3445DV (canal P, TSOP-6) | −8 V | ± 8 V | 0,042 Ω à −4,5 V ; 0,080 Ω à −1,8 V | ± 5,6 A |
+
+: Transistors proposés pour le sujet E. {#tbl-sujet-e-mosfet}
+
+::: {.complement}
+**Lire les valeurs maximales** : le Si3445DV ne supporte que **8 V** entre drain et source et entre grille et source : il **ne peut pas** commuter directement un bus de 12 V (ni recevoir 12 V sur sa grille). Le Si2316DS (30 V) convient côté masse, et sa résistance à l'état passant est spécifiée à 4,5 V de commande, donc compatible avec une commande de grille en 5 V.
+
+**Pertes** : en conduction, $P_\mathrm{cond} \approx \alpha\,R_{DS(on)}\,I^2$ ; en commutation, elles croissent avec la fréquence et la durée des fronts ($P_\mathrm{com} \approx \frac{1}{2} V I (t_r + t_f) f$, ordre de grandeur). À 50 kHz, des fronts lents (grille chargée à travers une forte résistance, sortie de comparateur à collecteur ouvert tirée par quelques kΩ) peuvent faire chauffer le transistor : prévoir une **commande de grille** capable de fournir et d'absorber un courant suffisant. Rappels de TP : [commande de grille d'un MOSFET](../../eana4-tp-electronique/tp/tp01-commutation-diode-mosfet.qmd#sec-tp1-driver).
+
+**Charge inductive** : à l'ouverture du transistor, le courant des bobines doit trouver un chemin, sinon la tension monte jusqu'à l'avalanche ; une **diode de roue libre** rapide (Schottky) en parallèle sur le ventilateur le fournit. Rappels de TP : [charge inductive et diode de roue libre](../../eana4-tp-electronique/tp/tp01-commutation-diode-mosfet.qmd#sec-tp1-inductive).
+
+**Découplage** : le courant haché à 50 kHz circule dans le bus 12 V ; condensateurs de découplage au plus près du hacheur, retours de masse de puissance séparés de la masse de la commande (ressources générales sur le routage).
+
+:::
+
+## Tachymètre et affichage (option) {#sec-sujet-e-tachymetre}
+
+Le capteur fournit **deux impulsions par tour** [sanyo, p. 3 ; maxim-fan, p. 2] ; la vitesse $N$ (tr/min) et la fréquence des impulsions $f_\mathrm{tach}$ sont liées par
+
+$$
+f_\mathrm{tach} = \frac{2N}{60}.
+$$
+
+Le tutoriel Maxim rappelle aussi que la sortie peut être à collecteur ouvert avec une résistance de tirage faible interne, pas forcément compatible TTL, ou rendue compatible TTL par une diode Zener [maxim-fan, p. 2].
+
+::: {.complement}
+- **Mise en forme** : résistance de tirage vers le 5 V de la commande (courant de collecteur ≤ 10 mA), filtrage RC des parasites de commutation, comparateur à hystérésis.
+- **Conversion fréquence → tension** : monostable déclenché à chaque impulsion (durée fixe) puis passe-bas : tension moyenne proportionnelle à la fréquence ; affichage sur un voltmètre de tableau ou un bargraph. Le module privilégie les montages analogiques et des circuits logiques simples.
+- **Tachymètre haché** : si l'alimentation du ventilateur est hachée, le signal tachymétrique est haché aussi [adi-fan, p. 1 et 3] ; filtrer avec une constante de temps très supérieure à 20 µs mais inférieure à la période des impulsions de vitesse.
+- **Consommation (option n° 6)** : 5 mA de moyenne pour toute la commande : régulateur, générateur, comparateur, commande de grille (le courant de grille moyen vaut $Q_g f$) ; choisir des composants à faible courant de repos.
+
+:::
+
+## Pièges fréquents {#sec-sujet-e-pieges}
+
+::: {.complement}
+- **Rampe non linéaire** (555, charge RC simple) : rapport cyclique non proportionnel à la commande.
+- **Comparateur trop lent** ou AOP utilisé comme comparateur : fronts arrondis, rapport cyclique faux aux extrémités.
+- **Valeurs maximales des transistors** non vérifiées (PMOS de 8 V sur un bus de 12 V).
+- **Absence de diode de roue libre** : surtensions destructrices à chaque ouverture.
+- **Grille commandée trop lentement** : transistor qui chauffe à 50 kHz.
+- **Vitesse et rapport cyclique confondus** : la caractéristique Ω($\alpha$) n'est pas linéaire (démarrage, calage).
+- **Masse commune** entre la puissance et la commande mal routée : bruit de commutation sur la porteuse et sur la commande.
+- **Courant d'appel** au démarrage du ventilateur : limite de courant de l'alimentation de laboratoire réglée trop bas.
+
+:::
+
+## Mesures de validation {#sec-sujet-e-validation}
+
+::: {.complement}
+| Bloc | Mesure | Ce qui valide |
+|---|---|---|
+| Générateur | fréquence, niveaux bas et haut, linéarité de la rampe (oscilloscope) | ≥ 50 kHz (exigence n° 3), niveaux conformes au calcul |
+| Comparateur | $\alpha$ en fonction de $V_c$ pour 0 V … 4 V par pas de 0,5 V | droite de 0 % à 100 % (@eq-sujet-e-alpha), sans saut aux extrémités |
+| Hacheur | tension drain-source et courant (sonde de courant) sur une période ; température du transistor | fronts propres, pas de surtension à l'ouverture, échauffement acceptable |
+| Ventilateur | vitesse (tachymètre ou stroboscope) en fonction de $V_c$ | caractéristique Ω($V_c$) mesurée et discutée (exigence n° 4) |
+| Tachymètre | fréquence des impulsions et vitesse affichée | cohérence avec deux impulsions par tour (option n° 5) |
+| Consommation | courant moyen de la commande 5 V | ≤ 5 mA (+ 5 mA avec tachymètre) (option n° 6) |
+
+: Mesures à prévoir pour valider le sujet E. {#tbl-sujet-e-validation}
+
+:::
+
+## Ressources fournies {#sec-sujet-e-ressources}
+
+- TI **SLAU508** « Analog Pulse Width Modulation » : comparateur, générateur de triangle, amplificateur d'erreur [slau508].
+- Analog Devices **« Why and How to Control Fan Speed for Cooling Electronic Equipment »** : types de ventilateurs, commande linéaire, MLI basse et haute fréquence [adi-fan].
+- Maxim **« Fan Speed Control Is Cool! »** : ventilateurs sans balais, capteurs de vitesse et d'alarme [maxim-fan].
+- Notice **Sanyo Denki** (San Ace) : précautions, capteur tachymétrique [sanyo].
+- Datasheets **Si2316DS** (canal N) et **Si3445DV** (canal P) [ds-nmos, ds-pmos].
+
+## Points à retenir {#sec-sujet-e-retenir}
+
+- MLI analogique : porteuse en dents de scie ou en triangle + comparateur ; $\alpha = (V_c - V_b)/(V_h - V_b)$ (@eq-sujet-e-alpha) ; porteuse ≥ 50 kHz.
+- La loi demandée porte sur la **vitesse** : mesurer Ω($\alpha$) et discuter (seuil de démarrage, calage).
+- Hacheur : transistor dimensionné pour 12 V et le courant de démarrage, commande de grille rapide, diode de roue libre ; position du hacheur à valider avec la notice du ventilateur ([à vérifier](#av-sujet-e-hacheur-cote-masse)).
+- Tachymètre : collecteur ouvert, deux impulsions par tour, $f = 2N/60$.

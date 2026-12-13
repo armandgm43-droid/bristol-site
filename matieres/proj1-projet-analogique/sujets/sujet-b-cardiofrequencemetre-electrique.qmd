@@ -1,0 +1,273 @@
+---
+title: "Sujet B — Cardiofréquencemètre électrique"
+subtitle: "PROJ1 · électrocardiogramme simplifié : cahier des charges, chaîne de traitement, montages candidats, sécurité, pièges et mesures de validation"
+matiere: proj1
+date-modified: 2026-12-13
+sources:
+  - id: sujet
+    fichier: support/sujets-2026-2027/eel7-proj1-sujet_cardiofrequencemetre_electrique_v3.pdf
+    nature: officielle
+    version: "v3, 2026-2027"
+    pages: "1"
+  - id: ecg-notes
+    fichier: support/ressources-groupe-d/B-cardiofrequencemetre_electrique/ressources/notes2.pdf
+    nature: officielle
+    version: "polycopié « ECG Instrumentation » fourni dans les ressources"
+    pages: "1-10"
+  - id: ecg-ex
+    fichier: support/ressources-groupe-d/B-cardiofrequencemetre_electrique/ressources/an_ecg_circuit_design_example.pdf
+    nature: officielle
+    version: "Electrocardiography Circuit Design, ECE 480, 2013"
+    pages: "1-10"
+  - id: sbaa160
+    fichier: support/ressources-groupe-d/B-cardiofrequencemetre_electrique/ressources/an-ti-sbaa160a.pdf
+    nature: officielle
+    version: "TI SBAA160A, 2010"
+    pages: "1-11"
+  - id: slaa280
+    fichier: support/ressources-groupe-d/B-cardiofrequencemetre_electrique/ressources/an-ti-slaa280b.pdf
+    nature: officielle
+    version: "TI SLAA280B, 2018"
+    pages: "1-13"
+  - id: slau516
+    fichier: support/ressources-groupe-d/B-cardiofrequencemetre_electrique/ressources/an-ti-slau516.pdf
+    nature: officielle
+    version: "TI SLAU516, 2013"
+    pages: "1-42"
+  - id: sbaa188
+    fichier: support/ressources-groupe-d/B-cardiofrequencemetre_electrique/ressources/rld_understanding_sbaa188.pdf
+    nature: officielle
+    version: "TI SBAA188, 2011"
+    pages: "1-11"
+  - id: slyt235
+    fichier: support/ressources-groupe-d/B-cardiofrequencemetre_electrique/ressources/an-ti-notch-slyt235.pdf
+    nature: officielle
+    version: "TI SLYT235, « High-speed notch filters »"
+    pages: "1-8"
+  - id: ds-ina321
+    fichier: support/ressources-groupe-d/B-cardiofrequencemetre_electrique/ressources/ds-ti-ina321.pdf
+    nature: officielle
+    version: "TI SBOS168D, 2006"
+    pages: "1"
+  - id: ds-ina826
+    fichier: support/ressources-groupe-d/B-cardiofrequencemetre_electrique/ressources/ds-ti-ina826.pdf
+    nature: officielle
+    version: "TI SBOS562F"
+    pages: "1"
+  - id: ds-ad8420
+    fichier: support/ressources-groupe-d/B-cardiofrequencemetre_electrique/ressources/ds-adi-ad8420.pdf
+    nature: officielle
+    version: "Analog Devices AD8420"
+    pages: "1"
+  - id: ds-opa2378
+    fichier: support/ressources-groupe-d/B-cardiofrequencemetre_electrique/ressources/ds-ti-opa2378.pdf
+    nature: officielle
+    version: "TI SBOS417D, 2009"
+    pages: "1"
+  - id: infos
+    fichier: support/informations-generales-2026.pdf
+    nature: officielle
+    version: "2026-08-25"
+    pages: "1-12"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.content-hidden}
+Traçabilité. Fiche de méthode tirée du sujet [sujet] et des ressources du dossier B (polycopié « ECG Instrumentation », exemple de conception ECE 480, notes d'application TI SBAA160A, SLAA280B, SLAU516, SBAA188, SLYT235, datasheets INA321, INA826, AD8420, OPA2378). Pas de travaux personnels sur ce sujet. Projet noté cette année et site public : **pas de dimensionnement complet**. Rapport d'analyse : `analyses/sujet-b-cardiofrequencemetre-electrique.md`.
+
+:::
+
+Cette page aide à **démarrer et structurer** le sujet B. Elle ne donne pas de solution dimensionnée. Organisation du projet et rapport : [Organisation du projet](../fiches/organisation-projet.qmd). Montages génériques (amplificateur d'instrumentation, filtres actifs, comparateur à hystérésis, références) : [Boîte à outils analogique](../fiches/boite-a-outils-analogique.qmd). Le [sujet A](sujet-a-cardiofrequencemetre-optique.qmd) traite le même problème avec un capteur optique : la détection et la signalisation sont communes.
+
+## Cahier des charges {#sec-sujet-b-cdc}
+
+**Description** [sujet, p. 1] : système qui détecte les battements du cœur **par voie électrique** et les signale de manière sonore ou visuelle ; c'est une version simplifiée d'un système d'acquisition d'électrocardiogramme. Difficulté estimée : 3/5 à 4,5/5.
+
+| N° | Exigence [sujet, p. 1] | Nature |
+|---|---|---|
+| 1 | Permettre une mesure de la dérivation frontale DI du triangle d'Einthoven | obligatoire |
+| 2 | Fonctionner sur pile 9 V | obligatoire |
+| 3 | Manquer ou détecter de manière erronée au plus une pulsation sur cent | obligatoire |
+| 4 | Utiliser le jeu d'électrodes fourni | obligatoire |
+| 5 | Assurer la sécurité du « patient » | obligatoire |
+| 6 | Utiliser un pilote de jambe droite pour contrôler le mode commun | optionnel |
+| 7 | Permettre d'observer dans de bonnes conditions la forme d'onde électrique | optionnel |
+| 8 | Afficher de manière chiffrée la fréquence cardiaque | optionnel |
+
+: Cahier des charges du sujet B. {#tbl-sujet-b-cdc}
+
+**Dérivation DI** [ecg-notes, p. 1] : $V_\mathrm{I}$ = (potentiel du bras gauche LA) − (potentiel du bras droit RA) ; une électrode supplémentaire, en général sur la **jambe droite** (RL), relie le patient au potentiel commun de l'instrumentation. La note TI SLAU516 décrit la même mesure (« LEAD I »), différentielle par rapport à l'électrode de jambe droite [slau516, p. 3].
+
+::: {.complement}
+**Traduire en grandeurs vérifiables** : n° 1 → une entrée différentielle LA − RA plus une électrode de référence ; n° 2 → tout fonctionne sur une seule pile de 9 V (pas d'alimentation symétrique de laboratoire) ; n° 3 → comptage sur au moins cent battements ; n° 5 → courant qui peut traverser le patient limité par construction, aucune liaison au secteur (voir @sec-sujet-b-securite) ; n° 7 → bande passante et filtrage qui conservent les ondes P, QRS et T, sortie observable à l'oscilloscope **sans** créer de liaison au secteur.
+
+:::
+
+## Chaîne de traitement {#sec-sujet-b-chaine}
+
+![Chaîne de traitement du cardiofréquencemètre électrique. D'après le découpage fonctionnel du sujet, redessiné ; ajouts en pointillés gris : protection d'entrée, référence de tension (masse virtuelle), mise en forme temporelle de la détection.](../figures/sujet-b-chaine.svg){#fig-sujet-b-chaine}
+
+Le découpage du sujet (« pouvant être modifié ») [sujet, p. 1] comprend les **électrodes** sur les bras, une **amplification**, un **filtrage** (passe-bande puis coupe-bande), une **détection** qui commande une lampe ou un haut-parleur, un **pilote de jambe droite** optionnel qui renvoie un signal vers la jambe, un **régulateur** et une **batterie**.
+
+| Bloc | Rôle |
+|---|---|
+| Électrodes et protection | prélever LA, RA (et RL) ; limiter le courant qui peut traverser le patient ; filtrer les perturbations radiofréquence |
+| Amplification différentielle | amplifier LA − RA en rejetant le mode commun (secteur), sans saturer sur l'offset des électrodes |
+| Passe-bande | supprimer la dérive de ligne de base (respiration, mouvements) et le bruit haute fréquence ; ramener le signal à quelques volts |
+| Coupe-bande 50 Hz | atténuer le résidu secteur qui reste après le rejet de mode commun |
+| Détection et mise en forme | une impulsion par complexe QRS, de durée fixe |
+| Pilote de jambe droite (option) | ramener le mode commun du patient vers la référence du montage |
+| Alimentation | pile 9 V, tension régulée et référence de tension (masse virtuelle) |
+
+: Blocs du sujet B et leur rôle. {#tbl-sujet-b-blocs}
+
+## Le signal ECG et ses perturbations {#sec-sujet-b-signal}
+
+**Amplitude et bande** : l'onde R vaut typiquement **1 mV** crête [ecg-notes, p. 3] ; le signal différentiel entre électrodes est limité à ±5 mV et à la bande 0,05 Hz à 150 Hz [sbaa160, p. 2] ; SLAU516 donne de 100 µV à 2 mV crête à crête, avec des harmoniques jusqu'à 200 Hz [slau516, p. 3]. Un gain de l'ordre de **1000** est nécessaire pour la détection [slaa280, p. 2] ; « typically a gain of over 1000 » [ecg-ex, p. 5].
+
+**Offset des électrodes** : l'interface peau-électrode ajoute une tension continue d'environ **300 mV** (±300 mV entre électrodes) qu'il faut gérer pour ne pas saturer la chaîne [sbaa160, p. 2]. Électrodes Ag/AgCl : potentiel de demi-cellule de 0,8 V, modèle R-C de l'interface ($R_1 \approx 2$ kΩ, $R_2 \approx 10$ kΩ, $C \approx 10$ µF) [ecg-notes, p. 2]. Un mouvement de l'électrode perturbe momentanément ce potentiel : c'est l'**artefact de mouvement** [ecg-notes, p. 2].
+
+**Perturbations** [ecg-notes, p. 3-5] :
+
+1. **Champ électrique du secteur** : couplage capacitif d'environ 50 pF (≈ 64 MΩ à 50 Hz) entre le réseau et le patient ; avec 5 kΩ d'impédance d'électrode vers la masse, on retrouve environ 20 mV de 50 Hz sur le corps, bien plus que l'ECG. Comme il est **commun** aux deux électrodes, un amplificateur **différentiel** le rejette.
+2. **Induction magnétique** dans la boucle formée par les fils : réduire la surface de la boucle en **torsadant** les fils.
+3. **Déséquilibre des impédances d'électrode** : une partie du mode commun est convertie en tension différentielle, puis amplifiée comme le signal.
+
+La sortie d'un amplificateur différentiel contient donc trois termes : le signal différentiel amplifié, le mode commun mal rejeté (CMRR fini) et le mode commun converti par le déséquilibre des impédances [ecg-notes, p. 5]. La conversion mode commun → différentiel vient aussi des dispersions des câbles et des composants de protection en entrée [sbaa188, p. 3].
+
+::: {.complement}
+**Conséquence pour le premier étage** : avec ±300 mV d'offset continu possible entre électrodes, un gain continu de 1000 dès le premier étage saturerait. Le gain est donc **réparti** : un gain modéré dans l'amplificateur d'instrumentation (calculé pour que l'offset maximal ne sature pas en alimentation 9 V), puis un passe-haut qui retire le continu, puis le gain restant. Une autre solution, utilisée par SLAA280, renvoie le continu de sortie vers la référence de l'amplificateur d'instrumentation par un **intégrateur** : la sortie reste centrée malgré les variations de contact [slaa280, p. 4].
+
+:::
+
+## Bloc par bloc {#sec-sujet-b-blocs}
+
+### Amplification différentielle {#sec-sujet-b-ina}
+
+Montage standard au-delà de 60 dB de réjection : **amplificateur d'instrumentation à trois AOP** [ecg-notes, p. 3]. Les deux AOP d'entrée en suiveurs croisés donnent un gain différentiel $A_d = 1 + 2R_2/R_1$ et un gain de mode commun égal à 1 ; l'étage de sortie (soustracteur) retire le mode commun restant ; le CMRR total est celui de l'étage de sortie multiplié par le gain différentiel du premier étage [ecg-notes, p. 4-5]. Exigences d'un amplificateur de biopotentiel : forte impédance d'entrée, sécurité d'abord, faible impédance de sortie, gain élevé, fort CMRR [ecg-ex, p. 5].
+
+Amplificateurs d'instrumentation proposés dans les ressources :
+
+| Composant | Alimentation | Points utiles |
+|---|---|---|
+| INA321 | unique, 2,7 V min. | micropuissance (40 µA), gain interne 5 réglable par résistances, CMRR 94 dB jusqu'à 3 kHz, sortie rail à rail |
+| INA826 | 3 V à 36 V (unique) | 200 µA, gain de 1 à 1000 par une résistance, mode commun incluant V−, entrées protégées jusqu'à ±40 V |
+| AD8420 | 2,7 V à 36 V (unique) | 90 µA max., CMRR 100 dB min., entrée sous la masse, sortie rail à rail |
+| OPA2378 (AOP double) | 2,2 V à 5,5 V | zéro-dérive (20 µV d'offset), faible bruit, 125 µA : étages de filtrage et de gain |
+
+: Composants proposés dans le dossier du sujet B [ds-ina321, p. 1 ; ds-ina826, p. 1 ; ds-ad8420, p. 1 ; ds-opa2378, p. 1]. {#tbl-sujet-b-composants}
+
+::: {.complement}
+**Points de dimensionnement.**
+
+- **Plage de mode commun** en alimentation unique : les entrées doivent rester dans la plage permise autour de la référence (masse virtuelle à mi-alimentation). Un amplificateur d'instrumentation peut saturer à l'intérieur même s'il semble loin des rails : vérifier la plage de mode commun en fonction de la tension de sortie dans la datasheet (graphiques en losange).
+- **Gain du premier étage** : limité par l'offset des électrodes (voir @sec-sujet-b-signal) et par la tension de la pile.
+- **Équilibre** : résistances appariées (le CMRR d'un soustracteur discret dépend de l'appariement) ; c'est l'intérêt d'un amplificateur d'instrumentation intégré.
+- Montage et équations de l'amplificateur d'instrumentation : [Boîte à outils analogique](../fiches/boite-a-outils-analogique.qmd) ; bruit des AOP : [EANA2, bruit des composants](../../eana2-chaine-acquisition/cours/05-bruit-composants-facteur-bruit.qmd#sec-bruit-aop).
+
+:::
+
+### Protection et sécurité du patient {#sec-sujet-b-securite}
+
+Les amplificateurs de biopotentiel sont conçus **pour la sécurité d'abord** : circuits d'isolation et de protection pour limiter le courant dans les électrodes à un niveau sûr [ecg-ex, p. 5]. Les fronts ECG utilisent en général une **résistance de protection d'environ 100 kΩ** en série avec chaque entrée, pour limiter le courant renvoyé vers le patient en cas de défaut ; SLAU516 la coupe en deux résistances de 50 kΩ pour former avec des condensateurs un filtre passe-bas de mode commun et un filtre différentiel contre les perturbations radiofréquence [slau516, p. 3 et 6].
+
+::: {.complement}
+**Règles de sécurité à appliquer et à justifier dans le rapport.**
+
+- **Alimentation sur pile uniquement** pendant les essais avec une personne : aucune alimentation de laboratoire reliée au secteur.
+- **Oscilloscope** : sa masse de sonde est reliée à la terre ; brancher l'oscilloscope sur le montage relié à une personne crée une liaison entre la personne et la terre. Pour l'option n° 7, prévoir une observation qui ne relie pas le patient au secteur (oscilloscope sur batterie, isolation, ou observation sur un simulateur de signal ECG plutôt que sur une personne) et en discuter avec l'encadrant.
+- **Limiter le courant par construction** : résistances en série dans chaque fil d'électrode, y compris celui de la jambe droite.
+- Les consignes de sécurité électrique du module (disjoncteurs différentiels des paillasses, boîtier de sécurité pour les montages sur le secteur) sont rappelées dans l'[Organisation du projet](../fiches/organisation-projet.qmd) [infos, p. 8].
+
+:::
+
+### Pilote de jambe droite (option) {#sec-sujet-b-rld}
+
+Dans les systèmes modernes, le patient n'est pas relié directement à la masse : l'électrode de jambe droite est reliée à la sortie d'un AOP auxiliaire. Le mode commun du corps est mesuré par deux résistances de moyenne $R_a$, inversé et renvoyé dans la jambe droite à travers $R_0$ ; le corps devient un nœud de sommation d'une boucle de contre-réaction qui ramène le mode commun à une faible valeur. Le courant injecté est très faible (moins de 1 µA) [ecg-notes, p. 6].
+
+Ce montage participe aussi à la **sécurité** : en cas de tension anormale entre le patient et la masse, l'AOP auxiliaire sature, ce qui « déconnecte » le patient ; $R_0$ vaut plusieurs MΩ : avec 5 MΩ et 10 V d'alimentation, le courant sature vers 2 µA [ecg-notes, p. 6]. SLAU516 monte cet AOP en **intégrateur** autour de la référence à mi-échelle et prend le mode commun au milieu de la résistance de gain coupée en deux ; il doit être **compensé** pour rester stable [slau516, p. 9 et 16-17]. Le pilote de jambe droite réduit l'exigence de réjection imposée à l'amplificateur d'instrumentation [ecg-ex, p. 8].
+
+::: {.complement}
+Stabilité d'une boucle de contre-réaction et compensation : [EANA3, stabilité](../../eana3-circuits-integres/cours/01-generalites-contre-reaction.qmd#sec-stabilite). Sans pilote de jambe droite, relier l'électrode RL à la référence (masse virtuelle) du montage à travers une résistance de protection.
+
+:::
+
+### Filtrage {#sec-sujet-b-filtrage}
+
+**Pour la détection** [ecg-notes, p. 8] : trois difficultés pour détecter le complexe QRS : artefacts de mouvement, dérive de ligne de base (respiration) et ondes T riches en hautes fréquences. Un **passe-bande** les réduit : l'énergie du QRS est surtout vers 20 Hz, d'où une bande « de 10 à 40 Hz » dans le texte (la figure 16 du même document indique « 10 − 50 Hz BPF »).
+
+**Pour l'observation de la forme d'onde** (option n° 7) : la bande diagnostique va de 0,05 Hz à 150 Hz [sbaa160, p. 2] ; SLAA280 coupe à environ 34 Hz (1 MΩ et 4,7 nF en contre-réaction) pour un moniteur de fréquence cardiaque [slaa280, p. 4].
+
+**Coupe-bande 50 Hz** : un filtre réjecteur se juge sur sa **fréquence centrale** et son **facteur de qualité**, pas sur la profondeur simulée ; avec des composants réels, 40 à 50 dB de réjection est le mieux qu'on puisse espérer, et un réjecteur décalé de la fréquence à rejeter ne sert à rien [slyt235, p. 1]. L'exemple ECE 480 montre un coupe-bande du second ordre [ecg-ex, p. 7].
+
+::: {.complement}
+**Deux chaînes possibles** : une sortie « forme d'onde » à bande large (option n° 7) et une voie « détection » à bande étroite autour du QRS, qui partagent l'amplificateur d'instrumentation. Le coupe-bande est d'autant moins nécessaire que le rejet de mode commun (et le pilote de jambe droite) est bon : mesurer le résidu à 50 Hz avant de le dimensionner. Équations des filtres actifs (Sallen-Key, contre-réaction multiple, réjecteur) : [Boîte à outils analogique](../fiches/boite-a-outils-analogique.qmd).
+
+:::
+
+### Détection et mise en forme {#sec-sujet-b-detection}
+
+Générateur d'impulsions sur l'onde R [ecg-notes, p. 8] : passe-bande, **détecteur à seuil** qui déclenche un **générateur d'impulsions** ; la durée de l'impulsion doit être **plus longue que l'intervalle Q-S**, pour qu'un seul complexe QRS ne produise qu'une impulsion.
+
+::: {.complement}
+Comparateur à hystérésis avec seuil réglable, puis monostable (NE555 ou TLC555, $T \approx 1{,}1\,RC$) : mêmes principes que pour le [sujet A](sujet-a-cardiofrequencemetre-optique.qmd#sec-sujet-a-detection). L'onde T peut dépasser le seuil si le filtrage la laisse passer : la période réfractaire du monostable doit la masquer, sans dépasser l'intervalle entre deux battements à la fréquence maximale visée. Le QRS peut être positif ou négatif selon le placement des électrodes : vérifier le signe avant de choisir le sens du comparateur (ou détecter les deux signes).
+
+:::
+
+### Affichage chiffré (option) {#sec-sujet-b-affichage}
+
+Deux familles de cardiofréquencemètres [ecg-notes, p. 8-10] :
+
+- **moyen** : les impulsions de l'onde R, de largeur et d'amplitude constantes, attaquent un **passe-bas RC** ; la tension moyenne croît avec la fréquence des impulsions ; la constante de temps doit couvrir plusieurs battements (**5 à 15 s**) pour limiter l'ondulation ;
+- **battement par battement** : un compteur compte les périodes d'une horloge entre deux ondes R, un premier monostable charge le résultat dans un registre, un second remet le compteur à zéro ; un convertisseur numérique-analogique multiplicateur dans la contre-réaction d'un AOP donne une tension proportionnelle à l'inverse du nombre compté.
+
+::: {.complement}
+Le module privilégie les montages analogiques et des circuits logiques simples [infos, p. 2] : le fréquencemètre moyen suivi d'un voltmètre de tableau est l'option la plus simple. Sa tension de sortie vaut $\bar v = A \cdot \tau_i \cdot f$ (amplitude $A$, durée $\tau_i$ et fréquence $f$ des impulsions) : la **durée du monostable** doit donc être stable.
+
+:::
+
+## Pièges fréquents {#sec-sujet-b-pieges}
+
+::: {.complement}
+- **Saturation par l'offset des électrodes** : trop de gain avant le passe-haut.
+- **Mode commun hors plage** de l'amplificateur d'instrumentation en alimentation unique (référence non centrée, électrode RL non reliée).
+- **50 Hz envahissant** : fils non torsadés et longs, impédances d'électrode déséquilibrées (gel, contact), absence de référence pour le patient.
+- **Électrodes** : contact sec, électrode qui bouge ; attendre la stabilisation après la pose.
+- **Sécurité** : oscilloscope ou alimentation de laboratoire reliés au secteur pendant un essai sur une personne.
+- **Double détection** par l'onde T ; signe du QRS inversé selon le placement.
+- **Pilote de jambe droite instable** : boucle non compensée qui oscille.
+
+:::
+
+## Mesures de validation {#sec-sujet-b-validation}
+
+::: {.complement}
+| Bloc | Mesure | Ce qui valide |
+|---|---|---|
+| Amplificateur d'instrumentation | gain différentiel (petit signal différentiel au GBF, par un diviseur) ; gain de mode commun (même signal sur les deux entrées), à 50 Hz | gain conforme ; CMRR estimé à 50 Hz |
+| Filtres | réponse en fréquence (gain et phase, échelle log), dont la réjection à 50 Hz | coupures et réjection conformes au calcul |
+| Chaîne complète | signal ECG simulé (GBF, signal de quelques mV au travers d'un diviseur) ou électrodes sur une personne, sur pile | onde R bien au-dessus du bruit ; pas de saturation avec l'offset maximal |
+| Détection | voies simultanées : signal filtré et sortie du monostable | une impulsion par QRS, aucune sur l'onde T |
+| Système | comptage sur au moins cent battements comparé à une référence | au plus une erreur (exigence n° 3) |
+| Sécurité | courant maximal possible dans une électrode (calcul et mesure en défaut simulé) | limité par les résistances de protection |
+| Alimentation | consommation sur pile 9 V | autonomie estimée |
+
+: Mesures à prévoir pour valider le sujet B. {#tbl-sujet-b-validation}
+
+:::
+
+## Ressources fournies {#sec-sujet-b-ressources}
+
+- Polycopié **« ECG Instrumentation »** : dérivations, électrodes, perturbations, amplificateur d'instrumentation, pilote de jambe droite, cardiofréquencemètres [ecg-notes].
+- **Electrocardiography Circuit Design** (ECE 480) : exigences d'un amplificateur de biopotentiel, coupe-bande, pilote de jambe droite [ecg-ex].
+- Notes TI : **SBAA160A** (caractéristiques du signal ECG, frontaux), **SLAA280B** (moniteur avec INA321, intégrateur de ligne de base), **SLAU516** (front ECG discret LEAD I, protection, pilote de jambe droite), **SBAA188** (réjection de mode commun et pilote de jambe droite), **SLYT235** (filtres réjecteurs) [sbaa160, slaa280, slau516, sbaa188, slyt235].
+- Datasheets **INA321, INA826, AD8420, OPA2378** (@tbl-sujet-b-composants).
+
+## Points à retenir {#sec-sujet-b-retenir}
+
+- DI = potentiel du bras gauche − potentiel du bras droit, référence sur la jambe droite.
+- Signal de l'ordre du mV, offset d'électrode jusqu'à ±300 mV, mode commun secteur de plusieurs dizaines de mV : amplification **différentielle** à fort CMRR, gain réparti, continu retiré avant le gros du gain.
+- Détection : passe-bande centré sur le QRS (environ 10 Hz à 40 Hz), seuil, monostable plus long que le QRS.
+- Sécurité : pile, résistances de protection (≈ 100 kΩ), pilote de jambe droite limité en courant, attention à la masse de l'oscilloscope.
+- Validation : CMRR à 50 Hz, réponse des filtres, comptage sur cent battements (@tbl-sujet-b-validation).

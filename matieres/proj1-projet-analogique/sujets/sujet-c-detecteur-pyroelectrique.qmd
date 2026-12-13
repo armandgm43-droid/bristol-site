@@ -1,0 +1,253 @@
+---
+title: "Sujet C — Détecteur de mouvement pyroélectrique"
+subtitle: "PROJ1 · capteur PIR très basse consommation : cahier des charges, budget énergétique, chaîne de traitement, montages candidats, pièges et mesures de validation"
+matiere: proj1
+date-modified: 2026-12-13
+sources:
+  - id: sujet
+    fichier: support/sujets-2026-2027/eel7-proj1-sujet_detecteur_pyroelectrique_v3.pdf
+    nature: officielle
+    version: "v3, 2026-2027"
+    pages: "1"
+  - id: snaa301
+    fichier: support/ressources-groupe-d/C-capteur_mouvement_pyroelectrique/ressources/comprehensive_doc_snaa301a.pdf
+    nature: officielle
+    version: "TI SNAA301A, 2017"
+    pages: "1-14"
+  - id: sboa286
+    fichier: support/ressources-groupe-d/C-capteur_mouvement_pyroelectrique/ressources/sboa286.pdf
+    nature: officielle
+    version: "TI SBOA286, 2018"
+    pages: "1-5"
+  - id: murata
+    fichier: support/ressources-groupe-d/C-capteur_mouvement_pyroelectrique/ressources/applinote_pir.pdf
+    nature: officielle
+    version: "Murata, note d'application IRA-S210ST01, rév. 2, 2017"
+    pages: "1-12"
+  - id: tidueh9
+    fichier: support/ressources-groupe-d/C-capteur_mouvement_pyroelectrique/ressources/tidueh9.pdf
+    nature: officielle
+    version: "TI TIDA-010027, 2018"
+    pages: "1"
+  - id: tidubl2
+    fichier: support/ressources-groupe-d/C-capteur_mouvement_pyroelectrique/ressources/tidubl2b.pdf
+    nature: officielle
+    version: "TI TIDA-00759, 2016"
+    pages: "1"
+  - id: re200b
+    fichier: support/ressources-groupe-d/C-capteur_mouvement_pyroelectrique/ressources/capteurs_pyroelectriques/RE200B_other_doc.pdf
+    nature: officielle
+    version: "fiche RE 200B, 1999"
+    pages: "1"
+  - id: glolab
+    fichier: support/ressources-groupe-d/C-capteur_mouvement_pyroelectrique/ressources/capteurs_pyroelectriques/re200b.pdf
+    nature: officielle
+    version: "Glolab, Infrared Parts Manual"
+    pages: "3"
+  - id: d203b
+    fichier: support/ressources-groupe-d/C-capteur_mouvement_pyroelectrique/ressources/capteurs_pyroelectriques/PIR-d203b.pdf
+    nature: officielle
+    version: "PIR Sensor Co., D203B"
+    pages: "2"
+  - id: ds-regul
+    fichier: support/ressources-groupe-d/C-capteur_mouvement_pyroelectrique/ressources/regulateurs_de_tension/
+    nature: officielle
+    version: "LP2950 (TI, onsemi), MCP1702, NCP16x, MAX8880/MAX8881"
+    pages: "1"
+  - id: ds-aop
+    fichier: support/ressources-groupe-d/C-capteur_mouvement_pyroelectrique/ressources/amplificateurs_operationnels/
+    nature: officielle
+    version: "MCP600x, MCP604x ; TLV854x (snosd29e)"
+    pages: "1"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.content-hidden}
+Traçabilité. Fiche de méthode tirée du sujet [sujet] et des ressources du dossier C (notes TI SNAA301A, SBOA286, conceptions de référence TIDA-010027 et TIDA-00759, note Murata, fiches RE200B, D203B, ZRE200GE, ZNCL10IL, datasheets de régulateurs et d'AOP). Pas de travaux personnels sur ce sujet. Projet noté cette année et site public : **pas de dimensionnement complet**. Rapport d'analyse : `analyses/sujet-c-detecteur-pyroelectrique.md`.
+
+:::
+
+Cette page aide à **démarrer et structurer** le sujet C. Elle ne donne pas de solution dimensionnée. Organisation du projet et rapport : [Organisation du projet](../fiches/organisation-projet.qmd). Montages génériques (filtres actifs, comparateur à hystérésis, références) : [Boîte à outils analogique](../fiches/boite-a-outils-analogique.qmd).
+
+## Cahier des charges {#sec-sujet-c-cdc}
+
+**Description** [sujet, p. 1] : système **très basse consommation** qui détecte une personne en mouvement à l'aide d'une cellule pyroélectrique et produit une sortie logique associée à l'événement (commande d'éclairage au passage, détecteurs de présence). Difficulté estimée : 2/5 à 4/5.
+
+| N° | Exigence [sujet, p. 1] | Nature |
+|---|---|---|
+| 1 | Fonctionner sur pile 9 V | obligatoire |
+| 2 | Fonctionner durant 2 ans avec un budget de charges de 500 mA·h | obligatoire |
+| 3 | Assurer une bande passante de détection de 0,2 Hz (± 50 %) à 20 Hz (± 50 %) | obligatoire |
+| 4 | Produire une ou plusieurs sorties logiques compatibles avec un microcontrôleur 3,3 V | obligatoire |
+| 5 | Permettre d'ajuster (éventuellement à la main) la sensibilité de détection | optionnel |
+| 6 | Permettre de distinguer le sens de passage | optionnel |
+
+: Cahier des charges du sujet C. {#tbl-sujet-c-cdc}
+
+::: {.complement}
+**Le budget énergétique, contrainte dimensionnante.** Une charge $Q$ consommée en une durée $T$ impose un courant moyen
+
+$$
+\bar I = \frac{Q}{T} = \frac{500\ \mathrm{mA{\cdot}h}}{2 \times 365 \times 24\ \mathrm{h}} \approx 28{,}5\ \mathrm{\mu A}
+$$ {#eq-sujet-c-budget}
+
+pour **tout** le montage : capteur, régulateur, AOP, références, ponts de polarisation, sortie. Hypothèse : fonctionnement continu (la mise sous tension intermittente est peu praticable, voir @sec-sujet-c-capteur) ; l'autodécharge de la pile n'est pas comptée. Chaque bloc doit donc être choisi d'abord **sur sa consommation**, puis sur ses performances.
+
+**Bande passante (n° 3)** : coupures basse entre 0,1 Hz et 0,3 Hz, haute entre 10 Hz et 30 Hz (tolérance de ± 50 %).
+
+**Sortie (n° 4)** : niveaux logiques lisibles par un microcontrôleur alimenté en 3,3 V : niveau haut sans dépasser 3,3 V (ou sortie à collecteur ouvert tirée au 3,3 V du microcontrôleur), niveau bas proche de 0 V.
+
+:::
+
+## Chaîne de traitement {#sec-sujet-c-chaine}
+
+![Chaîne de traitement du détecteur pyroélectrique. D'après le découpage fonctionnel du sujet, redessiné ; ajouts en pointillés gris : polarisation du capteur, second étage de gain, référence à mi-alimentation, réglage de sensibilité.](../figures/sujet-c-chaine.svg){#fig-sujet-c-chaine}
+
+Le découpage du sujet (« pouvant être modifié ») [sujet, p. 1] : **capteur PIR**, **filtrage et amplification** (passe-bande puis amplificateur), **détection** qui produit la ou les **sorties logiques**, **régulateur** et **batterie**.
+
+| Bloc | Rôle |
+|---|---|
+| Capteur PIR et polarisation | convertir la variation de flux infrarouge en tension (quelques centaines de µV à quelques mV) ; régler le courant du JFET interne |
+| Filtrage et amplification | gain de l'ordre de $10^4$ dans la bande imposée, en deux étages |
+| Référence | potentiel milieu stable pour l'alimentation unique, sans consommer |
+| Détection | comparateur à fenêtre : un mouvement fait sortir le signal au-dessus ou au-dessous du repos |
+| Sorties logiques | compatibles 3,3 V ; option : deux sorties pour le sens de passage |
+| Alimentation | pile 9 V, régulateur à très faible courant de repos |
+
+: Blocs du sujet C et leur rôle. {#tbl-sujet-c-blocs}
+
+## Bloc par bloc {#sec-sujet-c-blocs}
+
+### Capteur PIR {#sec-sujet-c-capteur}
+
+**Principe** [murata, p. 1 et 3] : la céramique pyroélectrique change de polarisation, donc de charge, quand **sa température varie** ; à température stable, il n'y a pas de signal, quelle que soit la température absolue. Le capteur détecte donc des **variations** : c'est un passe-haut par nature. Une fenêtre filtrante (seuil vers 5 µm) laisse passer le rayonnement du corps humain, maximal vers 10 µm [murata, p. 4].
+
+**Deux éléments en opposition** [snaa301, p. 2 ; glolab, p. 3] : le boîtier contient deux éléments montés en série opposée ; une perturbation qui les touche tous les deux en même temps (vibration, variation de température ambiante, soleil) s'annule, alors qu'une personne qui passe éclaire d'abord un élément puis l'autre. La personne doit passer **dans le sens où les éléments sont alignés** [glolab, p. 3 ; murata, p. 8]. Une lentille de Fresnel concentre le rayonnement et définit la zone de détection [murata, p. 5-6].
+
+**Sortie** : un JFET en source suiveuse sert d'adaptateur d'impédance et fournit un offset continu [snaa301, p. 2] ; la résistance de source est reliée à la masse.
+
+| Grandeur | Valeur |
+|---|---|
+| Amplitude du signal dû au mouvement | quelques centaines de µV à quelques mV crête à crête, croissante avec la vitesse et la proximité [snaa301, p. 3] |
+| Tension d'alimentation RE200B | 3 V à 10 V, pour $R_S$ = 47 kΩ [re200b, p. 1] ; 3 V à 15 V selon [glolab, p. 3] |
+| Courant d'alimentation RE200B ($V_{DD}$ = 5 V) | 0,2 mA typ., 0,5 mA max. [re200b, p. 1] |
+| Déséquilibre entre éléments | 15 % max. à 1 Hz [re200b, p. 1] ; < 10 % (D203B) [d203b, p. 2] |
+| Offset de sortie (D203B) | 0,3 V à 1,2 V [d203b, p. 2] |
+| Stabilisation à la mise sous tension | jusqu'à environ 30 s pour charger les condensateurs à travers les grandes résistances [snaa301, p. 4] |
+| Réjection de l'alimentation (PSRR) du capteur | faible, moins de 10 dB [snaa301, p. 4] |
+
+: Ordres de grandeur du capteur PIR dans les ressources. {#tbl-sujet-c-capteur}
+
+**Polarisation basse consommation** [snaa301, p. 4] : le courant du JFET est fixé par la résistance de source, qui fournit aussi la polarisation du premier étage. SNAA301A remplace les 47 kΩ recommandés par le fabricant par **1,3 MΩ** pour réduire fortement la consommation du capteur (0,5 µA [snaa301, p. 11]) ; la contrepartie est une sensibilité plus faible et un bruit plus élevé, compensés par plus de gain. Le capteur et l'interface doivent rester alimentés en permanence, à cause du temps de stabilisation [snaa301, p. 4].
+
+::: {.complement}
+**Comparer au budget** : 0,2 mA de courant typique avec la résistance recommandée, c'est environ **sept fois** le budget moyen de @eq-sujet-c-budget à lui seul. Le choix de la résistance de source est donc la première décision de conception ; il se justifie par une mesure du courant et de l'amplitude du signal pour plusieurs valeurs.
+
+Le PSRR très faible du capteur impose un **découplage soigné** de son alimentation (cellule RC) : toute ondulation devient un « signal » amplifié par $10^4$.
+
+:::
+
+### Filtrage et amplification {#sec-sujet-c-filtrage}
+
+Structures des ressources :
+
+- **SNAA301A** [snaa301, p. 5-7] : deux étages passe-bande identiques, 0,7 Hz à 10,6 Hz, gain d'environ 220 chacun (≈ 48 800 au total, 93,8 dB), avec un AOP nanopuissance TLV8544 (500 nA par canal, produit gain-bande 8 kHz). L'étage A est **non inverseur** (forte impédance d'entrée, gain continu unité grâce à un condensateur en série avec la résistance de gain : la sortie du capteur fixe directement sa polarisation) ; deux diodes limitent sa sortie pour accélérer le retour après une saturation. L'étage B est **inverseur**, couplé par condensateur, polarisé à mi-alimentation par le pont de référence (entrée non inverseuse à haute impédance, donc pas de courant supplémentaire dans le pont) ; une très grande résistance de contre-réaction réduit le courant dynamique dû au bruit.
+- **SBOA286** [sboa286, p. 1-2] : deux étages de gain, 90 dB au total, 0,7 Hz à 10 Hz sous 5 V, filtres passe-bas RC supplémentaires en sortie d'étage pour réduire le bruit intégré ; « deux étages ou plus » sont nécessaires pour garder assez de gain de boucle.
+- **Murata** [murata, p. 10] : 64,6 dB à 2 Hz, bande de 0,63 Hz à 6,9 Hz ; **Glolab** [glolab, p. 3] : deux étages, gain d'environ 10 000, bande limitée vers 10 Hz.
+- **TIDA-010027** [tidueh9, p. 1] : 0,3 Hz à 6,5 Hz, filtres d'ordre élevé contre les fausses alarmes, stabilisation à la mise sous tension en moins de 25 s.
+
+::: {.complement}
+**Équations de dimensionnement générales** (étage non inverseur passe-bande, résistance de gain $R_g$ en série avec $C_g$ vers la référence, $R_f \parallel C_f$ en contre-réaction) :
+
+$$
+f_b = \frac{1}{2\pi R_g C_g}, \qquad f_h = \frac{1}{2\pi R_f C_f}, \qquad G_\mathrm{bande} \approx 1 + \frac{R_f}{R_g}
+$$
+
+Conditions : $f_b \ll f_h$ (bande nettement séparée) ; gain continu égal à 1 ; produit $G \cdot f_h$ très inférieur au produit gain-bande de l'AOP ; pour l'étage inverseur, $G = -R_f/R$ et $f_b = 1/(2\pi R C)$ avec $C$ le condensateur de liaison.
+
+**Attention à la bande imposée** : les réalisations des ressources coupent vers 0,6 Hz à 0,7 Hz en bas et 6 Hz à 11 Hz en haut, alors que le cahier des charges demande **0,2 Hz et 20 Hz (± 50 %)**. Elles servent de modèles de structure, pas de valeurs : recalculer les coupures. Deux étages identiques du premier ordre placent la coupure globale à −3 dB plus près du centre que la coupure de chaque étage : en tenir compte.
+
+**Choisir l'AOP par sa consommation** : MCP600x, 100 µA typiques par AOP [ds-aop, p. 1], soit déjà plus de trois fois le budget pour un seul AOP ; MCP604x, 0,6 µA typiques ; TLV854x, 500 nA par canal [ds-aop, p. 1]. Contreparties d'un AOP nanopuissance : produit gain-bande de quelques kHz, vitesse de balayage faible, bruit plus élevé. Vérifier aussi : entrées et sorties rail à rail, alimentation maximale (souvent 3,6 V ou 6 V : l'AOP ne peut pas être alimenté directement par la pile de 9 V).
+
+**Grandes résistances, grands condensateurs** : les valeurs en MΩ réduisent les courants mais rendent le montage sensible aux fuites (condensateurs électrolytiques, surface de la carte humide) et au courant de polarisation de l'AOP ; préférer des AOP CMOS à très faible courant d'entrée.
+
+:::
+
+### Détection et sorties {#sec-sujet-c-detection}
+
+**Comparateur à fenêtre** [snaa301, p. 7-8] : le signal amplifié est centré à mi-alimentation et peut partir vers le haut ou vers le bas ; deux comparateurs (seuils haut et bas) détectent les deux sens. SNAA301A les réalise avec les deux AOP restants du TLV8544, ce qui n'est possible qu'avec des signaux très lents (récupération après saturation et vitesse de balayage limitées des AOP nanopuissance) ; de l'hystérésis est ajoutée à chaque comparateur [snaa301, p. 7-10]. Le kit Murata utilise des seuils à 2,25 V et 1,05 V autour d'un repos à 1,65 V, sortie active à l'état bas sous 3,3 V [murata, p. 10].
+
+**Sens de passage** (option n° 6) : l'ordre des impulsions sur les deux sorties du comparateur à fenêtre dépend de la direction du mouvement [snaa301, p. 8].
+
+::: {.complement}
+- **Sensibilité réglable** (option n° 5) : régler l'écart entre les seuils de la fenêtre et le repos (pont de référence avec potentiomètre), ou le gain du second étage. Le pont de référence consomme en permanence : avec $V/R_\mathrm{total}$, il faut des résistances de plusieurs MΩ pour rester sous le µA.
+- **Sens de passage** : mémoriser quelle sortie a basculé en premier (deux bascules, ou une bascule D dont l'horloge est une sortie et la donnée l'autre) ; vérifier sur des passages dans les deux sens que l'ordre est toujours le même (le signal d'un passage a deux alternances).
+- **Compatibilité 3,3 V** : alimenter la partie logique en 3,3 V par le régulateur, ou utiliser des sorties à collecteur (drain) ouvert tirées au 3,3 V du microcontrôleur, ce qui ne consomme que pendant l'état bas.
+- Comparateur à hystérésis, comparateur à fenêtre : [Boîte à outils analogique](../fiches/boite-a-outils-analogique.qmd).
+
+:::
+
+### Alimentation {#sec-sujet-c-alim}
+
+Régulateurs proposés dans le dossier [ds-regul, p. 1] :
+
+| Régulateur | Courant de repos (typ.) | Entrée |
+|---|---|---|
+| LP2950 | 75 µA | régulateur à faible chute, sorties fixes 3 V, 3,3 V, 5 V |
+| MCP1702 | 2,0 µA | 2,7 V à 13,2 V |
+| MAX8880 / MAX8881 | 3,5 µA (à 12 V) | 2,5 V à 12 V, protection contre l'inversion de la pile |
+| NCP16x | courant de repos « ultra-faible » | 2,5 V à 24 V |
+
+: Régulateurs proposés pour le sujet C (première page des datasheets). {#tbl-sujet-c-regulateurs}
+
+::: {.complement}
+Le LP2950 consommerait à lui seul plus que le budget total ; un régulateur de quelques µA de repos s'impose. Faire le **bilan des courants** bloc par bloc (capteur, régulateur, AOP, ponts de référence, sorties) dans le rapport, avec les valeurs typiques et maximales, et le comparer à @eq-sujet-c-budget ; puis **mesurer** le courant total (voir @sec-sujet-c-validation).
+
+:::
+
+## Pièges fréquents {#sec-sujet-c-pieges}
+
+::: {.complement}
+- **Consommation** : composants choisis sans regarder le courant de repos (régulateur, AOP, résistance de source du capteur, ponts diviseurs de quelques kΩ).
+- **Mesure du courant** : quelques µA ne se mesurent pas avec le calibre mA d'un multimètre ; la chute de tension d'un calibre µA peut aussi perturber le montage (mesurer par la tension aux bornes d'une résistance série connue).
+- **Temps de stabilisation** de plusieurs dizaines de secondes : attendre avant de conclure qu'un montage ne marche pas ; la mise sous tension cyclique n'est pas une solution.
+- **Fausses détections** : bruit d'alimentation (PSRR du capteur), source de chaleur variable dans le champ (lampe, ventilation), vibrations, seuils trop proches du bruit.
+- **Bande passante** recopiée des notes d'application au lieu de celle du cahier des charges.
+- **AOP alimenté hors limites** : tension maximale de 3,6 V ou 6 V pour beaucoup d'AOP nanopuissance.
+- **Simulation** : la simulation ne fournit pas de signal PIR réaliste ; utiliser des impulsions d'amplitude et de durée réalistes, de signes opposés successifs.
+
+:::
+
+## Mesures de validation {#sec-sujet-c-validation}
+
+::: {.complement}
+| Bloc | Mesure | Ce qui valide |
+|---|---|---|
+| Capteur | tension de repos et courant pour la résistance de source choisie ; signal brut au passage d'une main | courant dans le budget, signal de l'ordre attendu |
+| Amplification | réponse en fréquence au GBF (signal d'entrée très faible au travers d'un diviseur), échelle log de 0,05 Hz à 100 Hz | coupures à −3 dB dans 0,2 Hz ± 50 % et 20 Hz ± 50 % (exigence n° 3) ; gain |
+| Bruit | sortie sans mouvement pendant plusieurs minutes | bruit crête à crête bien inférieur à la demi-largeur de la fenêtre |
+| Détection | passages à plusieurs distances et vitesses ; dans les deux sens | détection fiable ; sens correct (option n° 6) ; réglage de sensibilité efficace (option n° 5) |
+| Sorties | niveaux haut et bas, chargés par une entrée de type microcontrôleur | compatibles 3,3 V (exigence n° 4) |
+| Consommation | courant moyen total sur pile 9 V, au repos et pendant une détection | autonomie de 2 ans avec 500 mA·h (exigence n° 2) |
+| Mise sous tension | temps avant la première détection fiable | à indiquer à l'utilisateur |
+
+: Mesures à prévoir pour valider le sujet C. {#tbl-sujet-c-validation}
+
+:::
+
+## Ressources fournies {#sec-sujet-c-ressources}
+
+- Note TI **SNAA301A** : chaîne complète ultra-basse consommation (polarisation du capteur, deux étages, comparateur à fenêtre, bilan de courant) [snaa301].
+- Circuit TI **SBOA286** : conditionneur bas bruit à deux étages [sboa286] ; conceptions de référence **TIDA-010027** (faible taux de fausses alarmes) et **TIDA-00759** (pile bouton, 10 ans) [tidueh9, tidubl2].
+- Note **Murata** (IRA-S210ST01) : principe, lentilles, zone de détection, kit d'évaluation [murata].
+- Fiches des capteurs **RE200B**, **D203B**, ZRE200GE, ZNCL10IL [re200b, glolab, d203b].
+- Datasheets de **régulateurs** (LP2950, MCP1702, NCP16x, MAX8880) et d'**AOP** (MCP600x, MCP604x, TLV854x) [ds-regul, ds-aop].
+
+## Points à retenir {#sec-sujet-c-retenir}
+
+- Budget : 500 mA·h en 2 ans, soit environ **28,5 µA en moyenne** pour tout le montage (@eq-sujet-c-budget) ; chaque composant se choisit d'abord sur son courant de repos.
+- Capteur : deux éléments opposés, sortie JFET en source suiveuse ; signal de quelques centaines de µV à quelques mV ; la résistance de source fixe à la fois la consommation et la sensibilité.
+- Chaîne : deux étages passe-bande (gain total de l'ordre de $10^4$), bande **0,2 Hz à 20 Hz (± 50 %)** à recalculer, comparateur à fenêtre centré à mi-alimentation.
+- Sens de passage : ordre des deux sorties de la fenêtre.
+- Validation : réponse en fréquence, bruit au repos, détections dans les deux sens, **courant moyen mesuré** (@tbl-sujet-c-validation).

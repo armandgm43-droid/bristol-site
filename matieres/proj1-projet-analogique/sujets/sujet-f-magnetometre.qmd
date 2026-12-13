@@ -1,0 +1,223 @@
+---
+title: "Sujet F — Magnétomètre portatif"
+subtitle: "PROJ1 · capteur à effet Hall et bargraph : cahier des charges, budget énergétique, calibres, polarité, alimentation intermittente, pièges et mesures de validation"
+matiere: proj1
+date-modified: 2026-12-13
+sources:
+  - id: sujet
+    fichier: support/sujets-2026-2027/eel7-proj1-sujet_magnetometre_portatif_v3.pdf
+    nature: officielle
+    version: "v3, 2026-2027"
+    pages: "1"
+  - id: ds-drv5053
+    fichier: support/ressources-groupe-d/F-magnetometre_portatif/ressources/capteurs_a_effet_hall/datasheet-drv5053-texas_instruments.pdf
+    nature: officielle
+    version: "TI SLIS153C, 2015"
+    pages: "1-30"
+  - id: ds-drv5056
+    fichier: support/ressources-groupe-d/F-magnetometre_portatif/ressources/capteurs_a_effet_hall/datasheet-drv5056-texas_instruments.pdf
+    nature: officielle
+    version: "TI SBAS644B, 2020"
+    pages: "1-35"
+  - id: ds-a132x
+    fichier: support/ressources-groupe-d/F-magnetometre_portatif/ressources/capteurs_a_effet_hall/datasheet-a132x-allegro.pdf
+    nature: officielle
+    version: "Allegro A1324/A1325/A1326"
+    pages: "1-12"
+  - id: ds-si721x
+    fichier: support/ressources-groupe-d/F-magnetometre_portatif/ressources/capteurs_a_effet_hall/datasheet-si721x-silicon_labs.pdf
+    nature: officielle
+    version: "Silicon Labs Si721x, rév. 1.2"
+    pages: "1"
+  - id: hall-specs
+    fichier: support/ressources-groupe-d/F-magnetometre_portatif/ressources/understanding_key_specifications_of_linear_hall_effect_position_sensors.pdf
+    nature: officielle
+    version: "TI Precision Labs, Linear Hall effect sensors"
+    pages: "1-9"
+  - id: rimstar
+    fichier: support/ressources-groupe-d/F-magnetometre_portatif/ressources/rimstar_gaussmeter.pdf
+    nature: officielle
+    version: "DIY gauss meter (rimstar.org), page web archivée"
+    pages: "1-3"
+  - id: fads
+    fichier: support/ressources-groupe-d/F-magnetometre_portatif/ressources/fadstoobsessions_gaussmeter.pdf
+    nature: officielle
+    version: "Gaussmeter (Fads to Obsessions), page web archivée"
+    pages: "1-3"
+  - id: ds-lf398
+    fichier: support/ressources-groupe-d/F-magnetometre_portatif/ressources/lf398-n.pdf
+    nature: officielle
+    version: "TI SNOSBI3C, 2018"
+    pages: "1"
+  - id: mt090
+    fichier: support/ressources-groupe-d/F-magnetometre_portatif/ressources/sample-and-hold_MT-090.pdf
+    nature: officielle
+    version: "Analog Devices MT-090"
+    pages: "1-21"
+  - id: ds-555
+    fichier: support/ressources-groupe-d/F-magnetometre_portatif/ressources/timers/
+    nature: officielle
+    version: "NE555, TLC555, TLC556 (TI)"
+    pages: "1"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.content-hidden}
+Traçabilité. Fiche de méthode tirée du sujet [sujet] et des ressources du dossier F (datasheets DRV5053, DRV5056, A1324/25/26, Si721x, présentation TI sur les capteurs à effet Hall linéaires, deux réalisations amateurs de gaussmètre, échantillonneur-bloqueur LF398 et tutoriel MT-090, temporisateurs NE555, TLC555, TLC556 ; « A New Perspective on Magnetic Field Sensing » et « Introduction to Hall effect position sensing » survolés). Pas de travaux personnels sur ce sujet. Projet noté cette année et site public : **pas de dimensionnement complet**. Rapport d'analyse : `analyses/sujet-f-magnetometre.md`.
+
+:::
+
+Cette page aide à **démarrer et structurer** le sujet F. Elle ne donne pas de solution dimensionnée. Organisation du projet et rapport : [Organisation du projet](../fiches/organisation-projet.qmd). Montages génériques (amplificateurs, comparateurs, références) : [Boîte à outils analogique](../fiches/boite-a-outils-analogique.qmd).
+
+## Cahier des charges {#sec-sujet-f-cdc}
+
+**Description** [sujet, p. 1] : système relativement basse consommation et portable qui indique l'intensité du champ magnétique d'un aimant (ou d'un électro-aimant), et éventuellement sa polarité, à l'aide d'un **capteur à effet Hall à sortie analogique**. Difficulté estimée : 2/5 à 4/5.
+
+| N° | Exigence [sujet, p. 1] | Nature |
+|---|---|---|
+| 1 | Fonctionner sur pile 9 V | obligatoire |
+| 2 | Disposer de deux calibres de mesure (par exemple × 1 et × 10) | obligatoire |
+| 3 | Utiliser un retour utilisateur de type « bargraph » | obligatoire |
+| 4 | Fonctionner durant 100 heures avec un budget de charges de 500 mA·h | optionnel |
+| 5 | Distinguer les deux polarités possibles du champ | optionnel |
+| 6 | Permettre une mesure ratiométrique (externe) | optionnel |
+
+: Cahier des charges du sujet F. {#tbl-sujet-f-cdc}
+
+::: {.complement}
+**Budget de l'option n° 4** : 500 mA·h en 100 h, soit **5 mA en moyenne** pour tout le montage. Or un capteur à effet Hall consomme à lui seul quelques mA (@tbl-sujet-f-capteurs) et chaque LED allumée du bargraph quelques mA : c'est ce qui justifie l'**alimentation intermittente** du découpage du sujet (@sec-sujet-f-intermittent).
+
+**Calibres (n° 2)** : deux gains dans un rapport 10 ; le calibre × 10 (plus sensible) sature pour un champ dix fois plus faible. Définir le champ de pleine échelle de chaque calibre (en mT) et le nombre de LED.
+
+:::
+
+## Chaîne de mesure {#sec-sujet-f-chaine}
+
+![Chaîne de mesure du magnétomètre portatif. D'après le découpage fonctionnel du sujet, redessiné ; ajouts en pointillés gris : mémorisation de la mesure entre deux créneaux et référence du zéro de champ.](../figures/sujet-f-chaine.svg){#fig-sujet-f-chaine}
+
+Le découpage du sujet (« pouvant être modifié ») [sujet, p. 1] : un générateur de **créneaux** (« Square ») commande un **interrupteur** placé sur l'alimentation du **capteur de champ magnétique** ; la sortie du capteur passe, par un commutateur, dans l'un de deux amplificateurs **K1** ou **K2** (bloc « Calibre ») ; suivent une **mise en forme**, un **pilote de bargraph** et le **bargraph** à LED ; un **régulateur** et une **batterie** alimentent l'ensemble.
+
+| Bloc | Rôle |
+|---|---|
+| Capteur à effet Hall | tension proportionnelle à l'induction $B$, centrée sur une tension de repos |
+| Créneaux et interrupteur | n'alimenter le capteur (et éventuellement les LED) qu'une fraction du temps |
+| Mémorisation (ajout) | garder la dernière mesure pendant que le capteur est éteint |
+| Calibres K1 / K2 | deux gains dans un rapport 10, choisis par un commutateur |
+| Mise en forme | retirer la tension de repos (zéro de champ), séparer les deux polarités (option n° 5), redresser si besoin |
+| Pilote de bargraph | échelle de seuils qui allume un nombre de LED croissant avec $\lvert B \rvert$ |
+| Alimentation | pile 9 V, régulateur, budget de 5 mA (option n° 4) |
+
+: Blocs du sujet F et leur rôle. {#tbl-sujet-f-blocs}
+
+## Bloc par bloc {#sec-sujet-f-blocs}
+
+### Capteur à effet Hall {#sec-sujet-f-capteur}
+
+Un capteur à effet Hall linéaire fournit une tension proportionnelle à la densité de flux magnétique ; un capteur **bipolaire** est centré sur une tension de repos $V_Q$ et distingue les deux polarités ; un capteur **unipolaire** ne répond qu'à un pôle (sud) et part d'un faible offset ; la sensibilité fixe la plage mesurable [hall-specs, p. 2-6].
+
+| Capteur | Type | Alimentation | Sensibilité | Sortie à $B = 0$ | Courant | Mise sous tension |
+|---|---|---|---|---|---|---|
+| DRV5053 | bipolaire | 2,5 V à 38 V | −11 à −90 mV/mT ou +23 à +45 mV/mT selon la version | 1 V (sortie de 0,2 V à 1,8 V) | 2,7 mA | 35 µs typ. |
+| DRV5056 | unipolaire, ratiométrique | 3,3 V ou 5 V | 25 à 200 mV/mT (à 5 V) | 0,6 V | 6 mA typ., 10 mA max. | 150 µs typ. |
+| A1324/25/26 | bipolaire, ratiométrique | 4,5 V à 5,5 V | 5,0 / 3,125 / 2,5 mV/G | 50 % de $V_{CC}$ | 6,9 mA typ., 9 mA max. | 32 µs typ. |
+| Si721x | sortie analogique, MLI ou SENT selon la version | 1,7 V à 5,5 V ou 3,3 V à 26,5 V | configurable | — | 50 nA en veille | — |
+
+: Capteurs à effet Hall proposés pour le sujet F [ds-drv5053, p. 1 et 5 ; ds-drv5056, p. 1 et 4 ; ds-a132x, p. 1 et 3 ; ds-si721x, p. 1]. {#tbl-sujet-f-capteurs}
+
+Le DRV5053 accepte directement la tension de la pile, avec une protection contre l'inversion d'alimentation jusqu'à −22 V [ds-drv5053, p. 1]. Le DRV5056 et l'A132x sont **ratiométriques** : leur sortie (repos et sensibilité) est proportionnelle à la tension d'alimentation, ce qui réduit l'erreur due à la tolérance de l'alimentation quand le convertisseur qui les lit utilise la même tension comme référence [ds-drv5056, p. 1 ; ds-a132x, p. 1].
+
+Les deux gaussmètres fournis utilisent des capteurs ratiométriques alimentés en 5 V (repos à 2,5 V) : le capteur attaque directement un voltmètre numérique et un **comparateur à fenêtre** (LM339) qui allume une LED « nord » ou « sud » [rimstar, p. 1-2] ; le second convertit la tension en gauss par $(V_m - 2{,}5)/0{,}0025$ pour un capteur de 2,5 mV/G [fads, p. 1].
+
+::: {.complement}
+- 1 mT = 10 G ; les sensibilités en mV/G se convertissent en mV/mT en multipliant par 10.
+- **Option n° 5 (polarité)** : un capteur **unipolaire** (DRV5056) ne la permet pas : choisir un capteur bipolaire.
+- **Option n° 6 (ratiométrique, externe)** : avec un capteur ratiométrique, fournir à l'extérieur la sortie du capteur **et** sa tension d'alimentation (ou une sortie référencée à cette tension), pour qu'un appareil externe calcule le rapport.
+- **Zéro de champ** : la tension de repos varie d'un exemplaire à l'autre et avec l'alimentation pour un capteur ratiométrique ; prévoir un réglage du zéro, ou une référence tirée de la même alimentation.
+- **Fer et aimants parasites** à proximité du capteur faussent la mesure ; éloigner le capteur du boîtier métallique [rimstar, p. 2].
+
+:::
+
+### Calibres {#sec-sujet-f-calibres}
+
+::: {.complement}
+Deux amplificateurs (non inverseurs, ou un seul amplificateur dont la résistance de gain est commutée) **référencés au zéro de champ** : $V_s - V_0 = K\,(V_\mathrm{capteur} - V_Q)$, avec $K_2 = 10\,K_1$ (exemple du sujet). Conditions : excursion de sortie de l'AOP compatible avec l'alimentation unique ; l'offset de l'AOP est multiplié par $K$ (réglage du zéro sur le calibre le plus sensible) ; un commutateur mécanique ou analogique dans la contre-réaction ajoute sa résistance à celle du réseau de gain. Montages à AOP : [Boîte à outils analogique](../fiches/boite-a-outils-analogique.qmd).
+
+:::
+
+### Alimentation intermittente et mémorisation {#sec-sujet-f-intermittent}
+
+Le découpage du sujet alimente le capteur à travers un interrupteur commandé par un générateur de créneaux [sujet, p. 1]. Les temporisateurs proposés : NE555, et ses versions CMOS **TLC555** (1 mW typique sous 5 V, alimentation de 2 V à 15 V, sortie rail à rail) et TLC556 (double) [ds-555, p. 1]. Pour garder la valeur entre deux mesures, les ressources proposent l'**échantillonneur-bloqueur** LF398 (temps d'acquisition inférieur à 10 µs, dérive de 5 mV/min avec 1 µF) et le tutoriel MT-090 sur ces circuits [ds-lf398, p. 1 ; mt090, p. 1].
+
+**Le LF398 demande une alimentation de ±5 V à ±18 V** [ds-lf398, p. 1] : une pile de 9 V seule (même partagée en ±4,5 V) ne suffit pas.
+
+::: {.complement}
+**Courant moyen d'un bloc alimenté par intermittence** : rapport cyclique $\delta$ du créneau,
+
+$$
+\bar I \approx \delta\, I_\mathrm{on} + (1 - \delta)\, I_\mathrm{off}
+$$
+
+Conditions : $I_\mathrm{off}$ comprend les fuites de l'interrupteur ; l'impulsion doit durer plus que le temps de mise sous tension du capteur (@tbl-sujet-f-capteurs) **plus** le temps d'acquisition de la mémorisation ; la fréquence des créneaux doit être assez élevée pour que l'affichage ne scintille pas si les LED sont aussi alimentées par intermittence (persistance rétinienne).
+
+**Mémorisation discrète** : interrupteur analogique, condensateur, suiveur à très faible courant d'entrée ; la tension mémorisée baisse avec les fuites (dérive $\mathrm{d}V/\mathrm{d}t = I_\mathrm{fuite}/C$). Principe de l'échantillonneur-bloqueur : [EANA2, échantillonneur-bloqueur](../../eana2-chaine-acquisition/cours/02-limitations-conversion.qmd#sec-echantillonneur-bloqueur). Astables : [EANA3, astables](../../eana3-circuits-integres/cours/04-oscillateurs.qmd#sec-astables).
+
+**Interrupteur d'alimentation** : transistor qui ne doit pas trop faire chuter la tension du capteur (un capteur ratiométrique le verrait comme une variation de sensibilité) ; découplage du capteur à recharger à chaque impulsion.
+
+:::
+
+### Mise en forme et bargraph {#sec-sujet-f-bargraph}
+
+::: {.complement}
+**Échelle de comparateurs** : une chaîne de résistances, alimentée par la référence, fixe $n$ seuils régulièrement espacés ; chaque comparateur allume une LED quand la tension dépasse son seuil (affichage en « barre »). C'est le principe du **convertisseur Flash** : [EANA2, CAN Flash](../../eana2-chaine-acquisition/cours/03-architectures-convertisseurs.qmd#sec-flash). Pour $n$ LED sur une pleine échelle $V_\mathrm{PE}$, le seuil $k$ vaut $k\,V_\mathrm{PE}/n$ (échelle linéaire).
+
+**Polarité (option n° 5)** : séparer la tension en deux voies, $B > 0$ et $B < 0$ (redressement de précision, ou deux échelles de seuils de part et d'autre du zéro, ou un comparateur de signe qui allume un témoin « nord / sud » comme dans le gaussmètre de [rimstar, p. 2]).
+
+**Consommation des LED** : $n$ LED allumées à quelques mA dépassent vite le budget de 5 mA ; LED à haut rendement, courant réduit, affichage en « point » (une seule LED) plutôt qu'en « barre », ou alimentation intermittente des LED.
+
+:::
+
+## Pièges fréquents {#sec-sujet-f-pieges}
+
+::: {.complement}
+- **Capteur unipolaire** choisi alors que la polarité est demandée.
+- **Zéro de champ** non réglé : décalage multiplié par 10 sur le calibre sensible.
+- **Composant qui ne fonctionne pas sous 9 V** (LF398 : ±5 V minimum ; A132x : 5,5 V maximum).
+- **Budget énergétique** dépassé par le capteur ou les LED ; courant de repos du régulateur et des comparateurs oublié.
+- **Impulsion d'alimentation trop courte** devant le temps de mise sous tension du capteur.
+- **Scintillement** de l'affichage si la fréquence des créneaux est trop basse.
+- **Champ terrestre et objets ferromagnétiques** : quelques dizaines de µT, négligeables devant un aimant mais visibles sur un calibre très sensible.
+
+:::
+
+## Mesures de validation {#sec-sujet-f-validation}
+
+::: {.complement}
+| Bloc | Mesure | Ce qui valide |
+|---|---|---|
+| Capteur | tension de repos sans aimant ; tension en fonction de la distance d'un aimant, dans les deux sens | repos et sensibilité conformes à la datasheet ; deux polarités |
+| Calibres | gain de chaque calibre (tension continue connue en entrée) | rapport 10 entre K2 et K1 (exigence n° 2) ; zéro conservé |
+| Intermittence | voies simultanées : créneau, alimentation du capteur, sortie mémorisée | mesure valide avant la fin de l'impulsion ; dérive faible entre deux impulsions |
+| Bargraph | seuils d'allumage de chaque LED (tension d'entrée lente) | seuils conformes au calcul, pas de clignotement aux seuils (hystérésis) |
+| Système | aimant à plusieurs distances, électro-aimant à plusieurs courants | indication croissante et reproductible (exigence n° 3) |
+| Consommation | courant moyen sur pile 9 V, sans aimant et à pleine échelle | 5 mA de moyenne pour 100 h (option n° 4) |
+
+: Mesures à prévoir pour valider le sujet F. {#tbl-sujet-f-validation}
+
+Si possible, comparer à un teslamètre de laboratoire pour étalonner l'échelle en mT.
+
+:::
+
+## Ressources fournies {#sec-sujet-f-ressources}
+
+- Datasheets des capteurs **DRV5053**, **DRV5056**, **A1324/25/26**, **Si721x** [ds-drv5053, ds-drv5056, ds-a132x, ds-si721x] ; présentation TI « Understanding Key Specifications of Linear Hall Effect Sensors » [hall-specs] ; « A New Perspective on Magnetic Field Sensing » et « Introduction to Hall Effect Position Sensing ».
+- Deux **gaussmètres** amateurs (rimstar.org, Fads to Obsessions) [rimstar, fads].
+- Échantillonneur-bloqueur **LF398** et tutoriel **MT-090** [ds-lf398, mt090] ; temporisateurs **NE555, TLC555, TLC556** [ds-555] ; AOP MCP600x.
+
+## Points à retenir {#sec-sujet-f-retenir}
+
+- Capteur bipolaire (repos à mi-plage) pour la polarité ; ratiométrique pour l'option externe ; 1 mT = 10 G.
+- Calibres : deux gains dans un rapport 10, référencés au zéro de champ.
+- Budget : 5 mA en moyenne pour 100 h (option n° 4), alors que le capteur et les LED consomment des mA : alimentation intermittente et mémorisation, $\bar I \approx \delta I_\mathrm{on}$.
+- Bargraph : échelle de comparateurs (principe du CAN Flash).
+- Vérifier les tensions d'alimentation admissibles de chaque composant sur une pile de 9 V.

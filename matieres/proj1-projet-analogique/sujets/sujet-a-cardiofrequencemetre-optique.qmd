@@ -1,0 +1,318 @@
+---
+title: "Sujet A — Cardiofréquencemètre optique"
+subtitle: "PROJ1 · photopléthysmographie : cahier des charges, chaîne de traitement, montages candidats, pièges et mesures de validation"
+matiere: proj1
+date-modified: 2026-12-13
+sources:
+  - id: sujet
+    fichier: support/sujets-2026-2027/eel7-proj1-sujet_cardiofrequencemetre_optique_v3.pdf
+    nature: officielle
+    version: "v3, 2026-2027"
+    pages: "1"
+  - id: an-sfh7050
+    fichier: support/ressources-groupe-d/A-cardiofrequencemetre_optique/ressources/615710_SFH 7050 - Photoplethysmography Sensor.pdf
+    nature: officielle
+    version: "OSRAM, note d'application SFH 7050, juin 2014"
+    pages: "1-11"
+  - id: ds-sfh7070
+    fichier: support/ressources-groupe-d/A-cardiofrequencemetre_optique/ressources/datasheet-sfh7070-osram.pdf
+    nature: officielle
+    version: "OSRAM SFH 7070, v1.3, 2022-05-10"
+    pages: "1-21"
+  - id: easypulse
+    fichier: support/ressources-groupe-d/A-cardiofrequencemetre_optique/ressources/diy_example.pdf
+    nature: officielle
+    version: "Easy Pulse v1.1 (Embedded Lab), page web archivée"
+    pages: "1-19"
+  - id: diy-hr
+    fichier: support/ressources-groupe-d/A-cardiofrequencemetre_optique/ressources/diy_optical_heart-rate.pdf
+    nature: officielle
+    version: "Heart Rate Sensor (electroschematics), page web archivée"
+    pages: "1-9"
+  - id: ppg-iitb
+    fichier: support/ressources-groupe-d/A-cardiofrequencemetre_optique/ressources/Heart-Rate-Measurement-using-PPG1.pdf
+    nature: officielle
+    version: "Heart Rate Measurement using PPG (IIT Bombay)"
+    pages: "1-3"
+  - id: ppg-ijraset
+    fichier: support/ressources-groupe-d/A-cardiofrequencemetre_optique/ressources/designing_optical_heart-beat_monitor.pdf
+    nature: officielle
+    version: "Designing of PPG based Heart-beat Monitor, IJRASET, 2016"
+    pages: "1-4"
+  - id: infos
+    fichier: support/informations-generales-2026.pdf
+    nature: officielle
+    version: "2026-08-25"
+    pages: "1-12"
+  - id: seance
+    fichier: travaux/cardiofrequencemetre/
+    nature: personnelle
+    version: "rapport de dimensionnement de séance (5 octobre 2026) et captures d'oscilloscope"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.content-hidden}
+Traçabilité. Fiche de méthode tirée du sujet [sujet] et des ressources du dossier A (note d'application SFH 7050, datasheet SFH 7070, trois réalisations amateurs ou étudiantes, un article). Projet noté cette année et site public : **pas de dimensionnement complet** (aucun schéma final avec toutes les valeurs), rien du rapport de séance [seance] sinon des remarques de méthode en *Notes de cours*, sans valeur finale. Captures d'oscilloscope non publiées. Rapport d'analyse : `analyses/sujet-a-cardiofrequencemetre-optique.md`.
+
+:::
+
+Cette page aide à **démarrer et structurer** le sujet A : ce que demande le cahier des charges, comment découper le système, quels montages envisager et avec quelles équations, quels pièges éviter et quelles mesures prévoir. Elle ne donne pas de solution dimensionnée. Organisation du projet, rapport et grille d'évaluation : [Organisation du projet](../fiches/organisation-projet.qmd). Montages génériques (amplificateurs, filtres actifs, comparateur à hystérésis, références) : [Boîte à outils analogique](../fiches/boite-a-outils-analogique.qmd).
+
+## Cahier des charges {#sec-sujet-a-cdc}
+
+**Description** [sujet, p. 1] : système qui détecte les battements du cœur d'un individu **par voie optique** et les signale de manière sonore ou visuelle ; les montres connectées utilisent un dispositif proche pour estimer la fréquence cardiaque. Difficulté estimée : 2,5/5 à 4,5/5.
+
+| N° | Exigence [sujet, p. 1] | Nature |
+|---|---|---|
+| 1 | Être robuste à la variabilité des signaux entre individus (éventuellement par réglage manuel) | obligatoire |
+| 2 | Utiliser le capteur fourni et assurer sa protection | obligatoire |
+| 3 | Pouvoir fonctionner sous 5 V, sauf éventuellement l'étage d'alimentation | obligatoire |
+| 4 | Manquer ou détecter de manière erronée au plus une pulsation sur cent | obligatoire |
+| 5 | Pouvoir fonctionner sur pile 9 V | optionnel |
+| 6 | Permettre de reconnaître les différentes phases d'un battement | optionnel |
+| 7 | Afficher de manière chiffrée la fréquence cardiaque | optionnel |
+
+: Cahier des charges du sujet A. {#tbl-sujet-a-cdc}
+
+::: {.complement}
+**Traduire chaque exigence en grandeur vérifiable** (la grille d'évaluation demande de faire état de l'avancement par rapport au cahier des charges, « qu'il aura possiblement eu à traduire en spécifications techniques ») :
+
+- n° 1 : plage de réglage du gain (ou du seuil) qui couvre l'écart entre un signal faible et un signal fort, mesurée sur plusieurs personnes ;
+- n° 2 : courant de LED et tension inverse toujours dans les valeurs maximales de la datasheet, même pendant les manipulations ;
+- n° 3 : toute l'électronique de traitement fonctionne entre 0 V et 5 V (alimentation unique) ;
+- n° 4 : sur une série d'au moins cent battements comptés par une autre méthode (pouls au poignet, chronomètre), au plus un raté ou un faux battement ;
+- n° 5 : régulateur 9 V → 5 V et consommation compatible avec une pile ;
+- n° 6 : bande passante suffisante pour garder la forme de l'onde (voir @sec-sujet-a-signal) ;
+- n° 7 : mesure de la cadence des impulsions de détection (voir @sec-sujet-a-affichage).
+
+Fréquences cardiaques à couvrir : il est raisonnable de viser de 40 à 200 battements par minute, soit environ **0,7 Hz à 3,3 Hz** (ordre de grandeur, à fixer avec l'encadrant).
+
+:::
+
+## Chaîne de traitement {#sec-sujet-a-chaine}
+
+![Chaîne de traitement du cardiofréquencemètre optique. D'après le découpage fonctionnel du sujet, redessiné ; ajouts en pointillés gris : référence de tension (masse virtuelle), mise en forme temporelle de la détection, affichage optionnel.](../figures/sujet-a-chaine.svg){#fig-sujet-a-chaine}
+
+Le découpage proposé par le sujet (« pouvant être modifié ») [sujet, p. 1] comprend un **émetteur** (LED) et un **récepteur** (photodiode) de part et d'autre du doigt, une **amplification**, un **filtrage** (passe-haut puis passe-bas), une **détection** qui commande une **lampe** ou un **haut-parleur**, et un **régulateur** alimenté par une batterie optionnelle.
+
+| Bloc | Rôle | Entrée → sortie |
+|---|---|---|
+| Émetteur | éclairer le tissu avec un courant de LED constant et sûr | alimentation → lumière |
+| Récepteur + amplification | convertir le photocourant (de l'ordre du µA) en tension | courant → tension |
+| Passe-haut | retirer la grande composante continue (lumière non pulsée) | tension avec continu → variation seule, recentrée |
+| Passe-bas + gain | retirer le bruit au-delà de quelques hertz et amener la pulsation à quelques volts | mV → V |
+| Détection | décider « un battement » (seuil, hystérésis, éventuellement dérivée) | signal analogique → impulsion logique |
+| Mise en forme | une impulsion de durée fixe par battement, insensible aux rebonds | impulsion brute → impulsion calibrée |
+| Signalisation | LED ou buzzer ; option : affichage chiffré | impulsion → lumière, son, nombre |
+| Alimentation | 5 V régulés (option pile 9 V) et référence de tension pour l'alimentation unique | pile → 5 V, $V_\mathrm{ref}$ |
+
+: Blocs du sujet A et leur rôle. {#tbl-sujet-a-blocs}
+
+::: {.complement}
+**Pourquoi une référence de tension.** En alimentation unique 0-5 V, le signal alternatif doit osciller autour d'un potentiel milieu (souvent 2,5 V), une « masse virtuelle » qui sert de point de repos aux étages après le passe-haut. Cette référence doit être **à basse impédance** (pont diviseur suivi d'un suiveur, ou référence intégrée) : voir la [Boîte à outils analogique](../fiches/boite-a-outils-analogique.qmd).
+
+:::
+
+## Le signal photopléthysmographique {#sec-sujet-a-signal}
+
+**Principe** [an-sfh7050, p. 1 et 4] : la lumière traverse le tissu (ou s'y réfléchit) ; le volume de sang artériel varie à chaque battement, donc l'absorption aussi. Le photocourant se décompose en une **composante continue** (tissu, sang veineux, lumière ambiante) sans information sur le pouls, et une **composante alternative** synchrone du cœur. La lumière ambiante s'ajoute comme bruit, continu et alternatif (éclairages pulsés).
+
+**Ordres de grandeur mesurés par OSRAM** [an-sfh7050, p. 5] (capteur SFH 7050, LED verte à 8 mA, lamelle de verre de 0,25 mm) :
+
+| Emplacement | Composante alternative (crête à crête) | Composante continue | Rapport AC/DC |
+|---|---|---|---|
+| poignet | 7 nA | 2 000 nA | 0,35 % |
+| poignet (peau foncée) | 2,2 nA | 1 240 nA | 0,18 % |
+| bout du doigt, faible pression | 80 nA | 1 680 nA | 4,8 % |
+| bout du doigt, forte pression | 450 nA | 2 360 nA | 19,1 % |
+
+: Signal PPG mesuré dans la note d'application OSRAM. {#tbl-sujet-a-ordres-grandeur}
+
+Augmenter le courant de LED augmente les composantes alternative et continue dans la même proportion (le rapport AC/DC ne change pas) et améliore le rapport signal à bruit, au prix de la consommation [an-sfh7050, p. 4]. Une pression trop forte peut provoquer une congestion veineuse et des artefacts [an-sfh7050, p. 5].
+
+**Bande utile** : pour un système qui ne mesure que la fréquence cardiaque, une bande passante de **0,5 Hz à 5 Hz** retire efficacement le bruit électrique et la lumière ambiante dans le domaine analogique [an-sfh7050, p. 6]. Les réalisations fournies utilisent des bandes voisines : 0,5 Hz à 3,4 Hz en deux étages identiques [easypulse, p. 4-5], 0,48 Hz à 3,38 Hz [ppg-iitb, p. 1], 0,5 Hz à 2,34 Hz [ppg-ijraset, p. 1].
+
+**Forme d'onde** (option n° 6) [diy-hr, p. 1] : phase **systolique** (montée rapide jusqu'à un maximum puis décroissance rapide), **encoche dicrote** (fermeture de la valve aortique), phase **diastolique** (écoulement vers la circulation périphérique). L'Easy Pulse parle de deux maxima, systolique et diastolique [easypulse, p. 3].
+
+::: {.complement}
+**Conséquences pour la conception.**
+
+- Le rapport AC/DC varie d'un facteur 100 selon l'emplacement et la pression : c'est l'origine de l'exigence n° 1. Un **gain réglable** (potentiomètre) et/ou un **seuil réglable** sont la réponse la plus simple.
+- Avec une composante continue de l'ordre du µA et une composante utile de l'ordre de 10 à 100 nA au doigt, il faut **retirer le continu avant de beaucoup amplifier** : sinon le continu sature les étages.
+- Garder les **phases du battement** (option n° 6) demande une bande passante plus large que la seule détection : l'encoche dicrote disparaît si le passe-bas coupe trop bas. Choisir la fréquence de coupure en conséquence et le justifier.
+- Une **simulation avec une source sinusoïdale** ne représente pas un vrai signal PPG (montée et descente asymétriques) : prévoir aussi une source impulsionnelle ou par morceaux pour tester la détection.
+
+:::
+
+## Bloc par bloc {#sec-sujet-a-blocs}
+
+### Capteur et émetteur {#sec-sujet-a-capteur}
+
+Le dossier de ressources contient la datasheet du **SFH 7070** [ds-sfh7070, p. 1-7] : deux LED vertes et une photodiode dans un même boîtier, avec une barrière optique contre la diaphonie.
+
+| Grandeur | Valeur [ds-sfh7070, p. 5-7] |
+|---|---|
+| LED verte : tension inverse maximale | 5 V (« not designed for reverse operation ») |
+| LED verte : courant direct maximal continu | 25 mA |
+| LED verte : courant pulsé maximal ($t_p = 5$ ms, rapport cyclique 0,005) | 300 mA |
+| LED verte : tension directe à 20 mA | 2,4 V typ., 2,8 V max. |
+| Photodiode : tension inverse maximale | 16 V |
+| Photodiode : courant d'obscurité ($V_R = 5$ V) | 0,4 nA typ., 5 nA max. |
+| Photodiode : sensibilité à 530 nm | 0,31 A/W |
+| Photodiode : capacité ($V_R = 5$ V, 1 MHz) | 55 pF |
+
+: Valeurs maximales et caractéristiques utiles du SFH 7070. {#tbl-sujet-a-sfh7070}
+
+:::: {.notes}
+En séance [seance] : le capteur utilisé est le SFH 7070, LED alimentée en continu par une résistance série sous 5 V. La tension directe de la LED et la capacité de la photodiode sont à vérifier dans la datasheet du SFH 7070, la note d'application jointe portant sur le SFH 7050 (15 pF à 0 V pour ce dernier [an-sfh7050, p. 9]).
+
+::::
+
+::: {.complement}
+**Courant de LED par résistance série** (alimentation $V_{CC}$, tension directe $V_F$) :
+
+$$
+R = \frac{V_{CC} - V_F}{I_F}
+$$
+
+Conditions : $V_F$ dépend du courant et de la température ($-3{,}6$ mV/K [ds-sfh7070, p. 6]) ; prendre la valeur **maximale** de $V_F$ pour vérifier que le courant reste suffisant, la valeur **minimale** pour vérifier qu'il reste sous 25 mA. Arrondir à la valeur normalisée supérieure (série E12 ou E24).
+
+**Protéger le capteur** (exigence n° 2) : ne jamais polariser la LED en inverse (détrompeur sur le connecteur, ou diode série) ; limiter le courant par construction (résistance série, jamais une LED directement sur une sortie d'AOP sans limitation) ; respecter la tension inverse de la photodiode. Une alimentation pulsée de la LED (synchronisée avec la mesure) économise l'énergie et permet de soustraire la lumière ambiante [an-sfh7050, p. 8], mais complique beaucoup la chaîne : la LED en continu est le choix simple.
+
+:::
+
+### Conversion courant-tension {#sec-sujet-a-tia}
+
+La note d'application recommande un **amplificateur transimpédance** (TIA) : la photodiode attaque l'entrée inverseuse d'un AOP, une résistance $R_F$ et un condensateur $C_F$ en contre-réaction ; $V_o = I_{PD} R_F$ [an-sfh7050, p. 8-9]. La résistance doit être la plus grande possible pour le rapport signal à bruit, mais elle réduit la bande passante :
+
+$$
+f_\mathrm{3dB} \approx \sqrt{\frac{GBP}{2\pi R_F (C_F + C_D + C_{TIA})}}
+$$
+
+avec $GBP$ le produit gain-bande de l'AOP, $C_D$ la capacité de la photodiode et $C_{TIA}$ la capacité d'entrée de l'AOP ; $C_F$ limite la surtension et stabilise le montage [an-sfh7050, p. 9]. Cette expression vaut pour des impulsions de LED courtes (µs) ; pour une LED en continu, la bande utile ne dépasse pas quelques hertz.
+
+::: {.complement}
+**Choix de $R_F$** : partir du photocourant continu **mesuré** (doigt posé, éclairage de la salle) et viser une tension continue en sortie qui laisse de la marge avant la saturation. Avec la LED en continu, $C_F$ peut fixer une coupure passe-bas basse ($f_c = 1/(2\pi R_F C_F)$), ce qui filtre déjà le bruit à 50 Hz et 100 Hz.
+
+**Polarisation de la photodiode** : en polarisation nulle (anode et cathode au même potentiel par l'AOP), le courant d'obscurité est minimal ; en polarisation inverse, la capacité baisse (montage plus rapide) mais le courant d'obscurité augmente [an-sfh7050, p. 9].
+
+**Choix de l'AOP en 0-5 V** : entrée et sortie qui incluent le rail bas (ou montage référencé à $V_\mathrm{ref}$), faible courant de polarisation. Les AOP « passe-partout » des ressources générales (LM324, LMV324, MCP600x, TL07x) ne conviennent pas tous : un TL07x n'est pas prévu pour une alimentation unique de 5 V. Vérifier la plage de mode commun et l'excursion de sortie dans chaque datasheet.
+
+:::
+
+:::: {.notes}
+En séance [seance] : mesurer le **photocourant** (et non la tension de la photodiode en circuit ouvert, qui varie de façon logarithmique avec l'éclairement) doigt posé et sans doigt, avec un multimètre en calibre µA ou une résistance connue de faible chute ; en déduire ensuite $R_F$.
+
+::::
+
+### Filtrage et amplification {#sec-sujet-a-filtrage}
+
+Structure des réalisations fournies : passe-haut passif pour bloquer le continu, puis étage actif non inverseur qui amplifie et coupe les hautes fréquences ; l'Easy Pulse répète deux fois ce motif, avec un gain réglable par potentiomètre et une entrée inverseuse reliée à une tension de référence de 2,0 V [easypulse, p. 4-5].
+
+::: {.complement}
+**Équations de dimensionnement générales** (passe-haut RC du premier ordre, étage non inverseur avec $C$ en parallèle sur $R_2$) :
+
+$$
+f_{c,\mathrm{PH}} = \frac{1}{2\pi R C}, \qquad G = 1 + \frac{R_2}{R_1}, \qquad f_{c,\mathrm{PB}} = \frac{1}{2\pi R_2 C_2}
+$$
+
+Conditions : sources et charges qui ne modifient pas les résistances (sinon les ajouter dans le calcul) ; $G \cdot f$ très inférieur au produit gain-bande de l'AOP ; en alimentation unique, la résistance du passe-haut et l'entrée $R_1$ du non-inverseur sont reliées à $V_\mathrm{ref}$ (et non à la masse), pour que le signal reste centré.
+
+**Atténuation du pouls par un premier ordre** : à la fréquence $f$, un passe-haut de coupure $f_c$ transmet $\frac{f/f_c}{\sqrt{1 + (f/f_c)^2}}$. Placer $f_c$ trop près du pouls lent (40 battements par minute ≈ 0,67 Hz) réduit l'amplitude : calculer cette atténuation pour les fréquences extrêmes visées.
+
+**Temps d'établissement** : un passe-haut de coupure 0,5 Hz a une constante de temps d'environ 0,3 s ; un condensateur de liaison très grand en série avec un grand gain peut imposer des dizaines de secondes de saturation à la mise sous tension ou après un mouvement du doigt. La simulation ne le montre pas si elle part du point de repos.
+
+Filtres actifs d'ordre 2 (Sallen-Key, structure à contre-réaction multiple) : voir la [Boîte à outils analogique](../fiches/boite-a-outils-analogique.qmd).
+
+:::
+
+:::: {.notes}
+En séance [seance], trois constats de méthode :
+
+- un pont diviseur **non tamponné** utilisé comme référence se met en série avec la résistance de gain : le gain réel s'effondre ; mettre un suiveur après le pont (et un condensateur de filtrage sur le point milieu) ;
+- un condensateur en série avec la résistance de gain d'un non-inverseur peut maintenir la sortie saturée pendant plusieurs dizaines de secondes à la mise sous tension, ce que le simulateur ne montre pas (il calcule d'abord le point de repos) ; relier plutôt cette résistance à la référence bufferisée ;
+- en contrepartie, l'offset de l'AOP est amplifié par le gain continu : un AOP CMOS à faible offset réduit le décalage.
+
+::::
+
+### Détection {#sec-sujet-a-detection}
+
+Les réalisations fournies détectent le battement par un **comparateur** dont la référence $V_R$ est réglable : la sortie passe à l'état haut quand le signal dépasse le seuil ; une LED visualise les impulsions [easypulse, p. 5] ; le circuit de [ppg-ijraset, p. 1-2] compare aussi la sortie amplifiée à un seuil.
+
+::: {.complement}
+**Montages candidats.**
+
+- **Comparateur à hystérésis** (seuil réglable) : l'hystérésis évite les basculements multiples quand le signal bruité passe lentement le seuil. Équations et dimensionnement : [Boîte à outils analogique](../fiches/boite-a-outils-analogique.qmd).
+- **Dérivateur puis comparateur** : la montée (ou la chute) systolique est la partie la plus raide de l'onde ; un dérivateur la transforme en pic, ce qui rend la détection moins sensible aux variations lentes de la ligne de base. Gain d'un dérivateur idéal : $|H| = \omega R C$, il croît avec la fréquence : **il faut limiter son gain au-dessus de quelques hertz** (résistance en série avec le condensateur d'entrée, condensateur en parallèle sur la résistance de contre-réaction), sinon le bruit à 50 Hz ou 100 Hz est amplifié bien plus que le pouls.
+- **Monostable** (NE555, TLC555) après le comparateur : une impulsion de durée fixe par battement ; cette durée sert de **période réfractaire** qui masque l'encoche dicrote et les rebonds. Elle doit rester inférieure à l'intervalle entre deux battements à la fréquence maximale visée. Durée du monostable à 555 : $T \approx 1{,}1\,RC$ (datasheet du 555).
+- **Sortie** : un transistor en commutation pilote la LED ou le buzzer (le courant d'un buzzer dépasse ce qu'une sortie de comparateur ou de 555 doit fournir sans vérification).
+
+**Exigence n° 4 (au plus 1 % d'erreurs)** : les erreurs viennent de la double détection (encoche dicrote, bruit au passage du seuil) et des ratés (seuil trop haut, signal qui varie). Période réfractaire, hystérésis et seuil réglable sont les trois leviers ; la vérification se fait sur au moins cent battements (@sec-sujet-a-validation).
+
+:::
+
+:::: {.notes}
+En séance [seance] : un dérivateur sans limitation de gain en hautes fréquences sature d'un rail à l'autre à cause du bruit à 50 Hz ou 100 Hz superposé au pouls. Pour **identifier ce bruit**, passer l'oscilloscope à 10 ms/div et mesurer sa période : 10 ms (100 Hz) oriente vers l'éclairage de la salle qui traverse le doigt (test : cache opaque), 20 ms (50 Hz) vers un couplage électrique sur l'entrée du TIA (test : fils plus courts, capteur au plus près du TIA). Pour un comparateur LM393 (sortie à collecteur ouvert), la résistance de tirage vers le 5 V est obligatoire.
+
+::::
+
+### Affichage chiffré (option) {#sec-sujet-a-affichage}
+
+::: {.complement}
+Le module privilégie les composants discrets, les AOP, les comparateurs et des circuits logiques simples, et demande de ne pas centrer le projet sur un microcontrôleur [infos, p. 2]. Deux approches analogiques, décrites dans les ressources du sujet B (même problème, autre capteur) : voir le [cardiofréquencemètre électrique](sujet-b-cardiofrequencemetre-electrique.qmd#sec-sujet-b-affichage).
+
+- **Fréquencemètre moyen** : les impulsions du monostable, de durée et d'amplitude constantes, sont filtrées par un passe-bas de constante de temps de plusieurs battements ; la tension moyenne est proportionnelle à la fréquence et peut être lue sur un voltmètre de tableau.
+- **Mesure battement par battement** : compter les périodes d'une horloge entre deux impulsions (compteurs, bascules) ; plus précis, plus de logique.
+
+:::
+
+## Pièges fréquents {#sec-sujet-a-pieges}
+
+::: {.complement}
+- **Saturation par le continu** : amplifier avant d'avoir retiré la composante continue.
+- **Référence non tamponnée** : un pont diviseur relié à des résistances de gain ou de filtre change leurs valeurs effectives.
+- **AOP inadapté au 0-5 V** : plage de mode commun ou excursion de sortie qui n'atteint pas le rail.
+- **Bruit à 50 Hz / 100 Hz** : lumière ambiante (cache opaque), câblage long entre la photodiode et le TIA (fils courts, torsadés), dérivateur sans limitation de gain.
+- **Mouvements et pression du doigt** : variations lentes de la ligne de base et de l'amplitude ; un support mécanique stable améliore beaucoup la robustesse.
+- **Démarrage lent** : grands condensateurs de liaison, saturation pendant des dizaines de secondes.
+- **Simulation trop idéale** : source sinusoïdale, référence idéale à la place du pont, point de repos calculé avant le transitoire.
+
+:::
+
+## Mesures de validation {#sec-sujet-a-validation}
+
+::: {.complement}
+| Bloc | Mesure | Ce qui valide |
+|---|---|---|
+| Émetteur | courant de LED (tension aux bornes de la résistance série) | dans les limites de la datasheet, conforme au calcul |
+| TIA | tension continue de sortie doigt posé / sans doigt, sous l'éclairage de la salle | ni saturée ni trop faible ; marge pour d'autres personnes |
+| Filtres | réponse en fréquence au GBF (gain et phase à quelques fréquences, échelle log) | coupures conformes au calcul ; atténuation du 50 Hz |
+| Chaîne analogique | oscillogramme du pouls à la sortie, plusieurs personnes, deux pressions | amplitude exploitable sans écrêtage dans tous les cas, avec le réglage prévu |
+| Bruit | période du résidu à 10 ms/div | origine identifiée (50 Hz ou 100 Hz) et réduite |
+| Détection | voies simultanées : signal analogique et sortie du comparateur ou du monostable | une impulsion et une seule par battement ; pas de rebond |
+| Système | comptage sur au moins cent battements, comparé à une référence indépendante | au plus une erreur (exigence n° 4) |
+| Alimentation | consommation totale ; fonctionnement à 5 V et (option) sur pile 9 V | compatible avec l'exigence n° 3 et l'option n° 5 |
+
+: Mesures à prévoir pour valider le sujet A. {#tbl-sujet-a-validation}
+
+Commenter chaque relevé (ce qui est observé, comparaison au calcul, explication des écarts) et noter les conditions de mesure dans le cahier de projet.
+
+:::
+
+## Ressources fournies {#sec-sujet-a-ressources}
+
+- **Note d'application OSRAM** « SFH 7050 – Photoplethysmography Sensor » : principe, ordres de grandeur du signal, chaînes de traitement types, TIA [an-sfh7050].
+- **Datasheet OSRAM SFH 7070** : valeurs maximales et caractéristiques du capteur [ds-sfh7070].
+- **Easy Pulse v1.1** (Embedded Lab) : chaîne complète à AOP (deux étages passe-haut / passe-bas, référence, comparateur) [easypulse].
+- « Heart Rate Sensor » (electroschematics) : phases du battement, circuit simple à phototransistor [diy-hr].
+- « Heart Rate Measurement using PPG » (IIT Bombay) et « Designing of PPG based Heart-beat Monitor » (IJRASET) : chaînes étudiantes, bandes passantes choisies [ppg-iitb, ppg-ijraset].
+- Ressources générales du module : filtres actifs, AOP en alimentation unique, références, routage.
+
+## Points à retenir {#sec-sujet-a-retenir}
+
+- Signal : photocourant continu de l'ordre du µA, composante utile de quelques nA (poignet) à quelques centaines de nA (doigt) ; rapport AC/DC de 0,1 % à 19 % (@tbl-sujet-a-ordres-grandeur).
+- Chaîne : émetteur à courant limité, TIA, passe-haut, passe-bas avec gain réglable, détection à seuil, mise en forme, signalisation (@fig-sujet-a-chaine).
+- Bande utile de l'ordre de 0,5 Hz à 5 Hz ; plus large si l'on veut les phases du battement.
+- Alimentation unique 5 V : référence de tension **tamponnée** pour centrer le signal ; AOP adaptés au 0-5 V.
+- Robustesse (n° 1) et 1 % d'erreurs (n° 4) : gain ou seuil réglable, hystérésis, période réfractaire ; vérification sur au moins cent battements (@tbl-sujet-a-validation).

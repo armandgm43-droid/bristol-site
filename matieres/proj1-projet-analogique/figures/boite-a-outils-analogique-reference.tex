@@ -1,0 +1,24 @@
+% Figure — Référence mi-alimentation tamponnée : pont diviseur, condensateur de filtrage et suiveur (PROJ1, boîte à outils).
+% Montage classique de simple alimentation, cf. [an682, p. 3] ; dessiné par Bristol.
+% Rendu SVG :
+%   latex -output-directory=<dossier temporaire> boite-a-outils-analogique-reference.tex
+%   dvisvgm --no-fonts --exact-bbox -o boite-a-outils-analogique-reference.svg <dossier temporaire>/boite-a-outils-analogique-reference.dvi
+\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{sansmath}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[european, straightvoltages, americancurrents]{circuitikz}
+\begin{document}
+\sansmath
+\begin{circuitikz}[font=\small]
+  \draw (0,4) node[vcc]{$V_{CC}$} to[R, l_=$R_1$] (0,2) to[R, l_=$R_2$] (0,0) node[ground]{};
+  \draw (0,2) to[short, *-] (1.6,2) to[C, l=$C_f$] (1.6,0) node[ground]{};
+  \draw (1.6,2) to[short, *-] (2.6,2);
+  \draw (4,1.5) node[op amp, noinv input up] (oa) {};
+  \draw (2.6,2) |- (oa.+);
+  \draw (oa.out) to[short, *-o] (6.2,1.5) node[right]{$V_\mathrm{ref} = V_{CC}\,\dfrac{R_2}{R_1+R_2}$};
+  \draw (oa.-) -- ++(-0.3,0) -- ++(0,-1.0) -| (5.4,1.5);
+\end{circuitikz}
+\end{document}

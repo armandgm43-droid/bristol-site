@@ -1,0 +1,318 @@
+---
+title: "Organisation du projet"
+subtitle: "PROJ1 · déroulé du projet, séances et moyens, livrables, grille d'évaluation commentée, rédaction du rapport et schémas sous draw.io"
+matiere: proj1
+date-modified: 2026-12-13
+sources:
+  - id: infos
+    fichier: support/informations-generales-2026.pdf
+    nature: officielle
+    version: "Organisation des projets d'électronique, 2026/2027 (25 août 2026)"
+    pages: "1-12"
+  - id: grille
+    fichier: support/grille-evaluation-2026-2027.pdf
+    nature: officielle
+    version: "grille d'évaluation v0, 2026-2027"
+    pages: "1"
+  - id: moodle
+    fichier: support/consignes-rapport-moodle.txt
+    nature: officielle
+    version: "consignes de remise, modifiées le 25 août 2026"
+  - id: drawio
+    fichier: support/tutoriel-draw-io.pdf
+    nature: officielle
+    version: "tutoriel de saisie de schémas sous draw.io"
+    pages: "1-3"
+  - id: sujets
+    fichier: support/sujets-2026-2027/
+    nature: officielle
+    version: "sept sujets 2026-2027 (v2 à v4), 1 p. chacun"
+  - id: rapport
+    fichier: travaux/cardiofrequencemetre/
+    nature: personnelle
+    version: "rapport d'étape du projet (octobre 2026)"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.content-hidden}
+Traçabilité. Fiche de méthode rédigée à partir des informations générales [infos], de la grille [grille], des consignes de remise [moodle], du tutoriel draw.io [drawio] et des en-têtes des sujets [sujets]. Projet noté cette année et site public : aucun contenu du rapport d'Armand [rapport] n'est repris, seulement des remarques de méthode (blocs *Notes de cours*, sans valeur ni schéma). Les noms des personnels techniques cités dans [infos] ne sont pas repris. Rapport d'analyse : `analyses/organisation-projet.md`.
+
+:::
+
+Le module PROJ1 est un **projet de conception électronique analogique en binôme**, mené sur un semestre, de l'étude théorique au prototype testé, et conclu par un rapport d'une vingtaine de pages. Les montages qui reviennent d'un sujet à l'autre sont rassemblés dans la [boîte à outils analogique](boite-a-outils-analogique.qmd).
+
+## Cadre du module {#sec-orga-cadre}
+
+### Organisation des groupes {#sec-orga-groupes}
+
+[infos, p. 2-3] Les 12 binômes d'un groupe de TP sont répartis dans les **deux salles de projets**, encadrés par **deux enseignants** par séance (typiquement un pour six binômes), avec un support technique. À la **première séance**, chaque binôme choisit son sujet parmi ceux que propose son encadrant responsable. Le travail se fait en équipe : on se répartit les tâches, mais chaque membre doit s'intéresser à l'ensemble du projet ; pour les questions propres au projet, on s'adresse d'abord à son encadrant [infos, p. 5-6].
+
+### Nature des sujets {#sec-orga-nature-sujets}
+
+[infos, p. 2] Les sujets portent sur l'**électronique analogique à (relativement) basse fréquence et de faible puissance** : acquisition, conditionnement ou génération de signaux. Ils demandent plus d'autonomie que le module EEL6-EANA2 de première année.
+
+- **À utiliser en priorité** : composants discrets actifs et passifs (résistances, condensateurs, bobines, diodes, transistors) et circuits intégrés élémentaires : amplificateurs opérationnels, comparateurs, circuits logiques simples utilisés en mode mixte (astables, monostables, interrupteurs analogiques). Avec parcimonie : logique combinatoire en mode logique, logique séquentielle simple (bascules, compteurs).
+- **À éviter** (« dans la mesure du raisonnable ») : logique séquentielle complexe, logique programmable, microcontrôleurs, microprocesseurs, circuits analogiques ou mixtes complexes (émetteurs-récepteurs radiofréquences, boucles à verrouillage de phase). Ces systèmes relèvent du projet du semestre suivant.
+
+Les sujets proposés en 2026-2027 [sujets] :
+
+| Sujet | Difficulté estimée | Alimentation imposée |
+|---|---|---|
+| Cardiofréquencemètre optique | 2,5/5 à 4,5/5 | 5 V (hors étage d'alimentation) ; pile 9 V en option |
+| Cardiofréquencemètre électrique | 3/5 à 4,5/5 | pile 9 V |
+| Détecteur de mouvement pyroélectrique | 2/5 à 4/5 | pile 9 V, budget de 500 mA·h sur 2 ans |
+| Sonde de température RTD | 2,5/5 à 4,5/5 | 100 h sur 500 mA·h en option |
+| Excitation d'un ventilateur en MLI | 2/5 à 4/5 | bus de puissance 12 V, commande sous 5 V |
+| Magnétomètre portatif | 2/5 à 4/5 | pile 9 V ; 100 h sur 500 mA·h en option |
+| Interface de boucle 4-20 mA | 3/5 à 4/5 | bus de 9 V à 36 V |
+
+Chaque sujet tient sur une page : description générale, cahier des charges numéroté (exigences, puis options), et un **découpage fonctionnel** « pouvant être modifié ».
+
+::: {.complement}
+La fourchette de difficulté dit surtout que le **niveau visé dépend des options** retenues : un sujet à 2/5 peut monter à 4/5 avec les exigences optionnelles. Choisir le sujet, c'est aussi choisir, avec l'encadrant, le périmètre (exigences obligatoires d'abord, options ensuite) qu'on pourra tenir dans le semestre.
+
+:::
+
+## Déroulement du projet {#sec-orga-deroulement}
+
+### Trois phases {#sec-orga-phases}
+
+[infos, p. 2] Le projet suit trois phases :
+
+1. **étude théorique** des systèmes et sous-systèmes envisagés ;
+2. **dimensionnement détaillé, simulations et réalisation pratique** de la solution retenue ;
+3. **test et validation** du prototype réalisé.
+
+Un câblage de certains éléments sur **plaquette d'essai** (*breadboard*) peut précéder le prototype final sur **circuit imprimé** [infos, p. 5]. La conception des cartes se fait sous **Proteus** (ISIS pour la saisie du schéma et la simulation, ARES pour le placement-routage) ; le modèle de circuit imprimé **10 cm × 10 cm** de l'École est un point de départ raisonnable [infos, p. 4].
+
+[infos, p. 7] Il importe peu que le projet soit fini ou non (« mis en boîte ») : ce qui est noté, c'est le **travail fourni au cours de l'étude**, sur le fond et sur la forme.
+
+::: {.complement}
+**Un découpage possible des séances.** Le document ne fixe ni le nombre de séances ni de jalons ; le planning est à construire et à faire évoluer (critère 1 de la grille). Une trame qui suit les trois phases :
+
+| Moment | Objectif | Trace attendue dans le cahier de projet |
+|---|---|---|
+| Première séance | choix du sujet, lecture des ressources fournies | cahier des charges reformulé, questions à poser |
+| Début de semestre | spécifications chiffrées, découpage en blocs, choix des montages | schéma-bloc, entrées et sorties de chaque bloc, équations de dimensionnement |
+| Milieu de semestre | simulation, puis câblage et mesure **bloc par bloc** | schéma à jour, relevés comparés aux valeurs attendues |
+| Fin de semestre | intégration, circuit imprimé, validation face au cahier des charges | tableau exigence par exigence : atteinte, mesure qui le montre |
+| Après la dernière séance | rédaction du rapport | — |
+
+Points de vigilance : les **composants spéciaux** demandent environ trois semaines de délai (voir @sec-orga-moyens), donc ils se choisissent dès la phase d'étude ; le circuit imprimé ne se lance qu'une fois les blocs validés sur plaquette.
+
+:::
+
+### Cahier de projet et schéma à jour {#sec-orga-cahier}
+
+[infos, p. 6] Un **cahier de projet** vierge est remis à chaque binôme. Il garde la trace du travail au fil du projet : **schémas des montages réalisés, méthode de dimensionnement utilisée, résultats des mesures**, pour les retrouver à la rédaction du rapport.
+
+Pour discuter de la réalisation, il faut toujours avoir sous les yeux un **schéma propre, annoté, qui représente exactement le montage en cours d'essai**. Les encadrants ne peuvent pas dépanner un montage sans un schéma à jour, disponible sur la paillasse et de taille raisonnable, ce qui exclut a priori l'écran d'un téléphone.
+
+::: {.notes}
+**Tenue du cahier, remarques de séance.**
+
+- Pour chaque bloc, un petit tableau **valeur actuelle / valeur proposée / effet attendu** du changement évite de perdre le fil quand plusieurs corrections sont en attente, et sert de base au récapitulatif du rapport.
+- Marquer explicitement ce qui est une **hypothèse** (tension de seuil d'une LED, courant d'un capteur pris dans une note d'application) et ce qui est **mesuré** ; une hypothèse non vérifiée se reporte dans la liste des points ouverts.
+- Après un calcul, ramener chaque composant à une **valeur normalisée** (série E12 ou E24) et recalculer l'effet de l'arrondi.
+- Garder une liste de **prochaines étapes** à cocher, par ordre de priorité.
+
+:::
+
+### Séances de travail libre {#sec-orga-travail-libre}
+
+[infos, p. 6] On peut venir travailler dans les salles sur son temps libre si elles sont disponibles et qu'un personnel de la filière Électronique est présent à proximité, par exemple certains jeudis après-midi. Le binôme présent s'inscrit sur une fiche remise au support technique ; un équipement dégradé non signalé ou une paillasse non rangée peut être sanctionné.
+
+## Moyens et logistique {#sec-orga-moyens}
+
+[infos, p. 3-5]
+
+- **Locaux** : deux salles de projets, salle d'assemblage et de brasure, magasin de composants, atelier de mécanique, et à l'occasion le Fablab. La bibliothèque de l'École et des postes connectés à Internet servent à la recherche documentaire.
+- **Instruments** : oscilloscopes, alimentations stabilisées, générateurs basse fréquence sur les paillasses ; ne pas les déplacer (ou les remettre en place en fin de séance). Les sondes **×10** sont attachées par un fil à l'entrée de l'oscilloscope pour laquelle elles sont compensées : **ne pas les détacher, ne pas les dérégler**. Signaler tout appareil défectueux.
+- **Ordinateurs** : un poste par binôme ; la mémoire locale peut être vidée entre les séances, donc **copier son travail sur un support externe** (clé USB) à la fin de chaque séance.
+- **Composants** : ceux du magasin sont répertoriés dans le « Guide des composants ENSEIRB » (site CAO de l'École, avec des ressources sur Proteus). Un composant spécial se commande avec l'aval de l'encadrant, par une fiche au nom du binôme ; compter **environ 3 semaines** de délai.
+- **Outillage** : petites boîtes à outils communes (vérifier leur contenu avant et après, y remettre les outils, n'y laisser aucun composant) ; outillage plus complet dans l'atelier de mécanique.
+- **Câblage** : fil multibrin (souple) pour les liaisons flexibles, monobrin (rigide) pour les liaisons fixes sur une carte ; fils spéciaux au magasin. Les cordons de laboratoire se rangent sur leurs râteliers ; on ne les emprunte pas aux voisins.
+- **Rangement** : un casier mural par binôme, sur demande, pour les maquettes et affaires personnelles (ni cordons, ni accessoires BNC, ni composants inutiles).
+
+**Avant la fin de chaque séance** : ranger maquettes et documents dans le casier, les outils dans leur boîte, remettre les appareils à leur place et dans leur configuration initiale, **couper l'électricité** de la paillasse. Un manquement peut peser sur l'évaluation ; les encadrants peuvent couper l'alimentation générale des salles à l'heure de fin [infos, p. 5].
+
+## Sécurité {#sec-orga-securite}
+
+[infos, p. 8-10]
+
+- Salles protégées par des disjoncteurs différentiels de 30 mA, chaque paillasse par un différentiel de 10 mA. Appuyer sur le bouton **TEST** en fin de séance (mise hors tension) et avant tout essai d'un montage relié directement au secteur.
+- Le différentiel ne protège pas d'un contact entre les **deux conducteurs du secteur** : tout montage relié au secteur (alimentation par transformateur, convertisseur à découpage), à haute tension ou de forte puissance se teste dans un **boîtier de sécurité**, avec des sondes isolées, sous la supervision directe de l'encadrant.
+- **Lunettes obligatoires** pour la brasure, le perçage et les travaux qui projettent ; gants et pince étau pour les perçages de gros diamètre. Le fer se repose toujours sur son support.
+- Un **bouton d'arrêt d'urgence** est près de chaque porte. En cas d'accident électrique : arrêt d'urgence, puis secours à la victime et alerte (112) ; en cas d'incendie : extincteur si possible, alarme, alerte (112 ou 18). Tout accident, même bénin, se signale.
+
+::: {.complement}
+Les sujets 2026-2027 fonctionnent tous sur pile ou sur une alimentation de laboratoire basse tension : aucun ne demande de relier un montage au secteur. Les règles du boîtier de sécurité ne s'appliquent donc que si l'on ajoute soi-même une alimentation secteur.
+
+:::
+
+## Livrables {#sec-orga-livrables}
+
+### Le rapport {#sec-orga-rapport-attendu}
+
+[infos, p. 2, 6 et 11-12 ; moodle] Un **rapport par binôme** (exceptionnellement par trinôme), d'**une vingtaine de pages hors annexes techniques**, remis **en PDF sur Moodle**, dans l'espace de dépôt du groupe. Le non-respect de la remise peut affecter la note. L'échéance est communiquée au cours du semestre.
+
+::: {.a-verifier #av-orga-date-remise}
+**Source** [moodle] : « Votre rapport de projet dans le cadre du module PR206 devra être remis avant le vendredi 09 janvier 2026 à 23 h 59 » (texte modifié le 25 août 2026).
+
+**Problème** : le module est celui de 2026-2027 (EEL7-PROJ1, ex-PR206). Le vendredi 9 janvier tombe en 2026 ; en 2027, le 9 janvier est un samedi. La date semble reprise de l'année précédente, et les informations générales disent que l'échéance « vous sera communiquée au cours du semestre » [infos, p. 12].
+
+**Proposition** : considérer la date comme inconnue ; vérifier l'échéance réelle sur l'espace Moodle du module ou auprès de l'encadrant.
+
+:::
+
+### Le reste du travail évalué {#sec-orga-autres-livrables}
+
+[infos, p. 6-7 et 11] La note repose aussi sur le **travail en séance**, observé par les encadrants : cahier de projet, schéma à jour, démarche de diagnostic, prototype. Le rapport doit en outre contenir le **schéma électrique général**, la **nomenclature** (*Bill Of Materials*) et les **typons** du circuit imprimé.
+
+## Grille d'évaluation commentée {#sec-orga-grille}
+
+### Les critères et leur barème {#sec-orga-criteres}
+
+[infos, p. 6-7 ; grille] La notation, qui peut être individualisée, porte sur le travail en séance et sur le rapport. La grille donne, pour chaque compétence (« l'étudiant·e est capable de… »), un **barème indicatif sur 20** ; l'encadrant y porte un niveau de maîtrise et un coefficient de complétion.
+
+| # | L'étudiant·e est capable de… | Barème indicatif |
+|---|---|---|
+| 1 | planifier et suivre le déroulement de son projet, en faisant évoluer le planning si nécessaire | 0,5 |
+| 2 | sélectionner et utiliser les outils pertinents (modèle théorique, simulations électriques, mesures expérimentales…) | 0,5 |
+| 3 | chercher et exploiter efficacement de la documentation technique (fiches techniques, notes d'application, designs de référence, ouvrages) | 0,5 |
+| 4 | formaliser les éléments essentiels du système, de manière analytique et par découpage fonctionnel | 1 |
+| 5 | proposer des solutions techniques judicieuses, adaptées au projet, et en expliquer les raisons | 2 |
+| 6 | demander de l'aide de façon efficace et structurée durant les séances | 1 |
+| 7 | exploiter efficacement les pistes de réflexion ou conseils fournis | 1,5 |
+| 8 | diagnostiquer la cause d'un problème expérimental de façon autonome, ou à défaut éliminer les causes classiques avant de demander de l'aide | 2 |
+| 9 | planifier et mettre en œuvre les relevés expérimentaux de vérification et de validation | 1,5 |
+| 10 | présenter la démarche de conception par écrit, de manière claire et concise, selon les usages d'un rapport technique, en mettant en relief l'essentiel | 4 |
+| 11 | concevoir le circuit imprimé d'un prototype et l'assembler | 0,5 |
+| 12 | réaliser des figures claires et communicatives | 0,5 |
+| 13 | faire état de l'avancement par rapport au cahier des charges, traduit au préalable en spécifications techniques | 0,5 |
+| — | appréciation générale du travail et du comportement par l'encadrant | 4 |
+
+: Grille d'évaluation 2026-2027 {#tbl-orga-grille}
+
+Le total des barèmes fait 20. L'**assiduité** plafonne ensuite la note selon le nombre d'**absences injustifiées** sur l'ensemble des séances [infos, p. 7] :
+
+| Absences injustifiées | au plus 1 | 2 | 3 | 4 | 5 ou plus |
+|---|---|---|---|---|---|
+| Note de projet plafonnée à | 20 | 15 | 12 | 10 | 8 |
+
+: Plafond de note selon l'assiduité {#tbl-orga-assiduite}
+
+En cas d'absence, fournir un justificatif valide au secrétariat pédagogique du département.
+
+![Barème indicatif de chaque critère. Les couleurs regroupent les critères selon l'endroit où ils se voient le plus (en séance ou dans le rapport) : ce regroupement est ajouté. D'après la grille d'évaluation.](../figures/organisation-projet-grille.svg){#fig-orga-grille}
+
+### Ce que la grille récompense {#sec-orga-lecture-grille}
+
+::: {.complement}
+**Lecture de la grille** (@fig-orga-grille).
+
+- **Le rapport pèse lourd** : le critère 10 (4 points), auquel s'ajoutent la formalisation (4), la justification des choix (5), les figures (12) et l'état d'avancement (13), soit 8 points sur 20 qui se jugent surtout sur le document écrit.
+- **La séance pèse autant** : diagnostic (8, 2 points), exploitation des conseils (7, 1,5), demande d'aide structurée (6, 1), relevés de validation (9, 1,5), plus les 4 points d'appréciation générale. Ces points se gagnent **pendant** le semestre, pas à la rédaction.
+- **Le circuit imprimé ne vaut que 0,5 point** : un prototype non terminé coûte peu si la démarche est bien menée et bien rapportée, ce qui rejoint la remarque « il importe peu que votre projet soit fini ».
+- **Justifier plutôt que décrire** : le critère 5 demande d'« en expliquer les raisons », le critère 13 d'avoir traduit le cahier des charges en spécifications. Chaque choix de montage ou de composant doit renvoyer à une exigence chiffrée.
+
+**Comment gagner les points de séance**
+
+| Critère | Ce qui le montre à l'encadrant |
+|---|---|
+| 6. Demander de l'aide | arriver avec le schéma à jour, la mesure faite, ce qu'on attendait, ce qu'on a déjà vérifié |
+| 7. Exploiter les conseils | noter le conseil dans le cahier, montrer à la séance suivante ce qu'il a donné |
+| 8. Diagnostiquer | éliminer d'abord les causes classiques : alimentation et masse, câblage contre schéma, broches du boîtier, sonde et réglages de l'oscilloscope, point de repos de chaque AOP, puis remonter la chaîne bloc par bloc |
+| 9. Valider | pour chaque bloc, une mesure prévue à l'avance avec sa valeur attendue (voir la [boîte à outils](boite-a-outils-analogique.qmd#sec-outils-validation)) |
+| 1. Planifier | un planning dans le cahier, mis à jour quand il glisse |
+
+:::
+
+## Rédiger le rapport {#sec-orga-rapport}
+
+### Contenu demandé {#sec-orga-contenu-rapport}
+
+[infos, p. 6 et 11] Le rapport doit permettre à un **lecteur non averti** de comprendre le travail réalisé. Il comporte :
+
+- une **page de garde**, entre la couverture et la première page de texte ;
+- une **table des matières** renvoyant au texte paginé ;
+- une **introduction** : objectifs du projet et cahier des charges fourni en début de semestre ;
+- l'**exposé du sujet**, puis la **description et la justification théorique** de la solution : les principes de base d'abord, avant l'explication détaillée des schémas ; le **rôle et la valeur de chaque composant** sont justifiés par un calcul ou une mesure pertinente ; un sous-ensemble séquentiel s'illustre par un **chronogramme** ;
+- les **résultats obtenus** ;
+- une **conclusion**, qui présente aussi les améliorations envisageables pour une version définitive ;
+- la **bibliographie**, après la conclusion ;
+- le **schéma électrique général** de tous les circuits réalisés, la **nomenclature** et les **typons** ;
+- des **annexes** si besoin : démonstrations longues, résultats de mesures (oscillogrammes, courbes), extraits pertinents de fiches techniques.
+
+Les consignes de remise ajoutent : **argumenter les choix techniques** et décrire la **démarche de vérification et de validation** qui confronte le système aux exigences du cahier des charges [moodle].
+
+### Conventions de forme {#sec-orga-conventions-rapport}
+
+[infos, p. 11-12]
+
+- **Parties numérotées**, comme dans le document d'organisation lui-même.
+- **Figures** (schémas, courbes, chronogrammes) numérotées et titrées (« Figure 1 : Schéma de l'amplificateur inverseur. ») ; pour une courbe, indiquer ce qui est tracé (étiquettes d'axes ou légende) ; éviter les fonds sombres, pour l'impression.
+- **Équations** réutilisées ou citées : numéro entre parenthèses, aligné à droite de la ligne.
+- **Bibliographie** : renvoi par une étiquette entre crochets (numéro d'ordre d'apparition, ou premier auteur et année) ; chaque référence donne, dans l'ordre, l'étiquette, les auteurs, le titre entre guillemets, le volume, la date, les pages utilisées. Exemple du document : « [1] SMITH P.H., “Transmission line calculator,” Electronics, January 1939, pp. 29 – 31. »
+
+### Méthode de rédaction {#sec-orga-methode-rapport}
+
+::: {.complement}
+**Un plan qui suit la grille.**
+
+1. **Introduction et cahier des charges** : reprendre les exigences numérotées du sujet, puis les **traduire en spécifications techniques** (grandeurs, plages, précisions, bandes passantes, consommation) dans un tableau qui servira de fil rouge (critère 13).
+2. **Architecture** : schéma-bloc du système (le découpage fonctionnel du sujet, modifié si besoin), avec pour chaque bloc son rôle et ses signaux d'entrée et de sortie (dynamique, bande, impédance) (critère 4).
+3. **Une partie par bloc**, toujours dans le même ordre : principe et montages envisagés ; choix retenu et **pourquoi** (critère 5) ; équations de dimensionnement numérotées, puis application numérique et arrondi aux valeurs normalisées ; simulation ; mesure comparée à l'attendu et explication des écarts.
+4. **Intégration et validation** : le tableau des spécifications, complété par une colonne « mesuré » et une colonne « conforme ? » ; ce qui n'est pas atteint se dit, avec la cause et la piste.
+5. **Réalisation** : circuit imprimé, nomenclature, typons, schéma général (critère 11).
+6. **Conclusion** : bilan face au cahier des charges, améliorations.
+
+**Pièges fréquents de rapport technique.**
+
+- Une valeur de composant sans calcul ni mesure qui la justifie (exigé explicitement par le document).
+- Une capture d'oscilloscope sans phrase d'analyse, sans calibres lisibles, ou sans dire où étaient branchées les sondes.
+- Des copies d'écran de Proteus en guise de schémas : les consignes de remise suggèrent un outil de dessin (@sec-orga-drawio).
+- Une note d'application recopiée sans être citée : toute documentation utilisée va en bibliographie, et le critère 3 récompense justement son exploitation.
+- Raconter les séances dans l'ordre chronologique : le rapport présente une **démarche de conception**, pas un journal.
+
+:::
+
+::: {.notes}
+**Remarques de séance sur les mesures et la simulation à rapporter.**
+
+- Une simulation peut masquer des effets réels : sous Proteus, le **point de repos est calculé avant** la simulation temporelle, si bien qu'une saturation à la mise sous tension (condensateur de liaison qui se charge lentement) n'apparaît pas. Le dire dans le rapport quand la mesure diffère de la simulation.
+- Tester un bloc en simulation avec une **source réaliste** (forme d'onde asymétrique, source de courant pour un capteur à sortie en courant) plutôt qu'avec un sinus, qui peut donner une image trop favorable.
+- Vérifier ce que représente le champ d'amplitude d'une source de simulation (valeur crête ou crête-à-crête) avant de comparer à la mesure.
+- Pour un bruit parasite, **mesurer sa période** avant de chercher un remède : 20 ms (50 Hz) et 10 ms (100 Hz) n'ont pas la même origine probable ; consigner dans un petit tableau période, origine supposée, test effectué, remède.
+
+:::
+
+## Schémas avec draw.io {#sec-orga-drawio}
+
+[moodle ; drawio, p. 1-3] Pour illustrer le rapport avec des schémas électroniques de meilleure qualité que des captures d'écran de Proteus, les consignes signalent **draw.io**, avec un court tutoriel :
+
+1. ouvrir l'application en ligne app.diagrams.net ;
+2. cliquer sur « **+ Plus d'icônes** » ; dans la fenêtre, descendre jusqu'à la rubrique *Autre*, cocher **Électricité**, puis **Appliquer** : une bibliothèque de symboles électriques s'ajoute ;
+3. pour les fils, une solution est de tracer une flèche puis de **retirer son embout** dans ses paramètres ;
+4. **grouper** les éléments du schéma, puis l'**exporter en SVG** de préférence (*Fichier* › *Exporter en tant que* › *SVG*).
+
+::: {.complement}
+**Conseils pratiques.**
+
+- Activer la grille et l'aimantation pour que les fils soient droits et se rejoignent aux bornes ; marquer les **jonctions par un point**, ne jamais croiser deux fils sur une jonction.
+- Noter sur le schéma les **noms des composants** ($R_1$, $C_2$…) utilisés dans les équations, et leurs valeurs dans le schéma général ; mêmes noms dans le texte, les équations et la nomenclature.
+- Garder un même sens de lecture (signal de gauche à droite, alimentations en haut, masse en bas) et un fond blanc.
+- Le SVG s'insère tel quel dans un traitement de texte récent ; pour LaTeX, exporter plutôt en PDF depuis draw.io, ou convertir le SVG en PDF.
+- Enregistrer aussi le fichier source `.drawio` (dans le dépôt du projet ou sur la clé USB) pour pouvoir corriger le schéma jusqu'au rendu.
+
+:::
+
+## À retenir {#sec-orga-retenir}
+
+- Projet en binôme, sujet choisi à la première séance ; électronique analogique basse fréquence et faible puissance, à base d'AOP, de comparateurs et de composants discrets ; pas de microcontrôleur ni de logique programmable (@sec-orga-nature-sujets).
+- Trois phases : étude théorique ; dimensionnement, simulation et réalisation ; test et validation. Un projet inachevé peut être bien noté : c'est la démarche qui compte (@sec-orga-phases).
+- Cahier de projet tenu à jour, schéma exact du montage sur la paillasse pour toute demande d'aide (@sec-orga-cahier) ; composants spéciaux : environ 3 semaines de délai (@sec-orga-moyens).
+- Rapport d'environ 20 pages hors annexes, en PDF sur Moodle, avec schéma général, nomenclature et typons ; chaque composant justifié par un calcul ou une mesure ; date de remise à confirmer ([bloc *À vérifier*](#av-orga-date-remise)).
+- Grille : rapport (critère 10 : 4 points) et appréciation générale (4 points) en tête ; diagnostic autonome et solutions justifiées à 2 points chacun ; assiduité qui plafonne la note dès 2 absences injustifiées (@tbl-orga-grille, @tbl-orga-assiduite).
+- Schémas du rapport dessinés sous draw.io (bibliothèque *Électricité*), exportés en SVG (@sec-orga-drawio).

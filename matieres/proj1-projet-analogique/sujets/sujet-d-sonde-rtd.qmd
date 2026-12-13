@@ -1,0 +1,264 @@
+---
+title: "Sujet D — Sonde de température RTD"
+subtitle: "PROJ1 · Pt100 trois fils à courant constant : cahier des charges, chaîne de mesure, compensation de fil, mise à l'échelle, budget d'erreur et mesures de validation"
+matiere: proj1
+date-modified: 2026-12-13
+sources:
+  - id: sujet
+    fichier: support/sujets-2026-2027/eel7-proj1-sujet_sonde_rtd_v4.pdf
+    nature: officielle
+    version: "v4, 2026-2027"
+    pages: "1"
+  - id: an687
+    fichier: support/ressources-groupe-d/D-sonde_de_temperature_rtd/ressources/precision_rtd_measurments_00687c.pdf
+    nature: officielle
+    version: "Microchip AN687, 2008"
+    pages: "1-8"
+  - id: an679
+    fichier: support/ressources-groupe-d/D-sonde_de_temperature_rtd/ressources/00679a.pdf
+    nature: officielle
+    version: "Microchip AN679, Temperature-Sensing Technologies"
+    pages: "1-13"
+  - id: an4875
+    fichier: support/ressources-groupe-d/D-sonde_de_temperature_rtd/ressources/AN4875.pdf
+    nature: officielle
+    version: "Maxim AN4875, 2011"
+    pages: "1-10"
+  - id: cn0337
+    fichier: support/ressources-groupe-d/D-sonde_de_temperature_rtd/ressources/CN0337.pdf
+    nature: officielle
+    version: "Analog Devices CN-0337"
+    pages: "1-8"
+  - id: an895
+    fichier: support/ressources-groupe-d/D-sonde_de_temperature_rtd/ressources/oscillation_rtd_measurements_00895a.pdf
+    nature: officielle
+    version: "Microchip AN895"
+    pages: "1"
+  - id: soustracteur
+    fichier: support/ressources-groupe-d/D-sonde_de_temperature_rtd/ressources/aop_soustracteur_ameliore.pdf
+    nature: officielle
+    version: "page web « Soustracteur amélioré – amplificateur différentiel »"
+    pages: "1-2"
+  - id: ds-ref
+    fichier: support/ressources-groupe-d/D-sonde_de_temperature_rtd/ressources/references_de_tension/
+    nature: officielle
+    version: "TL431 (TI, ST), TLV431 (TI, onsemi)"
+    pages: "1"
+  - id: ds-aop
+    fichier: support/ressources-groupe-d/D-sonde_de_temperature_rtd/ressources/amplificateurs_operationnels/datasheet-mcp600x-microchip.pdf
+    nature: officielle
+    version: "Microchip MCP600x"
+    pages: "1"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.content-hidden}
+Traçabilité. Fiche de méthode tirée du sujet [sujet] et des ressources du dossier D (notes Microchip AN687, AN679, AN895, Maxim AN4875, Analog Devices CN-0337, page « soustracteur amélioré », datasheets TL431, TLV431, MCP600x). Pas de travaux personnels sur ce sujet. Projet noté cette année et site public : **pas de dimensionnement complet**. Les valeurs de la Pt100 (−25 °C, 125 °C, 0 °C, 100 °C) et les écarts de linéarité sont calculés avec l'équation de Callendar-Van Dusen et les coefficients ITS-90 cités par AN687 (vérification Python). Rapport d'analyse : `analyses/sujet-d-sonde-rtd.md`.
+
+:::
+
+Cette page aide à **démarrer et structurer** le sujet D. Elle ne donne pas de solution dimensionnée. Organisation du projet et rapport : [Organisation du projet](../fiches/organisation-projet.qmd). Montages génériques (amplificateur différentiel et d'instrumentation, filtres actifs, références de tension) : [Boîte à outils analogique](../fiches/boite-a-outils-analogique.qmd).
+
+## Cahier des charges {#sec-sujet-d-cdc}
+
+**Description** [sujet, p. 1] : système de mesure de température analogique s'appuyant sur un capteur résistif de type *Resistance Temperature Detector* (RTD), qui offre une bonne stabilité et une bonne linéarité sur une plage de température étendue et limite la nécessité d'un nouvel étalonnage lors du remplacement du capteur ; usage industriel. Difficulté estimée : 2,5/5 à 4,5/5.
+
+| N° | Exigence [sujet, p. 1] | Nature |
+|---|---|---|
+| 1 | Être compatible avec une sonde RTD Pt100 à 3 électrodes | obligatoire |
+| 2 | Compenser les chutes résistives liées aux électrodes (« mesure 3 fils ») | obligatoire |
+| 3 | Réaliser une mesure à courant constant avec un courant d'excitation ≤ 500 µA | obligatoire |
+| 4 | Mesure linéaire de la température de −25 °C à 125 °C, tension de sortie de 0,5 V à 3,5 V | obligatoire |
+| 5 | Précision de 1 °C sur cette plage | obligatoire |
+| 6 | Précision de 0,25 °C sur 0 °C – 100 °C à l'aide d'un étalonnage (à pression atmosphérique) | optionnel |
+| 7 | Fonctionner 100 heures avec un budget de charges de 500 mA·h | optionnel |
+
+: Cahier des charges du sujet D. {#tbl-sujet-d-cdc}
+
+::: {.complement}
+**Transfert visé** (exigence n° 4) : une droite qui passe par (−25 °C ; 0,5 V) et (125 °C ; 3,5 V), soit une pente de 3 V / 150 °C :
+
+$$
+V_s(T) = 0{,}5\ \mathrm{V} + 20\ \mathrm{mV/°C} \times (T + 25\ \mathrm{°C}) \quad\Longrightarrow\quad V_s(0\ \mathrm{°C}) = 1{,}0\ \mathrm{V}
+$$ {#eq-sujet-d-transfert}
+
+Une erreur de 1 °C correspond donc à **20 mV** en sortie (exigence n° 5), 0,25 °C à 5 mV (option n° 6).
+
+**Budget énergétique (option n° 7)** : 500 mA·h en 100 h, soit **5 mA** de courant moyen pour tout le montage (référence, régulateur, AOP, excitation).
+
+:::
+
+## Chaîne de mesure {#sec-sujet-d-chaine}
+
+![Chaîne de mesure de la sonde RTD trois fils. D'après le découpage fonctionnel du sujet, redessiné en blocs ; ajouts en pointillés gris : décalage issu de la référence et réglages d'étalonnage.](../figures/sujet-d-chaine.svg){#fig-sujet-d-chaine}
+
+Le découpage du sujet (« pouvant être modifié ») [sujet, p. 1] : **batterie**, **régulateur**, **référence** qui commande une **source de courant** ; la source alimente la **Pt100** à travers un fil de résistance $R_w$ ; un deuxième fil part du haut de la Pt100 vers le bloc de **compensation de fil**, un troisième la relie à la masse ; suivent un **filtrage**, puis **décalage et mise à l'échelle**.
+
+| Bloc | Rôle |
+|---|---|
+| Référence | tension stable, base de la source de courant et du décalage (mesure ratiométrique) |
+| Source de courant | courant constant ≤ 500 µA dans la Pt100, indépendant de sa résistance |
+| Compensation de fil | retirer la chute dans les fils pour ne garder que la tension de la Pt100 |
+| Passe-bas | réduire le bruit (la température varie lentement) |
+| Décalage et mise à l'échelle | transformer quelques dizaines de mV en 0,5 V à 3,5 V selon @eq-sujet-d-transfert |
+| Alimentation | batterie, régulateur ; option : 5 mA de moyenne |
+
+: Blocs du sujet D et leur rôle. {#tbl-sujet-d-blocs}
+
+## Le capteur Pt100 {#sec-sujet-d-capteur}
+
+Le RTD en platine est le plus stable, le plus linéaire et le plus reproductible ; le modèle à 100 Ω à 0 °C est le plus stable dans le temps et le plus linéaire ; son coefficient de température est positif et presque constant [an687, p. 1]. Il demande une **excitation en courant** ; un courant trop fort le fait **s'auto-échauffer** : moins de 1 mA [an687, p. 1].
+
+**Approximation linéaire** [an687, p. 1] : $R(T) \approx R_0 (1 + \alpha T)$ avec $\alpha = 0{,}00385$ Ω/Ω/°C (courbe européenne, ITS-90), erreur nominale inférieure à 3,1 °C entre −100 °C et +200 °C.
+
+**Équation de Callendar-Van Dusen** [an687, p. 2], pour une meilleure précision :
+
+$$
+R(T) = R_0 \left(1 + A T + B T^2 + C T^3 (T - 100)\right)
+$$ {#eq-sujet-d-cvd}
+
+avec $R_0 = 100$ Ω, $A = 3{,}9083 \times 10^{-3}$ °C⁻¹, $B = -5{,}775 \times 10^{-7}$ °C⁻², $C = -4{,}183 \times 10^{-12}$ °C⁻⁴ pour $T < 0$ °C et $C = 0$ pour $T \geq 0$ °C. Les normes (IEC 60751) rendent les sondes **interchangeables** selon leur classe de tolérance [an4875, p. 1].
+
+::: {.complement}
+**Ordres de grandeur sur la plage du sujet** (calcul avec @eq-sujet-d-cvd) :
+
+| | −25 °C | 0 °C | 100 °C | 125 °C |
+|---|---|---|---|---|
+| $R$ (Ω) | 90,19 | 100,00 | 138,51 | 147,95 |
+
+Sensibilité moyenne sur −25 °C … 125 °C : environ **0,385 Ω/°C**. Avec un courant $I$, la tension utile varie de $I \times 57{,}8$ Ω sur la plage : quelques dizaines de mV pour quelques centaines de µA. D'où un gain de l'ordre de la centaine, et un **décalage** indispensable (la tension de la Pt100 ne s'annule pas à −25 °C).
+
+**Non-linéarité de la Pt100 elle-même** : la droite qui joint les points à −25 °C et 125 °C s'écarte de la courbe réelle d'environ **0,84 °C** au milieu de la plage (vers 50 °C) ; la meilleure droite au sens des moindres carrés laisse encore environ ± 0,5 °C. Sur 0 °C … 100 °C, la droite qui passe par les deux points d'étalonnage s'écarte de **0,37 °C** à 50 °C. Conséquences :
+
+- exigence n° 5 (1 °C) : la non-linéarité du capteur consomme déjà la plus grande partie du budget d'erreur si le transfert est une simple droite ; il reste peu pour la référence, les résistances, les offsets ;
+- option n° 6 (0,25 °C sur 0-100 °C) : un étalonnage en deux points ne suffit pas sans **linéarisation** (par exemple une légère réaction positive qui fait croître le courant d'excitation avec la tension de la sonde, ou un étalonnage en trois points). La note sur la linéarisation des ponts de Wheatstone des ressources générales décrit ces techniques.
+
+L'auto-échauffement reste faible à 500 µA ($P = R I^2 \approx 37$ µW à 148 Ω), mais il dépend de la résistance thermique sonde-milieu : le vérifier (@sec-sujet-d-validation).
+
+:::
+
+## Bloc par bloc {#sec-sujet-d-blocs}
+
+### Référence de tension {#sec-sujet-d-reference}
+
+Références proposées [ds-ref, p. 1] :
+
+| Composant | Tension de référence | Courant de cathode minimal | Remarques |
+|---|---|---|---|
+| TL431 | environ 2,5 V | 1 mA | tolérance 0,5 % (grade B) à 2 % ; réglable de $V_\mathrm{ref}$ à 36 V par deux résistances |
+| TLV431 | 1,24 V | 80 µA typ. (100 µA) | tolérance 0,5 % (B) à 1,5 % ; réglable jusqu'à 6 V |
+
+: Références shunt proposées pour le sujet D. {#tbl-sujet-d-references}
+
+::: {.complement}
+- Une référence **shunt** se polarise par une résistance série depuis l'alimentation : son courant doit rester au-dessus du minimum dans tous les cas de charge ; la consommation qui en résulte compte dans le budget de l'option n° 7.
+- La précision de la référence se répercute directement sur le courant d'excitation, donc sur le gain global : utiliser **la même référence** pour la source de courant et pour le décalage (mesure ratiométrique) ; AN687 recommande d'utiliser la même référence dans toute la chaîne [an687, p. 3].
+- Références de tension (principe du bandgap) : [EANA3, références de tension](../../eana3-circuits-integres/cours/05-references-de-tension.qmd#sec-intro-references).
+
+:::
+
+### Source de courant {#sec-sujet-d-source}
+
+Exemple d'AN687 [an687, p. 3] : une référence de 2,5 V attaque un **soustracteur** à quatre résistances égales (gain différentiel 1) dont la référence est la sortie d'un suiveur qui recopie la tension $V_2$ en haut de la charge ; la tension aux bornes de $R_\mathrm{REF}$ vaut alors $V_\mathrm{REF}$ quelle que soit $V_2$, d'où un courant flottant
+
+$$
+I_\mathrm{RREF} = \frac{V_\mathrm{REF}}{R_\mathrm{REF}}
+$$
+
+**indépendant de la tension aux bornes de la sonde** et ratiométrique avec la référence. Les erreurs viennent de la référence, des offsets des AOP, de l'excursion de sortie de l'AOP, des écarts entre résistances et de $R_\mathrm{REF}$ ; leurs dérives en température s'y ajoutent [an687, p. 3].
+
+::: {.complement}
+**Autres montages candidats** : AOP qui asservit la tension d'une résistance de mesure (la charge dans la contre-réaction), transistor commandé par un AOP, source de Howland. Pour chacun, vérifier :
+
+- la **compliance** : tension maximale disponible aux bornes de la charge (Pt100 à 125 °C plus les fils) avant saturation de l'AOP ou du transistor ;
+- la **sensibilité aux résistances** : dans un soustracteur à quatre résistances, un mauvais appariement rend le courant dépendant de la charge ;
+- l'**ordre de grandeur** : ≤ 500 µA imposé ; un courant plus fort donne plus de signal mais plus d'auto-échauffement et de consommation.
+
+Montage de l'amplificateur différentiel : [Boîte à outils analogique](../fiches/boite-a-outils-analogique.qmd).
+
+:::
+
+### Compensation de fil (mesure trois fils) {#sec-sujet-d-compensation}
+
+Sur une Pt100, la résistance est faible (de 18,5 Ω à 313,7 Ω de −200 °C à 600 °C dans l'exemple d'AN687) : la résistance des fils et sa dérive en température faussent la mesure ; la sonde **trois fils** réduit ces erreurs [an687, p. 4]. Dans AN687, l'AOP A3 retire la chute dans les fils [an687, p. 4] :
+
+$$
+V_\mathrm{OUTA3} = (V_\mathrm{IN} - V_\mathrm{W1})\left(1 + \frac{R_6}{R_5}\right) - V_\mathrm{IN}\,\frac{R_6}{R_5}, \qquad V_\mathrm{IN} = V_\mathrm{W1} + V_\mathrm{RTD} + V_\mathrm{W3}
+$$
+
+et, avec $R_5 = R_6$ et $R_{W1} = R_{W3}$ : $V_\mathrm{OUTA3} = V_\mathrm{RTD}$. CN-0337 présente un autre montage de compensation trois fils pour Pt100, sous 3,3 V [cn0337, p. 1].
+
+::: {.complement}
+**Pourquoi cela marche** : le fil de mesure (celui du milieu) ne transporte presque pas de courant, donc ne chute pas ; le haut du fil d'excitation est à $I(R_{W1} + R_\mathrm{RTD} + R_{W3})$, le fil de mesure à $I(R_\mathrm{RTD} + R_{W3})$. Le calcul $2 \times V_\mathrm{mesure} - V_\mathrm{excitation} = I R_\mathrm{RTD} + I(R_{W3} - R_{W1})$ élimine les fils **si les deux fils parcourus par le courant ont la même résistance**. Conditions : fils identiques (même longueur, même section, même température), entrée de l'amplificateur à très haute impédance sur le fil de mesure, résistances $R_5$ et $R_6$ appariées.
+
+**Tester la compensation** : simuler la sonde par une résistance fixe et les fils par des résistances de quelques ohms ; faire varier les résistances de fil : la sortie ne doit pas bouger.
+
+:::
+
+### Filtrage, décalage et mise à l'échelle {#sec-sujet-d-echelle}
+
+Dans AN687, la tension de la sonde est filtrée par un passe-bas de Sallen-Key du second ordre (réponse de Bessel, bande de 10 Hz) avec un gain de 7,47 [an687, p. 5]. La page « soustracteur amélioré » fournie dans les ressources présente un amplificateur différentiel à deux AOP non inverseurs, à très forte impédance d'entrée, dont la sortie vaut $(k+1)(V_2 - V_1)$ [soustracteur, p. 1-2].
+
+::: {.complement}
+**Mise à l'échelle** : un étage qui réalise $V_s = G\,(V_\mathrm{RTD} - V_\mathrm{décalage})$ + (tension de sortie au point bas), avec $G$ et le décalage déduits de @eq-sujet-d-transfert et des valeurs de @sec-sujet-d-capteur :
+
+$$
+G = \frac{3\ \mathrm{V}}{I \times \left(R(125\ \mathrm{°C}) - R(-25\ \mathrm{°C})\right)}
+$$
+
+Conditions : courant $I$ constant ; compensation de fil en amont ; amplificateur différentiel ou d'instrumentation pour soustraire le décalage sans charger la sonde. Prévoir des **réglages** (potentiomètres multitours de zéro et de gain, ou résistances de faible tolérance) pour l'étalonnage, et les placer de sorte que le réglage du zéro ne modifie pas le gain.
+
+**Budget d'erreur à écrire dans le rapport** (exigence n° 5) : non-linéarité de la Pt100, tolérance de la sonde (classe), précision de la référence, tolérances et appariement des résistances, offsets et courants de polarisation des AOP (amplifiés par le gain), dérives avec la température ambiante, auto-échauffement. Chaque terme est converti en °C par la pente de 20 mV/°C.
+
+:::
+
+### Variante : sortie en fréquence {#sec-sujet-d-oscillateur}
+
+AN895 propose de mettre le RTD dans un **oscillateur** (oscillateur à variables d'état, ou astable à un comparateur) dont la fréquence dépend de la température : pas de convertisseur analogique-numérique, la précision repose sur l'horloge qui mesure la fréquence [an895, p. 1]. Hors cahier des charges (la sortie demandée est une tension), mais utile pour comprendre d'autres architectures.
+
+## Pièges fréquents {#sec-sujet-d-pieges}
+
+::: {.complement}
+- **Oublier le décalage** : la sortie doit valoir 0,5 V à −25 °C, pas 0 V à 0 °C.
+- **Mauvaise compensation trois fils** : fil de mesure confondu avec un fil d'excitation, fils de longueurs différentes, entrée de mesure qui tire du courant.
+- **Source de courant qui sature** (compliance insuffisante) ou qui dépend de la charge (résistances mal appariées).
+- **Références différentes** pour l'excitation et le décalage : leurs erreurs ne se compensent plus.
+- **Offsets des AOP** : quelques mV d'offset multipliés par un gain d'une centaine font plusieurs centaines de mV, soit des dizaines de degrés ; choisir des AOP de précision ou prévoir le réglage du zéro.
+- **Non-linéarité de la Pt100** ignorée dans le budget d'erreur.
+- **Vérification de la température** : un thermomètre de référence fiable est nécessaire ; à défaut, des boîtes à décades ou résistances de précision simulent la Pt100 (100 Ω à 0 °C…).
+
+:::
+
+## Mesures de validation {#sec-sujet-d-validation}
+
+::: {.complement}
+| Bloc | Mesure | Ce qui valide |
+|---|---|---|
+| Référence | tension à vide et en charge, au multimètre | dans la tolérance ; courant de polarisation suffisant |
+| Source de courant | courant mesuré avec des charges de 80 Ω à 160 Ω | ≤ 500 µA, constant à mieux que le budget d'erreur |
+| Compensation de fil | sortie avec des résistances de fil de 0 Ω à quelques ohms | sortie indépendante des fils |
+| Chaîne complète | sortie avec des résistances de précision qui simulent −25 °C, 0 °C, 50 °C, 100 °C, 125 °C | écart à @eq-sujet-d-transfert < 20 mV (1 °C) |
+| Capteur réel | sonde dans de la glace fondante (0 °C) et dans l'eau bouillante (≈ 100 °C à pression atmosphérique) | précision et, avec étalonnage, option n° 6 |
+| Auto-échauffement | sortie stabilisée à deux courants d'excitation dans un même bain | écart négligeable devant le budget |
+| Bruit | sortie à l'oscilloscope, couplage AC, et lecture au multimètre | bruit bien inférieur à 20 mV |
+| Consommation | courant total | option n° 7 : 5 mA en moyenne |
+
+: Mesures à prévoir pour valider le sujet D. {#tbl-sujet-d-validation}
+
+:::
+
+## Ressources fournies {#sec-sujet-d-ressources}
+
+- Microchip **AN687** « Precision Temperature-Sensing With RTD Circuits » : Pt100, Callendar-Van Dusen, source de courant, compensation trois fils, filtre [an687] ; **AN679** « Temperature-Sensing Technologies » : comparaison des capteurs [an679] ; **AN895** : oscillateurs à RTD [an895].
+- Maxim **AN4875** : mesures de haute précision avec RTD platine [an4875] ; Analog Devices **CN-0337** : mesure Pt100 trois fils isolée [cn0337].
+- Page **« Soustracteur amélioré »** [soustracteur] ; datasheets **TL431**, **TLV431** [ds-ref] et **MCP600x** [ds-aop].
+- Ressources générales : linéarisation des ponts de Wheatstone, conditionnement de capteurs, références de tension, précision des AOP (erreurs continues).
+
+## Points à retenir {#sec-sujet-d-retenir}
+
+- Pt100 : 100 Ω à 0 °C, environ 0,385 Ω/°C ; courant ≤ 500 µA (auto-échauffement) ; Callendar-Van Dusen pour la précision (@eq-sujet-d-cvd).
+- Transfert visé : 0,5 V à −25 °C, 3,5 V à 125 °C, **20 mV/°C** (@eq-sujet-d-transfert) ; donc gain de l'ordre de la centaine et décalage.
+- Trois fils : le fil de mesure ne porte pas de courant ; la compensation suppose deux fils d'excitation identiques.
+- Une seule référence pour l'excitation et le décalage (mesure ratiométrique).
+- La non-linéarité propre de la Pt100 (≈ 0,8 °C sur la plage) entre dans le budget d'erreur ; 0,25 °C demande une linéarisation.

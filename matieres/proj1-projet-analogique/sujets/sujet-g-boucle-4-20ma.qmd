@@ -1,0 +1,235 @@
+---
+title: "Sujet G — Interface de boucle 4-20 mA"
+subtitle: "PROJ1 · transmetteur deux fils alimenté par la boucle : cahier des charges, budget de courant et de tension, convertisseur tension-courant, entrée MLI, HART, protections, mesures de validation"
+matiere: proj1
+date-modified: 2026-12-13
+sources:
+  - id: sujet
+    fichier: support/sujets-2026-2027/eel7-proj1-sujet_interface_boucle_4-20_mA_v2.pdf
+    nature: officielle
+    version: "v2, 2026-2027"
+    pages: "1"
+  - id: an722
+    fichier: support/ressources-groupe-d/G-interface_boucle_4-20mA/ressources/AN722.pdf
+    nature: officielle
+    version: "Maxim, tutoriel 722, 2002"
+    pages: "1-8"
+  - id: slyt491
+    fichier: support/ressources-groupe-d/G-interface_boucle_4-20mA/ressources/slyt491a.pdf
+    nature: officielle
+    version: "TI SLYT491A, « How to Design an Inexpensive HART Transmitter », 2015"
+    pages: "1-7"
+  - id: xtr117
+    fichier: support/ressources-groupe-d/G-interface_boucle_4-20mA/ressources/xtr117.pdf
+    nature: officielle
+    version: "TI SBOS344C, 2012"
+    pages: "1-19"
+  - id: tidudf6
+    fichier: support/ressources-groupe-d/G-interface_boucle_4-20mA/ressources/tidudf6.pdf
+    nature: officielle
+    version: "TI TIDA-01504, 2017"
+    pages: "1-26"
+  - id: tiduam6
+    fichier: support/ressources-groupe-d/G-interface_boucle_4-20mA/ressources/tiduam6.pdf
+    nature: officielle
+    version: "TI TIDA-00648, 2015"
+    pages: "1-27"
+  - id: ina132
+    fichier: support/ressources-groupe-d/G-interface_boucle_4-20mA/ressources/ina132_voir_fig_7.pdf
+    nature: officielle
+    version: "TI INA132 (figure 7 signalée par le nom du fichier)"
+    pages: "9"
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.content-hidden}
+Traçabilité. Fiche de méthode tirée du sujet [sujet] (une page, format diapositive, liste d'exigences et schéma-bloc) et des ressources du dossier G (Maxim tutoriel 722, TI SLYT491A, XTR117, conceptions de référence TIDA-01504 et TIDA-00648, INA132 figure 7). Pas de travaux personnels sur ce sujet. Projet noté cette année et site public : **pas de dimensionnement complet**. Rapport d'analyse : `analyses/sujet-g-boucle-4-20ma.md`.
+
+:::
+
+Cette page aide à **démarrer et structurer** le sujet G. Elle ne donne pas de solution dimensionnée. Organisation du projet et rapport : [Organisation du projet](../fiches/organisation-projet.qmd). Montages génériques (amplificateur différentiel, filtres actifs, références, protections) : [Boîte à outils analogique](../fiches/boite-a-outils-analogique.qmd).
+
+## Cahier des charges {#sec-sujet-g-cdc}
+
+**Sujet** [sujet, p. 1] : « Interface capteur 4-20 mA », sous forme d'une diapositive (liste d'exigences et schéma-bloc), sans description générale. Difficulté estimée (« défi ») : 3/5 à 4/5.
+
+::: {.complement}
+**En une phrase** : une interface qui transmet la mesure d'un capteur sous la forme d'un **courant de boucle de 4 mA à 20 mA**, sur **deux fils** qui servent à la fois à l'alimentation du montage et au signal.
+
+:::
+
+| Exigence [sujet, p. 1] | Nature |
+|---|---|
+| Interface 2 fils | obligatoire |
+| `U_sense` : entrée en tension (0,6 V à 3,0 V) ou MLI (« 3,3 V / 5 V ? ») | obligatoire |
+| Bus de 9 V à 36 V | obligatoire |
+| Protection raisonnable contre les surtensions | obligatoire |
+| Branchement de boucle en inverse possible | obligatoire |
+| `U_hart` : entrée **compatible** HART (n'inclut pas la modulation) | optionnel |
+
+: Cahier des charges du sujet G. {#tbl-sujet-g-cdc}
+
+::: {.a-verifier #av-sujet-g-amplitude-mli}
+**Source** [sujet, p. 1] : « U_sense : entrée en tension (0,6 V - 3,0 V) ou MLI (3,3 V / 5 V ?) ».
+
+**Problème** : le sujet laisse ouverte l'amplitude du signal MLI (point d'interrogation), et ne dit pas explicitement quelle correspondance entre la tension d'entrée et le courant est attendue.
+
+**Proposition** : faire préciser par l'encadrant l'amplitude de la MLI et la loi d'entrée. Par défaut, retenir la loi proportionnelle du @sec-sujet-g-transfert (0,6 V → 4 mA, 3,0 V → 20 mA) et rendre l'entrée MLI indépendante de l'amplitude (signal remis en forme à un niveau connu avant filtrage), ce qui couvre les deux cas.
+
+:::
+
+## Architecture {#sec-sujet-g-chaine}
+
+![Interface de capteur 4-20 mA deux fils. D'après le schéma du sujet, redessiné ; ajouts en pointillés gris : résistance de mesure du courant et bus avec récepteur distant.](../figures/sujet-g-chaine.svg){#fig-sujet-g-chaine}
+
+Le schéma du sujet [sujet, p. 1] : `U_sense` attaque un commutateur **S1** soit directement, soit à travers un **filtre** (« Si MLI ») ; `U_hart` passe par un second **filtre** ; un **sommateur** additionne les deux ; il commande une **source de courant** (bornes V+ et V−) alimentée par un régulateur **Vreg** ; une **protection** est placée entre le montage et les bornes **Loop+** et **Loop−**.
+
+**Pourquoi une boucle de courant** [an722, p. 1] : sur de longues distances en milieu industriel bruité, le courant est le même en tout point de la boucle, contrairement à la tension qui dépend de la résistance et de la capacité des câbles ; les deux fils portent à la fois l'alimentation et le signal ; au bout de la ligne, une résistance de précision (typiquement 50 Ω à 750 Ω) convertit le courant en tension. Avantages : transmission longue distance sans perte d'amplitude, détection des capteurs déconnectés et des lignes coupées, câble deux fils bon marché, sensibilité moindre aux perturbations.
+
+| Bloc | Rôle |
+|---|---|
+| Protection | survivre aux surtensions et au branchement inversé de la boucle, sans fausser le courant |
+| Vreg | fabriquer une tension locale stable à partir de la boucle, avec un courant de repos très faible |
+| Entrée `U_sense` | tension 0,6 V à 3,0 V, ou MLI filtrée en tension continue |
+| Entrée `U_hart` (option) | superposer un petit signal alternatif au courant continu |
+| Sommateur et source de courant | imposer le courant **total** de la boucle, y compris la consommation du montage lui-même |
+
+: Blocs du sujet G et leur rôle. {#tbl-sujet-g-blocs}
+
+## Les deux budgets d'un transmetteur deux fils {#sec-sujet-g-budgets}
+
+**Budget de courant** : le transmetteur est alimenté par la boucle ; tout le courant qu'il consomme (régulateur, AOP, référence) passe dans la boucle et doit rester **sous 4 mA**, le bas de l'échelle. La norme NAMUR NE43 fixe la limite à 3,5 mA ; TIDA-01504 annonce un budget total inférieur à 2,6 mA [tidudf6, p. 2]. Le XTR117 consomme 130 µA de repos [xtr117, p. 1].
+
+**Budget de tension** [tidudf6, p. 7] : à pleine échelle, 20 mA traversent la résistance de charge du récepteur ; la tension disponible aux bornes du transmetteur vaut la tension du bus moins cette chute (et la chute dans les câbles). Dans TIDA-01504 : 7 V pour le régulateur, 0,4 V dans la résistance de mesure de 20 Ω à 20 mA, 2 × 0,7 V pour le pont de diodes, soit **8,8 V minimum** aux bornes du transmetteur ; avec une charge de 250 Ω, le bus doit fournir au moins $8{,}8\ \mathrm{V} + 250\ \Omega \times 20\ \mathrm{mA} = 13{,}8$ V.
+
+::: {.complement}
+**Appliquer au sujet** : le bus descend à **9 V**. Écrire la chaîne des chutes de tension (protection et pont de diodes, régulateur et sa chute minimale, transistor de sortie qui doit rester en régime linéaire, résistance de mesure) et en déduire la résistance de charge maximale admissible à 9 V :
+
+$$
+R_\mathrm{charge,max} = \frac{V_\mathrm{bus,min} - V_\mathrm{transmetteur,min}}{20\ \mathrm{mA}}
+$$
+
+Conditions : $V_\mathrm{transmetteur,min}$ est la plus petite tension pour laquelle tous les blocs fonctionnent encore à 20 mA ; à 36 V, vérifier à l'inverse que chaque composant supporte la tension et que la puissance dissipée par l'élément de réglage reste acceptable ($P \approx (V_\mathrm{bus} - R_\mathrm{charge} I)\,I$ au pire).
+
+Ces deux budgets sont **les premières lignes du rapport** : ils fixent le choix du régulateur, des AOP (courant de repos de quelques dizaines de µA au plus) et de la protection.
+
+:::
+
+## Bloc par bloc {#sec-sujet-g-blocs}
+
+### Loi d'entrée et convertisseur tension-courant {#sec-sujet-g-transfert}
+
+::: {.complement}
+**Loi proportionnelle** : 0,6 V / 4 mA = 3,0 V / 20 mA = 0,15 V/mA. Les deux extrémités de l'entrée correspondent donc à une **transconductance unique** :
+
+$$
+I_\mathrm{boucle} = \frac{U_\mathrm{sense}}{150\ \Omega}
+$$ {#eq-sujet-g-transfert}
+
+Hypothèse : 0,6 V correspond à 4 mA et 3,0 V à 20 mA ; à confirmer (voir le bloc [À vérifier](#av-sujet-g-amplitude-mli)). Pas de décalage à ajouter : seul le gain doit être précis.
+
+:::
+
+**Convertisseur à AOP et transistor** [tidudf6, p. 6-8] : un AOP maintient sa masse locale au potentiel de son entrée en pilotant la base d'un transistor NPN ; le courant de programmation $I_3$ (fixé par des résistances et la tension de consigne) traverse $R_3$, et l'AOP impose la même tension aux bornes d'une petite résistance $R_4$ parcourue par le courant du transistor $I_4$, d'où
+
+$$
+I_\mathrm{boucle} = I_3 + I_4 = I_3\left(1 + \frac{R_3}{R_4}\right).
+$$
+
+Le courant de repos $I_q$ de tous les composants actifs revient lui aussi par $R_4$ : il est donc **compté dans le courant régulé**. Le rapport $R_3/R_4$ est grand (99 dans TIDA-01504) pour que l'essentiel du courant passe par le transistor. Celui-ci doit rester en régime linéaire : sa tension collecteur-émetteur fixe la tension de conformité [tidudf6, p. 8]. L'entrée des deux bornes passe par un **pont de diodes** : le transmetteur n'a pas de polarité, ce qui protège contre l'inversion [tidudf6, p. 6].
+
+**Circuit intégré XTR117** [xtr117, p. 1] : convertisseur courant-courant de gain 100 ($I_O = 100\,V_\mathrm{IN}/R_\mathrm{IN}$), régulateur 5 V pour les circuits externes, broche de retour $I_\mathrm{RET}$ qui récupère le courant consommé par ces circuits pour garantir un courant de boucle exact ; boucle de 7,5 V à 40 V. Le XTR115 (même famille) est utilisé par SLYT491A : avec $R_\mathrm{IN}$ = 20 kΩ, une tension de 0,8 V à 4,0 V donne 4 mA à 20 mA [slyt491, p. 3-4].
+
+La figure 7 de la datasheet INA132 montre un **convertisseur tension-courant de précision** construit autour d'un amplificateur différentiel [ina132, p. 9].
+
+::: {.complement}
+Le module privilégie les composants discrets et des circuits intégrés élémentaires (AOP, comparateurs) : la structure discrète AOP + transistor + résistance de mesure correspond mieux à l'esprit du projet qu'un XTR117, qui reste une référence utile pour comprendre le rôle de chaque broche ($I_\mathrm{RET}$, $V_\mathrm{REG}$). À discuter avec l'encadrant.
+
+**Précision** : le courant dépend du rapport des résistances et de la référence ; les offsets des AOP et leurs courants de repos (qui passent dans la résistance de mesure) s'y ajoutent. Les résistances de 0,1 % ou un réglage de gain se justifient par un budget d'erreur.
+
+**Stabilité** : un AOP qui pilote un transistor avec un câble capacitif en sortie peut osciller ; vérifier à l'oscilloscope et, si besoin, compenser (rappels : [EANA3, stabilité](../../eana3-circuits-integres/cours/01-generalites-contre-reaction.qmd#sec-stabilite)).
+
+:::
+
+### Régulateur local {#sec-sujet-g-vreg}
+
+Le régulateur de la boucle doit avoir un courant de repos très faible : TIDA-00648 retient un régulateur d'environ 5 µA de repos, dont la chute varie presque linéairement avec le courant [tiduam6, p. 5]. TIDA-01504 sépare la boucle du régulateur par une résistance de 200 Ω qui limite le courant au démarrage [tidudf6, p. 7].
+
+::: {.complement}
+Plage d'entrée de 9 V à 36 V (au moins) ; chute minimale compatible avec le budget de tension ; la masse locale du montage n'est **pas** la borne Loop− (elle est séparée par la résistance de mesure) : tout se réfère à cette masse locale.
+
+:::
+
+### Entrée MLI {#sec-sujet-g-mli}
+
+::: {.complement}
+Un signal MLI d'amplitude $A$ et de rapport cyclique $\alpha$ a pour valeur moyenne $\alpha A$ ; un **passe-bas** en extrait cette valeur. Choix de la coupure : l'ondulation résiduelle (à la fréquence de la MLI) doit rester petite devant la résolution voulue du courant, et la constante de temps doit rester compatible avec le temps de réponse souhaité. Ordre du filtre : un premier ordre atténue de 20 dB par décade ; un second ordre (Sallen-Key) de 40 dB par décade. Filtres actifs : [Boîte à outils analogique](../fiches/boite-a-outils-analogique.qmd).
+
+**Amplitude** : la tension moyenne dépend de l'amplitude de la MLI (3,3 V ou 5 V, voir le [bloc À vérifier](#av-sujet-g-amplitude-mli)). Remettre le signal en forme à un niveau connu (comparateur ou porte logique alimentés par la référence) rend la conversion indépendante de l'amplitude d'entrée. Définir aussi la loi : quel rapport cyclique donne 4 mA et lequel donne 20 mA.
+
+:::
+
+### Entrée HART (option) {#sec-sujet-g-hart}
+
+**HART** [slyt491, p. 1] : protocole qui superpose à la boucle 4-20 mA une **modulation par déplacement de fréquence** (FSK) à 1200 Hz (un cycle = 1 logique) et 2200 Hz (deux cycles = 0 logique) ; la valeur moyenne de la FSK est nulle, donc le signal analogique 4-20 mA n'est pas affecté. Une forme d'onde trapézoïdale respectant des limites d'amplitude et de pente remplace avantageusement les sinusoïdes. Dans SLYT491A, 200 mV crête à crête en entrée du XTR115 correspondent à **1 mA crête à crête** de signal HART sur la boucle [slyt491, p. 3-4] ; un soustracteur superpose ce signal à la tension continue de consigne [slyt491, p. 3].
+
+::: {.complement}
+« Compatible HART, sans la modulation » : l'entrée `U_hart` reçoit un signal déjà modulé et doit l'**ajouter** au courant continu sans le déformer : filtre passe-haut ou passe-bande (couplage capacitif) autour de 1200 Hz à 2200 Hz, gain choisi pour l'amplitude de courant voulue, bande passante de la source de courant suffisante à 2200 Hz. Vérifier que le signal HART ne fait pas sortir le courant total de la plage (en bas de l'échelle surtout).
+
+:::
+
+### Protections {#sec-sujet-g-protection}
+
+TIDA-00648 [tiduam6, p. 2-3] : tension de boucle de 8 V à 33 V, tension inverse permanente jusqu'à −33 V ; une diode **TVS** bidirectionnelle écrête les surtensions transitoires (essais d'onde de choc EN 61000-4-5 jusqu'à ± 1 kV) à un niveau sûr ; la tension inverse peut être appliquée en permanence, le montage restant fonctionnel. Choisir la TVS : sa tension de veille doit dépasser la tension de boucle maximale, sa tension d'écrêtage rester sous la tenue des composants protégés [tiduam6, p. 13-14]. TIDA-01504 utilise un **pont de diodes** pour accepter les deux polarités [tidudf6, p. 6].
+
+::: {.complement}
+- **Branchement inversé** : diode série (simple, mais le montage ne fonctionne pas en inverse, et elle coûte une chute de tension dans le budget) ou pont de diodes (fonctionne dans les deux sens, coûte deux chutes).
+- **Surtensions** : TVS ou Zener en parallèle, éventuellement résistance série ou fusible réarmable ; la protection ne doit pas fuir de courant mesurable à 36 V (le courant de fuite s'ajoute au courant de boucle **sans** passer par la résistance de mesure s'il est en amont).
+- « Raisonnable » : définir et justifier le niveau de protection retenu (tension maximale, énergie), le tester au générateur de laboratoire sans risque (limitation de courant).
+
+:::
+
+## Pièges fréquents {#sec-sujet-g-pieges}
+
+::: {.complement}
+- **Courant propre** du montage oublié : il s'ajoute au courant de boucle, sauf s'il est renvoyé par la résistance de mesure (comme $I_\mathrm{RET}$ ou $I_q$ dans TIDA-01504).
+- **Budget de 4 mA** dépassé par un AOP, une référence ou un régulateur trop gourmands : le transmetteur ne sait plus descendre à 4 mA.
+- **Tension de conformité** insuffisante à 9 V avec la charge du récepteur.
+- **Masses** : confusion entre la masse locale et Loop− ; oscilloscope relié au secteur qui court-circuite une partie de la boucle (mesurer avec des sondes différentielles ou relever le courant par la tension aux bornes de la résistance de charge côté récepteur).
+- **Composants** non prévus pour 36 V (AOP alimentés directement par la boucle).
+- **Protection** qui fuit ou qui chute trop.
+- **Ondulation de la MLI** visible sur le courant.
+
+:::
+
+## Mesures de validation {#sec-sujet-g-validation}
+
+::: {.complement}
+| Bloc | Mesure | Ce qui valide |
+|---|---|---|
+| Transfert | courant de boucle (ampèremètre en série ou tension aux bornes d'une résistance de charge connue) pour `U_sense` de 0,6 V à 3,0 V | droite conforme à @eq-sujet-g-transfert ; erreur de gain et de zéro |
+| Bas d'échelle | courant à $U_\mathrm{sense}$ = 0,6 V et en dessous | 4 mA atteignables malgré la consommation propre |
+| Tension de bus | répéter le transfert à 9 V, 24 V et 36 V, avec la charge maximale | courant indépendant de la tension (conformité) |
+| Inversion | boucle branchée à l'envers | aucun dommage ; fonctionnement si un pont de diodes est utilisé |
+| Surtension | rampe de tension au-delà de 36 V avec limitation de courant | protection active, rien ne casse |
+| MLI | courant pour plusieurs rapports cycliques et les deux amplitudes ; ondulation | loi respectée ; ondulation négligeable |
+| HART (option) | signal FSK à 1200 Hz et 2200 Hz sur `U_hart` ; composante alternative du courant | amplitude et forme conformes, moyenne inchangée |
+
+: Mesures à prévoir pour valider le sujet G. {#tbl-sujet-g-validation}
+
+:::
+
+## Ressources fournies {#sec-sujet-g-ressources}
+
+- Maxim tutoriel **722** « 3V/5V DACs Support Intelligent Current Loop » : intérêt des boucles de courant, transmetteurs intelligents [an722].
+- TI **SLYT491A** « How to Design an Inexpensive HART Transmitter » : HART, superposition au continu, XTR115 [slyt491].
+- Datasheet **XTR117** [xtr117] ; conceptions de référence **TIDA-01504** (transmetteur partiellement discret, budgets de courant et de tension) et **TIDA-00648** (protections, régulateur) [tidudf6, tiduam6] ; **INA132**, figure 7 [ina132].
+
+## Points à retenir {#sec-sujet-g-retenir}
+
+- Transmetteur deux fils : il s'alimente sur la boucle et règle le courant **total**, sa propre consommation comprise ; budget de courant < 4 mA (NAMUR : 3,5 mA).
+- Budget de tension : bus minimal de 9 V moins chute dans la charge à 20 mA ; il fixe la charge maximale admissible.
+- Loi d'entrée proportionnelle : 0,6 V → 4 mA, 3,0 V → 20 mA, soit $I = U/150\ \Omega$ (@eq-sujet-g-transfert, à confirmer).
+- Convertisseur : AOP + transistor + petite résistance de mesure ; $I = I_3(1 + R_3/R_4)$.
+- Protections : pont de diodes (ou diode série) contre l'inversion, TVS contre les surtensions ; HART : FSK 1200/2200 Hz superposée, de moyenne nulle.
