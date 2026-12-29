@@ -1,0 +1,420 @@
+---
+title: "QCM d'entraînement — Conversion d'énergie 1"
+subtitle: "EAEP1 · 40 questions sur les sept chapitres, avec la grille de réponses et un corrigé détaillé"
+matiere: eaep1
+date-modified: 2026-12-13
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.content-hidden}
+**QCM rédigé par Claude** pour préparer l'épreuve du 16 décembre 2026 (QCM, 1 h 30, documents autorisés). Questions inventées à partir des sept chapitres EAEP1 de Bristol (support 2026 de J.-M. Vinassa, poly de TD, BE) ; elles ne reproduisent aucun sujet officiel (aucun QCM des années précédentes n'est disponible). Toutes les valeurs numériques ont été recalculées (Python). Une seule bonne réponse par question.
+
+:::
+
+::: {.complement}
+**Mode d'emploi.** Une seule bonne réponse par question. Faites le QCM dans les conditions de l'épreuve : 1 h 30 au plus, calculette, [formulaire](formulaire-qcm.qmd) et documents de cours autorisés. Notez vos réponses, puis comparez avec la [grille](#sec-qcm-eaep1-grille) ; le [corrigé détaillé](#sec-qcm-eaep1-corrige) donne le calcul et le lien vers le passage du cours. Les distracteurs reprennent les erreurs les plus fréquentes (oubli d'un facteur 2 ou 8, inversion $\alpha$ / $1-\alpha$, confusion moyenne / efficace).
+
+:::
+
+## Enjeux et association des sources {#sec-qcm-eaep1-enjeux}
+
+::: {.complement}
+**Q1.** Quelle association de sources est **interdite** ?
+
+a) Une source de tension et une source de courant en parallèle
+b) Deux sources de tension en parallèle
+c) Deux sources de tension en série
+d) Une source de courant en série avec une source de tension
+
+**Q2.** Une diode de puissance a :
+
+a) un amorçage commandé et un blocage spontané
+b) un amorçage spontané et un blocage commandé
+c) un amorçage et un blocage spontanés
+d) un amorçage et un blocage commandés
+
+**Q3.** Un buck-boost est un convertisseur indirect parce que :
+
+a) il relie deux sources de même nature par l'intermédiaire d'un élément de stockage
+b) il relie directement une source de tension à une source de courant
+c) sa sortie est inversée
+d) il comporte deux interrupteurs commandés
+
+**Q4.** Dans l'exemple du cours (charge de 1 Ω alimentée sous 10 V en moyenne à partir de 20 V), le rendement de l'alimentation linéaire à transistor ballast vaut :
+
+a) 100 %
+b) 75 %
+c) 50 %
+d) 25 %
+
+:::
+
+## Hacheurs non isolés {#sec-qcm-eaep1-hacheurs}
+
+::: {.complement}
+**Q5.** Un buck en conduction continue est alimenté sous $U_e = 24$ V avec $\alpha = 0{,}4$. La tension de sortie moyenne vaut :
+
+a) 40 V
+b) 16 V
+c) 14,4 V
+d) 9,6 V
+
+**Q6.** Un boost en conduction continue est alimenté sous $U_e = 12$ V avec $\alpha = 0{,}75$. La tension de sortie moyenne vaut :
+
+a) 9 V
+b) 16 V
+c) 36 V
+d) 48 V
+
+**Q7.** Un buck-boost en conduction continue, $U_e = 10$ V, $\alpha = 0{,}6$. La valeur absolue de la tension de sortie vaut :
+
+a) 4 V
+b) 6 V
+c) 15 V
+d) 25 V
+
+**Q8.** Buck en conduction continue : $U_e = 48$ V, $\alpha = 0{,}5$, $L = 100$ µH, $F = 50$ kHz. L'ondulation crête à crête du courant dans l'inductance vaut :
+
+a) 1,2 A
+b) 2,4 A
+c) 4,8 A
+d) 9,6 A
+
+**Q9.** Même buck, avec $C = 100$ µF en sortie (courant de charge supposé constant). L'ondulation crête à crête de la tension de sortie vaut :
+
+a) 12 mV
+b) 60 mV
+c) 480 mV
+d) 3 V
+
+**Q10.** Pour un buck en conduction continue, à $\alpha$, $L$ et $C$ fixés, on double la fréquence de découpage. L'ondulation de tension de sortie est :
+
+a) inchangée
+b) divisée par 2
+c) divisée par 4
+d) divisée par 8
+
+**Q11.** Buck alimentant une résistance $R = 10\ \Omega$, $\alpha = 0{,}5$, $F = 50$ kHz. L'inductance critique (limite de la conduction continue) vaut :
+
+a) 12,5 µH
+b) 25 µH
+c) 50 µH
+d) 100 µH
+
+**Q12.** Boost alimentant une résistance $R = 20\ \Omega$, $\alpha = 0{,}5$, $F = 20$ kHz. L'inductance critique vaut :
+
+a) 31,25 µH
+b) 62,5 µH
+c) 125 µH
+d) 250 µH
+
+**Q13.** Buck en conduction discontinue, $U_e = 20$ V, $\alpha = 0{,}3$, le courant s'annule en $\beta T$ avec $\beta = 0{,}6$. La tension de sortie vaut :
+
+a) 6 V
+b) 8 V
+c) 10 V
+d) 12 V
+
+**Q14.** Que devient la tension de sortie d'un boost **sans régulation** quand le courant de charge tend vers zéro (conduction discontinue) ?
+
+a) Elle tend vers $U_e$
+b) Elle tend vers $U_e/(1-\alpha)$
+c) Elle augmente sans limite
+d) Elle tend vers 0
+
+**Q15.** Boost : $I_s = 2$ A, $\alpha = 0{,}5$, $C = 47$ µF, $F = 100$ kHz (courant de charge constant). L'ondulation de la tension de sortie vaut environ :
+
+a) 0,05 V
+b) 0,11 V
+c) 0,21 V
+d) 0,43 V
+
+**Q16.** Dans un buck-boost, le transistor et la diode doivent tenir à l'état bloqué une tension égale à :
+
+a) $U_e$
+b) $U_s$
+c) $U_e + U_s$
+d) $\lvert U_e - U_s\rvert$
+
+**Q17.** Lequel de ces convertisseurs a un courant **d'entrée** non découpé (lissé par une inductance) ?
+
+a) Buck
+b) Boost
+c) Buck-boost
+d) Flyback
+
+**Q18.** Le SEPIC :
+
+a) a le rapport de conversion du buck-boost, $\frac{\alpha}{1-\alpha}$, sans inverser la tension
+b) a le rapport de conversion du boost, $\frac{1}{1-\alpha}$
+c) inverse la tension de sortie, comme le Ćuk
+d) ne peut fonctionner qu'en abaisseur
+
+**Q19.** Dans un hacheur réversible en courant à commande complémentaire :
+
+a) la conduction discontinue apparaît à faible charge
+b) la conduction reste continue quelle que soit la charge, car le courant peut changer de signe
+c) les temps morts sont inutiles
+d) le rapport de conversion dépend de la charge
+
+**Q20.** Flyback en conduction continue, rapport de transformation $n_2/n_1 = 0{,}5$, $\alpha = 0{,}4$. Le rapport $U_s/U_e$ vaut :
+
+a) 0,20
+b) 0,33
+c) 0,67
+d) 1,33
+
+:::
+
+## Composants à semiconducteur {#sec-qcm-eaep1-composants}
+
+::: {.complement}
+**Q21.** Diode : $V_0 = 0{,}8$ V, $r_d = 20$ mΩ, courant moyen 5 A, courant efficace 7 A. Les pertes par conduction valent environ :
+
+a) 4,5 W
+b) 5,0 W
+c) 5,6 W
+d) 6,6 W
+
+**Q22.** Diode PiN : $Q_{rr} = 0{,}5$ µC, tension bloquée 300 V, fréquence 50 kHz. Les pertes de recouvrement valent :
+
+a) 0,75 W
+b) 3,75 W
+c) 7,5 W
+d) 15 W
+
+**Q23.** La diode Schottky :
+
+a) présente un fort recouvrement inverse
+b) a une chute de tension directe faible et pas de recouvrement inverse
+c) repose sur une modulation de conductivité de la zone N
+d) est préférée aux très hautes tensions
+
+**Q24.** Pour un MOSFET, $C_{rss}$ (capacité de transfert inverse) est égale à :
+
+a) $C_{gs}$
+b) $C_{gd}$
+c) $C_{gs} + C_{gd}$
+d) $C_{ds} + C_{gd}$
+
+**Q25.** Pendant le plateau de Miller à la mise en conduction sur charge inductive :
+
+a) $v_{GS}$ croît jusqu'au seuil et $i_D$ est nul
+b) $i_D$ croît alors que $v_{DS}$ reste égale à la tension d'alimentation
+c) $v_{DS}$ chute et le courant de grille charge la capacité $C_{gd}$
+d) le transistor est bloqué
+
+**Q26.** Commande de grille : $Q_G = 40$ nC, $V_{CC} = 15$ V, $f = 100$ kHz. La puissance consommée par la commande vaut :
+
+a) 6 mW
+b) 30 mW
+c) 60 mW
+d) 600 mW
+
+**Q27.** Quand la température de jonction passe de 25 °C à 150 °C, la résistance $R_{DS(on)}$ d'un MOSFET silicium :
+
+a) diminue de moitié environ
+b) reste constante
+c) double environ
+d) est multipliée par 10
+
+**Q28.** Le courant de fuite d'une diode en inverse :
+
+a) double environ tous les 10 °C
+b) diminue quand la température augmente
+c) ne dépend pas de la température
+d) double tous les 100 °C
+
+:::
+
+## Commande des convertisseurs {#sec-qcm-eaep1-commande}
+
+::: {.complement}
+**Q29.** Une commande *high side* à capacité de *bootstrap* impose :
+
+a) une fréquence de découpage variable
+b) des butées de rapport cyclique, car le transistor du bas doit conduire périodiquement
+c) un transformateur d'isolement
+d) un rapport cyclique supérieur à 50 %
+
+**Q30.** MLI intersective : dent de scie de 0 à 5 V, tension de commande $U_c = 3$ V. Le rapport cyclique vaut :
+
+a) 0,4
+b) 0,6
+c) 0,67
+d) 1,67
+
+**Q31.** Parmi ces propositions, laquelle est un **inconvénient** du mode courant ?
+
+a) Filtre de sortie LC à deux pôles, qui complique le compensateur
+b) Pas d'information sur le courant dans l'inductance
+c) Mesure du courant sensible au bruit et compensation nécessaire au-delà de 50 % de rapport cyclique
+d) Réponse lente aux variations de la tension d'entrée
+
+**Q32.** Correcteur à AOP inverseur : $R_1 = 10$ kΩ en entrée, $R_2 = 100$ kΩ // $C_2 = 10$ nF en retour. Son gain basse fréquence et sa pulsation de coupure valent :
+
+a) 10 dB et 100 rad/s
+b) 20 dB et 1000 rad/s
+c) 20 dB et 10 000 rad/s
+d) −20 dB et 1000 rad/s
+
+:::
+
+## Pertes et thermique {#sec-qcm-eaep1-thermique}
+
+::: {.complement}
+**Q33.** Cellule de commutation : $U_{dc} = 400$ V, $I_0 = 10$ A, $t_{swON} = 50$ ns, $t_{swOFF} = 100$ ns, $f = 20$ kHz, $\alpha = 0{,}5$, $v_{KON} = 1{,}5$ V. Les pertes totales de l'interrupteur valent :
+
+a) 7,5 W
+b) 13,5 W
+c) 19,5 W
+d) 25,5 W
+
+**Q34.** $P = 20$ W, $R_{th\,j\text{-}c} = 0{,}5$ K/W, $R_{th\,c\text{-}s} = 0{,}3$ K/W, $R_{th\,s\text{-}a} = 2$ K/W, $T_a = 40$ °C. La température de jonction vaut :
+
+a) 56 °C
+b) 80 °C
+c) 96 °C
+d) 116 °C
+
+**Q35.** On veut $T_j \leq 150$ °C avec $T_a = 50$ °C, $P = 25$ W, $R_{th\,j\text{-}c} = 1$ K/W et $R_{th\,c\text{-}s} = 0{,}5$ K/W. La résistance thermique du dissipateur doit être au plus :
+
+a) 1,5 K/W
+b) 2,5 K/W
+c) 4 K/W
+d) 5,5 K/W
+
+**Q36.** Dans l'analogie thermique-électrique, la puissance dissipée correspond à :
+
+a) une tension
+b) un courant
+c) une résistance
+d) une capacité
+
+:::
+
+## Composants passifs {#sec-qcm-eaep1-passifs}
+
+::: {.complement}
+**Q37.** Condensateur de modèle ESR-ESL-C : $C = 100$ µF, $ESL = 5$ nH. Au-dessus de quelle fréquence environ se comporte-t-il comme une inductance ?
+
+a) 22,5 kHz
+b) 71 kHz
+c) 225 kHz
+d) 1,4 MHz
+
+**Q38.** Inductance réalisée sur un noyau d'inductance spécifique $A_L = 250$ nH/spire². Pour obtenir $L = 100$ µH, il faut :
+
+a) 4 spires
+b) 20 spires
+c) 400 spires
+d) 25 spires
+
+**Q39.** Dans une inductance à circuit magnétique avec entrefer, l'énergie est stockée principalement :
+
+a) dans le cuivre du bobinage
+b) dans le matériau magnétique de forte perméabilité
+c) dans l'entrefer
+d) dans la carcasse
+
+:::
+
+## Onduleurs {#sec-qcm-eaep1-onduleurs}
+
+::: {.complement}
+**Q40.** Onduleur monophasé en commande décalée d'un angle $\alpha = 60°$, alimenté sous $U = 150$ V. Quelle proposition est exacte ?
+
+a) Le fondamental vaut 135 V efficaces et l'harmonique 3 est éliminé
+b) Le fondamental vaut 117 V efficaces et l'harmonique 3 est éliminé
+c) Le fondamental vaut 117 V efficaces et l'harmonique 5 est éliminé
+d) Le fondamental vaut 150 V efficaces et tous les harmoniques pairs et impairs sont présents
+
+:::
+
+## Grille de réponses {#sec-qcm-eaep1-grille}
+
+::: {.complement}
+| Q | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Réponse | b | c | a | c | d | d | c | b | b | c |
+
+| Q | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Réponse | c | b | c | c | c | c | b | a | b | b |
+
+| Q | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Réponse | b | c | b | b | c | c | c | a | b | b |
+
+| Q | 31 | 32 | 33 | 34 | 35 | 36 | 37 | 38 | 39 | 40 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Réponse | c | b | b | c | b | b | c | b | c | b |
+
+:::
+
+## Corrigé détaillé {#sec-qcm-eaep1-corrige}
+
+::: {.complement}
+**Enjeux** ([chapitre 1](../cours/01-enjeux-electronique-puissance.qmd))
+
+- **Q1 : b.** Deux sources de tension en parallèle se court-circuitent si leurs tensions diffèrent ; l'autre interdit est deux sources de courant en série ([association des sources](../cours/01-enjeux-electronique-puissance.qmd#sec-association-sources)).
+- **Q2 : c.** Diode : commutations spontanées, imposées par le circuit. a) décrit le thyristor, d) les transistors ([interrupteurs idéalisés](../cours/01-enjeux-electronique-puissance.qmd#sec-interrupteurs-ideaux)).
+- **Q3 : a.** Indirect = deux sources de même nature (ici tension-tension) reliées par un élément de stockage ($L$). L'inversion de la sortie est une conséquence, pas la définition.
+- **Q4 : c.** Le ballast absorbe 10 V sous 10 A : $P_{Tr} = 100$ W pour $P_s = 100$ W, donc $\eta = 50\ \%$ ([linéaire ou découpage](../cours/01-enjeux-electronique-puissance.qmd#sec-lineaire-decoupage)).
+
+**Hacheurs** ([chapitre 2](../cours/02-convertisseurs-dc-dc-non-isoles.qmd))
+
+- **Q5 : d.** $U_s = \alpha U_e = 0{,}4 \times 24 = 9{,}6$ V. (14,4 V correspond à $(1-\alpha)U_e$, 40 V au boost.)
+- **Q6 : d.** $U_s = \frac{U_e}{1-\alpha} = \frac{12}{0{,}25} = 48$ V. (36 V : $\frac{\alpha}{1-\alpha}U_e$ du buck-boost.)
+- **Q7 : c.** $\lvert U_s\rvert = \frac{\alpha}{1-\alpha}U_e = \frac{0{,}6}{0{,}4}\times10 = 15$ V.
+- **Q8 : b.** $\Delta I = \frac{\alpha(1-\alpha)U_e}{LF} = \frac{0{,}25 \times 48}{100\cdot10^{-6}\times 5\cdot10^4} = 2{,}4$ A (c'est aussi le maximum $\frac{U_e}{4LF}$, puisque $\alpha = 0{,}5$).
+- **Q9 : b.** $\Delta U_s = \frac{\Delta I}{8CF} = \frac{2{,}4}{8 \times 100\cdot10^{-6}\times 5\cdot10^4} = 0{,}06$ V. (480 mV : facteur 8 oublié.) [Ondulations du buck](../cours/02-convertisseurs-dc-dc-non-isoles.qmd#sec-buck-ondulations).
+- **Q10 : c.** $\Delta U_s = \frac{\alpha(1-\alpha)U_e}{8LCF^2}$ varie en $1/F^2$.
+- **Q11 : c.** $L_c = \frac{R(1-\alpha)}{2F} = \frac{10 \times 0{,}5}{10^5} = 50$ µH ([conduction critique du buck](../cours/02-convertisseurs-dc-dc-non-isoles.qmd#sec-buck-critique)).
+- **Q12 : b.** $L_c = \frac{\alpha(1-\alpha)^2R}{2F} = \frac{0{,}5 \times 0{,}25 \times 20}{4\cdot10^4} = 62{,}5$ µH ([conduction critique du boost](../cours/02-convertisseurs-dc-dc-non-isoles.qmd#sec-boost-critique)).
+- **Q13 : c.** En discontinu, $M = \frac{\alpha}{\beta} = 0{,}5$, donc $U_s = 10$ V. (6 V : formule de la conduction continue, appliquée à tort.)
+- **Q14 : c.** $M = 1 + \frac{\alpha^2}{2x}$ diverge quand $x = \frac{LFI_s}{U_e} \to 0$ : l'énergie stockée à chaque période dans $L$ doit être absorbée par la sortie ([boost discontinu](../cours/02-convertisseurs-dc-dc-non-isoles.qmd#sec-boost-discontinue)). Le buck, lui, tend vers $M = 1$.
+- **Q15 : c.** Pendant $\alpha T$, $C$ fournit seul $I_s$ : $\Delta U_s = \frac{I_s\alpha}{CF} = \frac{2 \times 0{,}5}{47\cdot10^{-6}\times 10^5} = 0{,}21$ V ([ondulations du boost](../cours/02-convertisseurs-dc-dc-non-isoles.qmd#sec-boost-ondulations)).
+- **Q16 : c.** Transistor bloqué : il voit $U_e$ d'un côté et la sortie inversée de l'autre, soit $U_e + U_s$ ([buck-boost](../cours/02-convertisseurs-dc-dc-non-isoles.qmd#sec-buck-boost)).
+- **Q17 : b.** Dans le boost, l'inductance est en série avec la source ($i_e = i_L$) ; c'est le courant de diode, côté sortie, qui est haché.
+- **Q18 : a.** SEPIC et Zeta : $M = \frac{\alpha}{1-\alpha}$, non inverseurs ; c'est le Ćuk qui inverse ([stockage capacitif](../cours/02-convertisseurs-dc-dc-non-isoles.qmd#sec-sepic-zeta)).
+- **Q19 : b.** Avec la commande complémentaire, $i_L$ franchit continûment zéro : plus de conduction discontinue ; les temps morts restent indispensables ([hacheur réversible](../cours/02-convertisseurs-dc-dc-non-isoles.qmd#sec-hacheur-reversible)).
+- **Q20 : b.** $M = \frac{n_2}{n_1}\cdot\frac{\alpha}{1-\alpha} = 0{,}5 \times \frac{0{,}4}{0{,}6} = 0{,}33$ ([flyback](../cours/02-convertisseurs-dc-dc-non-isoles.qmd#sec-flyback)).
+
+**Composants** ([chapitre 3](../cours/03-composants-semiconducteur-puissance.qmd))
+
+- **Q21 : b.** $p = V_0\overline{i_F} + r_dI_{F\,rms}^2 = 0{,}8 \times 5 + 0{,}02 \times 49 = 4{,}98$ W. Piège : $V_0$ multiplie le courant **moyen**, $r_d$ le carré du courant **efficace** (6,6 W : $V_0 \times 7 + r_d \times 49$ ; 4,5 W : $r_d \times 25$).
+- **Q22 : c.** $p = Q_{rr}E_cf = 0{,}5\cdot10^{-6}\times 300 \times 5\cdot10^4 = 7{,}5$ W ([diode PiN](../cours/03-composants-semiconducteur-puissance.qmd#sec-diode-pin)).
+- **Q23 : b.** Métal-semiconducteur, sans modulation de conductivité : faible chute, pas de recouvrement ; contrepartie : tension limitée ([Schottky](../cours/03-composants-semiconducteur-puissance.qmd#sec-diode-schottky)).
+- **Q24 : b.** $C_{rss} = C_{gd}$ ; $C_{iss} = C_{gs} + C_{gd}$ (c), $C_{oss} = C_{ds} + C_{gd}$ (d) ([capacités du MOSFET](../cours/03-composants-semiconducteur-puissance.qmd#def-capacites-mosfet)).
+- **Q25 : c.** a) est la phase 1, b) la phase 2 ; le plateau est la phase 3, effet Miller sur $C_{gd}$ ([commutation sur charge inductive](../cours/03-composants-semiconducteur-puissance.qmd#sec-mosfet-commutation)).
+- **Q26 : c.** $P_G = fV_{CC}Q_G = 10^5 \times 15 \times 40\cdot10^{-9} = 0{,}06$ W ([commande de grille](../cours/03-composants-semiconducteur-puissance.qmd#def-consommation-grille)).
+- **Q27 : c.** $R_{DS(on)}$ normalisée ≈ ×2 entre 25 et 150 °C : les pertes par conduction augmentent avec la température (risque d'emballement thermique) ([fiche technique](../cours/03-composants-semiconducteur-puissance.qmd#sec-lire-datasheet)).
+- **Q28 : a.** Le courant de fuite double environ tous les 10 °C.
+
+**Commande** ([chapitre 4](../cours/04-commande-convertisseurs-dc-dc.qmd))
+
+- **Q29 : b.** $C_B$ ne se recharge que quand le point milieu est à la masse, donc quand le transistor du bas conduit ; la pompe de charge lève cette limite ([drivers high side](../cours/04-commande-convertisseurs-dc-dc.qmd#sec-driver-high-side)).
+- **Q30 : b.** $\delta = U_c/V_P = 3/5 = 0{,}6$ ([MLI](../cours/04-commande-convertisseurs-dc-dc.qmd#sec-mli)).
+- **Q31 : c.** a), b) et d) sont des inconvénients du **mode tension** ([comparaison](../cours/04-commande-convertisseurs-dc-dc.qmd#sec-modes-commande)).
+- **Q32 : b.** $K = \frac{R_2}{R_1(1 + R_2C_2s)}$ : plateau $20\log\frac{100}{10} = 20$ dB, pôle $\frac{1}{R_2C_2} = \frac{1}{10^5 \times 10^{-8}} = 1000$ rad/s ([correcteurs](../cours/04-commande-convertisseurs-dc-dc.qmd#sec-correcteurs)). (10 000 rad/s : $\frac{1}{R_1C_2}$, pulsation de passage à 0 dB.)
+
+**Thermique** ([chapitre 5](../cours/05-packaging-thermique.qmd))
+
+- **Q33 : b.** $E_{sw} = \frac12 U_{dc}I_0(t_{swON} + t_{swOFF}) = \frac12 \times 4000 \times 150\cdot10^{-9} = 0{,}3$ mJ, d'où $P_\text{com} = 6$ W ; $P_\text{cond} = \alpha v_{KON}I_0 = 7{,}5$ W ; total 13,5 W. (19,5 W : facteur $\frac12$ oublié.) [Pertes](../cours/05-packaging-thermique.qmd#sec-pertes-composants).
+- **Q34 : c.** $T_j = 40 + 20 \times (0{,}5 + 0{,}3 + 2) = 96$ °C ([modèle de fiche technique](../cours/05-packaging-thermique.qmd#sec-modele-datasheet)).
+- **Q35 : b.** $R_{th\,s\text{-}a} \leq \frac{150 - 50}{25} - 1 - 0{,}5 = 2{,}5$ K/W. (4 K/W : résistances du composant oubliées.)
+- **Q36 : b.** Puissance ↔ courant (source de courant), température ↔ tension ([analogie](../cours/05-packaging-thermique.qmd#sec-analogie-thermique)).
+
+**Passifs** ([chapitre 6](../cours/06-composants-passifs-puissance.qmd))
+
+- **Q37 : c.** $F_0 = \frac{1}{2\pi\sqrt{5\cdot10^{-9}\times 10^{-4}}} \approx 225$ kHz ; au-dessus, l'ESL domine ([modèle du condensateur](../cours/06-composants-passifs-puissance.qmd#sec-condensateur-modele)).
+- **Q38 : b.** $n = \sqrt{L/A_L} = \sqrt{100\cdot10^{-6}/250\cdot10^{-9}} = \sqrt{400} = 20$ (400 est $n^2$, pas $n$.) ([dimensionnement](../cours/06-composants-passifs-puissance.qmd#sec-dimensionnement-magnetique)).
+- **Q39 : c.** L'entrefer (dans l'air) stocke l'énergie, le matériau ferromagnétique ne fait que canaliser le champ ; d'où le paradoxe « à volume donné, perméabilité faible » ([inductances](../cours/06-composants-passifs-puissance.qmd#sec-inductances)).
+
+**Onduleurs** ([chapitre 7](../cours/07-onduleurs.qmd))
+
+- **Q40 : b.** $V_1 = \frac{2\sqrt2\,U}{\pi}\cos\frac{\alpha}{2} = 0{,}900 \times 0{,}866 \times 150 = 117$ V ; $V_3 \propto \cos 90° = 0$ : le rang 3 et ses multiples sont éliminés. (135 V : pleine onde bipolaire, $0{,}9 \times 150$.) [Onduleur monophasé](../cours/07-onduleurs.qmd#sec-onduleur-monophase).
+
+:::

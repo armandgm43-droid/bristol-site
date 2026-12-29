@@ -255,6 +255,90 @@
       "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#exr-td-bicmos"
     },
     {
+      "key": "numc1-marges-bruit",
+      "chap": "Ch. 01 — Technologies et familles logiques",
+      "front": "Expressions des marges de bruit $NM_0$ et $NM_1$ d'une porte logique ?",
+      "back": "$NM_0 = V_{IL\\max} - V_{OL\\max}$ et $NM_1 = V_{OH\\min} - V_{IH\\min}$. Bruit admissible sur un « 0 » (resp. un « 1 ») de sortie sans erreur de lecture par la porte suivante.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#eq-marges-bruit"
+    },
+    {
+      "key": "numc1-sortance-courants",
+      "chap": "Ch. 01 — Technologies et familles logiques",
+      "front": "Comment calcule-t-on la sortance (*fan-out*) d'une porte à partir de ses courants, et quand cette formule n'est-elle pas pertinente ?",
+      "back": "$\\text{Fan-out} = \\min(I_{OH}/I_{IH},\\ I_{OL}/I_{IL})$, en valeurs absolues. « Si applicable » : en CMOS, les courants d'entrée sont quasi nuls, la sortance est limitée par la capacité de charge (donc par le temps de propagation).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#eq-fan-out"
+    },
+    {
+      "key": "numc1-gabarit-tension",
+      "chap": "Ch. 01 — Technologies et familles logiques",
+      "front": "Quelles plages de tension définissent un « 0 » et un « 1 » en entrée et en sortie d'une porte (gabarit de tension) ?",
+      "back": "Entrée : « 0 » si $\\text{gnd} < V_{in} < V_{IL\\max}$, « 1 » si $V_{IH\\min} < V_{in} < V_{CC}$. Sortie : « 0 » si $\\text{gnd} < V_{out} < V_{OL\\max}$, « 1 » si $V_{OH\\min} < V_{out} < V_{CC}$.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-gabarit-tension"
+    },
+    {
+      "key": "numc1-propagation-contamination",
+      "chap": "Ch. 01 — Technologies et familles logiques",
+      "front": "Différence entre temps de propagation et temps de contamination d'une porte ?",
+      "back": "Tous deux sont mesurés entre $V_{in}$ à 50 % et $V_{out}$ à 50 %. Propagation : temps **maximal** (pire cas) ; contamination : temps **minimal** (meilleur cas).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-caracteristiques-energie-temps"
+    },
+    {
+      "key": "numc1-montee-descente-portes",
+      "chap": "Ch. 01 — Technologies et familles logiques",
+      "front": "Entre quels pourcentages du signal mesure-t-on le temps de montée et le temps de descente d'une porte (support 2026) ?",
+      "back": "Montée : de 20 % à 80 % ; descente : de 80 % à 20 %. (Pour le bipolaire en commutation, le support donne 10 % – 90 %.)",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#sec-caracteristiques-energie-temps"
+    },
+    {
+      "key": "numc1-soi-avantages-inconvenients",
+      "chap": "Ch. 01 — Technologies et familles logiques",
+      "front": "Avantages, inconvénients et applications du SOI / FD-SOI ?",
+      "back": "Avantages : intégration (vitesse) accrue, consommation réduite. Inconvénients : mécanismes physiques complexes à modéliser, coûts de fabrication plus élevés. Applications : technologies portables, spatial (durcissement aux radiations ionisantes).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#tbl-technologies-avancees"
+    },
+    {
+      "key": "numc1-finfet-avantages-inconvenients",
+      "chap": "Ch. 01 — Technologies et familles logiques",
+      "front": "Avantages et inconvénient du FinFET ?",
+      "back": "Meilleure conductivité, très peu de courants de fuite ; mais procédé de fabrication complexe et coûteux (non planaire).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#tbl-technologies-avancees"
+    },
+    {
+      "key": "numc1-ofet-avantages-inconvenients",
+      "chap": "Ch. 01 — Technologies et familles logiques",
+      "front": "Avantages et inconvénients des transistors organiques (OFET) ?",
+      "back": "Avantages : légèreté, flexibilité (substrat souple), transparence possible, fabrication facile, faible coût, électronique biodégradable. Inconvénients : densité d'intégration limitée, faible fréquence, durée de vie, fiabilité du procédé.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#tbl-technologies-avancees"
+    },
+    {
+      "key": "numc1-nand2-dimensionnement",
+      "chap": "Ch. 01 — Technologies et familles logiques",
+      "front": "NAND2 CMOS, modèle d'Elmore (NMOS $k$ : $R/k$ ; PMOS $k$ : $2R/k$). Quelles largeurs $k$ donnent $R_N = R_{P\\max} = R$ ?",
+      "back": "NMOS en série : $2 \\cdot R/k_N = R$, donc $k_N = 2$. PMOS en parallèle, pire cas un seul passant : $2R/k_P = R$, donc $k_P = 2$. Les quatre transistors à $k = 2$.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#exr-td4-propagation"
+    },
+    {
+      "key": "numc1-nand2-capacites-elmore",
+      "chap": "Ch. 01 — Technologies et familles logiques",
+      "front": "NAND2 avec tous les transistors à $k = 2$ (capacités $kC$) : capacité parasite du nœud de sortie, du nœud interne, et capacité d'entrée ?",
+      "back": "Sortie : 2 drains PMOS + 1 drain NMOS $= 6C$. Nœud interne : source du NMOS haut + drain du NMOS bas $= 4C$. Entrée : grille PMOS + grille NMOS $= 4C$.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#exr-td4-propagation"
+    },
+    {
+      "key": "numc1-nand2-tplh-pire-cas",
+      "chap": "Ch. 01 — Technologies et familles logiques",
+      "front": "NAND2 ($k = 2$) chargée par $X$ NAND2 : $t_{pLH}$ (pire cas) et $t_{cLH}$ (meilleur cas) selon Elmore ?",
+      "back": "$C_\\text{out} = (6 + 4X)C$. Pire cas : l'entrée du NMOS côté masse passe à 0, un seul PMOS ($R$) charge aussi le nœud interne : $t_{pLH} = R(6+4X)C + \\tfrac32 R \\cdot 4C = (12 + 4X)RC$. Meilleur cas : les deux entrées passent à 0 ($R/2$) : $t_{cLH} = (3 + 2X)RC$.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#exr-td4-propagation"
+    },
+    {
+      "key": "numc1-nand2-tphl",
+      "chap": "Ch. 01 — Technologies et familles logiques",
+      "front": "NAND2 ($k = 2$) chargée par $X$ NAND2 : $t_{cHL}$ et $t_{pHL}$ selon Elmore ?",
+      "back": "Deux NMOS en série ($R/2 + R/2$). Nœud interne déjà déchargé : $t_{cHL} = R(6+4X)C = (6 + 4X)RC$. Nœud interne chargé (A et B montent ensemble) : $t_{pHL} = \\tfrac{R}{2}\\cdot 4C + R(6+4X)C = (8 + 4X)RC$.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/01-technologies-familles-logiques.html#exr-td4-propagation"
+    },
+    {
       "key": "numc1-memoires-familles",
       "chap": "Ch. 02 — Mémoires",
       "front": "Quelles sont les trois grandes familles de mémoires, avec un exemple de chacune ?",
@@ -995,6 +1079,55 @@
       "front": "Écrire le processus d'horloge à 100 MHz d'un *testbench*, arrêtable par un signal booléen.",
       "back": "Dans un `process` sans liste de sensibilité : `while not stop_the_clock loop`, puis `CLOCK <= '0', '1' after clock_period / 2;` et `wait for clock_period;` (avec `clock_period = 10 ns`), `end loop;` et enfin `wait;` pour suspendre le processus.",
       "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-testbench"
+    },
+    {
+      "key": "numc1-vhdl-un-fichier-une-entite",
+      "chap": "Ch. 06 — Description VHDL et synthèse",
+      "front": "Règle de l'école (cours 2026-2027) sur l'organisation des fichiers VHDL ?",
+      "back": "Un fichier VHDL contient **une seule entité** et **une seule architecture**, qui portent le même nom que le fichier.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-vhdl-rappels-2026"
+    },
+    {
+      "key": "numc1-vhdl-un-signal-un-process",
+      "chap": "Ch. 06 — Description VHDL et synthèse",
+      "front": "Que signifie la valeur `'X'` d'un `STD_LOGIC` en simulation, et quelle règle permet de l'éviter ?",
+      "back": "Un conflit : le signal est piloté à des valeurs différentes, typiquement affecté dans plusieurs processus. Règle : **un signal ⇔ un processus**.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-vhdl-rappels-2026"
+    },
+    {
+      "key": "numc1-vhdl-valeurs-std-logic",
+      "chap": "Ch. 06 — Description VHDL et synthèse",
+      "front": "Valeurs utiles d'un `STD_LOGIC` en 2A et leur sens ?",
+      "back": "`'U'` non initialisé ; `'0'`, `'1'` ; `'-'` *don't care* (mal supporté par Vivado) ; `'Z'` haute impédance (trois états) ; `'X'` conflit.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-vhdl-rappels-2026"
+    },
+    {
+      "key": "numc1-vhdl-une-horloge",
+      "chap": "Ch. 06 — Description VHDL et synthèse",
+      "front": "Que dit le cours 2026-2027 sur les horloges d'un processus synchrone et d'une architecture ?",
+      "back": "Un processus synchrone ne réagit qu'à l'horloge, et à une seule ; en 2A, une seule horloge dans toute l'architecture.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-vhdl-rappels-2026"
+    },
+    {
+      "key": "numc1-vhdl-integer-pratique",
+      "chap": "Ch. 06 — Description VHDL et synthèse",
+      "front": "`INTEGER` en VHDL : le `range` est-il obligatoire, et quelles opérations utiliser en pratique ?",
+      "back": "Facultatif d'après la norme, indispensable en pratique. Opérations sûres : $+$, $-$, $\\times 2^n$, $/2^n$, $\\bmod 2^n$ ; $\\times$ et $/k$ avec beaucoup de précautions.",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-vhdl-rappels-2026"
+    },
+    {
+      "key": "numc1-vhdl-conversions-to",
+      "chap": "Ch. 06 — Description VHDL et synthèse",
+      "front": "Comment convertir un `std_logic_vector` 8 bits en `integer` non signé, et l'inverse ? Quel moyen mnémotechnique ?",
+      "back": "`to_integer(unsigned(v))` et `std_logic_vector(to_unsigned(i, 8))`. Avec un `integer`, `to_` devant ; avec un `std_logic_vector`, le nom du type directement (`to_std_logic_vector` n'existe pas).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-vhdl-rappels-2026"
+    },
+    {
+      "key": "numc1-vhdl-taille-resultats",
+      "chap": "Ch. 06 — Description VHDL et synthèse",
+      "front": "Avec `SIGNED`/`UNSIGNED`, quelle est la taille du résultat d'une addition et d'une multiplication ?",
+      "back": "Addition, soustraction : maximum des tailles des termes. Multiplication : somme des tailles (8 × 8 bits → 16 bits).",
+      "ref": "matieres/numc1-technologie-circuits-numeriques/cours/06-vhdl-synthese.html#sec-vhdl-rappels-2026"
     }
   ]
 }

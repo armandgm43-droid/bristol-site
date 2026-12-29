@@ -2,10 +2,10 @@
 title: "Description VHDL et synthèse"
 matiere: numc1
 chapitre: 6
-enseignants: ["Bertrand Le Gal"]
+enseignants: ["Bertrand Le Gal", "Yannick Bornat"]
 annee: "2026-2027"
 statut: flashcards
-date-modified: 2026-11-19
+date-modified: 2026-12-29
 sources:
   - id: vhdl
     fichier: notes/2023-notes-cours-vhdl.pdf
@@ -22,6 +22,11 @@ sources:
     nature: officielle
     version: "EN201, correction du TD n° 1, B. Le Gal, 2021-2022"
     pages: "1-16"
+  - id: vhdl26
+    fichier: support/rappels-vhdl-2026-bornat.pdf
+    nature: officielle
+    version: "NUMC1, « (R)appels de VHDL », Y. Bornat, 02-09-2026 (première séance du cours 2026-2027)"
+    pages: "1-42"
 ---
 
 {{< include /_macros.qmd >}}
@@ -366,6 +371,32 @@ Le VHDL non synthétisable reste indispensable : c'est celui des **bancs de test
 
 :::
 
+## Les rappels du cours 2026-2027 {#sec-vhdl-rappels-2026}
+
+En 2026-2027, le cours (Y. Bornat) commence par une séance de rappels de VHDL [vhdl26, p. 1-42], qui « ne remplace pas » les notes de 1re année [vhdl26, p. 5]. Elle reprend les notions de ce chapitre, avec des **règles** sur lesquelles l'enseignant insiste :
+
+- **Un fichier = une entité + une architecture**, de même nom que le fichier (règle de l'école, comme en entreprise) [vhdl26, p. 9]. L'ordre des ports de l'entité n'a pas d'importance [vhdl26, p. 10].
+- **Liste de sensibilité complète** : elle doit contenir **toutes** les entrées du processus. Sinon la simulation ne correspond plus à l'implantation : si la simulation est bonne, le circuit ne marchera pas ; si elle est fausse, on n'aura pas l'idée d'implanter. Le simulateur ou le synthétiseur prévient [vhdl26, p. 15-16] (@sec-vhdl-processus).
+- **Un signal ⇔ un processus** : un signal ne devrait être affecté que dans un seul processus [vhdl26, p. 24]. Une architecture peut contenir plusieurs processus.
+- **Processus synchrone** : il ne réagit **qu'à l'horloge**, et à **une seule** horloge ; en 2A, **une seule horloge dans toute l'architecture** [vhdl26, p. 25-27] (@def-processus-synchrone).
+- **Valeurs d'un `STD_LOGIC`** [vhdl26, p. 29] : `'U'` non initialisé (valeur au départ), `'0'` état bas, `'1'` état haut, `'-'` *don't care* (mal supporté par Vivado), `'Z'` haute impédance (sorties trois états), `'X'` conflit (« tu t'es planté ! UN signal, UN process ! »). Le type `bit` (`'0'`, `'1'`) existe mais n'est pas utilisé.
+- **`STD_LOGIC_VECTOR`** [vhdl26, p. 30-31] : écriture binaire `"0101110001110110"` ou hexadécimale `x"5C76"` ; extraction `toto(14)`, `toto(7 downto 4)` ; agrégation `toto(14) & toto(7) & toto(5 downto 0)` ; affectation partielle `toto(13 downto 11) <= "001";` ; **pas d'opérations arithmétiques**.
+- **`INTEGER`** [vhdl26, p. 32] : le `range` est facultatif d'après la norme mais **indispensable en pratique** ; opérations autorisées en théorie (et en simulation) : toutes ; en pratique : $+$, $-$, $\times 2^n$, $/2^n$, $\bmod 2^n$, et, en faisant **très attention**, $\times$ et $/k$. Un `INTEGER` n'est associé à aucune représentation binaire (@sec-vhdl-integer).
+- **`SIGNED` / `UNSIGNED`** (bibliothèque `NUMERIC_STD`) [vhdl26, p. 33-34] : représentation binaire **et** opérations arithmétiques. Exemples : `to_unsigned(42, 16)` (42 sur 16 bits), `unsigned(x"00")` (0 sur 8 bits), `signed("01100")` (12 sur 5 bits). Conversions :
+
+  ```vhdl
+  sig_iu <= to_integer(unsigned(sig_sv));          -- integer range 0 to 255
+  sig_is <= to_integer(signed(sig_sv));            -- integer range -128 to 127
+  sig_sv <= std_logic_vector(to_unsigned(sig_iu, 8));
+  sig_sv <= std_logic_vector(to_signed(sig_is, 8));
+  ```
+
+  Moyen mnémotechnique du support : en relation avec un `integer`, il y a `to_` devant ; en relation avec un `std_logic_vector`, on utilise le nom du type directement (`to_std_logic_vector()` n'existe pas).
+- **Tailles des résultats** [vhdl26, p. 35] : addition et soustraction, taille du résultat = **maximum** des tailles des termes ; multiplication, taille = **somme** des tailles (@sec-vhdl-arithmetique).
+- **Type énuméré** [vhdl26, p. 36-38] : `type dalton is (joe, jack, william, averel);` définit le type et quatre constantes de valeurs inconnues mais différentes ; un signal de ce type ne peut prendre que ces quatre valeurs. Très souvent utilisé pour les états d'une machine à états (@sec-fsm-vhdl), sans s'y limiter.
+- **Hiérarchie et généricité** [vhdl26, p. 39-41] : on n'écrit pas tout dans un même fichier ; une autre entité est déclarée comme **composant** puis **instanciée** (`port map`), autant de fois que nécessaire ; les entrées `generic` fonctionnent comme des ports, uniquement en entrée, et sont **constantes** (@sec-vhdl-hierarchique, @sec-vhdl-genericite).
+- **Conclusion** [vhdl26, p. 8 et 42] : le VHDL n'est pas plus compliqué que dessiner un circuit, à condition de ne pas le traiter comme un langage de programmation ; le langage est très riche, respecter les limites fixées par les encadrants. Internet, et donc les LLM, sont mauvais en VHDL (« ChatGPT est NUL² en VHDL ») : vérifier que l'auteur d'un exemple fait de l'implantation.
+
 ## Machine à états finie {#sec-fsm-vhdl}
 
 ::: {#def-moore-mealy}
@@ -698,6 +729,7 @@ Pour **valider** automatiquement (et pas seulement observer les chronogrammes), 
 - Entité = E/S (sens `IN`/`OUT`, type), pas de « ; » après le dernier port (@def-entite-vhdl) ; architecture = déclarations (signaux, composants) puis comportement (processus implicites, explicites, instances) (@def-architecture-vhdl).
 - Processus explicite : liste de sensibilité complète (sinon simulation fausse) ; les signaux ne sont mis à jour qu'à la fin du processus, les variables immédiatement (@sec-vhdl-processus).
 - `WHEN … ELSE` (concurrent) ≡ `CASE` (dans un processus) ; `WHEN others` obligatoire dans un `CASE` (@sec-vhdl-equivalences).
+- Règles du cours 2026-2027 : un fichier = une entité + une architecture de même nom ; un signal ⇔ un processus ; une seule horloge ; `range` des `INTEGER` indispensable ; conversions `to_integer(unsigned(v))` et `std_logic_vector(to_unsigned(i, n))` ; taille d'une somme = max des tailles, d'un produit = somme des tailles (@sec-vhdl-rappels-2026).
 - Processus synchrone : `rising_edge(CLK)` ou `CLK'EVENT AND CLK = '1'` ; *reset* asynchrone testé avant le front (et dans la liste de sensibilité), synchrone à l'intérieur (@def-processus-synchrone).
 - Types usuels : `STD_LOGIC`, `STD_LOGIC_VECTOR`, `SIGNED` (complément à 2), `UNSIGNED`, `INTEGER RANGE` ; sur $n$ bits, `UNSIGNED` couvre $[0, 2^n - 1]$, `SIGNED` $[-2^{n-1}, 2^{n-1} - 1]$ (@sec-vhdl-types).
 - Conversions : `UNSIGNED(slv)`, `SIGNED(slv)`, `STD_LOGIC_VECTOR(u)` (même bits) ; `TO_INTEGER`, `TO_UNSIGNED(i, n)`, `TO_SIGNED(i, n)` ; "10000001" vaut 129 non signé, −127 signé (@sec-vhdl-signed-unsigned).

@@ -2,10 +2,10 @@
 title: "Technologies et familles logiques"
 matiere: numc1
 chapitre: 1
-enseignants: ["Sylvie Renaud"]
+enseignants: ["Sylvie Renaud", "Yannick Bornat"]
 annee: "2026-2027"
 statut: flashcards
-date-modified: 2026-11-19
+date-modified: 2026-12-29
 sources:
   - id: techno
     fichier: support/technologies-familles-logiques-2024.pdf
@@ -17,6 +17,16 @@ sources:
     nature: officielle
     version: "TCIN, TD 2 « BiCMOS » (feuille de schémas, sans questions écrites)"
     pages: "1"
+  - id: techno26
+    fichier: support/familles-ci-2026-bornat.pdf
+    nature: officielle
+    version: "NUMC1, « Technologies et familles numériques », support de Y. Bornat du 25-11-2026 (une diapositive par page ; reprend le support 2024 et ajoute les caractéristiques générales des portes)"
+    pages: "1-49"
+  - id: td4-propagation
+    fichier: td/td04-temps-propagation-cmos.pdf
+    nature: officielle
+    version: "E2, module NUM, TD 4 « Les temps de propagation des portes logiques CMOS » (2025), sans corrigé"
+    pages: "1-2"
 ---
 
 {{< include /_macros.qmd >}}
@@ -50,6 +60,70 @@ Le choix d'une famille logique, comme celui du mode de conception, se fait en fo
 
 ::: {.complement}
 Lecture du tableau : l'ECL est la plus rapide mais de loin la plus consommatrice et la plus chère ; les familles CMOS consomment très peu (en statique) et ont la meilleure marge de bruit ; le BiCMOS combine vitesse et faible consommation pour un prix un peu plus élevé.
+
+:::
+
+## Caractéristiques d'une porte logique {#sec-caracteristiques-portes}
+
+Le support 2026 définit les grandeurs qui caractérisent une porte, quelle que soit sa famille [techno26, p. 5-10] : performances **électriques** (tension, courant, énergie) et **temporelles**.
+
+### Grandeurs électriques et gabarit de tension {#sec-gabarit-tension}
+
+| Grandeur | Signification |
+|---|---|
+| $V_{CC}$ | tension nominale d'alimentation |
+| $V_{IH}$, $V_{IL}$ | tension d'entrée au niveau logique haut, bas |
+| $V_{OH}$, $V_{OL}$ | tension de sortie au niveau logique haut, bas |
+| $I_{IH}$, $I_{IL}$ | courant d'entrée au niveau logique haut, bas |
+| $I_{OH}$, $I_{OL}$ | courant de sortie au niveau logique haut, bas |
+
+: Caractéristiques électriques d'une porte [techno26, p. 6]. Les courants sont comptés **entrants** dans la porte. {#tbl-caracteristiques-electriques}
+
+Un niveau logique est une **plage de tension** (gabarit de tension) [techno26, p. 7] :
+
+- en entrée : « 0 » si $\text{gnd} < V_{in} < V_{IL\max}$, « 1 » si $V_{IH\min} < V_{in} < V_{CC}$ ;
+- en sortie : « 0 » si $\text{gnd} < V_{out} < V_{OL\max}$, « 1 » si $V_{OH\min} < V_{out} < V_{CC}$.
+
+### Marges de bruit et sortance {#sec-marges-bruit}
+
+::: {#def-marges-bruit}
+## Marges de bruit (immunité au bruit) et sortance
+
+Sur la fonction de transfert d'une porte (exemple : inverseur) [techno26, p. 8] :
+
+$$
+NM_0 = V_{IL\max} - V_{OL\max}, \qquad NM_1 = V_{OH\min} - V_{IH\min}.
+$$ {#eq-marges-bruit}
+
+La **sortance** (*fan-out*), nombre maximal d'entrées qu'une sortie peut commander, vaut
+
+$$
+\text{Fan-out} = \min\left(\frac{I_{OH}}{I_{IH}},\ \frac{I_{OL}}{I_{IL}}\right),
+$$ {#eq-fan-out}
+
+« si applicable ! » selon le support.
+
+:::
+
+::: {.complement}
+$NM_0$ est le bruit qu'on peut ajouter à un « 0 » de sortie sans qu'il soit lu autrement que « 0 » par la porte suivante ; $NM_1$, de même pour un « 1 ». Dans la formule de la sortance, ce sont les **valeurs absolues** des courants qui comptent (avec la convention « courants entrants », $I_{OH}$ est négatif). La réserve « si applicable » vise notamment le CMOS : une entrée CMOS est une grille isolée, $I_{IH}$ et $I_{IL}$ sont quasi nuls, et la sortance n'est plus limitée par les courants mais par la capacité de charge, donc par le temps de propagation (@def-elmore).
+
+:::
+
+### Énergie et temps {#sec-caracteristiques-energie-temps}
+
+**Puissance** [techno26, p. 9] : $P_\text{porte} = P_\text{statique} + P_\text{dynamique}$. La puissance moyenne dynamique est due aux **commutations** ; la puissance moyenne statique aux courants statiques, de fuite, d'effet tunnel… Toutes deux dépendent de la porte (taille des transistors), de son alimentation, de sa charge et de sa fréquence de commutation. Le cas du CMOS est traité plus loin (@sec-cmos-consommation).
+
+**Temps** [techno26, p. 10], mesurés entre $V_{in}$ à 50 % et $V_{out}$ à 50 % :
+
+- **temps de propagation** (*propagation delay time*) : temps **maximal** (réel) entre les deux instants ;
+- **temps de contamination** (*contamination delay time*) : temps **minimal** entre les deux instants ;
+- **temps de montée** (*rise time*) : entre 20 % et 80 % du signal ; **temps de descente** (*fall time*) : entre 80 % et 20 %.
+
+Ces temps dépendent de la porte (taille des transistors) et de sa charge. On distingue $t_{pLH}$ (sortie qui monte) et $t_{pHL}$ (sortie qui descend).
+
+::: {.complement}
+Le temps de propagation (pire cas) fixe la fréquence maximale d'un circuit synchrone (chemin critique) ; le temps de contamination (meilleur cas) sert à vérifier qu'une donnée ne change pas trop tôt après un front d'horloge (temps de maintien). Les deux sont calculés avec le modèle d'Elmore au TD 4 (@exr-td4-propagation). Attention : le même support définit, pour le transistor bipolaire en commutation, un temps de montée de 10 % à 90 % (@sec-bipolaire-commutation) ; les deux conventions coexistent, la définition 20 % – 80 % est celle donnée pour les portes.
 
 :::
 
@@ -373,6 +447,16 @@ La majorité des CI numériques sont basés sur des portes logiques CMOS ; leurs
 - **BiCMOS SiGe** : technologie RF/HF ; une couche de germanium épitaxiée sur le silicium augmente la mobilité intrinsèque [techno, p. 21].
 - **Transistors organiques (OFET)** : le silicium est remplacé par un polymère organique (matériau à base de carbone) ; fabrication par impression, flexibilité, légèreté ; structures latérale et verticale ; variante OLET (*organic light emitting transistor*) [techno, p. 22].
 
+Avantages et inconvénients donnés par le support 2026 [techno26, p. 43, 44 et 49] :
+
+| Technologie | Avantages | Inconvénients |
+|---|---|---|
+| SOI, FD-SOI | augmentation de l'intégration (vitesse) ; diminution de la consommation ; applications : technologies portables, spatial (durcissement aux radiations ionisantes) | mécanismes physiques spécifiques, complexes à modéliser ; augmentation des coûts de fabrication |
+| FinFET | meilleure conductivité ; très peu de courants de fuite | procédé de fabrication complexe et coûteux (non planaire) |
+| OFET | légèreté ; flexibilité (substrat souple) ; transparence possible ; facilité de fabrication ; faible coût ; électronique biodégradable | densité d'intégration limitée ; faible fréquence ; durée de vie ; fiabilité du procédé de fabrication |
+
+: Avantages et inconvénients des technologies avancées [techno26, p. 43, 44, 49]. {#tbl-technologies-avancees}
+
 ::: {.complement}
 Le « pas de tension de seuil » du FD-SOI est à comprendre au sens du support (canal entièrement déplété, contrôle électrostatique renforcé) : un transistor FD-SOI a bien une tension de seuil, mais elle est réglable par polarisation de la face arrière.
 
@@ -415,12 +499,75 @@ Hypothèse de lecture : les connexions ont été lues sur le schéma de la feuil
 :::
 ::::
 
+::: {#exr-td4-propagation}
+## TD 4 : temps de propagation des portes logiques CMOS
+
+Objectif du TD [td4-propagation, p. 1] : comprendre l'évaluation des temps de propagation dans les simulateurs de circuits numériques, et faire le lien entre le dimensionnement d'une porte, le schéma logique et les performances temporelles. Modèle d'Elmore du prélude : celui de @def-elmore (NMOS de largeur $k$ : $R/k$ ; PMOS : $2R/k$ ; capacités $kC$ sur grille, drain et source).
+
+1. **Dimensionnement.** $R$ et $C$ sont données pour un NMOS de largeur $k = W/L = 1$. Dessiner une porte NAND à 2 entrées ; calculer le $k$ de chaque transistor pour que la résistance $R_N$ du bloc NMOS soit égale à $R$ et à la résistance maximale $R_{P\max}$ du bloc PMOS.
+2. **Modèle d'Elmore.** Reporter les capacités de grille, de drain et de source sur la NAND2 ; en déduire son schéma équivalent RC. *Interlude 1 : « Elmore delay » ou « effective delay » ?*
+3. **Temps de contamination et de propagation.** La sortie d'une NAND2 $N_1$ commande l'entrée de $X$ autres NAND2 identiques [td4-propagation, p. 2].
+    a. Calculer $t_{pLH}$ lorsqu'**une** entrée de la NAND2 commute à 0.
+    b. Calculer le temps de contamination lorsque la sortie commute à 1.
+    *Interlude 2 : les circuits RC en échelle.*
+    c. Calculer le temps de contamination $t_{cHL}$ lorsque la sortie commute à 0.
+    d. Calculer $t_{pHL}$ lorsque la sortie commute à 0, $A$ et $B$ commutant à 1 simultanément.
+
+:::
+
+::: {.content-hidden}
+Aucun corrigé n'est disponible ; solution rédigée par Claude (29 décembre 2026). La question 3 b de l'énoncé écrit « temps de contamination tpLH » : il s'agit de $t_{cLH}$.
+
+:::
+
+:::: {.complement}
+::: {.solution}
+Notations : $A$ commande le NMOS du haut (côté sortie), $B$ le NMOS du bas (côté masse) ; $x$ est le nœud entre les deux NMOS. Le modèle d'Elmore donne le temps comme la somme, sur les nœuds qui changent d'état, de « résistance du chemin vers le rail × capacité du nœud » (@def-elmore).
+
+**1. Dimensionnement.** Les deux NMOS sont en **série** : $R_N = R/k_N + R/k_N = R$ donne $k_N = 2$. Les deux PMOS sont en **parallèle** ; la résistance maximale du bloc est celle d'un seul PMOS passant : $R_{P\max} = 2R/k_P = R$ donne $k_P = 2$. Les quatre transistors ont donc $k = 2$.
+
+**2. Capacités.** Chaque transistor de largeur 2 porte $2C$ sur sa grille, son drain et sa source.
+
+- Nœud de sortie : drains des deux PMOS ($2C + 2C$) et drain du NMOS $A$ ($2C$), soit $C_\text{par} = 6C$.
+- Nœud $x$ : source du NMOS $A$ et drain du NMOS $B$, soit $C_x = 4C$.
+- Les sources des PMOS (à $V_{DD}$) et du NMOS $B$ (à la masse) ne commutent pas : sans effet.
+- Capacité d'**entrée** d'une NAND2 (vue par la porte qui la commande) : grille d'un PMOS + grille d'un NMOS $= 4C$.
+
+Schéma équivalent : la sortie (capacité $6C$, plus la charge) est reliée à $V_{DD}$ par deux résistances $R$ en parallèle (une par PMOS passant) et à $x$ par $R/2$ (NMOS $A$) ; $x$ (capacité $4C$) est relié à la masse par $R/2$ (NMOS $B$).
+
+*Interlude 1.* La constante d'Elmore $\tau = \sum R_k C_k$ est une estimation du délai ; pour un seul circuit RC, le temps pour atteindre 50 % vaut $\ln 2 \cdot RC \approx 0{,}69\,RC$ (délai « effectif »). Les résultats ci-dessous sont des constantes d'Elmore, en unités de $RC$.
+
+**3. Avec $X$ NAND2 en charge**, la capacité de sortie vaut $C_\text{out} = 6C + 4XC = (6 + 4X)C$.
+
+a. **$t_{pLH}$, une entrée passe à 0** : un seul PMOS conduit (résistance $R$).
+
+- Si c'est $B$ qui passe à 0 ($A$ reste à 1), le NMOS $A$ reste passant : la sortie charge aussi le nœud $x$, à travers le PMOS puis le NMOS $A$. $t = R(6 + 4X)C + (R + R/2)\,4C = (12 + 4X)\,RC$.
+- Si c'est $A$ qui passe à 0, le nœud $x$ est isolé de la sortie : $t = (6 + 4X)\,RC$.
+
+Le temps de **propagation** est le pire cas : $t_{pLH} = (12 + 4X)\,RC$.
+
+b. **Temps de contamination à la montée** (meilleur cas) : les deux entrées passent à 0, les deux PMOS conduisent en parallèle ($R/2$), et le nœud $x$ n'est pas à charger (NMOS $A$ bloqué) : $t_{cLH} = \frac{R}{2}(6 + 4X)C = (3 + 2X)\,RC$.
+
+*Interlude 2 (RC en échelle).* Pour une échelle « rail – $R_1$ – nœud 1 ($C_1$) – $R_2$ – nœud 2 ($C_2$) », la constante d'Elmore du nœud 2 vaut $R_1 C_1 + (R_1 + R_2)\,C_2$ : chaque capacité est multipliée par la résistance qui la sépare du rail.
+
+c. **$t_{cHL}$** (meilleur cas) : la sortie se décharge à travers les deux NMOS en série ($R/2 + R/2 = R$), le nœud $x$ étant **déjà déchargé** ($B$ était déjà à 1, $A$ passe à 1) : $t_{cHL} = R\,(6 + 4X)C = (6 + 4X)\,RC$.
+
+d. **$t_{pHL}$**, $A$ et $B$ passent à 1 ensemble : pire cas où le nœud $x$ était chargé et doit aussi se décharger. Échelle : masse – $R/2$ – $x$ ($4C$) – $R/2$ – sortie ($(6 + 4X)C$). $t_{pHL} = \frac{R}{2}\,4C + R\,(6 + 4X)C = (8 + 4X)\,RC$.
+
+Bilan : les temps croissent linéairement avec la sortance $X$ (pente $4RC$ par porte en charge, sauf au meilleur cas de la montée : $2RC$) ; le pire cas dépend de l'**entrée** qui commute et de l'état des **nœuds internes**, d'où l'écart entre temps de propagation et temps de contamination (@sec-caracteristiques-energie-temps).
+
+Hypothèses : nœud $x$ chargé à $V_{DD}$ dans le pire cas (on néglige la chute de $V_T$ du NMOS $A$) ; capacités de la charge réduites aux grilles des $X$ NAND2 (pas de capacité de fil).
+
+:::
+::::
+
 ## À retenir {#sec-retenir-familles}
 
+- Gabarit de tension, marges de bruit $NM_0 = V_{IL\max} - V_{OL\max}$ et $NM_1 = V_{OH\min} - V_{IH\min}$, sortance $\min(I_{OH}/I_{IH}, I_{OL}/I_{IL})$ si applicable ; temps de propagation (max) et de contamination (min) entre les points à 50 %, montée et descente entre 20 % et 80 % (@def-marges-bruit, @sec-caracteristiques-energie-temps).
 - Modèle simplifié du MOS : bloqué, linéaire, saturé ; $K_N = \frac12\mu_N C_{ox} W/L$ (@eq-kn, @def-modele-nmos).
 - Porte CMOS : pull-up PMOS, pull-down NMOS ; $V_{OL} = 0$, $V_{OH} = V_{DD}$, $I_{stat} = 0$ ; charge = capacité $C_L$ des grilles en aval (@def-cmos).
 - NAND : PMOS en parallèle, NMOS en série ; NOR : l'inverse (@fig-cmos-nand-nor) ; une porte CMOS simple est inverseuse (@sec-cmos-construction).
-- $t_{pHL} \propto C_L$, $1/V_{DD}$, $1/K_N$ (@eq-tphl-proportionnalite) ; modèle d'Elmore : NMOS de largeur $k$ → $R/k$, PMOS → $2R/k$, capacités $kC$ (@def-elmore).
+- $t_{pHL} \propto C_L$, $1/V_{DD}$, $1/K_N$ (@eq-tphl-proportionnalite) ; modèle d'Elmore : NMOS de largeur $k$ → $R/k$, PMOS → $2R/k$, capacités $kC$ (@def-elmore) ; NAND2 équilibrée : tous les transistors à $k = 2$ (@exr-td4-propagation).
 - $P_{stat} = I_{stat}V_{DD}$ (fuites sous le seuil, effet tunnel) ; $P_{dyn} = \alpha C_L V_{DD}^2 F$, indépendante du $W/L$ (@eq-pdyn).
 - Trois états (bus), portes de transmission ($out = in\cdot C$, NMOS + PMOS), pseudo-NMOS (logique à ratio, $I_{stat} \neq 0$), Dynamic-MOS (précharge/évaluation, $t_{pLH} = 0$) (@sec-autres-mos).
 - TTL : logique saturée, $Q_1$ multi-émetteur (NAND), sortie *totem-pole* ; TTL-S (Schottky) plus rapide, TTL faible consommation plus lente (@sec-ttl).

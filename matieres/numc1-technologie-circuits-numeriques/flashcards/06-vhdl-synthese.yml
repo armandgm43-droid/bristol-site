@@ -233,3 +233,66 @@ cartes:
       Dans un `process` sans liste de sensibilité : `while not stop_the_clock loop`, puis `CLOCK <= '0', '1' after clock_period / 2;` et `wait for clock_period;` (avec `clock_period = 10 ns`), `end loop;` et enfin `wait;` pour suspendre le processus.
     ref: sec-testbench
     source: officiel
+
+  - id: numc1-vhdl-un-fichier-une-entite
+    type: methode
+    question: |
+      Règle de l'école (cours 2026-2027) sur l'organisation des fichiers VHDL ?
+    reponse: |
+      Un fichier VHDL contient **une seule entité** et **une seule architecture**, qui portent le même nom que le fichier.
+    ref: sec-vhdl-rappels-2026
+    source: officiel
+
+  - id: numc1-vhdl-un-signal-un-process
+    type: piege
+    question: |
+      Que signifie la valeur `'X'` d'un `STD_LOGIC` en simulation, et quelle règle permet de l'éviter ?
+    reponse: |
+      Un conflit : le signal est piloté à des valeurs différentes, typiquement affecté dans plusieurs processus. Règle : **un signal ⇔ un processus**.
+    ref: sec-vhdl-rappels-2026
+    source: officiel
+
+  - id: numc1-vhdl-valeurs-std-logic
+    type: definition
+    question: |
+      Valeurs utiles d'un `STD_LOGIC` en 2A et leur sens ?
+    reponse: |
+      `'U'` non initialisé ; `'0'`, `'1'` ; `'-'` *don't care* (mal supporté par Vivado) ; `'Z'` haute impédance (trois états) ; `'X'` conflit.
+    ref: sec-vhdl-rappels-2026
+    source: officiel
+
+  - id: numc1-vhdl-une-horloge
+    type: methode
+    question: |
+      Que dit le cours 2026-2027 sur les horloges d'un processus synchrone et d'une architecture ?
+    reponse: |
+      Un processus synchrone ne réagit qu'à l'horloge, et à une seule ; en 2A, une seule horloge dans toute l'architecture.
+    ref: sec-vhdl-rappels-2026
+    source: officiel
+
+  - id: numc1-vhdl-integer-pratique
+    type: piege
+    question: |
+      `INTEGER` en VHDL : le `range` est-il obligatoire, et quelles opérations utiliser en pratique ?
+    reponse: |
+      Facultatif d'après la norme, indispensable en pratique. Opérations sûres : $+$, $-$, $\times 2^n$, $/2^n$, $\bmod 2^n$ ; $\times$ et $/k$ avec beaucoup de précautions.
+    ref: sec-vhdl-rappels-2026
+    source: officiel
+
+  - id: numc1-vhdl-conversions-to
+    type: methode
+    question: |
+      Comment convertir un `std_logic_vector` 8 bits en `integer` non signé, et l'inverse ? Quel moyen mnémotechnique ?
+    reponse: |
+      `to_integer(unsigned(v))` et `std_logic_vector(to_unsigned(i, 8))`. Avec un `integer`, `to_` devant ; avec un `std_logic_vector`, le nom du type directement (`to_std_logic_vector` n'existe pas).
+    ref: sec-vhdl-rappels-2026
+    source: officiel
+
+  - id: numc1-vhdl-taille-resultats
+    type: propriete
+    question: |
+      Avec `SIGNED`/`UNSIGNED`, quelle est la taille du résultat d'une addition et d'une multiplication ?
+    reponse: |
+      Addition, soustraction : maximum des tailles des termes. Multiplication : somme des tailles (8 × 8 bits → 16 bits).
+    ref: sec-vhdl-rappels-2026
+    source: officiel

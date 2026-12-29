@@ -50,6 +50,12 @@
 <li><a class="resource-row" href="matieres/numc1-technologie-circuits-numeriques/annales/2016-2017-partiel.html"><span class="i i-file-check" aria-hidden="true"></span><span class="rr-main"><span class="rr-title">Partiel 2016-2017</span><span class="rr-sub">EN208 (VHDL), S. Renaud, 12 janvier 2017 · 1 h, documents autorisés · mémoire flash NAND, porte CMOS complexe et modèle d'Elmore</span></span><span class="i i-chevron-right rr-go" aria-hidden="true"></span></a></li>
 </ul>
 </section>
+<section class="annales-group" id="annales-nume3">
+<header class="ag-head"><span class="sc-code">NUME3</span><h2 class="ag-title"><a href="matieres/nume3-conception-vhdl-fpga/index.html">Conception VHDL/FPGA</a></h2><span class="ag-count">1 sujet</span></header>
+<ul class="resource-list">
+<li><a class="resource-row" href="matieres/nume3-conception-vhdl-fpga/annales/2013-2014-partiel-synthese-vhdl.html"><span class="i i-file-check" aria-hidden="true"></span><span class="rr-main"><span class="rr-title">Partiel 2013-2014</span><span class="rr-sub">EN201 (VHDL), S. Renaud, 10 janvier 2014 · 1 h, documents autorisés · synthèse d'un process de réception série : registre à décalage ou écriture indexée</span></span><span class="i i-chevron-right rr-go" aria-hidden="true"></span></a></li>
+</ul>
+</section>
 <section class="annales-group" id="annales-ts227">
 <header class="ag-head"><span class="sc-code">TS227</span><h2 class="ag-title"><a href="matieres/ts227-communications-numeriques/index.html">Introduction aux communications numériques</a></h2><span class="ag-count">5 sujets</span></header>
 <ul class="resource-list">

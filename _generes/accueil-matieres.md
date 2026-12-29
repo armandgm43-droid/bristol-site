@@ -43,11 +43,23 @@
 <span class="sc-state">4 chapitres</span>
 <ul class="sc-res" aria-label="Ressources"><li><span class="i i-pencil" aria-hidden="true"></span>3 TD</li><li><span class="i i-layers" aria-hidden="true"></span>74 cartes</li></ul>
 </a>
+<a class="subject-card" href="matieres/proj1-projet-analogique/index.html" data-domaine="analogique" data-search="proj1 projet analogique analogique ">
+<span class="sc-top"><span class="sc-code">PROJ1</span><span class="sc-domain">Analogique</span></span>
+<span class="sc-name">Projet analogique</span>
+<span class="sc-state">Projet</span>
+<ul class="sc-res" aria-label="Ressources"><li><span class="i i-notebook" aria-hidden="true"></span>2 fiches</li></ul>
+</a>
 <a class="subject-card has-course" href="matieres/numc1-technologie-circuits-numeriques/index.html" data-domaine="numerique" data-search="numc1 technologie des circuits numeriques numerique technologies et familles logiques memoires conception de circuits integres numeriques test et testabilite des circuits integres numeriques circuits fpga description vhdl et synthese">
 <span class="sc-top"><span class="sc-code">NUMC1</span><span class="sc-domain">Numérique</span></span>
 <span class="sc-name">Technologie des circuits numériques</span>
 <span class="sc-state">6 chapitres</span>
 <ul class="sc-res" aria-label="Ressources"><li><span class="i i-file-check" aria-hidden="true"></span>4 annales</li><li><span class="i i-layers" aria-hidden="true"></span>142 cartes</li></ul>
+</a>
+<a class="subject-card" href="matieres/nume3-conception-vhdl-fpga/index.html" data-domaine="numerique" data-search="nume3 conception vhdl/fpga numerique ">
+<span class="sc-top"><span class="sc-code">NUME3</span><span class="sc-domain">Numérique</span></span>
+<span class="sc-name">Conception VHDL/FPGA</span>
+<span class="sc-state">Annales corrigées</span>
+<ul class="sc-res" aria-label="Ressources"><li><span class="i i-file-check" aria-hidden="true"></span>1 annale</li><li><span class="i i-flask" aria-hidden="true"></span>2 TP</li></ul>
 </a>
 <a class="subject-card has-course" href="matieres/numr1-reseaux-internet/index.html" data-domaine="numerique" data-search="numr1 introduction aux reseaux et a internet. programmation reseau numerique introduction aux reseaux et modele osi internet : historique et internet des objets les normes ethernet ieee 802.3 les protocoles d'internet : ip, arp, rarp, icmp la couche transport : udp et tcp l'architecture client/serveur et les sockets programmation reseau en c : processus et api sockets">
 <span class="sc-top"><span class="sc-code">NUMR1</span><span class="sc-domain">Numérique</span></span>
@@ -66,6 +78,12 @@
 <span class="sc-name">Commande des systèmes linéaires à temps continu et discret</span>
 <span class="sc-state">6 chapitres</span>
 <ul class="sc-res" aria-label="Ressources"><li><span class="i i-file-check" aria-hidden="true"></span>7 annales</li><li><span class="i i-notebook" aria-hidden="true"></span>1 fiche</li><li><span class="i i-pencil" aria-hidden="true"></span>6 TD</li><li><span class="i i-layers" aria-hidden="true"></span>125 cartes</li></ul>
+</a>
+<a class="subject-card" href="matieres/auto2-tp-automatique/index.html" data-domaine="signal" data-search="auto2 travaux pratiques d'automatique 1 et 2 automatique et signal ">
+<span class="sc-top"><span class="sc-code">AUTO2</span><span class="sc-domain">Automatique et signal</span></span>
+<span class="sc-name">Travaux pratiques d'automatique 1 et 2</span>
+<span class="sc-state">Travaux pratiques</span>
+<ul class="sc-res" aria-label="Ressources"><li><span class="i i-flask" aria-hidden="true"></span>5 TP</li></ul>
 </a>
 <a class="subject-card has-course" href="matieres/auto3-optimisation/index.html" data-domaine="signal" data-search="auto3 optimisation automatique et signal introduction et rappels mathematiques optimisation sans contrainte : conditions d'optimalite et moindres carres methodes iteratives d'optimisation optimisation sous contraintes">
 <span class="sc-top"><span class="sc-code">AUTO3</span><span class="sc-domain">Automatique et signal</span></span>
@@ -93,13 +111,6 @@
 </a>
 </div>
 <p class="library-empty" hidden>Aucune matière ne correspond à ce filtre.</p>
-<div class="upcoming">
-<h3 class="eyebrow">En préparation <span class="count">3</span></h3>
-<ul class="subject-rows">
-<li><a class="subject-row" href="matieres/proj1-projet-analogique/index.html" data-domaine="analogique" data-search="proj1 projet analogique analogique"><span class="sc-code">PROJ1</span><span class="sr-name">Projet analogique</span><span class="sr-state">Projet</span></a></li>
-<li><a class="subject-row" href="matieres/nume3-conception-vhdl-fpga/index.html" data-domaine="numerique" data-search="nume3 conception vhdl/fpga numerique"><span class="sc-code">NUME3</span><span class="sr-name">Conception VHDL/FPGA</span><span class="sr-state">Projet</span></a></li>
-<li><a class="subject-row" href="matieres/auto2-tp-automatique/index.html" data-domaine="signal" data-search="auto2 travaux pratiques d'automatique 1 et 2 automatique et signal"><span class="sc-code">AUTO2</span><span class="sr-name">Travaux pratiques d'automatique 1 et 2</span><span class="sr-state">Travaux pratiques</span></a></li>
-</ul>
-</div>
+
 </div>
 ```

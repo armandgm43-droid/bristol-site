@@ -2,7 +2,7 @@
 title: "NUMC1 — Technologie des circuits numériques"
 subtitle: "Fiche matière"
 matiere: numc1
-enseignants: ["Sylvie Renaud", "Bertrand Le Gal"]
+enseignants: ["Yannick Bornat", "Sylvie Renaud", "Bertrand Le Gal"]
 annee: "2026-2027"
 number-sections: false
 ---
@@ -15,9 +15,9 @@ number-sections: false
 |---|---|
 | Code | NUMC1 (EEL7-NUMC1 ; anciens codes : EN208 « technologie », EN201 « circuits FPGA ») |
 | UE | EEL7FE-UEB Électronique Numérique |
-| Enseignants | Sylvie Renaud (technologie des CI) ; Bertrand Le Gal (circuits FPGA, VHDL) ; énoncés de TD VHDL : C. Jégo |
-| Année | 2026-2027 (supports datés de 2024) |
-| Examen | épreuve commune « CI / VHDL » ([sujet 2025-2026](annales/2025-2026-partiel.qmd)) |
+| Enseignants | Yannick Bornat (cours 2026-2027) ; supports d'origine : Sylvie Renaud (technologie des CI), Bertrand Le Gal (circuits FPGA, VHDL) ; énoncés de TD VHDL : C. Jégo |
+| Année | 2026-2027 |
+| Examen | épreuve commune « CI / VHDL », 1 h 30, documents autorisés (à confirmer) ([sujet 2025-2026](annales/2025-2026-partiel.qmd)) |
 
 ## Chapitres
 
@@ -28,17 +28,30 @@ Plan proposé à l'inventaire (un support = un chapitre), adopté par Armand le 
 
 | N° | Chapitre | Contenu et sources | Statut |
 |---|---|---|---|
-| 1 | [Technologies et familles logiques](cours/01-technologies-familles-logiques.qmd) | MOS, CMOS (Elmore, consommation), trois états, pseudo-NMOS, Dynamic-MOS, TTL, ECL, BiCMOS, SOI, FinFET ; TD BiCMOS | [Flashcards générées]{.statut .flashcards} |
+| 1 | [Technologies et familles logiques](cours/01-technologies-familles-logiques.qmd) | caractéristiques d'une porte (gabarit, marges de bruit, sortance, temps de propagation et de contamination) ; MOS, CMOS (Elmore, consommation), trois états, pseudo-NMOS, Dynamic-MOS, TTL, ECL, BiCMOS, SOI, FinFET ; TD BiCMOS, TD 4 (temps de propagation d'une NAND2) | [Flashcards générées]{.statut .flashcards} |
 | 2 | [Mémoires](cours/02-memoires.qmd) | matrice mémoire, SRAM, DRAM, grille flottante, flash NOR/NAND, SSD, PCRAM/RRAM/MRAM ; TD mémoires non volatiles | [Flashcards générées]{.statut .flashcards} |
 | 3 | [Conception de circuits intégrés numériques](cours/03-conception-circuits-integres.qmd) | ASIC *full-custom*, *standard cells*, FPGA ; flots de conception ; programmation des interconnexions | [Flashcards générées]{.statut .flashcards} |
 | 4 | [Test et testabilité des circuits intégrés numériques](cours/04-test-testabilite.qmd) | défauts et fautes, méthodes et coût du test, *scan*, JTAG, BIST, rendement et taux de défauts ; TD vecteurs de test et SCOAP | [Flashcards générées]{.statut .flashcards} |
-| 5 | [Circuits FPGA](cours/05-circuits-fpga.qmd) | PLD/CPLD/FPGA, LUT et CLB, interconnexions, blocs DSP et RAM, configuration, SoPC ; TD 3 (placement-routage) et TD 4 (additionneur) | [Flashcards générées]{.statut .flashcards} |
-| 6 | [Description VHDL et synthèse](cours/06-vhdl-synthese.qmd) | entités, architectures, processus, types, `NUMERIC_STD`, généricité, VHDL synthétisable ; TD 1 (machine à états, *testbench*) et sa correction | [Flashcards générées]{.statut .flashcards} |
+| 5 | [Circuits FPGA](cours/05-circuits-fpga.qmd) | PLD/CPLD/FPGA, LUT et CLB, interconnexions, blocs DSP et RAM, configuration, SoPC ; TD de placement-routage et TD LUT/additionneur (TD 2 et TD 3 de 2026-2027) | [Flashcards générées]{.statut .flashcards} |
+| 6 | [Description VHDL et synthèse](cours/06-vhdl-synthese.qmd) | rappels du cours 2026-2027 ; entités, architectures, processus, types, `NUMERIC_STD`, généricité, VHDL synthétisable ; TD 1 (machine à états, *testbench*) et sa correction | [Flashcards générées]{.statut .flashcards} |
 
-Les corrections des TD sont à la fin des chapitres correspondants. **142 flashcards**, paquet « NUMC1 ».
+Les corrections des TD sont à la fin des chapitres correspondants. **161 flashcards**, paquet « NUMC1 ».
 
 ::: {.content-hidden}
 Les six chapitres ont été rédigés, vérifiés et validés le 19 novembre 2026 (validation déléguée par Armand) : **21 blocs *À vérifier***, tous tranchés (2, 2, 1, 1, 5 et 8 par chapitre). Aucune note d'Armand ; les corrigés manuscrits d'un ancien élève (2023) sont en *Notes externes* (chapitres 4 et 5). Les solutions des TD sans corrigé sont rédigées par Claude (*Complément*) et restent dans les chapitres (pas encore de pages de TD séparées). **142 flashcards** (36, 22, 15, 22, 22 et 25 par chapitre), paquet « NUMC1 ».
+
+:::
+
+::: {.content-hidden}
+**Mise à jour du 29 décembre 2026 (supports de Y. Bornat).** Supports 2026-2027 reçus par Armand (groupe de la promotion) : `support/rappels-vhdl-2026-bornat.pdf` (2 septembre 2026, 42 p.), `support/familles-ci-2026-bornat.pdf`, `support/memoires-2026-bornat.pdf`, `support/test-ci-numeriques-2026-bornat.pdf` (25 novembre 2026), `td/td04-temps-propagation-cmos.pdf` (nouveau TD, sans corrigé). Comparaison avec les supports 2024 : `memoires` et `test` identiques (à quelques mots près, déjà dans les chapitres 2 et 4) ; `familles_ci` ajoute les caractéristiques générales des portes (p. 5-10) et les avantages/inconvénients du SOI, du FinFET et des OFET (p. 43, 44, 49), intégrés au chapitre 1 ; les rappels de VHDL sont intégrés au chapitre 6 (`sec-vhdl-rappels-2026`). Les TD 5, 6, 7 et le support « Conception » (EN208 2024) sont identiques aux fichiers déjà rangés ; les TD 1 à 3 ont le même texte (autre fichier). **Non reçus** : `fpga.pdf` et `industrie.pdf` du cours 2026 (le chapitre 5 reste fondé sur le support FPGA de B. Le Gal).
+
+Plan du cours 2026-2027 (8 séances de CM) [rappels-vhdl-2026, p. 2] : rappels sur le VHDL ; culture sur l'industrie du numérique ; FPGA et architecture ; synthèse, placement-routage ; familles de CI numériques (caractéristiques, performances) ; test. Les mémoires font l'objet d'un support à part.
+
+Numérotation des TD en 2026-2027 (noms des fichiers reçus) : TD 1 machine à états (= `td01-vhdl-machine-etats`) ; TD 2 SPR, placement-routage (= `td03-vhdl-placement-routage`) ; TD 3 LUT et additionneur (= `td04-vhdl-synthese-additionneur-fpga`) ; TD 4 temps de propagation (nouveau) ; TD 5 BiCMOS (= `tcin-td02-bicmos`) ; TD 6 flash (= `tcin-td01-propagation-cmos-eeprom`) ; TD 7 test (= `tcin-test-testabilite`).
+
+Format de l'épreuve (1 h 30, documents autorisés) : d'après le plan de révision d'un camarade (22 décembre 2026), qui cite le règlement des examens 2026-2027 ; un redoublant rapporte aussi que l'enseignant autorise tous les documents. À confirmer par Armand.
+
+Chapitres 1 et 6 modifiés le 29 décembre 2026 (ajouts ciblés, vérifiés par Claude ; validation déléguée comme le 19 novembre) ; 19 cartes ajoutées (12 au ch. 1, 7 au ch. 6), aucune carte modifiée ni retirée.
 
 :::
 

@@ -19,15 +19,15 @@
 <a class="tile" href="annales.html">
 <span class="tile-icon"><span class="i i-file-check" aria-hidden="true"></span></span>
 <span class="tile-label">Annales</span>
-<span class="tile-title">52 sujets corrigés</span>
-<span class="tile-sub">10 matières, solutions question par question</span>
+<span class="tile-title">53 sujets corrigés</span>
+<span class="tile-sub">11 matières, solutions question par question</span>
 <span class="tile-go">Voir les annales <span class="i i-arrow-right" aria-hidden="true"></span></span>
 </a>
 <a class="tile" href="#bibliotheque">
 <span class="tile-icon"><span class="i i-library" aria-hidden="true"></span></span>
 <span class="tile-label">Matières</span>
 <span class="tile-title">56 chapitres de cours</span>
-<span class="tile-sub">14 matières disponibles sur 17</span>
+<span class="tile-sub">16 matières disponibles sur 17</span>
 <span class="tile-go">Parcourir <span class="i i-arrow-right" aria-hidden="true"></span></span>
 </a>
 </div>

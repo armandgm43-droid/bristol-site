@@ -1,0 +1,208 @@
+---
+title: "Formulaire — Conversion d'énergie 1"
+subtitle: "EAEP1 · toutes les formules du cours, avec leurs conditions, pour le QCM (documents autorisés)"
+matiere: eaep1
+date-modified: 2026-12-13
+---
+
+{{< include /_macros.qmd >}}
+
+::: {.content-hidden}
+**Fiche de synthèse rédigée par Claude** pour le QCM du 16 décembre 2026 (14 h-15 h 30, documents autorisés : polycopiés, notes de cours, TD, BE ; calculette réglementaire fournie). Elle résume les sept chapitres EAEP1 de Bristol (eux-mêmes tirés du support 2026 de J.-M. Vinassa, du poly de TD et du BE) : le texte sans marquage résume le cours, avec un lien vers le passage d'origine ; les blocs *Complément* contiennent ce qui n'est pas dans le support (formules dérivées dans les compléments des chapitres, réflexes de QCM). Toutes les valeurs ont été recalculées. Version PDF d'impression : `sources/eaep1/travaux/formulaire-qcm-eaep1.pdf` (non publiée).
+
+:::
+
+::: {.complement}
+Fiche faite pour être **imprimée et posée à côté de la copie** : une ligne par formule, la condition d'emploi juste à côté. Les valeurs moyennes s'écrivent en majuscules ($U_s$, $I_s$), $T = 1/F$ est la période de découpage, $\alpha$ le rapport cyclique (transistor fermé de 0 à $\alpha T$), $\beta T$ l'instant où $i_L$ s'annule en conduction discontinue, $x = \dfrac{LFI_s}{U_e}$ le courant de sortie réduit. Le poly de TD et les annales notent $V_e$, $V_s$, $K$, $f$.
+
+:::
+
+## Réflexes d'étude d'un hacheur {#sec-form-eaep1-methode}
+
+Régime permanent périodique ; interrupteurs et sources parfaits ; $C$ de sortie assez grand pour que $u_s = U_s$ sur une période [cours, p. 19] ([chapitre 2](../cours/02-convertisseurs-dc-dc-non-isoles.qmd#sec-hypotheses-etude)) :
+
+- $\langle u_L \rangle = 0$ (égalité des aires volts-secondes) donne $M = U_s/U_e$ ;
+- $\langle i_C \rangle = 0$ : le courant moyen de la diode de sortie vaut $I_s$ ;
+- conduction **continue** si $i_L$ ne s'annule jamais, **critique** si $I_{min} = 0$ juste en fin de période, **discontinue** sinon (3 séquences, la dernière avec $T_r$ et $D$ bloqués).
+
+::: {.complement}
+Contrôles rapides avant de cocher : $M$ doit valoir 0 pour $\alpha = 0$ (sauf le boost : 1) ; conservation de la puissance $U_eI_e = U_sI_s$ (interrupteurs parfaits) ; une ondulation de courant s'exprime en A, une ondulation de tension en V ($\frac{1}{CF}$ a la dimension d'une résistance, $\frac{1}{LF}$ celle d'une conductance).
+
+:::
+
+## Hacheurs non isolés {#sec-form-eaep1-hacheurs}
+
+| | **Buck** (série, abaisseur) | **Boost** (parallèle, élévateur) | **Buck-boost** (indirect, inverseur) |
+|---|---|---|---|
+| $M$ continu | $\alpha$ | $\dfrac{1}{1-\alpha}$ | $\dfrac{\alpha}{1-\alpha}$ (sortie inversée) |
+| $M$ discontinu | $\dfrac{\alpha}{\beta}$ | $\dfrac{\beta}{\beta-\alpha}$ | $\dfrac{\alpha}{\beta-\alpha}$ |
+| $L_c$ (charge $R$) | $\dfrac{R(1-\alpha)}{2F}$ | $\dfrac{\alpha(1-\alpha)^2R}{2F}$ | — |
+| $\Delta I_L$ | $\dfrac{\alpha(1-\alpha)U_e}{LF}$, max $\dfrac{U_e}{4LF}$ en $\alpha = 0{,}5$ | $\dfrac{\alpha U_e}{LF}$ | $\dfrac{\alpha U_e}{LF}$ |
+| $\Delta U_s$ | $\dfrac{\Delta I_L}{8CF} = \dfrac{\alpha(1-\alpha)U_e}{8LCF^2}$ | $\dfrac{I_s\,\alpha}{CF} = \dfrac{\alpha U_s}{RCF}$ | $\dfrac{I_s\,\alpha}{CF} = \dfrac{\alpha^2U_e}{(1-\alpha)RCF}$ |
+| Tension bloquée par $T_r$ et $D$ | $U_e$ | $U_s$ | $U_e + U_s$ |
+| Courant haché | entrée | sortie (diode) | entrée et sortie |
+
+*Tableau 1 – Les trois hacheurs de base [cours, p. 20-38]. Conduction continue sauf mention contraire ; conduction continue si $L > L_c$.*
+
+- Liens : [buck](../cours/02-convertisseurs-dc-dc-non-isoles.qmd#sec-buck), [boost](../cours/02-convertisseurs-dc-dc-non-isoles.qmd#sec-boost), [buck-boost](../cours/02-convertisseurs-dc-dc-non-isoles.qmd#sec-buck-boost).
+- Conditions des ondulations de tension : **courant constant dans la charge** ; pour le buck, toute l'ondulation $\delta i_L$ passe dans $C$ ; pour le boost et le buck-boost, $C$ fournit seul $I_s$ pendant $\alpha T$ (diode bloquée) [cours, p. 24, 29, 38].
+- En conduction continue, $M$ **ne dépend pas de la charge** ; en discontinu, si (via $\beta$) [cours, p. 20-27].
+- Plan de sortie $U_s/U_e$ en fonction de $x = \frac{LFI_s}{U_e}$ : limite critique maximale **0,125** (en $\alpha = 0{,}5$ pour le buck) [cours, p. 23].
+- Boost réel : la résistance $R_L$ de l'inductance **limite le rapport d'élévation** (max ≈ 5 pour $R/R_L = 100$) et $U_s/U_e$ retombe vers 0 quand $\alpha \to 1$ [cours, p. 28].
+
+::: {.complement}
+Formules dérivées du chapitre 2 (pour chiffrer un point en discontinu) :
+
+| | Buck | Boost | Buck-boost |
+|---|---|---|---|
+| Discontinu, en fonction de $x$ | $M = \dfrac{\alpha^2}{\alpha^2 + 2x}$ | $M = 1 + \dfrac{\alpha^2}{2x}$ | $\lvert M\rvert = \dfrac{\alpha^2}{2x}$ |
+| À vide ($x \to 0$) | $M \to 1$ | $M \to \infty$ (ne jamais laisser un boost à vide sans régulation) | $\lvert M\rvert \to \infty$ |
+| Courant de sortie critique | $I_{s0} = \dfrac{\alpha(1-\alpha)U_e}{2LF}$ | $\langle i_L\rangle = \dfrac{\alpha U_e}{2LF}$ à la limite | $x_c = \dfrac{\lvert M\rvert}{2(1+\lvert M\rvert)^2}$ |
+
+Ondulation relative du buck : $\dfrac{\Delta U_s}{U_s} = \dfrac{1-\alpha}{8LCF^2}$, en $1/F^2$. Boost avec $R_L$ : $\dfrac{U_s}{U_e} = \dfrac{1}{1-\alpha}\cdot\dfrac{1}{1 + R_L/((1-\alpha)^2R)}$, maximum $\dfrac{\sqrt{R/R_L}}{2}$.
+
+:::
+
+**Autres structures** ([chapitre 2](../cours/02-convertisseurs-dc-dc-non-isoles.qmd#sec-stockage-capacitif)) :
+
+| Structure | Stockage | $M$ | Particularités |
+|---|---|---|---|
+| Ćuk | capacitif ($C$ entre $L_1$ et $L_2$) | $-\dfrac{\alpha}{1-\alpha}$ | dual du buck-boost, inverseur ; liaison capacitive sécuritaire ; inductances couplables ; courants d'entrée et de sortie lissés |
+| SEPIC | capacitif | $\dfrac{\alpha}{1-\alpha}$ | non inverseur ; vrai arrêt (*shutdown*) par ouverture de $T_r$ ; charge Li-ion |
+| Zeta | capacitif | $\dfrac{\alpha}{1-\alpha}$ | non inverseur ; $C$ se recharge pendant $\alpha T$ |
+| Flyback | inductances couplées $n_1:n_2$ | $\dfrac{n_2}{n_1}\cdot\dfrac{\alpha}{1-\alpha}$ | buck-boost isolé ; $n_1i_1 = n_2i_2$ à la commutation ; chargeurs |
+
+*Tableau 2 – Hacheurs à stockage capacitif et flyback [cours, p. 39-42]. Les rapports $M$ du Ćuk, du SEPIC, du Zeta et du flyback sont établis dans les compléments du chapitre 2.*
+
+**Hacheur réversible en courant** [cours, p. 30-35] : deux cellules transistor-diode, commande **complémentaire** ⇒ **plus de conduction discontinue** (le courant change de signe), $M$ ne dépend que de $\alpha$ ; **temps morts** obligatoires (jamais deux interrupteurs d'un bras fermés ensemble) ; base du redressement synchrone et des bras d'onduleur.
+
+## Composants à semiconducteur {#sec-form-eaep1-composants}
+
+| Grandeur | Formule ou règle | Lien |
+|---|---|---|
+| Diode, modèle direct | $v_F = V_0 + r_d\,i_F$ | [ch. 3](../cours/03-composants-semiconducteur-puissance.qmd#def-modele-diode-direct) |
+| Diode, pertes par conduction | $p_\text{cond} = V_0\,\overline{i_F} + r_d\,I_{F\,rms}^2$ (moyen × $V_0$, efficace² × $r_d$) | idem |
+| Diode, pertes de recouvrement | $p_\text{com} = Q_{rr}\,E_c\,f$ | [ch. 3](../cours/03-composants-semiconducteur-puissance.qmd#sec-diode-pin) |
+| Courant de fuite d'une diode | double tous les **10 °C** | idem |
+| Capacités du MOSFET | $C_{iss} = C_{gs} + C_{gd}$, $C_{oss} = C_{ds} + C_{gd}$, $C_{rss} = C_{gd}$ ; non linéaires, décroissantes avec $v_{DS}$ | [ch. 3](../cours/03-composants-semiconducteur-puissance.qmd#def-capacites-mosfet) |
+| Commande de grille | $E_G = V_{CC}\,Q_G$ par période, $P_G = f\,V_{CC}\,Q_G$ ; pics de courant $\pm V_{CC}/R_G$ ; $\tau = R_GC_{iss}$ | [ch. 3](../cours/03-composants-semiconducteur-puissance.qmd#def-consommation-grille) |
+| Temps de commutation | à peu près ∝ $1/I_{GM}$ (courant de grille) | [ch. 3](../cours/03-composants-semiconducteur-puissance.qmd#sec-mosfet-commutation) |
+
+*Tableau 3 – Composants actifs [cours, p. 56-73].*
+
+- **Structure verticale** : surface ∝ courant, épaisseur ∝ tension ; la couche **la moins dopée** tient la tension [cours, p. 49-51].
+- **Unipolaire** (MOSFET, Schottky) : résistivité fixée par le dopage, porteurs majoritaires, pas de charge stockée. **Bipolaire** (PiN, IGBT, thyristor) : conductivité modulée par injection, faible chute mais charges à évacuer au blocage [cours, p. 47].
+- **PiN** : couche $\nu$ (N⁻) qui tient la tension ; recouvrement ($-I_{RM}$, $t_{rr}$, $Q_{rr}$) ; compromis rapidité / pertes en conduction [cours, p. 54-57].
+- **Schottky** : métal-semiconducteur, **faible chute directe, pas de recouvrement** [cours, p. 58-60].
+- **MOSFET** : diode de structure en antiparallèle ; conduction inverse par le canal si $v_{GS}$ > 2,5 V (redressement synchrone) ; compromis $R_{DS(on)}$ / tenue en tension (zone N⁻) et $R_{DS(on)}$ / $Q_G$ ; $R_{DS(on)}$ ≈ ×2 entre 25 et 150 °C ; seuil qui baisse avec $T$ [cours, p. 64-68] [aide-datasheet, p. 10-17].
+- **Mise en conduction sur charge inductive** : (1) $v_{GS}$ jusqu'à $V_T$, $i_D = 0$ ; (2) $i_D$ monte à $I_0$, $v_{DS} = U_{DC}$ (la diode conduit encore) ; (3) **plateau de Miller** : $v_{DS}$ chute, le courant de grille charge $C_{gd}$ ; (4) $v_{GS}$ monte à $V_{GM}$ [cours, p. 72].
+- Sensibilité aux $\mathrm{d}v/\mathrm{d}t$ : réenclenchement par $C_{GD}$ ; surtensions $L\,\mathrm{d}i/\mathrm{d}t$ du câblage [cours, p. 71, 74-76].
+- Classement en puissance décroissante et fréquence croissante : thyristor, GTO, IGCT, IGBT, MOSFET [cours, p. 15].
+
+::: {.complement}
+Ordre de grandeur utile : ≈ 10 nH par cm de connexion ; 100 nH parcourus par 10 A en 100 ns donnent 10 V. Push-pull de commande : **NPN en haut, PNP en bas** (l'inverse court-circuite l'alimentation). Datasheet : temps de commutation mesurés sur charge résistive, peu représentatifs.
+
+:::
+
+## Commande des convertisseurs {#sec-form-eaep1-commande}
+
+- **Trois niveaux** : commande rapprochée (*driver*), fabrication du rapport cyclique (MLI à fréquence fixe, 10 kHz-1 MHz), régulation (mode tension ou mode courant) [cours, p. 78] ([chapitre 4](../cours/04-commande-convertisseurs-dc-dc.qmd#sec-niveaux-commande)).
+- **High side** : *bootstrap* ($C_B$ rechargée par $D_B$ quand le transistor du bas conduit ⇒ **butées de rapport cyclique**) ou **pompe de charge** ($U_{DC} + V_{CC}$, sans butée) [cours, p. 80-81].
+- **MLI intersective** : sortie haute si $U_c > U_{dds}$ ; dent de scie de 0 à $V_P$ ⇒ $\delta = U_c/V_P$ (modulateur de gain $1/V_P$) [cours, p. 83].
+- **Mode courant** : boucle rapide, limitation de courant facile, compensation simple ; mais sensible au bruit, compensation nécessaire au-delà de $\alpha$ = 50 %. **Mode tension** : simple, immunité au bruit ; mais filtre LC à 2 pôles ⇒ compensateur complexe, pas d'information sur $i_L$, réponse lente aux variations de $U_e$ [cours, p. 87].
+- **Boucle fermée** : $\dfrac{y}{u} = \dfrac{G}{1+GH}$ ; buck linéarisé en mode tension : $GH = \dfrac{V_iK(s)/(V_PLC)}{s^2 + s/(RC) + 1/(LC)}$, second ordre de pulsation $1/\sqrt{LC}$ [cours, p. 88].
+
+| Correcteur (AOP inverseur) | $K(s)$ | Rôle |
+|---|---|---|
+| $R_1$ // $C_1$ en entrée, $R_2$-$C_2$ série en retour | $\dfrac{(1+R_2C_2s)(1+R_1C_1s)}{R_1C_2s}$ | intégrateur + 2 zéros : adapté au mode tension |
+| $R_1$ // $C_1$ en entrée, $R_2$ en retour | $\dfrac{R_2(1+R_1C_1s)}{R_1}$ | plateau $20\log\frac{R_2}{R_1}$ puis +20 dB/déc après $\frac{1}{R_1C_1}$ |
+| $R_1$ en entrée, $R_2$ // $C_2$ en retour | $\dfrac{R_2}{R_1(1+R_2C_2s)}$ | plateau $20\log\frac{R_2}{R_1}$ puis −20 dB/déc après $\frac{1}{R_2C_2}$ ; intégrateur $\frac{1}{R_1C_2s}$ si $R_2 \to \infty$ |
+
+*Tableau 4 – Correcteurs du support [cours, p. 89] ([chapitre 4](../cours/04-commande-convertisseurs-dc-dc.qmd#sec-correcteurs)).*
+
+## Pertes et thermique {#sec-form-eaep1-thermique}
+
+$$
+\overline{p_K} = \underbrace{f\,(E_{swON} + E_{swOFF})}_{\text{commutation}} + \underbrace{\alpha\,v_{KON}\,I_0}_{\text{conduction}},\qquad E_{sw} \approx \tfrac12\,U_{dc}\,I_0\,t_{sw}
+$$
+
+Conditions : $U_{dc}$ et $I_0$ constants sur la période, commutations linéaires (cellule idéalisée) [cours, p. 98] ([chapitre 5](../cours/05-packaging-thermique.qmd#sec-pertes-composants)). MOSFET : $v_{KON} = R_{DS(on)}I_0$, donc $P_\text{cond} = \alpha R_{DS(on)} I_0^2$.
+
+| Grandeur | Formule | Remarque |
+|---|---|---|
+| Conduction de la chaleur | $P = \dfrac{\lambda S}{e}\,\Delta T$ | $\lambda$ = 20 à 400 W·m⁻¹·K⁻¹ (cuivre ≈ 400) |
+| Résistance, capacité thermiques | $R_{th} = \dfrac{e}{\lambda S}$, $C_{th} = c\,\rho\,e\,S = cM$ | K/W ; J/K |
+| Rayonnement | $P = \sigma S\varepsilon T^4$, $\sigma = 5{,}67\cdot10^{-8}$ W·m⁻²·K⁻⁴ | négligeable pour une puce (≈ 0,15 W/cm² à 400 K) |
+| Régime statique | $T_j = T_a + P\,(R_{th\,j\text{-}c} + R_{th\,c\text{-}s} + R_{th\,s\text{-}a})$ | résistances en série |
+| Régime dynamique | $p = \dfrac{\Delta T}{R_{th}} + C_{th}\dfrac{\mathrm{d}\Delta T}{\mathrm{d}t}$ | cellules $R_{th}$ // $C_{th}$ ; impulsion courte : $\Delta T = P\,Z_{th}(t_p) < P\,R_{th}$ |
+
+*Tableau 5 – Thermique [cours, p. 99-102]. Analogie : température ↔ tension, puissance ↔ courant (source de courant), $R_{th}$ ↔ $R$, $C_{th}$ ↔ $C$.*
+
+- Températures repères : transistor Si 165-185 °C max ; FR4 130 °C ; électrolytiques 85 °C ; brasure SnAgCu 217 °C ; aluminium 660 °C ; silicium 1414 °C [cours, p. 97].
+- Discrets : une puce, < 100 A, < 1200 V, pas d'isolation ; modules : plusieurs puces, isolés, jusqu'à 3600 A et 6500 V ; substrats **DBC** (Cu / Al₂O₃ ou AlN / Cu : performant, cher) et **IMS** (bon marché, CTE élevé) [cours, p. 92-96].
+
+::: {.complement}
+Dimensionner un dissipateur : $R_{th\,s\text{-}a} \leq \dfrac{T_{j,max} - T_a}{P} - R_{th\,j\text{-}c} - R_{th\,c\text{-}s}$. Emballement thermique : si $P$ croît avec $T_j$ (via $R_{DS(on)}$), le point de fonctionnement est l'intersection de $P(T_j)$ et de la droite $P = \frac{T_j - T_a}{R_{th}}$ ; il peut ne pas exister si $R_{th}$ est trop grande.
+
+:::
+
+## Composants passifs {#sec-form-eaep1-passifs}
+
+| Grandeur | Formule | Lien |
+|---|---|---|
+| Filtre LC | $F(p) = \dfrac{1}{1 + LCp^2}$ ; énergie à stocker ∝ $T$ ⇒ monter en fréquence | [ch. 6](../cours/06-composants-passifs-puissance.qmd#sec-stockage-decoupage) |
+| Condensateur | $E = \frac12CU^2$, $C = \varepsilon\dfrac{S}{e}$, $E_{max} = \dfrac{\varepsilon_0}{2}\varepsilon_r E_d^2\,Se$ | [ch. 6](../cours/06-composants-passifs-puissance.qmd#sec-condensateurs) |
+| Résonance ESR-ESL-C | $F_0 = \dfrac{1}{2\pi\sqrt{ESL\cdot C}}$ ; capacitif en dessous, **inductif** au-dessus ; $\lvert Z\rvert_{min} = ESR$ | [ch. 6](../cours/06-composants-passifs-puissance.qmd#sec-condensateur-modele) |
+| Inductance | $L = \dfrac{n^2}{\mathcal R} = n^2\mu\dfrac{S}{l}$, $E_{max} = \dfrac{B_{max}^2}{2\mu}\,S\,l$ | [ch. 6](../cours/06-composants-passifs-puissance.qmd#sec-inductances) |
+| Nombre de spires | $n = \sqrt{L/A_L}$ ($A_L = L/n^2$, perméance) ou $n = \sqrt{\dfrac{L\,(e + (l_e - e)/\mu_r)}{\mu_0 A_e}}$ | [ch. 6](../cours/06-composants-passifs-puissance.qmd#sec-dimensionnement-magnetique) |
+| Produit des aires | inductance : $E_{max} = \frac12 k_w k_i B_{max} J_{max} A_eA_w$ ; transformateur : $P = K k_w F B_{max} J A_eA_w$ | idem |
+| Pertes fer | hystérésis ∝ $F B_{max}^2 V$ ; Foucault ∝ $F^2B_{max}^2V$ | [ch. 6](../cours/06-composants-passifs-puissance.qmd#sec-inductances-noyau) |
+
+*Tableau 6 – Passifs [cours, p. 108-131]. $\mu_0 = 4\pi\cdot10^{-7}$ H/m, $\varepsilon_0 = \frac{1}{36\pi}10^{-9}$ F/m.*
+
+- Dimensionnement : inductance par $L$, $I_{max}$, $I_{rms}$ (Joule), $U_{max}$ (isolement) ; condensateur par $C$, $U_{max}$, $I_{rms}$ (échauffement) [cours, p. 108].
+- À volume donné, une inductance stocke plus avec une **perméabilité faible** : l'**entrefer** stocke l'énergie ; un **transformateur parfait ne stocke pas d'énergie** ($n_1i_1 = n_2i_2$) [cours, p. 120-121].
+- Abaque $LI_{max}^2$ → noyau et entrefer (somme des entrefers rencontrés, souvent deux) ; fil : **4 à 8 A/mm²** [cours, p. 128-131].
+- Céramique **classe 1** (C0G/NP0) : stable, précise, faibles pertes. **Classe 2** (X7R, Z5U) : forte capacité volumique, découplage, $C$ dépend de $U$, $T$ et du temps. **Films** : stables, forte rigidité. **Électrolytiques** : polarisés, forte énergie volumique, ESR élevée, $C$ ↓ et ESR ↑ à froid [cours, p. 109-118].
+- Inductance à air : pas de saturation, mais volume et rayonnement ; effet de peau et de proximité en HF [cours, p. 122-123].
+
+::: {.complement}
+Au-delà de la résonance, l'ondulation de sortie d'un électrolytique est fixée par l'**ESR** : $\Delta U \approx ESR\cdot\Delta I_L$ (d'où plusieurs condensateurs en parallèle, cas du BE). Épaisseur de peau du cuivre (poly de TD) : $\delta = 70\,f^{-0{,}5}$ mm, soit 0,22 mm à 100 kHz.
+
+:::
+
+## Onduleurs {#sec-form-eaep1-onduleurs}
+
+- Onduleur de tension : source contrôlable en amplitude, fréquence et contenu harmonique ; interrupteurs **bidirectionnels en courant** (transistor + diode antiparallèle) ; interrupteurs d'un bras **complémentaires** [cours, p. 134] ([chapitre 7](../cours/07-onduleurs.qmd#sec-onduleur-tension)).
+- Série de Fourier : $S_k = \sqrt{\frac{A_k^2 + B_k^2}{2}}$ (efficace) ; **paire** → cosinus seuls ; **impaire** → sinus seuls, $S_0 = 0$ ; **glissement** $s(t + T/2) = -s(t)$ → rangs impairs seuls ; impaire + glissement → $B_{2p+1} = \frac8T\int_0^{T/4} s\sin(2p+1)\omega t\,\mathrm{d}t$ [aide-fourier, p. 1-2].
+
+| Commande (pont en H, tension $U$) | $V_k$ (efficace, $k$ impair) | $V_1$ | $V$ | $d_g$ |
+|---|---|---|---|---|
+| Pleine onde bipolaire ($\pm U$) | $\dfrac{2\sqrt2\,U}{k\pi}$ | $0{,}90\,U$ | $U$ | 48 % |
+| Décalée d'un angle $\alpha$ ($+U$, 0, $-U$) | $\dfrac{2\sqrt2\,U}{k\pi}\cos\dfrac{k\alpha}{2}$ | $0{,}90\,U\cos\frac{\alpha}{2}$ | $U\sqrt{\dfrac{\pi-\alpha}{\pi}}$ | — |
+| Décalée, $\alpha = 60°$ | rang 3 et multiples **éliminés** | $0{,}78\,U$ | $0{,}816\,U$ | 31 % |
+
+*Tableau 7 – Onduleur monophasé [cours, p. 135], d'après les compléments et le TD 5 du [chapitre 7](../cours/07-onduleurs.qmd#sec-onduleur-monophase). $d_g = \sqrt{V^2 - V_1^2}/V_1$.*
+
+- **MLI calculée** : chaque angle pré-calculé élimine un harmonique ; avec 5 angles (18°, 27°, 37°, 53°, 57°), les rangs 3 à 11 disparaissent, les premiers restants sont 13, 15, 17, 19 ⇒ petit filtre LC (atténuation en $1/n^2$) [cours, p. 136].
+- **Triphasé** : $v_{NM} = \frac13(v_{AM} + v_{BM} + v_{CM})$ (charge équilibrée) [cours, p. 140-141].
+
+| Commande | Interrupteurs fermés | Tensions simples | Tensions composées |
+|---|---|---|---|
+| 180° | 3 à tout instant | marches $\pm U_{dc}/3$, $\pm 2U_{dc}/3$ | créneaux $\pm U_{dc}$ sur 120° |
+| 120° | 1 en haut + 1 en bas (une phase en l'air) | créneaux $\pm U_{dc}/2$ sur 120° | marches $\pm U_{dc}/2$, $\pm U_{dc}$ |
+
+*Tableau 8 – Onduleur triphasé [cours, p. 140-141].*
+
+::: {.complement}
+Commande 180° : fondamental des tensions simples $V_1 = \frac{\sqrt2}{\pi}U_{dc} \approx 0{,}45\,U_{dc}$ ; pas d'harmoniques de rang multiple de 3. Charge $R$-$L$ en commande décalée : exponentielles de constante $\tau = L/R$ ; en régime établi, $i(t + T/2) = -i(t)$.
+
+:::
+
+## Enjeux : vocabulaire et ordres de grandeur {#sec-form-eaep1-enjeux}
+
+- Électronique de puissance : de 100 µW à 100 MW ; convertisseur statique : modifie la nature de l'énergie entre deux sources ; familles DC/DC (hacheur), DC/AC (onduleur), AC/DC (redresseur), AC/AC [cours, p. 4] ([chapitre 1](../cours/01-enjeux-electronique-puissance.qmd)).
+- Exemple linéaire / découpage (20 V → 10 V sur 1 Ω) : ballast **η = 50 %**, découpage **η = 100 %** (interrupteur parfait) [cours, p. 11]. Découpage : rendement, réglage, compacité, coût ; mais commande complexe, CEM, pertes par conduction ($R_{ON}$) et par commutation (∝ fréquence) [cours, p. 12].
+- Interrupteur parfait : $v_K = 0$ passant, $i_K = 0$ bloqué, commutation instantanée. Diode : amorçage et blocage **spontanés** ; thyristor : amorçage commandé, blocage spontané ; GTO, bipolaire, MOSFET, IGBT : tout commandé [cours, p. 13].
+- **Interdit** : deux sources de tension en parallèle, deux sources de courant en série. **Direct** : tension ↔ courant (buck, boost) ; **indirect** : même nature via un stockage (buck-boost, Ćuk, SEPIC) [cours, p. 14].
+- Bus continu redressé du réseau : $230\sqrt2 \approx 325$ V.
