@@ -533,7 +533,11 @@ Notations : $A$ commande le NMOS du haut (côté sortie), $B$ le NMOS du bas (c�
 - Les sources des PMOS (à $V_{DD}$) et du NMOS $B$ (à la masse) ne commutent pas : sans effet.
 - Capacité d'**entrée** d'une NAND2 (vue par la porte qui la commande) : grille d'un PMOS + grille d'un NMOS $= 4C$.
 
+![NAND2 dimensionnée ($k = 2$) et capacités de chaque nœud selon le modèle d'Elmore. Reconstruite : figure absente de l'énoncé.](../figures/01-td4-nand2-capacites.svg){#fig-td4-nand2-capacites}
+
 Schéma équivalent : la sortie (capacité $6C$, plus la charge) est reliée à $V_{DD}$ par deux résistances $R$ en parallèle (une par PMOS passant) et à $x$ par $R/2$ (NMOS $A$) ; $x$ (capacité $4C$) est relié à la masse par $R/2$ (NMOS $B$).
+
+![Schéma RC équivalent de la NAND2 chargée par $X$ NAND2 (modèle d'Elmore), utilisé pour les temps de la question 3. Reconstruite : figure absente de l'énoncé.](../figures/01-td4-nand2-rc.svg){#fig-td4-nand2-rc}
 
 *Interlude 1.* La constante d'Elmore $\tau = \sum R_k C_k$ est une estimation du délai ; pour un seul circuit RC, le temps pour atteindre 50 % vaut $\ln 2 \cdot RC \approx 0{,}69\,RC$ (délai « effectif »). Les résultats ci-dessous sont des constantes d'Elmore, en unités de $RC$.
 
