@@ -34,6 +34,8 @@ Aucun corrigé disponible : **les solutions de cette page sont rédigées par Cl
 ::: {.solution}
 Au repos ($t < 0$, $V_{in} = E$) : $L$ est un court-circuit, donc $A$ est à la masse ; $C$ est un circuit ouvert, donc $B$ n'est relié qu'au pont $R$-$R$ entre $E$ et la masse. La partie gauche ($V_{in}$, $R$, $R$ vers $E$, $L$) et la partie droite (pont de $B$) sont indépendantes.
 
+![Schéma au repos : $L$ devient un fil, $C$ un circuit ouvert (en gris, ce qui change par rapport à l'énoncé). Reconstruit à partir de l'énoncé.](../figures/2022-2023-partiel-ex1-repos.svg){#fig-ann2223-ex1-repos}
+
 :::
 ::::
 
@@ -68,6 +70,8 @@ Schéma aux variations à $0^+$ :
 - générateur : $\delta V_{in} = 1$ V.
 
 Il reste $\delta V_{in}$, puis $R$ en série, aboutissant au nœud $A = B$, chargé par trois résistances $R$ en parallèle vers la masse ($R$ de $A$, et les deux $R$ de $B$).
+
+![Schéma aux variations à $0^+$ : $C$ devient un fil ($A$ et $B$ confondus), $L$ un circuit ouvert (retirée), $E$ éteinte (les deux résistances « vers $E$ » vont à la masse, en gris). Reconstruit à partir de l'énoncé.](../figures/2022-2023-partiel-ex1-variations.svg){#fig-ann2223-ex1-variations}
 
 :::
 ::::
@@ -107,6 +111,8 @@ $$\boxed{V_{out}(0^+) = V_{out}(0^-) + \delta V_{out} = 10{,}25\ \text{V}}$$
 ::: {.solution}
 Au repos ($t < 0$) : $K$ fermé relie $R_g$ à la masse ; $C$ est un circuit ouvert. Deux ponts indépendants : $A$ entre $R_1$ (vers $E/2$) et $R_g$ (vers la masse) ; $B$ entre $R_2$ (vers $E$) et $R_3$ (vers la masse).
 
+![Schéma au repos : $K$ fermé (fil), $C$ circuit ouvert ; deux ponts diviseurs indépendants. Reconstruit à partir de l'énoncé.](../figures/2022-2023-partiel-ex2-repos.svg){#fig-ann2223-ex2-repos}
+
 :::
 ::::
 
@@ -134,6 +140,8 @@ $$\boxed{\Delta V_C(0^-) = V_A - V_B = 5 - 10 = -5\ \text{V}}$$
 :::: {.complement}
 ::: {.solution}
 À $0^+$ : $K$ ouvert, $R_g$ ne porte plus de courant (branche en l'air) ; $C$ est remplacé par une source de tension $\Delta V_C = -5$ V, soit $V_A = V_B - 5$ V. Il reste $R_1$ (de $E/2$ à $A$), la source $-5$ V entre $A$ et $B$, $R_2$ (de $E$ à $B$) et $R_3$ (de $B$ à la masse).
+
+![Schéma instantané à $0^+$ : $K$ ouvert, aucun courant dans $R_g$ ; $C$ remplacé par une source de tension $V_B - V_A = 5$ V (le $+$ côté $B$), car $\Delta V_C = V_A - V_B = -5$ V. Reconstruit à partir de l'énoncé.](../figures/2022-2023-partiel-ex2-instantane.svg){#fig-ann2223-ex2-instantane}
 
 :::
 ::::
@@ -194,6 +202,8 @@ $$\boxed{\Delta V_{C1}(0^-) = E - V_D = 4{,}4\ \text{V}}$$
 ::: {.solution}
 **a)** Schéma instantané : $V_e = 0$ (générateur relié à la masse), $C_1$ remplacé par une source de 4,4 V ($V_A = V_e - 4{,}4$ V), $C_2$ par une source de 0 V ; diodes remplacées selon leur état.
 
+![Schéma instantané à $0^+$ : $C_1$ et $C_2$ remplacés par des sources de tension (4,4 V et 0 V), $D_1$ bloquée (circuit ouvert), $D_2$ passante (source $V_D$ en série avec $R_D$, $+$ côté anode, donc côté $S$). Reconstruit à partir de l'énoncé.](../figures/2022-2023-partiel-ex3-0plus.svg){#fig-ann2223-ex3-0plus}
+
 **b)** Les tensions des condensateurs sont continues :
 $$\boxed{V_A(0^+) = 0 - 4{,}4 = -4{,}4\ \text{V}, \qquad V_S(0^+) = 0}$$
 
@@ -212,6 +222,8 @@ $$\boxed{Q_1(0^+) = C_1 \Delta V_{C1} = 22\ \text{µF} \times 4{,}4\ \text{V} = 
 **Durée du transfert** : $C_1$ et $C_2$ se déchargent l'un dans l'autre à travers $R_D$ (en série, $C_1$ et $C_2$ vus de la diode) : $\tau = R_D \frac{C_1 C_2}{C_1 + C_2} = 1 \times 13{,}2$ µF $= 13{,}2$ µs $\ll T_1 = 10$ ms. À $T_1^-$ le transfert est terminé.
 
 **a)** Schéma à $T_1^-$ : $V_e = 0$, $D_1$ bloquée, $D_2$ en fin de conduction (courant nul) ; maille $V_e$, $C_1$, $D_2$, $C_2$, masse.
+
+![Schéma équivalent à $T_1^-$ : $C_1$ à 2,12 V, $C_2$ à $-1{,}52$ V, $D_1$ bloquée, $D_2$ à la limite de la conduction (tension $V_D$, courant nul). Reconstruit à partir de l'énoncé.](../figures/2022-2023-partiel-ex3-T1moins.svg){#fig-ann2223-ex3-T1moins}
 
 **b) Loi des mailles.** $V_A = V_e - \Delta V_{C1}$ et $V_S = \Delta V_{C2} = V_A + \Delta V_{D2}$. Le courant de $D_2$ s'annulant, $\Delta V_{D2} = V_D$ :
 $$\boxed{\Delta V_{C1}(T_1^-) + \Delta V_{C2}(T_1^-) = V_D = 0{,}6\ \text{V}}$$
@@ -237,6 +249,8 @@ $$\boxed{V_A(T_1^-) = 0 - 2{,}12 = -2{,}12\ \text{V}, \qquad V_S(T_1^-) = -1{,}5
 :::: {.complement}
 ::: {.solution}
 **a)** $V_e = 5$ V ; $C_1$ : source de 2,12 V ; $C_2$ : source de $-1{,}52$ V.
+
+![Schéma instantané à $T_1^+$ : $V_e = 5$ V, $D_1$ passante (source $V_D$ + $R_D$ vers la masse), $D_2$ bloquée : $C_2$ isolé garde sa charge. Reconstruit à partir de l'énoncé.](../figures/2022-2023-partiel-ex3-T1plus.svg){#fig-ann2223-ex3-T1plus}
 
 **b)**
 $$\boxed{V_A(T_1^+) = 5 - 2{,}12 = 2{,}88\ \text{V}, \qquad V_S(T_1^+) = -1{,}52\ \text{V}}$$
